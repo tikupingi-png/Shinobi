@@ -53615,7 +53615,145 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 
 if(typeof a3Last==='function')a3Last();
 ENGINE.seal(); // all content is registered: check it together
+// SHINDAI • opening sequence. Independent of game RNG and the event queue.
+function installShindaiOpening(){
+  if(HEADLESS||window.SL_AUTO)return;
+  var art=new Image(),stop=null,ctx,key='shindai.intro';
+  art.src='shindai-opening.webp';
+  function pref(k){try{return localStorage.getItem(key+k)!=='off';}catch(e){return true;}}
+  function set(k,on){try{localStorage.setItem(key+k,on?'on':'off');}catch(e){}}
+  function audio(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!ctx)ctx=new AC();
+      if(ctx.state==='suspended')ctx.resume().catch(function(){});
+    }catch(e){}
+  }
+  function show(life){
+    if(stop)stop();
+    if(!pref('')||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var box=document.createElement('dialog'),cv=document.createElement('canvas'),c=cv.getContext('2d');
+    if(!c||!box.showModal)return;
+    var caption=life?life.name:'SHINDAI',place=life?(life.by<0?cname(life.clan):vname(life.village)):'';
+    var clan=life?cname(life.clan):'',era=life?eraName(life.by):'';
+    var gifts=life?(life.talents||[]).map(t=>t.name).filter(Boolean):[];
+    var heritage=life?Object.keys(life.blood||{}).filter(k=>life.blood[k]>0).sort((a,b)=>life.blood[b]-life.blood[a]).map(cname).slice(0,2).join(' × '):'';
+    var rare=life&&(gifts.length||Object.keys(life.kg||{}).length);
+    var mark=rare?'#ffcd72':'#ff5033';
+    var w,h,start=0,frame,timer,closed=false,sources=[],last=-1;
+    box.id='shindai-opening';
+    box.setAttribute('aria-label',life?'New life · '+caption:'SHINDAI opening');
+    box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#080608;color:#fff4dc;touch-action:manipulation';
+    cv.style.cssText='display:block;width:100%;height:100%';
+    box.append(cv);
+    function control(text,side,fn){
+      var b=document.createElement('button');b.type='button';b.textContent=text;
+      b.style.cssText='position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));'+side+':5%;background:#090806bc;color:#fff1d9;border:1px solid #fff3;border-radius:22px;padding:12px 19px;font:600 12px sans-serif;letter-spacing:1px;cursor:pointer;min-height:44px';
+      b.onclick=fn;box.append(b);return b;
+    }
+    function close(){
+      if(closed)return;closed=true;cancelAnimationFrame(frame);clearTimeout(timer);
+      sources.forEach(function(s){try{s.stop();}catch(e){}});
+      if(ctx)ctx.onstatechange=null;
+      box.close();box.remove();stop=null;
+    }
+    function ready(){return pref('.sound')&&ctx&&ctx.state==='running';}
+    function label(){sound.textContent=ready()?'Sound on':'Sound off';}
+    function hit(type){
+      if(!ready())return;
+      try{
+        var now=ctx.currentTime,g=ctx.createGain(),s,len=type===0?.19:type===1?.82:1.15;
+        if(!type){
+          var buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*len),ctx.sampleRate),a=buf.getChannelData(0);
+          for(var j=1;j<a.length;j++)a[j]=.66*a[j-1]+.34*(Math.random()*2-1);
+          s=ctx.createBufferSource();s.buffer=buf;
+        }else{
+          s=ctx.createOscillator();s.frequency.value=type===1?1840:154;
+          s.frequency.exponentialRampToValueAtTime(type===1?1260:48,now+(type===1?.38:.12));
+        }
+        g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime([.32,.052,.36][type],now+(type===0?.065:.008));
+        g.gain.exponentialRampToValueAtTime(.0001,now+len);s.connect(g);g.connect(ctx.destination);s.start();s.stop(now+len);sources.push(s);
+      }catch(e){}
+    }
+    var skip=control('Skip  ›','right',close),sound=control('Sound off','left',function(){
+      if(ready()){set('.sound',false);sources.forEach(s=>{try{s.stop();}catch(e){}});}
+      else{set('.sound',true);audio();if(ctx){ctx.onstatechange=label;ctx.resume().then(()=>{if(!closed)hit(2);}).catch(()=>{});}}
+      label();
+    });
+    box.oncancel=close;cv.onclick=close;stop=close;document.body.append(box);box.showModal();skip.focus({preventScroll:true});
+    if(pref('.sound'))audio();if(ctx)ctx.onstatechange=label;label();
+    timer=setTimeout(close,5800);
+    var times=life?[0,.61,1.12,1.63,2.1]:[0,.62,1.12,1.55,1.93];
+    var order=life?[3,0,2,1,3]:[0,2,1,0,3];
+    function page(i,age){
+      if(!art.naturalWidth)return;
+      var p=order[i],size=art.naturalWidth/2,sz=size-6;
+      var scale=Math.max(w,h)*(i===4?1.13-.05*Math.min(age,2.5):1.03+.25*age);
+      var x=(w-scale)*(p===0?.66:.5),y=(h-scale)*(p===3?.22:p===0?.42:.5);
+      c.drawImage(art,(p%2)*size+3,Math.floor(p/2)*size+3,sz,sz,x,y,scale,scale);
+    }
+    function line(str,y,sz,color,bold){
+      c.font=(bold?'900 ':'600 ')+sz+'px '+(bold?'Georgia,serif':'sans-serif');
+      c.textAlign='center';c.fillStyle=color;c.fillText(str,w/2,y,w*.9);
+    }
+    function draw(now){
+      if(closed)return;
+      if(!start&&(art.naturalWidth||art.complete||now-begin>720))start=now;
+      var t=start?(now-start)/1000:0;
+      if(t>=4.65)return close();
+      if(w!==box.clientWidth||h!==box.clientHeight){
+        w=box.clientWidth;h=box.clientHeight;var d=Math.min(2,window.devicePixelRatio||1,1720/Math.max(w,h));cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);
+      }
+      var i=0;while(i<4&&t>=times[i+1])i++;
+      var age=t-times[i],u=Math.min(w,h),base=Math.min(18,Math.max(12,u*.027));
+      if(start&&i!==last){last=i;hit(i===4||!i?2:0);if(order[i]===1)hit(1);}
+      c.fillStyle='#100b0b';c.fillRect(0,0,w,h);
+      page(i,age);
+      if(i&&age<.23){
+        var a=age/.23,edge=w*(1-a*a),curl=w*.17*Math.sin(a*Math.PI);
+        c.save();c.beginPath();c.moveTo(0,0);c.lineTo(edge-curl,0);c.lineTo(edge,h);c.lineTo(0,h);c.clip();page(i-1,t-times[i-1]);c.restore();
+        c.save();c.transform(1,0,curl/h,1,edge-curl,0);
+        var fold=c.createLinearGradient(-curl,0,curl,0);fold.addColorStop(0,'#0000');fold.addColorStop(.49,'#130b09aa');fold.addColorStop(.5,'#fff5d8');fold.addColorStop(.84,'#965941');fold.addColorStop(1,'#0000');c.fillStyle=fold;c.fillRect(-curl,0,2*curl,h);c.restore();
+      }
+      var shade=c.createLinearGradient(0,0,0,h);shade.addColorStop(0,'#08040855');shade.addColorStop(.35,'#0c060800');shade.addColorStop(.74,'#080508e8');shade.addColorStop(1,'#070406');c.fillStyle=shade;c.fillRect(0,0,w,h);
+      for(var j=0;j<52;j++){
+        var f=j*7.37+t*(.4+j%4*.18),px=((j*.618+t*.12)%1)*w,py=(1-(j*.371+t*(.11+j%6*.028))%1)*h;
+        c.save();c.translate(px,py);c.rotate(f);c.scale(1+2*Math.sin(f),1);c.fillStyle=j%4?'#fc391dca':'#ffce87';c.beginPath();c.ellipse(0,0,1+j%4,1.2,0,0,7);c.fill();c.restore();
+      }
+      c.save();c.shadowColor='#080305';c.shadowBlur=9;
+      if(i<4){
+        line(life?era+'   ·   Year '+life.by:'In a world shaped by war…',h*.73,base*1.35,'#fff2dc',true);
+        if(life)line(place.toUpperCase(),h*.79,base,mark);
+      }else{
+        var z=Math.min(1,Math.max(0,(age-.1)/.45));
+        c.globalAlpha=z;c.translate(w/2,h*.61);c.scale(1+.36*(1-z)**3,1+.36*(1-z)**3);c.translate(-w/2,-h*.61);
+        var fs=Math.min(w*(life?.115:.17),h*.2);
+        line(life?(heritage||clan).toUpperCase():'忍   道',h*.61-fs*.94,base*1.1,'#fff1d7');
+        line(caption,h*.61,fs,'#fff2d6',true);
+        c.fillStyle=mark;c.beginPath();c.moveTo(w*.1,h*.64);c.lineTo(w*.88,h*.631);c.lineTo(w*.78,h*.64);c.lineTo(w*.23,h*.646);c.fill();
+        line(life?(gifts[0]||place)+'   ·   Your story begins.':'Your story begins.',h*.72,base*1.15,'#fff2dc',true);
+      }
+      c.restore();box.style.opacity=Math.min(1,(4.65-t)/.4,start?.2+t*5:.12);
+      frame=requestAnimationFrame(draw);
+    }
+    var begin=performance.now();frame=requestAnimationFrame(draw);
+  }
+  var createLife=newLife;
+  newLife=function(){var old=S,r=createLife.apply(this,arguments);if(S&&old!==S)show(S);return r;};
+  window.ShinobiLife.newLife=newLife;
+  var oldMenu=menu;
+  menu=function(){oldMenu.apply(this,arguments);var exit=$('m-close');if(!exit)return;
+    var b=document.createElement('button');b.className='btn';b.id='opening-switch';
+    function label(){b.textContent='Opening animation · '+(pref('')?'On':'Off');}
+    label();b.onclick=function(){set('',!pref(''));label();};exit.before(b);
+  };
+  $('menu-btn').onclick=menu;
+  show(null);
+}
+
 boot();
+installShindaiOpening();
 })();
 
 </script>
