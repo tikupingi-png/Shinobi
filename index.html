@@ -37394,13 +37394,19 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
     return 'hsl('+h+' 52% 55%)';
   }
+  const STORY_COVERS={"char_hiruzen_sarutobi": ["hiruzen_sarutobi", 46, false], "char_hinata_hyuga": ["hinata_hyuga", 59, false], "char_haku_yuki": ["haku_yuki", 50, true], "char_ginkaku": ["ginkaku", 50, true], "char_danzo_shimura": ["danzo_shimura", 67, false], "char_kurotsuchi": ["kurotsuchi", 51, false], "char_konohamaru_sarutobi": ["konohamaru_sarutobi", 48, false], "char_konan": ["konan", 45, false], "char_yugito_nii": ["yugito_nii", 61, false], "char_third_raikage": ["third_raikage", 50, false], "char_second_raikage": ["second_raikage", 49, false], "char_gaara_kazekage": ["gaara_kazekage", 49, false], "char_jiraiya": ["jiraiya", 50, false], "char_sasuke_uchiha": ["sasuke_uchiha", 47, false]};
+  function storyCover(id,heading){
+    const [slug,x,pair]=STORY_COVERS[id],url='portraits/story/'+slug+'.webp';
+    const img='<img src="'+url+'" alt="" loading="lazy" style="object-position:'+x+'% 25%">';
+    return img;
+  }
   function characterCard(o){ // same fields as characterBar
     const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
-    const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
+    const art=STORY_COVERS[o.id]?storyCover(o.id,false):tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
     const off=o.info==='Broken off'||o.info==='Rivals',locked=!['Ready','Continue','Complete','Broken off','Rivals'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
-    return '<button type="button" class="qs qs-'+(locked||off?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
-      '<span class="qs-f"><span class="qs-art'+(tall?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
+    return '<button type="button" class="qs qs-'+(locked||off?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="'+(STORY_COVERS[o.id]&&o.key?'flex-basis:clamp(128px,20vh,188px);max-width:188px;':'')+'--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
+      '<span class="qs-f"><span class="qs-art'+(tall||STORY_COVERS[o.id]?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
       '<span class="qs-tx"><b>'+esc(o.name)+'</b><i class="qs-div"></i>'+
       (locked&&!o.done?'<span class="qs-lock">'+(o.info==='Missed'?'⌛':'🔒')+'</span><small>'+esc(o.info)+'</small>':
         '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked||off?esc(o.info):state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
@@ -37408,8 +37414,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
   function characterBar(o){ // o: {key,id,name,done,total,info,note,art}; without a key it is a heading, not a button
     const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Missed:'⌛','Broken off':'✂',Rivals:'✂'}[o.info]||'🔒',look={Continue:1,Ready:1,Complete:1}[o.info]?o.info.toLowerCase():'locked';
-    return '<'+tag+' class="qp qp-'+look+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
-      '<span class="qp-art'+(STORY_ART[o.id]?' qp-tall':'')+'">'+(STORY_ART[o.id]?'<img src="portraits/story/'+STORY_ART[o.id]+'.webp" alt="">':o.art)+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
+    return '<'+tag+' class="qp qp-'+look+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="'+(STORY_COVERS[o.id]&&o.key?'flex-basis:clamp(128px,20vh,188px);max-width:188px;':'')+'--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
+      '<span class="qp-art'+(STORY_ART[o.id]?' qp-tall':'')+'">'+(STORY_COVERS[o.id]?storyCover(o.id,true):STORY_ART[o.id]?'<img src="portraits/story/'+STORY_ART[o.id]+'.webp" alt="">':o.art)+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
       (o.note?'<small class="qp-note">'+esc(o.note)+'</small>':'')+'</span><span class="qp-st" aria-hidden="true">'+icon+'</span>'+
       '<span class="qp-pr" aria-hidden="true"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span></span></'+tag+'>';
   }
