@@ -42,6 +42,7 @@ window.POWERLEGACY=(function(){
      if(x.steps!==3||S.powerLegacy!==s)return;
      x.steps++;raise(p[3],p[1]?5:3);[p[0],p[1]].forEach(function(k){if(k&&hasKG(k))addMastery(k,5);});
      note('Mastered '+p[2]+'. Your family can inherit the drill.');
+     MOMENTS.mastered(p[2]);
    },function(){note('The examiner found a gap in your form. Return next year.');});return true;
  }
  function laboratory(){
