@@ -29,13 +29,13 @@ function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)ret
   var ch=foes.map(function(f){return {text:'⚔️ Fight '+(window.FRONTLINE?FRONTLINE.icon(war.k,v,f):'')+f.n+' ('+f.tier+' · ⚡'+f.pl+')',fn:function(){aoFight(war,v,foes,f);}};});
   ch.push({text:'🛡️ Hold the line at the rear (no duel)',fn:function(){aoFight(war,v,foes,null);}});
   ch.push({text:'⏳ Not yet (it waits in the War tab this year)',fn:function(){}});
-  wtQ({title:'🔥 The all-out battle',tag:war.n,text:'Both armies meet at the '+wtFrontName(war,v)+'. Everyone fights. Choose your opponent: the battle is decided by both whole armies, matched by power, and your own duel counts the most. Your power: ⚡'+tmMyPL()+'.\nAwakenings happen in battles like this one.',choices:ch});}
+  wtQ({title:'🔥 The all-out battle',tag:war.n,text:'Both armies meet at the '+wtFrontName(war,v)+'. Everyone fights. Choose your opponent: the battle is decided by both whole armies, matched by power, and your squads fight through two positions before your chosen opponent. Your power: ⚡'+tmMyPL()+'.\nAwakenings happen in battles like this one.',choices:ch});}
 function aoFight(war,v,foes,f){var t=aoS();if(t.aoD===curYear()+'#'+war.k+'#'+v)return;t.aoD=curYear()+'#'+war.k+'#'+v;t.ao[war.k+'#'+v]=curYear();t.ao[war.k]=curYear();t.aoP=null;
   var us=tmOurTeam(v,7),them=foes.slice();tmCanon(v,2,foes.map(function(o){return o.cid;})).forEach(function(o){them.push(o);});while(them.length<8)them.push(tmGeneric(v,R()<0.4?2:1));them.forEach(function(o){o.pl=o.pl||tmPL(o);});
   if(!f){var r=tmResolve(us,them,'none',them[0]);r.lines[0]='🛡️ You held the line at the rear';aoAfter(war,v,r,false);return;}
   var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier,{generic:1});en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,TIER_LV[f.tier]+(f.tier==='S'?4:1));if(!f.cid)wtTitled(en,f.tier);}
-  tmBattle({title:'🔥 All-out battle — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
-    onDone:function(r){aoAfter(war,v,r,true);}});}
+  wdBattleLine(war,v,function(field){tmBattle({title:field[0]+' · '+field[7]+' — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
+    onDone:function(r){aoAfter(war,v,r,true);}});});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');
   var out=[];if(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
   var eye=Object.keys(S.kg||{}).filter(function(id){return /sharingan$|byakugan|rinnegan$|tenseigan|ketsuryugan/.test(id)&&D.kgs[id]&&id!=='kg_mangekyo_sharingan';})[0];

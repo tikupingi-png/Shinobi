@@ -27,7 +27,7 @@ function wtWars(){var L=[];if(!S||!S.alive)return L;var cw=wtCanon();
   return L;}
 function wtWar(k){return wtWars().filter(function(q){return q.k===k;})[0]||null;}
 function wtStr(war,v){if(war.kind==='c'){var m=wmEnsure(war.w);return m&&m.s[v]!=null?m.s[v]:50;}var fr=war.x.fronts[v];return fr?fr.s:50;}
-function wtNudge(war,v,d,why){if(war.kind==='c'){wmNudge(v,d,why);return;}var fr=war.x.fronts[v];if(!fr||fr.done)return;fr.s=clamp(fr.s+d,0,100);}
+function wtNudge(war,v,d,why){if(war.kind==='c'){wmNudge(v,d,why);return;}var fr=war.x.fronts[v];if(!fr||fr.done)return;fr.s=clamp(fr.s+d,0,100);if(fr.s>=100&&wdIsKage())wdSurrender(war.x,v);}
 function wtPost(){var t=wtS();if(!t)return null;if(t.post){var war=wtWar(t.post.k);if(war&&war.fronts.indexOf(t.post.v)>=0)return {war:war,v:t.post.v};}
   if(typeof wdMyFront==='function'){var mf=wdMyFront();if(mf){var w2=wtWar(mf[0].id);if(w2&&w2.fronts.indexOf(mf[1])>=0)return {war:w2,v:mf[1]};}}return null;}
 function wtSetPost(k,v){var t=wtS();if(t)t.post={y:curYear(),k:k,v:v};}
@@ -44,8 +44,8 @@ function wtRegions(v){if(typeof wdRegionsOf!=='function')return [];return wdRegi
 function wtIsCap(v,r){return r[0]===WT_CAPR[v];}
 function wtAttackBlock(war,v,r){var t=wtS();if(!wtCanAct())return 'Genin aged 10 and up only';if(t.ap<=0)return 'No war actions left this year';var p=wtPost();if(!p||p.war.k!==war.k||p.v!==v)return 'Only on your own front';
   if(wtIsCap(v,r)&&wtStr(war,v)<85)return 'Push the front to 85 first';return null;}
-function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr||fr.done)return;wdPeace(war.x,v,'land');wdLog('🏆 '+why,'good');}
-  else{var m=wmEnsure(war.w);if(!m)return;m.s[v]=100;if(m.why[v]&&m.why[v].length<3)m.why[v].push('their capital fell');log('🏆 '+why,'good');}}
+function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr||fr.done)return;wdSurrender(war.x,v,'land');wdLog('🏆 '+why,'good');}
+  else{var m=wmEnsure(war.w);if(!m)return;m.s[v]=100;if(wdIsKage())wtDecideMine(war.w);if(m.why[v]&&m.why[v].length<3)m.why[v].push('their capital fell');log('🏆 '+why,'good');}}
 function wtCapture(war,v,r){var wd=wdEnsure();wd.own[r[0]]=S.village;S.rep+=2;if(typeof addMerit==='function')addMerit(1);
   log('🚩 '+r[1]+' is taken. It now belongs to '+vname(S.village)+' (see the world map).','good');}
 function wtAttack(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
@@ -87,7 +87,7 @@ function wtKeyDown(key){var p=String(key).split('|'),war=wtWar(p[0]);if(!war)ret
   log('🎯 '+wtKeyName(q)+', one of the 8 key shinobi of the enemy, is dead ('+n+'/8).','good');
   if(n>=8)wtForceWin(war);return true;}
 function wtForceWin(war){var t=wtS();if(t.won[war.k])return;t.won[war.k]=curYear();S.rep+=15;if(typeof addMerit==='function')addMerit(3);
-  if(war.kind==='w'){war.fronts.slice().forEach(function(v){var fr=war.x.fronts[v];if(fr&&!fr.done)wdPeace(war.x,v,'land');});wdLog('🏆 All 8 key enemy shinobi are dead. The enemy surrenders: the war is won.','good');}
+  if(war.kind==='w'){war.fronts.slice().forEach(function(v){var fr=war.x.fronts[v];if(fr&&!fr.done)wdSurrender(war.x,v,'land');});wdLog('🏆 All 8 key enemy shinobi are dead. The enemy surrenders: the war is won.','good');}
   else{var m=wmEnsure(war.w);if(m)Object.keys(m.s).forEach(function(v){m.s[v]=100;});try{var rec=wRec(war.w);rec.e=curYear();rec.out='victory';}catch(e){}
     log('🏆 All 8 key enemy shinobi are dead. The enemy villages sue for peace: the '+war.n+' ends this year in victory for '+vname(S.village)+'.','good');}
   wtQ({title:'🏆 The war is won',text:'You killed all 8 key shinobi of the enemy. Without them the enemy cannot fight on, and they surrender. '+vname(S.village)+' will remember your name.',choices:[{text:'Continue'}]});}
@@ -99,6 +99,13 @@ if(typeof wdFrontFight==='function'&&!wdFrontFight.wt){var wtFF0=wdFrontFight;wd
 function wtBar(s){return typeof wdFrontBar==='function'?wdFrontBar(s):'<div class="muted">'+Math.round(s)+'/100</div>';}
 function wtFrontName(war,v){return war.kind==='c'&&WF_FR[v]?WF_FR[v][0]:vname(v)+' front';}
 function wtHTML(){var t=wtS(),wars=wtWars(),p=wtPost(),h='<h2>⚔️ War</h2>';
+  if(wdIsKage()){
+    var owned=wtConq();
+    Object.keys(owned).forEach(function(v){if(owned[v].by===S.village&&owned[v].how==='annex')h+='<div class="card">🏯 '+esc(vname(v))+' · Annexed in year '+owned[v].y+' · annual taxes</div>';});
+    wars.forEach(function(war){war.fronts.forEach(function(v){
+      if(wtStr(war,v)>=100)h+=act('wt','terms|'+war.k+'|'+v,'🏳️ Negotiate with '+vname(v),'Finish the surrender');
+    });});
+  }
   if(!wars.length){h+='<div class="card muted">Peace, for now. When your village goes to war, your front, the places you can attack and the enemy’s key shinobi show up here.</div>';return h+wtOtherHTML();}
   h+='<div class="card"><div class="muted">War actions left this year: <b>'+t.ap+'</b>/'+WT_AP+' (attacks and hunts). Front strength: 100 = your side has won that front, 0 = it collapsed.</div></div>';
   wars.forEach(function(war){var mine=p&&p.war.k===war.k;
@@ -124,7 +131,11 @@ function wtOtherHTML(){if(typeof wdEnsure!=='function')return '';var w=wdEnsure(
   (w.ai||[]).forEach(function(x){h+='<div class="card muted">⚔️ '+esc(vname(x.a))+' and '+esc(vname(x.b))+' are at war (since '+x.y+').'+(x.why?' '+esc(x.why):'')+'</div>';});
   if(h)h='<h3>Wars elsewhere</h3>'+h;var L=(w.log||[]).slice(-6).reverse();if(L.length)h+='<h3>Recent</h3>'+L.map(function(e){return '<div class="muted">Year '+e.y+': '+esc(e.t)+'</div>';}).join('');
   return h;} // v0.5.96: no second map button here, the 🗺️ in the header opens the world map
-function wtAct(g){var p=String(g).split('|');if(p[0]==='atk')wtAttack(p[1],p[2],p[3]);else if(p[0]==='hunt')wtHunt(p[1],p[2]);else if(p[0]==='rep')wtReport(p[1],p[2]);
+function wtAct(g){var p=String(g).split('|');
+  if(p[0]==='terms'&&wdIsKage()){
+    var war=wtWar(p[1]);if(!war||war.fronts.indexOf(p[2])<0||wtStr(war,p[2])<100)return;
+    if(war.kind==='c')wtDecideMine(war.w);else wdSurrender(war.x,p[2]);return;
+  }if(p[0]==='atk')wtAttack(p[1],p[2],p[3]);else if(p[0]==='hunt')wtHunt(p[1],p[2]);else if(p[0]==='rep')wtReport(p[1],p[2]);
   else if(p[0]==='forces'){worldModal('forces');return;}else if(p[0]==='map'){worldModal('map');return;}
   if(!modalOn&&typeof nextModal==='function')nextModal();render();}
 function wtShowTab(){return !!(S&&S.alive&&wtCanAct()&&S.village!=='village_none');}
@@ -198,7 +209,20 @@ function wtSpoils(win,los,why){var r=null;try{r=wdNb(win,los);}catch(e){}var wd=
   if(mine&&win===S.village||mine&&R()<0.4){try{var sc=rwPickScroll('S')||rwPickScroll('A');if(sc){if(window.CV&&CV.law&&CV.law('forbidden')){t+=' A forbidden scroll of '+vname(los)+' ('+scrollName(sc)+') is sealed in the village vault: forbidden jutsu are banned.';}else{inv().scrolls.push(sc);t+=' A forbidden scroll of '+vname(los)+' falls into your hands: '+scrollName(sc)+'.';}}}catch(e){}}
   if(lost&&los===S.village&&!r){var pay=Math.min(S.ryo,S.rank==='kage'?ri(10000,30000):ri(500,2000));S.ryo-=pay;t+=' You lose '+fmt(pay)+' ryō.';}
   log('🏳️ '+why+' '+t,mine?'good':lost?'bad':'info');return t;}
-function wtDecideMine(w){var m=wmEnsure(w);if(!m)return;m.fd=m.fd||{};Object.keys(m.s).forEach(function(v){if(m.fd[v])return;var s=m.s[v];if(s<100&&s>0)return;m.fd[v]=curYear();m.fw=m.fw||{};m.fw[v]=s>=100?1:0;
+function wtDecideMine(w){var m=wmEnsure(w);if(!m)return;m.fd=m.fd||{};Object.keys(m.s).forEach(function(v){if(m.fd[v])return;var s=m.s[v];if(s<100&&s>0)return;
+  if(s>=100&&wdIsKage()&&!wtIsConq(v)){
+    m.talks=m.talks||{};var fr=m.talks[v]||(m.talks[v]={s:100}),x={fronts:{}};x.fronts[v]=fr;
+    wdSurrender(x,v,null,function(k){
+      if(m.fd[v]||S.wmap!==m)return;
+      m.fd[v]=curYear();m.fw=m.fw||{};m.fw[v]=1;delete m.talks[v];
+      if(k==='annex'||k==='vassal')wdTakeVillage(v,k);
+      else if(k==='land')wtSpoils(S.village,v,w.n+' · treaty');
+      else if(k==='rep'){var pay=ri(20000,60000);S.ryo+=pay;wdLog(vname(v)+' pays '+fmt(pay)+' ryō in reparations.','good');}
+      else wdLog('White peace signed with '+vname(v)+'.','info');
+      if(Object.keys(m.s).every(function(a){return m.fw[a];}))wtFinishFronts(w,m);
+    });return;
+  }
+  m.fd[v]=curYear();m.fw=m.fw||{};m.fw[v]=s>=100?1:0;
   if(s>=100)wtSpoils(S.village,v,w.n+': '+vname(v)+' is beaten on its front.');else wtSpoils(v,S.village,w.n+': the '+(WF_FR[v]?WF_FR[v][0]:vname(v)+' front')+' collapsed.');});}
 /* other villages' fronts: spoils when decided */
 var _wtOS=wtOtherStep;wtOtherStep=function(w){var m=wmEnsure(w),before=m&&m.od?Object.keys(m.od).length:0;var r=_wtOS.apply(this,arguments);try{m=wmEnsure(w);
@@ -234,7 +258,12 @@ function wtConqCheck(){if(!S||!S.alive||typeof wdEnsure!=='function')return;var 
   Object.keys(VSTR).forEach(function(v){if(c[v]){if(wdRegionsOf(v).length){delete c[v];log('🏯 '+vname(v)+' is free again.','info');}return;}
     if(v===S.village||(v==='village_uzushio'&&typeof uzFallen==='function'&&uzFallen()))return;if(wdRegionsOf(v).length)return;
     var cap=WT_CAPR[v],by=cap&&w.own[cap]&&w.own[cap]!=='none'?w.own[cap]:null;if(!by){var cnt={};WR.forEach(function(r){if(r[3]===v&&w.own[r[0]]&&w.own[r[0]]!=='none')cnt[w.own[r[0]]]=(cnt[w.own[r[0]]]||0)+1;});by=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||null;}
-    if(!by)return;c[v]={by:by,y:curYear(),how:''};
+    if(!by)return;
+    var active=wdAtWar(v);
+    if(!active&&S.wmap&&S.wmap.talks&&S.wmap.talks[v])return;
+    if(!active&&by===S.village&&wdIsKage()&&S.wmap&&S.wmap.s&&S.wmap.s[v]!=null&&wtCanon()&&!(S.wmap.fd&&S.wmap.fd[v])){S.wmap.s[v]=100;wtDecideMine(wtCanon());return;}
+    if(active&&by===S.village&&wdIsKage()){wdSurrender(active,v);return;}
+    c[v]={by:by,y:curYear(),how:''};
     (w.wars||[]).forEach(function(x){if(x.fronts[v]&&!x.fronts[v].done){x.fronts[v].done='conquered';}});(w.wars||[]).slice().forEach(function(x){wdEndCheck(x);});
     w.ai=(w.ai||[]).filter(function(x){return x.a!==v&&x.b!==v;});delete w.warn[v];
     var mine=by===S.village||wtAllied(by);
@@ -307,21 +336,29 @@ wtKilled=function(war,v){var L=v?wtFrontKeys(war,v):wtKeys(war);return L.filter(
 wtKeyDown=function(key){var p=String(key).split('|'),war=wtWar(p[0]);if(!war)return false;var q=wtKeys(war).filter(function(x){return x.id===p[1];})[0];if(!q||q.dead)return false;q.dead=curYear();
   var n=wtKilled(war,q.v);log('🎯 '+wtKeyName(q)+', one of the 8 key shinobi of the '+wtFrontName(war,q.v)+', is dead ('+n+'/8).','good');
   if(n>=8)wtFrontFall(war,q.v);else wtNudge(war,q.v,6,'you killed '+q.n);return true;};
+function wtFinishFronts(w,m){
+  var t=wtS(),k='c:'+w.id;if(t.won[k])return;
+  t.won[k]=curYear();var rec=wRec(w);rec.e=curYear();rec.out='victory';S.rep+=10;
+  wtQ({title:'🏆 The war is won',text:'Every front has signed terms with '+vname(S.village)+'.',choices:[{text:'Continue'}]});
+}
 function wtFrontFall(war,v){var t=wtS(),k=war.k+'#'+v;if(t.won[k])return;t.won[k]=curYear();S.rep+=6;if(typeof addMerit==='function')addMerit(2);
   log('🏆 All 8 key shinobi of the '+wtFrontName(war,v)+' are dead. '+vname(v)+' surrenders on its front.','good');
-  if(war.kind==='w'){var fr=war.x.fronts[v];if(fr&&!fr.done)wdPeace(war.x,v,'land');}
+  if(war.kind==='w'){var fr=war.x.fronts[v];if(fr&&!fr.done)wdSurrender(war.x,v,'land');}
   else{var m=wmEnsure(war.w);if(m){m.s[v]=100;wtDecideMine(war.w);var all=Object.keys(m.s).every(function(x){return m.fw&&m.fw[x];});
     if(all&&!t.won[war.k]){t.won[war.k]=curYear();try{var rec=wRec(war.w);rec.e=curYear();rec.out='victory';}catch(e){}S.rep+=10;log('🏆 Every front is won. The '+war.n+' ends this year in victory for '+vname(S.village)+'.','good');
       wtQ({title:'🏆 The war is won',text:'Every enemy front has surrendered. '+vname(S.village)+' will remember your name.',choices:[{text:'Continue'}]});}}}}
 function wtKeysHTML(war){var t=wtS(),p=wtPost(),h='',fv=p&&p.war.k===war.k?p.v:war.fronts[0];if(!fv)return '';
-  h+='<h3>🎯 Key enemy shinobi</h3><div class="muted" style="margin-bottom:6px">Every front has its own 8. Kill all 8 of a front and that village surrenders there (you take land or reparations). Win the hunt, then choose to kill them.</div>';
+  h+='<h3>🎯 Key enemy shinobi</h3><div class="muted" style="margin-bottom:6px">Every front has its own 8. Kill all 8 of a front and that village surrenders there (the victorious Kage sets terms). Win the hunt, then choose to kill them.</div>';
   h+='<div class="card">'+war.fronts.map(function(v){var n=wtKilled(war,v),won=t.won[war.k+'#'+v];return '<div'+(v===fv?' style="font-weight:700"':'')+'>'+((VILLAGES[v]||{}).e||'')+' '+esc(wtFrontName(war,v))+': '+(won?(n>=8?'all 8 dead, surrendered':'this front is over'):n+'/8 killed')+(v===fv?' ← shown below':'')+'</div>';}).join('')+'</div>';
   wtFrontKeys(war,fv).forEach(function(q){if(q.dead){h+='<div class="card muted">☠️ <s>'+esc(wtKeyName(q))+'</s> · killed in '+q.dead+'</div>';return;}
     var dis=!wtCanAct()||t.ap<=0||!!t.won[war.k+'#'+fv];h+=act('wt','hunt|'+war.k+'|'+q.id,'🎯 '+esc(wtKeyName(q))+' <span class="rk '+q.t+'">'+q.t+'</span>'+(typeof tmPL==='function'?' '+tmChip(q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})):''),
       esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin aged 10 and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});
   if(!p||p.war.k!==war.k)h+='<div class="muted">Report to a front to see its own key shinobi.</div>';return h;}
 /* annex no longer adds the conquered village's shinobi to yours (Tiku): it gives income; its shinobi resent you, some go missing-nin */
-var _wtFate=wtConqFate;wtConqFate=function(v,how,quiet){if(how!=='annex')return _wtFate.apply(this,arguments);var c=wtConq()[v];if(!c)return;c.how='annex';var mine=c.by===S.village,K=mine&&S.rank==='kage';
+var _wtFate=wtConqFate;wtConqFate=function(v,how,quiet){if(how!=='annex')return _wtFate.apply(this,arguments);var c=wtConq()[v];if(!c)return;c.how='annex';
+  var world=wdEnsure();wdRegionsOf(v).forEach(function(r){world.own[r[0]]=c.by;});
+  if(typeof GWV!=='undefined'){GWV.recolor=true;GWV.dirty=2;}
+  var mine=c.by===S.village,K=mine&&S.rank==='kage';
   log('🤝 '+vname(v)+' is annexed by '+vname(c.by)+'. Its land and taxes now belong to '+vname(c.by)+'. Its shinobi resent the new masters; some flee and become missing-nin.',mine?'good':'info');if(!quiet)save();};
 var _wtCY2=wtConqYear;wtConqYear=function(){try{var c=wtConq();Object.keys(c).forEach(function(v){var q=c[v];if(q.how==='annex'&&q.by===S.village&&S.rank==='kage'&&q.y!==curYear()){var g=ri(3000,7000);S.ryo+=g;log('🏯 Taxes from annexed '+vname(v)+': '+fmt(g)+' ryō.','good');}});}catch(e){}return _wtCY2.apply(this,arguments);};
 WT.keys=wtKeys;WT.killed=wtKilled;WT.keyDown=wtKeyDown;WT.frontKeys=wtFrontKeys;WT.frontFall=wtFrontFall;WT.conqFate=wtConqFate;WT.conqYear=wtConqYear;

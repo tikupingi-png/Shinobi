@@ -124,7 +124,10 @@ function wfMission(w,F,fv,y,risk,why,tf){
       if(res==='win'){missionSuccess(rk);S.rep+=2+(risk>1?1:0)+(F.p&&F.p.kage?3:0);if(F.p&&F.p.kage)addMerit(2);log('⚔️ War mission won for your village ('+w.n+').','good');}
       else{injure(pickA(['deep cut','broken arm','cracked ribs','chakra exhaustion']),1,ri(8,20));wHurt(15+(risk>1?5:0));log('⚔️ The war mission went badly. You barely made it back.','bad');}
       if(tf&&S.alive)wmAway(w,y,fv,res);}};
-  wFight(spec);return spec;}
+  var frontWar=wtWar('c:'+w.id);
+ if(frontWar)wdBattleLine(frontWar,fv,function(field){spec.title=field[0]+' · '+field[7]+' — '+en.name;wFight(spec);});
+ else wFight(spec);
+ return spec;}
 /* choose the opponent on a front this year: a remembered foe, a named fighter, a clan head, a generic; a Kage only rarely */
 function wfPick(w,fv,y){var kg=wfKageFoe(w,fv,y);
   if(kg&&RANK_IDX[S.rank]>=3&&R()<0.1&&!wfKilled(kg.f,y))return {f:kg.f,p:kg.p,kage:1};

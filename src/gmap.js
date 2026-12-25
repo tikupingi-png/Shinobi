@@ -165,7 +165,12 @@ function gwClan(k){if(/^v_/.test(k)){var v=k.slice(2),cv=S&&S.gw&&S.gw.vn&&S.gw.
 function gwWS(){if(GW_API.forceWS!=null)return !!GW_API.forceWS;try{if(window.WS&&WS.active)return !!WS.active();}catch(e){}return !!S&&curYear()<0;}
 var GW_VG={village_konoha:'葉',village_suna:'砂',village_kiri:'霧',village_iwa:'岩',village_kumo:'雲',village_ame:'雨',village_kusa:'草',village_taki:'滝',village_oto:'音',village_yuki_country:'雪',village_uzushio:'spiral'};
 function gwVil(id){var g0=S&&S.gw;if(g0&&g0.vo&&g0.vo[id])return 'v_'+g0.vo[id];var o=gwOwner(id);if(o==='ruin')return 'ruin';var v=gwClanV(o);if(v==='village_oto'&&curYear()<50)v=null;if(!v){var cn=gwClan(o).nat;return 'n_'+(cn||gwBuild().byId[id].nat);}return 'v_'+v;}
-function gwDisp(id){return gwWS()?gwOwner(id):gwVil(id);}
+function gwDisp(id){
+  if(gwWS())return gwOwner(id);
+  var owner=gwVil(id),c=S&&S.world&&S.world.conq;
+  var q=c&&owner&&owner.indexOf('v_')===0&&c[owner.slice(2)];
+  return q&&q.how==='annex'?'v_'+q.by:owner;
+}
 function gwMe(){if(gwWS())return gwMine();if(S&&S.vf&&S.vf.k==='own'&&S.gw&&S.gw.vn&&S.gw.vn.vf_own)return 'v_vf_own';return 'v_'+(S&&S.village);}
 function gwTilesD(k){var n=0;gwBuild().tiles.forEach(function(t){if(gwDisp(t.id)===k)n++;});return n;}
 function gwMine(){if(!S)return '_me';for(var k in GW_CL)if(GW_CL[k].id&&GW_CL[k].id===S.clan)return k;return '_me';}

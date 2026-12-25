@@ -59,13 +59,28 @@ function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEn
       log('⚔️ '+o.title+': '+(r.win?'your side wins':'your side loses')+(res==='win'&&!r.win?' even though you won your duel':res!=='win'&&r.win?' even though you lost your duel':'')+'.',r.win?'good':'bad');
       if(!HEADLESS&&!o.noReport)wtQ({title:(r.win?'🏆 ':'💀 ')+o.title,html:tmReportHTML(o.us,o.them,r),choices:[{text:'Continue'}]});
       try{if(o.onDone)o.onDone(r);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
+function tmCapitalLead(v){
+  var y=curYear(),seat=kageOf(v,y),leader=seat&&seat.c&&seat.c.id;
+  var candidates=D.chars.filter(function(c){
+    if(c.id===S.canonId||c.village!==v&&c.id!==leader||!canonAlive(c.id,y)||!fieldAvailable(c.id))return false;
+    var age=charAgeIn(c,y);
+    return (c.id===leader||age!=null&&age>=15&&age<=85)&&(!window.WLEDGER||WLEDGER.actorStatus(c.id).available);
+  }).map(function(c){
+    return {n:c.name,cid:c.id,canon:1,tier:c.id===leader?'S':c.tier||'B',pl:tmPL({cid:c.id})};
+  });
+  if(!candidates.length)fieldRoster(v).forEach(function(a){
+    if(!CHAR[a.id])candidates.push({n:a.name,gen:1,tier:a.tier==='S'?'A':a.tier,pl:tmPL({tier:a.tier})});
+  });
+  return candidates.sort(function(a,b){return b.pl-a.pl||a.n.localeCompare(b.n);})[0]||null;
+}
 /* War tab attacks become team battles */
 wtAttack=function(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
   var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),lvl=cap?3:RANK_IDX[S.rank]>=5?2:1,V=VILLAGES[v]||{};
   var lead={n:(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander'),pl:Math.round(TM_TIER[rk]*(0.85+R()*0.3))};
-  var boss=tmCanon(v,8).filter(function(c){return cap?'AS'.indexOf(c.tier)>=0:'ABC'.indexOf(c.tier)>=0;})[0];if(boss)lead=boss;   // whoever really holds that place
+  var boss=cap?tmCapitalLead(v):tmCanon(v,8).filter(function(c){return 'ABC'.indexOf(c.tier)>=0;})[0];
+  if(boss){lead=boss;rk=boss.tier||rk;}else if(cap){lead={n:vname(v)+' remaining garrison',gen:1,tier:'B',pl:TM_TIER.B};rk='B';}   // whoever really holds that place
   var them=tmTheirTeam(v,cap?6:4,lead,lvl),us=tmOurTeam(v,cap?5:3);
-  tmBattle({title:'⚔️ War mission — attack on '+r[1],v:v,us:us,them:them,foe:lead,rank:rk,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
+  tmBattle({title:(cap?'🏯 Capital assault · ':'⚔️ Attack on ')+r[1]+' · '+lead.n,v:v,us:us,them:them,foe:lead,rank:rk,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
     onDone:function(res){var w2=wtWar(k);if(!w2||w2.fronts.indexOf(v)<0)return;wtAttackEnd(w2,v,r,res.win?'win':'lose');}});
   save();};
 /* power levels on People cards and in the War tab */
