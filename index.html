@@ -44963,8 +44963,51 @@ var FRONTB=(function(){
     K('go',go||'Step aside',function(X){return ['{e.He} looks at you for a long time. Then {e.he} goes, slowly, without turning {e.his} back on you[!f.hz:, and {e.his} people go with {e.him}].','{e.He} waits for the trick. There isn’t one. Twenty paces away {e.he} stops and lifts one hand, not very high, and then there’s only the place where {e.he} was[!f.hz:, and a lot of footprints going home].'][X.year%2];},{l:12,p:3,f:'spared',down:{e:['gone','Let go']}}),
     K('take',take||'“You’re coming with us.”',function(X){return ['{e.He} holds {e.his} own hands out, so that nobody has to grab them. You tie the knot loosely. {e.He} notices, and says nothing.','{e.He} nods, gets up without help, and falls into step beside you as if you were going the same way home. {a} carries {e.his} weapons, carefully, like somebody else’s china.'][X.year%2];},{l:16,p:3,f:'taken',down:{e:['pris','Your prisoner']}},{need:'!f.hz'}),
     K('end','End it',function(X){return ['You do what you were sent here to do. It takes a second. Then it’s very quiet round you, and {a} is suddenly standing beside you and saying your name, and it takes you a while to hear it.','You do it quickly, because {e.he} deserves that at least. Afterwards you wipe the blade, and go on wiping it. It’s {a} who takes it out of your hand in the end.'][X.year%2];},{l:20,p:2,f:'killed',down:{e:['slain','Fallen']},do:function(){S.trauma=clamp((S.trauma||0)+6,0,100);}},{need:'!f.hz&!f.prot&!run'})],'f.eb');}
+  // Each pair is a target beyond the line and a position the squad can defend.
+  var sectors={
+    stair:['ridge skirmishers','winch crew','cliff climbers','stair landing','siege captain','last basket','Kunai strike the winch drum. A second volley is coming from the ridge.','The crew lowers another group of wounded.'],
+    wells:['dune scouts','water carriers','sand ambushers','well mouth','raiding captain','last cistern','Sand shifts behind the water carriers. Steel catches the light.','Full canteens reach the company.'],
+    strings:['decoy patrol','supply detail','puppet handlers','wagon line','puppet master','storehouse','A wire draws tight across the road. The lead wagon stops.','You trace another thread back to its source.'],
+    under:['tunnel scouts','rear guard','rock breakers','air shaft','tunnel captain','last passage','Stone cracks under your feet. A blade comes through the floor.','The squad marks a clear stretch of tunnel.'],
+    kites:['ridge scouts','signal crew','lightning squad','second beacon','storm captain','summit','A bolt splits the beacon pole. A squad rushes out of the rain.','A signal flame cuts through the storm.'],
+    bell:['roof sentries','escape party','watch patrol','cell doors','prison warden','bell tower','A sentry reaches for the bell rope. Strike before the watch can rally.','More prisoners slip past the watch.'],
+    lamps:['mist scouts','boat crews','reef ambushers','pier','harbour captain','signal light','A blade cuts through the fog beside the lead boat.','Another boat clears the rocks.'],
+    tide:['beach patrol','landing party','supply escort','sea wall','quartermaster','retreat route','The tide is rising. A patrol cuts across your path to the stores.','Your squad empties another supply cache.'],
+    pumps:['canal raiders','evacuation team','sluice saboteurs','footbridge','flood captain','pump house','A wave knocks the first barricade flat. Raiders ride it into the street.','Families cross to higher ground.'],
+    masks:['masked outriders','medics','poison squad','clean air corridor','venom captain','aid station','Figures in masks move through the haze toward your medics.','The medics gain ground under cover.'],
+    forest:['canopy scouts','point squad','vine ambushers','forest path','pursuit captain','clearing','A kunai pins the map to a tree. Branches snap overhead.','The scouts mark the way out.'],
+    rice:['bridge sentries','infiltration team','grain escort','river crossing','supply captain','village road','A patrol doubles back across the bridge, trapping your advance team.','The next enemy supply run falls short.'],
+    swap:['hidden provocateurs','prisoners','rogue archers','exchange point','ambush leader','return column','A concealed archer draws on the exchange. Keep both sides from opening fire.','The escorts resume the exchange.'],
+    inn:['alley scouts','front door','rooftop attackers','upper rooms','siege leader','courtyard','Shadows cross the paper screens. The latch lifts.','The people inside gain time to shelter.'],
+    letter:['road interceptors','messenger','mounted pursuers','river ford','pursuit leader','dispatch rider','A wire snaps up across the road just ahead of the messenger.','The letter moves closer to its destination.'],
+    wall:['ladder teams','outer wall','breach squad','shelter road','assault leader','inner gate','Grappling hooks bite into the parapet. The first attacker vaults over.','Another street reaches the shelters.'],
+    embers:['torch carriers','bucket line','fleeing saboteurs','market roofs','arson leader','village square','A second torch arcs over the firebreak. Feet scatter across the tiles.','The trail leads closer to the source of the fires.']
+  };
+  function battleRoute(b){
+    var z=sectors[b.id.slice(6)],route='battleline';
+    function step(){var a=run();return Math.min(2,a&&a.prog[route]||0);}
+    function tier(i,guard){var junior=role(CRISIS.ctx())==='run';return (junior?['D','C','B']:['C','B','A'])[Math.max(0,i-(guard?1:0))];}
+    function clash(i,guard){
+      var target=z[2*i],post=z[2*i+1];
+      var choice=buildChoice(K((guard?'hold':'strike')+i,function(X){
+        return (guard?'Defend the '+post:'Attack the '+target)+' · '+tier(i,guard)+' rank · '+(guard?'+16 defense, +6 objective':'+19 objective, +4 defense');
+      },guard?'You stop the rush at the '+post+'. Your squad regroups behind you.':'You break through the '+target+'. '+z[7],
+      {g:guard?6:19,l:guard?16:4,p:guard?2:3,do:function(X){X.f.lastPush=guard?'held':'broke';}},
+      {bad:'The squad pulls you back from the '+post+'. The enemy gains ground. You are wounded.',bfx:{w:7,l:-9,p:0,do:function(X){X.f.lastPush='lost';}}}));
+      choice.fight={get name(){return (guard?['Flanking scout','Breach fighter','Shock trooper'][i]:['Advance scout','Assault specialist','Squad captain'][i])+' · '+((VILLAGES[run().f.v]||{}).s||'Opposition');},
+        get tier(){return tier(i,guard);},get lv(){return TIER_LV[this.tier];},title:(guard?'Defend the '+post:'Attack the '+target)};
+      return choice;
+    }
+    return {id:route,i:'⚔️',from:0,to:b.len||8,at:'near',
+      get t(){var i=step();return ['First contact','Counterattack','Final assault'][i]+' · '+z[i*2];},
+      get place(){return 'Battle '+(step()+1)+' of 3 · Protect the '+z[step()*2+1];},
+      stages:[0,1,2].map(function(i){return {who:function(){return null;},x:function(X){
+        var lead=!i?z[6]:X.f.lastPush==='lost'?'They follow your retreat. Your squad needs a stand.':X.f.lastPush==='held'?'Your position holds. Scouts signal a fresh attack.':'Your advance draws out the reserves.';
+        return lead+'\n\nUnder attack · '+z[i*2+1]+'. Choose where to fight. A defeat costs 9 defense and wounds you.';
+      },ch:[clash(i,false),clash(i,true)]};})};
+  }
   function bat(b){BAT[b.id]=b;IDS.push(b.id);
-    var routes=b.routes.map(buildRoute),x0=function(){return run()?CRISIS.ctx():null;};
+    var routes=[battleRoute(b)].concat(b.routes.map(buildRoute)),x0=function(){return run()?CRISIS.ctx():null;};
     var def={id:b.id,dyn:1,pay:0.5,title:b.i+' '+b.t,tells:'-',len:b.len||8,tag:'The battle of the year · time is frozen',met:'fought at “'+b.t+'”',logStart:b.i+' '+b.log,
       get village(){return S?S.village:'';},clock:function(t){var m=b.clock[0]*60+t*b.clock[1];return Math.floor(m/60)%24+':'+('0'+m%60).slice(-2);},check:function(){return null;},
       meters:{goal:{n:b.goal[0],v:b.goal[1],good:1},line:{n:b.line?b.line[0]:'🛡️ The line',v:b.line?b.line[1]:65,good:1}},
@@ -45060,6 +45103,24 @@ var FRONTB=(function(){
     if(t.aoP||!wars.length||busy()||fought())return;var p=wtPost(),war=p?p.war:wars[0];if(!war.fronts.length)return;
     t.aoP={k:war.k,v:p?p.v:war.fronts[0],y:y,fb:1};offer();}
   function install(){
+    // Keep ordinary enemy rank limits. Give the squad techniques suited to the ground.
+    var originalCombat=newCombat;
+    newCombat=function(spec){
+      var a=run(),pending=a&&a.pend;
+      if(pending&&pending.r==='battleline'&&spec.kind==='duel'&&spec.noKS&&spec.enemy&&!spec.enemy.cid){
+        var field=a.id.slice(6),element=/stair|under|wall/.test(field)?'earth':/bell|kites/.test(field)?'lightning':/lamps|pumps|masks|tide/.test(field)?'water':/forest|rice|embers|inn/.test(field)?'fire':'wind';
+        var guard=pending.c.indexOf('hold')===0,level='DCBA'.indexOf(spec.rank),moves=[];
+        for(var n=level;n>=0&&moves.length<3;n--){
+          var pool=techPool('DCBA'[n]).filter(function(id){return id.indexOf('tq_lib_'+element+'_')===0;});
+          if(pool.length)moves.push(pool[guard?pool.length-1:0]);
+        }
+        var support=supPool(spec.rank).filter(function(id){return id.indexOf('tq_lib_')===0;});
+        if(guard&&support.length)moves.push(support[0]);
+        if(moves.length)spec.enemy.techs=moves;
+        if(a.f.lastPush==='lost')spec.enemy.statBias={ninjutsu:4,taijutsu:4,speed:3};
+      }
+      return originalCombat.apply(this,arguments);
+    };
     var y0=aoYear,o0=aoOffer;aoYear=function(){return live()?year():y0.apply(this,arguments);};aoOffer=function(){return live()?offer():o0.apply(this,arguments);};
     AO.year=aoYear;AO.offer=aoOffer;
     var h0=wtHTML;wtHTML=function(){var h=h0.apply(this,arguments);if(live())h=h.replace('🔥 The all-out battle is coming','🔥 The battle of the year').replace(/Both armies meet at the [^<]* this year\./,wtPost()?'It’s coming at your own front. '+(window.WARROAD&&WARROAD.step()<3?'Before that: war mission '+(WARROAD.step()+1)+' of 3.':'All three missions are done.'):'It’s coming. At a front, or at home on the walls: you choose.').replace('⚔️ Join the all-out battle',wtPost()&&window.WARROAD&&WARROAD.step()<3?'📜 To your orders':'🔥 Go');return h;};WT.html=wtHTML;}
