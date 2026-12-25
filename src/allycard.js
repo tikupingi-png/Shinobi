@@ -989,7 +989,7 @@
     var _origCharFight=charFight;
     charFight=function(c,n){
       if(!c||!S||!S.giftedEyes||!acGiftedFor('c:'+c.id))return _origCharFight.apply(this,arguments);
-      var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C']*0.8+S.level*0.2)),tech=(c.techs||[]).filter(function(t){return D.techs[t];});
+      var lv=Math.max(1,TIER_LV[c.tier||'C']),tech=(c.techs||[]).filter(function(t){return D.techs[t];});
       var en=acApplyEyeToEnemy({name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:tech,kg:(c.kg||[]).slice(),mku:MKU.canon(c.id),cid:c.id},c.id);
       var h=c.hooks||{};
       fight({kind:'duel',rank:c.tier||'C',title:'Spar with '+c.name,enemy:en,spar:true,

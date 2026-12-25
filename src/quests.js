@@ -1360,7 +1360,10 @@
       if(S!==s||q.boardYear!==y)return;
       const ready=new Set(q.pendingBeats.filter(id=>!getQuest(id)||questEligibility(getQuest(id),s).ok));
       for(const d of allQuests()){
-        if((['main','character_arc'].includes(d.category)||d.requiresQuest||d.when)&&questEligibility(d,s).ok)ready.add(d.id);
+        if((['main','character_arc'].includes(d.category)||d.requiresQuest||d.when)&&questEligibility(d,s).ok){
+          ready.add(d.id);
+          if(d.consequence)(q.seenAftermath??={})[d.id]=true;
+        }
       }
       q.pendingBeats=[...ready];
       updateQuestBadge();
@@ -1595,7 +1598,7 @@
       if(!groups.has(d.arcId))groups.set(d.arcId,[]);
       groups.get(d.arcId).push(d);
     }
-    const cards=[];
+    const cards=[],afterCards=[];
     // Keep follow-ups with their character even before their world event occurs.
     const follow=new Map(), represented=new Set();
     for(const d of list)if(d.consequence){
@@ -1705,18 +1708,26 @@
     }
     for(const [id,rows] of follow){
       if(represented.has(id))continue;
+      if(rows.length===1){
+        const d=rows[0];
+        if(!q.active[d.id]&&!q.resolved[d.id]&&!q.seenAftermath?.[d.id]){
+          if(!questEligibility(d,S).ok)continue;
+          (q.seenAftermath??={})[d.id]=true;
+        }
+      }
       const key='after-'+id,name=rows[0].storyName||id,done=rows.filter(d=>q.resolved[d.id]?.status==='completed').length;
       const info=followState(id)||(done===rows.length?'Complete':'Locked');
       const bar={id,name,done,total:rows.length,info,art:portraitMarkup(id),after:true};
       if(Q_UI.character===key)return back+characterBar(bar)+followHTML(id);
-      cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
+      afterCards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
     }
+    const shelf=(label,items)=>items.length?'<h3>'+label+' ('+items.length+')</h3><div class="muted">Swipe to see more →</div><div class="qs-row">'+
+      items.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).map(x=>x[2]).join('')+'</div>':'';
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
     const notice=loading?'Loading character stories…':partial?'Some character stories could not be loaded. Reopen Characters to retry.':'';
     return (notice?'<div class="muted" role="status">'+esc(notice)+'</div>':'')+
-      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qs-corner" viewBox="0 0 24 24"><path d="M1 1h10c5 0 7 5 3 7-3 1-5-2-3-4M1 1v10c0 5 5 7 7 3 1-3-2-5-4-3M1 1l8 8M15 1.5h8M1.5 15v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 9l4 1-2 1 1 2-3-1z" fill="currentColor"/></symbol></svg><div class="qs-row">'+
-      cards.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).map(x=>x[2]).join('')+'</div>';
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qs-corner" viewBox="0 0 24 24"><path d="M1 1h10c5 0 7 5 3 7-3 1-5-2-3-4M1 1v10c0 5 5 7 7 3 1-3-2-5-4-3M1 1l8 8M15 1.5h8M1.5 15v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 9l4 1-2 1 1 2-3-1z" fill="currentColor"/></symbol></svg>'+shelf('Character stories',cards)+shelf('Aftermath',afterCards);
   }
   const Q_STARS=(()=>{ // drawn sky behind the journal; colours come from the theme
     const c=['M250 34l42-14 34-12M326 8l-8 60','M262 168l34-30 40 18 14 34','M196 160l14-16-10-22','M30 640l46 24-24 46M300 676l26 24 16-46 30-14'];
@@ -1793,8 +1804,9 @@
     $('modal').classList.add('on');
     modalOn = true;
 
-    const row=$('mbox').querySelector&&$('mbox').querySelector('.qs-row');
-    if(row){row.scrollLeft=Q_UI.sx||0;row.onscroll=()=>{Q_UI.sx=row.scrollLeft;};}
+    $('mbox').querySelectorAll('.qs-row').forEach((row,i)=>{
+      row.scrollLeft=Q_UI['shelf'+i]||0;row.onscroll=()=>{Q_UI['shelf'+i]=row.scrollLeft;};
+    });
     $('mbox').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{
       const k=b.getAttribute('data-story'),offer=ENGINE.offer();
       if(!offer||offer.k!==k){renderJournal();return;}

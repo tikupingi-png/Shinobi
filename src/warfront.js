@@ -78,7 +78,7 @@ function wtKilled(war){return wtKeys(war).filter(function(q){return q.dead;}).le
 /* you serve at one front: the enemy's people on the others are out of reach this year */
 function wtHuntBlock(war,q){var p=wtPost();return p&&war.fronts.indexOf(q.v)>=0&&(p.war.k!==war.k||p.v!==q.v)?'At the '+wtFrontName(war,q.v):null;}
 function wtHunt(k,id){var war=wtWar(k),t=wtS();if(!war||!wtCanAct()||t.ap<=0)return;var q=wtKeys(war).filter(function(x){return x.id===id;})[0];if(!q||q.dead||wtHuntBlock(war,q))return;t.ap--;
-  var en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t,{generic:1});en.name=wtKeyName(q);en.tier=q.t;en.wtKey=k+'|'+q.id;en.tough=false;en.lv=Math.max(1,S.level+(q.t==='S'?4:1));
+  var en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t,{generic:1});en.name=wtKeyName(q);en.tier=q.t;en.wtKey=k+'|'+q.id;en.tough=false;en.lv=Math.max(1,TIER_LV[q.t]+(q.t==='S'?4:1));
   wtFight({kind:'mission',rank:q.t,title:'⚔️ War mission — hunt '+wtKeyName(q)+' ('+vname(q.v)+')',enemy:en,lethal:true,deathChance:0.06,deathCause:'Killed hunting '+wtKeyName(q),
     onEnd:function(res){if(res!=='win'){var w2=wtWar(k);if(w2&&w2.fronts.indexOf(q.v)>=0)wtNudge(w2,q.v,-2,wtKeyName(q)+' got away');log('🎯 '+wtKeyName(q)+' got away.','bad');}save();}});
   save();}
@@ -211,7 +211,7 @@ WT.spoils=wtSpoils;WT.decideMine=wtDecideMine;WT.otherStep=wtOtherStep;
 /* v0.5.18 (Tiku): titled enemies are as strong as their rank. Named war foes (clan heads, canon foes, key shinobi, commanders) use
    their rank's HP and level instead of being tuned down to you, and can never roll "Rookie". Clan heads get a real name and are at
    least A-rank (a strong Jōnin). */
-function wtTitled(en,tier){if(!en)return en;en.tier=tier||en.tier||'A';en.canon=1;en.tough=false;var lv=Math.max(1,Math.round(TIER_LV[en.tier]*0.8+S.level*0.2));en.lv=Math.max(en.lv||1,lv);return en;}
+function wtTitled(en,tier){if(!en)return en;en.tier=tier||en.tier||'A';en.canon=1;en.tough=false;var lv=Math.max(1,TIER_LV[en.tier]);en.lv=Math.max(en.lv||1,lv);return en;}
 if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch){
     if(r.f.cid&&(!canonAlive(r.f.cid,y)||charAgeIn(CHAR[r.f.cid],y)<12)){r.f.o.named=0;delete r.f.cid;if(r.f.o.baseN)r.f.n=r.f.o.baseN;}
     if(!r.f.o.named){r.f.o.baseN=r.f.o.baseN||r.f.n;var c=r.f.o.baseN.replace(/^Clan head of the /,'').replace(/ clan$/,'');

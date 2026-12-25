@@ -288,8 +288,8 @@ var FRONTB=(function(){
     if(q.down)Object.keys(q.down).forEach(function(k){down(X,k,q.down[k][0],q.down[k][1]);});if(q.do)q.do(X);}
   function foeOf(k,title){ // the opponent is read at the moment of the fight
     function p(){var a=run();return a&&k!=='m'?a.f.cast[k]:null;}
-    return {get name(){var q=p(),a=run();return q?q.n:(VILLAGES[a?a.f.v:'']||{s:'Enemy'}).s+' '+((RANK_IDX[S.rank]||0)>=5?'Jōnin':'Chūnin');},get cid(){var q=p();return q&&q.id||null;},
-      get tier(){var q=p(),r=RANK_IDX[S.rank]||0;return !q?r>=5?'B':'C':r<=3&&q.tier==='S'?'A':'DC'.indexOf(q.tier)>=0?'B':q.tier;},get lv(){return Math.round(TIER_LV[this.tier]*0.8+S.level*0.2);},title:title};}
+    return {get name(){var q=p(),a=run();return q?q.n:(VILLAGES[a?a.f.v:'']||{s:'Enemy'}).s+' '+'Chūnin';},get cid(){var q=p();return q&&q.id||null;},
+      get tier(){var q=p();return q&&q.tier||'B';},get lv(){return TIER_LV[this.tier];},title:title};}
   function buildChoice(c){var o=c.o,out={id:c.id,t:function(X){return T(X,c.t);},ok:function(X){var x=T(X,c.ok);doFx(X,Object.assign({free:o.free},c.fx));return x;}};
     if(o.bad)out.bad=function(X){var x=T(X,o.bad);doFx(X,Object.assign({p:0},o.bfx||{w:10}));return x;};
     if(o.stat){out.stat=o.stat;out.dc=o.dc||30;}['final','excl','free'].forEach(function(k){if(o[k])out[k]=o[k];});

@@ -300,9 +300,9 @@ function rgRegionOwner(rid){
 
 function rgMakeEnemy(name, tier, opts){
   opts = opts || {};
-  var tierLv = { D: 4, C: 10, B: 18, A: 28, S: 42 };
+  var tierLv = TIER_LV;
   var tierBase = { D: 28, C: 42, B: 56, A: 70, S: 76 };
-  var lv = opts.lv || Math.max(2, Math.round(((tierLv[tier] || 15) + (S ? S.level : 10)) * 0.52) + ri(-2, 2));
+  var lv = opts.lv || Math.max(2, (tierLv[tier] || 15) + ri(-2, 2));
   var base = opts.base || clamp(Math.round((tierBase[tier] || 50) + (opts.powerAdj || 0)), 20, 96);
   var en = {
     name: name,
@@ -865,7 +865,7 @@ function rgWarMercenary(warId, hireSide){
   if(!war){ toast('Warfront is no longer active'); return false; }
   var foe = (hireSide === 'A') ? war.sideB : war.sideA;
   var ally = (hireSide === 'A') ? war.sideA : war.sideB;
-  var rk = S.level >= 25 ? 'A' : S.level >= 14 ? 'B' : 'C';
+  var rk = 'A';
   var pay = { C: 32000, B: 62000, A: 110000, S: 160000 }[rk] || 50000;
   var en = rgMakeEnemy(vname(foe) + ' Vanguard Captain', rk, { tough: rk === 'A' });
   r.warActsUsed++;
@@ -906,7 +906,7 @@ function rgWarSabotage(warId){
   var war = rgListActiveWars().filter(function(x){ return x.id === warId; })[0];
   if(!war){ toast('Warfront is no longer active'); return false; }
   var targetVil = R() < 0.5 ? war.sideA : war.sideB;
-  var rk = S.level >= 22 ? 'A' : 'B';
+  var rk = 'B';
   var loot = ri(38000, 82000);
   var en = rgMakeEnemy(vname(targetVil) + ' Supply Commander', rk);
   r.warActsUsed++;
@@ -946,8 +946,8 @@ function rgWarKillEveryone(warId){
   var war = rgListActiveWars().filter(function(x){ return x.id === warId; })[0];
   if(!war){ toast('Warfront is no longer active'); return false; }
   r.warActsUsed++;
-  var baseTier = S.level >= 26 ? 'A' : S.level >= 14 ? 'B' : 'C';
-  var bossTier = S.level >= 28 ? 'S' : baseTier === 'A' ? 'A' : 'B';
+  var baseTier = 'B';
+  var bossTier = 'S';
 
   function finishMassacre(wavesCleared){
     var rr = ensureRogue();
@@ -1130,7 +1130,7 @@ function rgClaimTerritory(regionId, mode){
   }
 
   // Combat takeover
-  var tier = isIndep ? (S.level >= 15 ? 'B' : 'C') : (S.level >= 24 ? 'A' : 'B');
+  var tier = isIndep ? 'C' : 'B';
   var foeName = isIndep ? (reg[1] + ' Bandit Warlord') : (vname(owner) + ' Garrison Captain (' + reg[1] + ')');
   rgStartFight({
     kind: 'mission',

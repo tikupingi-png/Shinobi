@@ -431,7 +431,7 @@ var ENGINE=(function(){
     var r=choose(i,res);if(!r.ok)return;if(r.fight)return battle(r);if(!r.end)return show();if(r.dead)return;
     put({title:'🎬 '+r.t,html:'<div class="ep">'+EP.paras([r.x||'And that was that.'])+EP.chips(r.c)+'</div>',choices:[{text:'Back to my year'}],bind:function(){$('mbox').scrollTop=0;}});});
   function battle(r){
-    var f=r.fight,spar=f[1]==='spar',at=st().cur.n,own=S,rk=f[2]||(S.age<13?'D':(RANK_IDX[S.rank]||0)>=5?'A':(RANK_IDX[S.rank]||0)>=3?'B':'C'),en=CHAR[full('person',f[0])]?stEnemy(CHAR[full('person',f[0])].name,full('person',f[0]),rk):genEnemy(rk,{generic:1});
+    var f=r.fight,spar=f[1]==='spar',at=st().cur.n,own=S,rk=f[2]||(S.age<13?'D':'C'),en=CHAR[full('person',f[0])]?stEnemy(CHAR[full('person',f[0])].name,full('person',f[0]),rk):genEnemy(rk,{generic:1});
     if(!en.cid)en.name=f[0];if(S.age<13)en.lv=Math.max(1,Math.min(en.lv,S.level));
     fight({kind:spar?'spar':'mission',title:en.name,enemy:en,rank:rk,spar:spar,lethal:false,noKS:true,onEnd:function(res){if(S!==own||!S.alive||!st().cur||st().cur.n!==at)return;act(r.i,res==='win'?'win':'lose');}});}
   function open(k){if(!manual()||modalOn)return false;if(!start(k))return false;return show();}

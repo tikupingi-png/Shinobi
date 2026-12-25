@@ -366,7 +366,7 @@ var BEAST=(function(){
     var f=r.fight,e=store(),at=e.cur.n,own=S,en,o={kind:'mission',title:f[0],lethal:false,noKS:true};
     if(f[0]==='@beast'){en=bjBeastFoe(e.k,-6,1);en.name=BJ_D[e.k].e+' '+cap(nm(e.k));o.title='⛓️ '+cap(nm(e.k));o.bj=e.k;o.rank='S';}
     else if(/^@h[12]$/.test(f[0])){var P=BJ_AKA_P[e.hunt.p],q=f[0]==='@h1'?0:2;en=stEnemy(P[q],P[q+1],'S');o.title='🌧️ '+P[q];o.rank='S';}
-    else{o.rank=f[2]||(S.age<13?'D':(RANK_IDX[S.rank]||0)>=5?'A':(RANK_IDX[S.rank]||0)>=3?'B':'C');en=genEnemy(o.rank,{generic:1});en.name=f[0];if(S.age<13)en.lv=Math.max(1,Math.min(en.lv,S.level));if(f[1]==='spar'){o.spar=true;o.kind='spar';}}
+    else{o.rank=f[2]||(S.age<13?'D':'C');en=genEnemy(o.rank,{generic:1});en.name=f[0];if(S.age<13)en.lv=Math.max(1,Math.min(en.lv,S.level));if(f[1]==='spar'){o.spar=true;o.kind='spar';}}
     o.enemy=en;o.onEnd=function(res){if(S!==own||!S.alive||!store()||!store().cur||store().cur.n!==at)return;act(r.i,res==='win'?'win':'lose');};fight(o);}
   function open(id){if(!manual())return false;if(!start(id))return false;show();return true;}
 

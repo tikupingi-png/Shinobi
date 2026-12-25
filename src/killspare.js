@@ -67,15 +67,15 @@ function ksEntrance(opt){
   if(!S||!S.alive)return false;ksEnsure();var e=S.ks.ent,y=curYear();
   if(!ksEligible()){toast('You do not meet the ANBU requirements.');return false;}
   if(e.next>y){toast('Rejected. Try again in '+(e.next-y)+' year'+(e.next-y>1?'s':'')+'.');return false;}
-  var en=(opt&&opt.en)||genEnemy(RANK_IDX[S.rank]>=5?'A':'B');if(!(opt&&opt.en)){en.tough=false;if(!en.canon)en.name=pickA(['Traitor chūnin','Defector','Rogue informant','Missing-nin spy']);}
+  var en=(opt&&opt.en)||genEnemy('B');if(!(opt&&opt.en)){en.tough=false;if(!en.canon)en.name=pickA(['Traitor chūnin','Defector','Rogue informant','Missing-nin spy']);}
   fight({kind:'anbu_entrance',title:'🎭 ANBU entrance mission — '+en.name,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed on the ANBU entrance mission',ko:{type:'entrance'},
     onEnd:function(res){if(res!=='win')ksReject(res==='lose'?'You were beaten':'You did not finish the target');}});
   return true;}
 function ksKillOrder(){var a=S&&S.anbu;if(!a||!S.alive)return;var rk=a.rank>=2?'S':'A',en=genEnemy(rk);
   fight({kind:'anbu',title:'🎭 Kill order — '+en.name,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed carrying out an ANBU kill order',ko:{type:'squad'},
     onEnd:function(res){if(res!=='win')log('🎭 The kill order target slipped away.','info');}});}
-function ksDuel(c,n){ksEnsure();var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C']*0.8+S.level*0.2));
-  var en={name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,ally:n.st==='friend'};
+function ksDuel(c,n){ksEnsure();var lv=Math.max(1,TIER_LV[c.tier||'C']);
+  var en={name:c.name,tier:c.tier||'C',lv:lv,base:TIER_STAT[c.tier||'C'],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,ally:n.st==='friend'};
   fight({kind:'duel',rank:c.tier||'C',title:'Duel to the death: '+c.name,enemy:en,lethal:true,deathChance:0.1,deathCause:'Killed in a duel with '+c.name,
     onEnd:function(res){n.rel=clamp(n.rel+(res==='win'?-10:-5),-100,100);}});}
 function ksCanDuel(x){return !!(S&&S.alive&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2)&&x&&!ksProt(x.id)&&!(S.killed&&S.killed[x.id]!=null));}

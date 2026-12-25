@@ -4,13 +4,13 @@
    - Sage Mode: Jōnin+ with Lv 40+ train 3 years with the toads, snakes or slugs (small risk of turning to stone each year).
      In a fight: one turn gathering nature energy, then +50% damage and better dodging for 5 turns. Once per fight.
    - Tailed Beast Mode: jinchūriki only (S.jin). Bond 0-39 Version 1 (+30%, 20% loss of control), 40-79 Version 2 (+45%, 10%),
-     80+ full mode (+60%, chakra shield, Tailed Beast Bomb 3000). 4 turns, once per fight.
+     80+ full mode (+60%, chakra shield, Tailed Beast Bomb 6000). 4 turns, once per fight.
    State: S.modes={sage,lightning,train:{y,n,where}}; S.jin={b:beast,bond,y}. */
 var MD_T={
  tq_mode_lightning:{n:'Lightning Chakra Mode',r:'A',t:'ninjutsu',na:'lightning',c:0,cd:99,e:[{k:'b',st:'speed',v:30,t:4}],p:0,g:'buf',cl:'canon',o:1,x:1,d:'Lightning chakra coats your body: +40% Taijutsu damage, 15% less damage taken and more speed for 4 turns. Costs a quarter of your chakra.'},
  tq_mode_sage:{n:'Sage Mode',r:'S',t:'ninjutsu',na:null,c:0,cd:99,e:[{k:'b',st:'perception',v:25,t:6}],p:0,g:'buf',cl:'canon',o:1,x:1,d:'One turn to gather nature energy, then +50% to all damage and much better dodging for 5 turns. Once per fight.'},
  tq_mode_bijuu:{n:'Tailed Beast Mode',r:'S',t:'ninjutsu',na:null,c:0,cd:99,e:[{k:'b',st:'strength',v:30,t:4}],p:0,g:'buf',cl:'canon',o:1,x:1,d:'Your tailed beast’s chakra cloaks you for 4 turns. Version 1: +30%, Version 2: +45%, full mode: +60% and a chakra shield. With a weak bond you may lose control.'},
- tq_bijuu_bomb:{n:'Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:300,cd:4,e:[{k:'d',p:3000,s:'ninjutsu'}],p:3000,g:'off',cl:'canon',o:1,x:1,d:'A compressed ball of black and white chakra: 3000 power. Only in full Tailed Beast Mode.'}};
+ tq_bijuu_bomb:{n:'Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:300,cd:4,e:[{k:'d',p:6000,s:'ninjutsu'}],p:6000,g:'off',cl:'canon',o:1,x:1,d:'A compressed ball of black and white chakra: 6000 power. Jinchūriki only. Full Tailed Beast Mode adds 60% damage.'}};
 var MD_N=[['st_mode_lightning','tq_mode_lightning','A'],['st_mode_sage','tq_mode_sage','S'],['st_mode_bijuu','tq_mode_bijuu','S'],['st_bijuu_bomb','tq_bijuu_bomb','S']];
 var MD_BEAST={village_suna:['One-Tail',1],village_kumo:['Two-Tails',2],village_kiri:['Three-Tails',3],village_iwa:['Four-Tails',4],village_taki:['Seven-Tails',7],village_konoha:['Nine-Tails',9]};
 (function(){Object.keys(MD_T).forEach(function(k){if(!D.techs[k])D.techs[k]=MD_T[k];});OPEN_BR.modes='⚡ Modes';
@@ -42,7 +42,7 @@ var _mdMenu=menu;menu=function(){_mdMenu();var cl=$('m-close');if(!cl||!S||!S.ji
 
 /* ---- combat ---- */
 var MD_ACT={'t:tq_mode_lightning':'lightning','t:tq_mode_sage':'sage','t:tq_mode_bijuu':'bijuu'};
-var _mdLegal=legal;legal=function(c,f){var L=_mdLegal.apply(this,arguments);return L.filter(function(x){if(x.id==='t:tq_bijuu_bomb')return !!(f.mode&&f.mode.k==='bijuu'&&f.mode.v===3&&f.mode.t>0);if(MD_ACT[x.id])return !f.mode&&!(f.modeUsed&&f.modeUsed[MD_ACT[x.id]]);return true;});};
+var _mdLegal=legal;legal=function(c,f){var L=_mdLegal.apply(this,arguments);return L.filter(function(x){if(x.id==='t:tq_bijuu_bomb')return f.isP?!!S.jin:!!(f.mode&&f.mode.k==='bijuu'&&f.mode.v===3&&f.mode.t>0);if(MD_ACT[x.id])return !f.mode&&!(f.modeUsed&&f.modeUsed[MD_ACT[x.id]]);return true;});};
 var _mdDo=doAction;doAction=function(c,f,o,act){var k=MD_ACT[act],had=f.mode;var r=_mdDo.apply(this,arguments);
   if(k&&!c.over){f.modeUsed=f.modeUsed||{};f.modeUsed[k]=1;
     if(k==='lightning'){var cc=Math.round(f.maxch*0.25);f.ch=Math.max(0,f.ch-cc);f.mode={k:k,t:4,tai:1.4,take:0.85};addMod(f,'dodge',15,4);c.log.push('⚡ Lightning crackles over '+(f.isP?'your':f.name+'’s')+' body: Lightning Chakra Mode (-'+cc+' chakra).');}

@@ -46,7 +46,7 @@ if(typeof erOK==='function'){var _hxErOK2=erOK;erOK=function(c,y){if(c&&c.id==='
 /* story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets a dangerous
    Zabuza at about level +12, not level 46); canon characters keep their own strength */
 var HX_RT={child:'D',student:'D',genin:'C',chunin:'B',spjonin:'A',jonin:'A',anbu:'A',kage:'S'};
-if(typeof stEnemy==='function'){var _hxSE2=stEnemy;stEnemy=function(name,cid,tier,lvAdj){var e=_hxSE2.apply(this,arguments);try{if(!cid&&e&&S){var me='DCBAS'.indexOf(HX_RT[S.rank]||'C'),it='DCBAS'.indexOf(tier||e.tier||'A'),d=it-me;
+if(typeof stEnemy==='function'){var _hxSE2=stEnemy;stEnemy=function(name,cid,tier,lvAdj){var e=_hxSE2.apply(this,arguments);try{if(!cid&&e&&S&&S.age<13){var me='DCBAS'.indexOf(HX_RT[S.rank]||'C'),it='DCBAS'.indexOf(tier||e.tier||'A'),d=it-me;
     var cap=S.level+(d>0?Math.min(10,Math.max(4,d*4)):2)+(lvAdj||0);if(e.lv>cap)e.lv=Math.max(1,cap);}}catch(x){}return e;};}
 /* ----- clans belong to villages ----- */
 function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}

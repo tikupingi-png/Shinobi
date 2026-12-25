@@ -205,7 +205,7 @@ var BJ_T={
  tq_jin_chomei:['Chōmei: Blinding Scale Powder','wind',1200,'blinded',0.8,'Six wings beat a cloud of glittering scale powder into the enemy’s eyes.'],
  tq_jin_gyuki:['Gyūki: Octopus Ink Spray','water',1300,'blinded',0.75,'A wall of black ink, then eight tails strike from inside it.'],
  tq_jin_kurama:['Kurama: Chakra Arms',null,1900,'bound',0.6,'Red chakra arms grab the enemy from far away and slam them down.']};
-(function(){Object.keys(BJ_T).forEach(function(id){var x=BJ_T[id];if(!D.techs[id])D.techs[id]={n:x[0],r:'S',t:'ninjutsu',na:x[1],c:180,cd:4,e:[{k:'d',p:x[2],s:'ninjutsu'},{k:'t',s:x[3],c:x[4],t:2}],p:x[2],g:'off',cl:'canon',o:1,x:1,d:x[5]+' Jinchūriki of this beast only.'};});
+(function(){Object.keys(BJ_T).forEach(function(id){var x=BJ_T[id];x[2]=Math.round(x[2]*1.5);if(!D.techs[id])D.techs[id]={n:x[0],r:'S',t:'ninjutsu',na:x[1],c:180,cd:4,e:[{k:'d',p:x[2],s:'ninjutsu'},{k:'t',s:x[3],c:x[4],t:2}],p:x[2],g:'off',cl:'canon',o:1,x:1,d:x[5]+' Jinchūriki of this beast only.'};});
   OPEN_BR.jin='🦊 Jinchūriki';
   var mk=function(id,name,req,tech,txt,ord){var n=OPEN_BY_ID[id];if(n){n.branch='jin';n.bj=1;n.requires=req;n.bjo=ord;return;}n={id:id,type:'technique',name:name,rank:'S',branch:'jin',technique_ids:tech?[tech]:[],requires:req,requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'bijuu',bj:1,bjo:ord,effects:txt?[{text:txt}]:[]};OPEN_NODES.push(n);OPEN_BY_ID[id]=n;};
   mk('st_mode_bijuu','Tailed Beast Mode (Version 1 Cloak)',[],'tq_mode_bijuu',null,1);
@@ -341,7 +341,7 @@ function bjLegendYear(){var b=bjS(),L=b.legend=b.legend||{ch:0};if(L.ch>=4||S.ag
 var _bjNC2=newCombat;newCombat=function(spec){var c=_bjNC2.apply(this,arguments);try{var L=S&&S.bj&&S.bj.legend;if(c&&c.p){if(L&&L.bless)c.p.kgAtk+=L.bless===2?0.08:0.05;
   if(S.jin&&S.jin.ten){var a=Math.round(c.p.maxhp*0.5);c.p.maxhp+=a;c.p.hp+=a;c.p.kgAtk+=0.25;}}}catch(e){if(window.SL_DEBUG)throw e;}return c;};
 try{combatAPI.newCombat=newCombat;}catch(e){}
-(function(){if(!D.techs.tq_jin_ten)D.techs.tq_jin_ten={n:'Ten-Tails: Great Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:400,cd:5,e:[{k:'d',p:4200,s:'ninjutsu'}],p:4200,g:'off',cl:'canon',o:1,x:1,d:'The Ten-Tails’ own bomb, big enough to erase a mountain range. Ten-Tails jinchūriki only.'};
+(function(){if(!D.techs.tq_jin_ten)D.techs.tq_jin_ten={n:'Ten-Tails: Great Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:400,cd:5,e:[{k:'d',p:9000,s:'ninjutsu'}],p:9000,g:'off',cl:'canon',o:1,x:1,d:'The Ten-Tails’ own bomb, big enough to erase a mountain range. Ten-Tails jinchūriki only.'};
   if(!OPEN_BY_ID.st_jin_ten){var n={id:'st_jin_ten',type:'technique',name:'Ten-Tails Jinchūriki',rank:'S',branch:'jin',technique_ids:['tq_jin_ten'],requires:['st_bijuu_bomb'],requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'bijuu',bj:1,bjo:7,effects:[{text:'All nine beasts in one body: +50% HP, +25% damage.'}]};OPEN_NODES.push(n);OPEN_BY_ID[n.id]=n;}})();
 var _bjBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.id==='st_jin_ten'&&!S.learned[n.id])return 'Seal all nine tailed beasts inside you';return _bjBlock2.apply(this,arguments);};
 var _bjVis2=nodeVisible;nodeVisible=function(n){if(n&&n.id==='st_jin_ten')return !!(S&&(S.learned[n.id]||(S.jin&&!bjHid()&&(S.jin.ex||[]).length)));return _bjVis2.apply(this,arguments);};

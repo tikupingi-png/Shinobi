@@ -284,7 +284,7 @@ var EPISODE=(function(){
     var m={title:'🎬 '+(r.t||'It ends here'),html:'<div class="ep">'+paras([r.x||'And that was that.'])+chipsHTML(r.c)+'</div>',choices:[{text:'Back to my year'}],bind:function(){$('mbox').scrollTop=0;}};
     if(modalOn)modalQ.unshift(m);else queueModal(m);}
   function battle(r){
-    var nm=r.fight[0],spar=r.fight[1]==='spar',c=st().cur,at=c.n,own=S,rk=S.age<13?'D':r.fight[2]||(RANK_IDX[S.rank]>=3?'B':'C'),en=genEnemy(rk,{generic:1});
+    var nm=r.fight[0],spar=r.fight[1]==='spar',c=st().cur,at=c.n,own=S,rk=S.age<13?'D':r.fight[2]||'C',en=genEnemy(rk,{generic:1});
     en.name=nm;if(S.age<13)en.lv=Math.max(1,Math.min(en.lv,S.level));
     fight({kind:spar?'spar':'mission',title:nm,enemy:en,rank:rk,spar:spar,lethal:false,noKS:true,onEnd:function(res){
       if(S!==own||!S.alive||!st().cur||st().cur.n!==at)return;act(r.i,res==='win'?'win':'lose');}});}

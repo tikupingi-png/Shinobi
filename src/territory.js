@@ -53,7 +53,7 @@ function terProfile(id){
 function terEnemy(rank,label,adj){
   var e=genEnemy(rank,{generic:1});
   var lo={D:4,C:16,B:30,A:50,S:75},hi={D:14,C:28,B:44,A:65,S:85};
-  e.lv=clamp(Math.round(TIER_LV[rank]*0.8+(S.level||1)*0.2)+(adj||0),lo[rank],hi[rank]);
+  e.lv=clamp(TIER_LV[rank]+(adj||0),lo[rank],hi[rank]);
   e.base=Math.min(e.base||TIER_STAT[rank],TIER_STAT[rank]);e.tier=rank;e.name=label;
   delete e.cid;delete e.canon;return e;
 }

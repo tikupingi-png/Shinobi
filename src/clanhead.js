@@ -15,7 +15,7 @@ function khHeadChar(){var y=curYear();var explicit=D.chars.filter(function(c){re
     return pickCanon({clan:S.clan,minAge:22,minTier:'A',allowKage:false,year:y})||pickCanon({clan:S.clan,minAge:18,allowKage:false,year:y});
   }
   return null;}
-function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A',{generic:1}),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
+function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A',{generic:1}),lv=52; // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
   if(c){var tech=(c.techs||[]).filter(function(t){return D.techs[t];});return {name:c.name,lv:lv,base:en.base,dmgBonus:-0.22,techs:tech,kg:c.kg||[],cid:c.id,canon:1,tier:'A'};}
   en.name=cbLocal();en.lv=lv;en.dmgBonus=-0.22;en.tier='A';
   try{var ids=[];(CLAN[S.clan].nodes||[]).forEach(function(n){(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&T.g==='off'&&'BA'.indexOf(T.r)>=0)ids.push(t);});});if(ids.length)en.techs=ids.slice(0,6);}catch(e){}
@@ -764,7 +764,7 @@ function khYear(){if(!S||!S.alive||!khIsHead())return;var c=khEnsure();
   // someone strong enough may challenge you
   if(S.age>=30&&R()<(S.clanStanding<40?0.18:0.06)+(f.el<25?0.08:0)){
     var cc=typeof pickCanon==='function'?(pickCanon({clan:S.clan,minTier:'B',minAge:18,maxAge:65,allowKage:false})||pickCanon({clan:S.clan,minAge:16,maxAge:68,allowKage:false})):null;
-    var en=cc&&typeof stEnemy==='function'?stEnemy(cc.name,cc.id,'A'):genEnemy('A',{clan:S.clan});if(!cc)en.name='Challenger from the '+cname(S.clan);en.lv=Math.max(S.level+ri(-4,6),20);
+    var en=cc&&typeof stEnemy==='function'?stEnemy(cc.name,cc.id,'A'):genEnemy('A',{clan:S.clan});if(!cc)en.name='Challenger from the '+cname(S.clan);en.lv=TIER_LV.A+ri(-4,6);
     queueModal({title:'⚔️ A challenger',text:en.name+' says you are no longer strong enough to lead and demands a duel by old law.',choices:[{text:'⚔️ Accept',fn:function(){fight({kind:'duel',rank:'A',title:'👑 Defend the headship',enemy:en,lethal:false,onEnd:function(r){if(r==='win'){S.clanStanding=clamp(S.clanStanding+5,0,100);c.power=clamp(c.power+3,0,100);log('👑 You beat the challenger. Your rule stands.','good');}else{S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('👑 You lost the duel and with it the headship.','bad');}}});}},
       {text:'🏳️ Step down',fn:function(){S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('👑 You step down as clan head.','info');}}]});}}
 var _chAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_chAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{khYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

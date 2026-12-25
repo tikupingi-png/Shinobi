@@ -35,7 +35,7 @@ function srkVars(c){var h=c.hooks||{},tr=c.traits||[],te=(c.techs||[]).map(funct
   return {n:c.name,v:c.village==='village_none'?'no village':vname(c.village),land:land,bio:c.bio||c.role||'',greet:h.greeting||'So you are the one.',warn:h.warning||'Do not get in my way.',conf:h.conflict||'Let us settle this later.',praise:h.praise||'Not bad.',fav:h.ask_favour||'Meet me and we will see who is stronger.',
     tech:te[0]||'their strongest jutsu',t0:tr[0]||'proud',t1:tr[1]||tr[0]||'patient',t2:tr[2]||tr[0]||'dangerous',p:rl?CHAR[rl.t].name:'an old comrade',pt:rl?rl.type:'old ties'};}
 function srkFill(s,V){return String(s).replace(/\{(\w+)\}/g,function(m,k){return V[k]!=null?V[k]:m;});}
-function srkEnemy(c){var lv=Math.max(1,Math.round(TIER_LV.S*0.8+S.level*0.2)),tech=(c.techs||[]).filter(function(t){return D.techs[t];});
+function srkEnemy(c){var lv=Math.max(1,TIER_LV.S),tech=(c.techs||[]).filter(function(t){return D.techs[t];});
   return {name:c.name,lv:lv,base:TIER_STAT.S,techs:tech,kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,canon:1,tier:'S'};}
 /* run the next storyline of an S-rank enemy */
 function srkNext(cid,forced){var st=srkEnsure(),c=CHAR[cid];if(!c)return false;var s=st[cid]||(st[cid]={a:0,last:0});if(s.a>=SRK_ARCS.length)return false;

@@ -33,8 +33,8 @@ function wmBossOf(v,y){y=y==null?curYear():y;var V=VILLAGES[v]||{n:v,kage:'Kage'
   if(sub)return {id:sub.id,name:sub.name,title:V.kage||'Kage',v:v,tier:sub.tier||'S',techs:(sub.techs||[]).filter(function(t){return D.techs[t];}),kg:sub.kg||[]};
   return {id:null,name:'The '+(V.kage||'Kage')+' of '+(V.n||v),title:V.kage||'Kage',v:v,tier:'S',techs:[],kg:[]};}
 function wmPow(b,y){var f=1;if(b.id&&window.CA){try{f=CA.fine?CA.fine(b.id,y):CA.power(b.id,y);}catch(e){f=1;}}f=wmN(f,1);return clamp(f,0.4,1);}
-function wmEnemy(b,ph){var y=curYear(),f=wmPow(b,y),av=S.stats&&typeof avgStat==='function'?wmN(avgStat(),50):50;
-  var en={name:b.name+' ('+b.title+')',lv:Math.max(1,Math.round((wmN(S.level,1)-4+ph)*f)),tier:'S',base:clamp(Math.round((av-8+2*ph)*f),10,100),techs:b.techs.slice(),kg:b.kg.slice(),dmgBonus:-0.45+0.05*ph,boss:1};
+function wmEnemy(b,ph){var y=curYear(),f=wmPow(b,y),av=TIER_STAT.S;
+  var en={name:b.name+' ('+b.title+')',cid:b.id||null,lv:Math.max(1,Math.round((80+ph)*f)),tier:'S',base:clamp(Math.round((av-8+2*ph)*f),10,100),techs:b.techs.slice(),kg:b.kg.slice(),dmgBonus:-0.45+0.05*ph,boss:1};
   if(b.id&&typeof MKU!=='undefined'&&MKU.canon){try{var m=MKU.canon(b.id);if(m&&m.length)en.mku=m;}catch(e){}}
   return en;}
 var WM_SCENE=[

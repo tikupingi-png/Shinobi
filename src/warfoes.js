@@ -80,7 +80,7 @@ function wfFoeList(w,fv,y,incKage){var L=[];WF_ALL.forEach(function(f){if(f.v!==
 function wfKageFoe(w,fv,y){var k=wfKageAt(fv,y);if(!k)return null;var f=WF_BY[k.id];if(!f||!wfAlive(f,y))return null;var p=wfProf(f,y);return p.fight?{f:f,p:p}:null;}
 function wfClanHead(w,fv,y){var cl=(WF_CLANS[fv]||[]).slice();while(cl.length){var c=cl.splice(Math.floor(R()*cl.length),1)[0],id='wf_ch_'+w.id+'_'+c;
   if(S.killed&&S.killed[id]!=null)continue;var f=WF_BY[id];if(!f){f={id:id,n:'Clan head of the '+c+' clan',v:fv,t:'A',b:w.s-34,d:w.e+20,o:{ch:1}};WF_BY[id]=f;}return {f:f,p:wfProf(f,y)};}return null;}
-function wfGeneric(fv){var rk=RANK_IDX[S.rank]>=5?'Jōnin':RANK_IDX[S.rank]>=3?'Chūnin':'Genin';return {f:{id:'',n:rk+' of '+vname(fv),v:fv,generic:1,o:{}},p:null,generic:1};}
+function wfGeneric(fv){var rk='Frontline shinobi';return {f:{id:'',n:rk+' of '+vname(fv),v:fv,generic:1,o:{}},p:null,generic:1};}
 /* ---- state, memory ---- */
 function wfEnsure(s){s=s||S;if(!s)return s;if(!s.wf||typeof s.wf!=='object'||Array.isArray(s.wf))s.wf={};var w=s.wf;w.v=1;if(!w.met||typeof w.met!=='object'||Array.isArray(w.met))w.met={};
   Object.keys(w.met).forEach(function(k){var r=w.met[k];if(!r||typeof r!=='object'){delete w.met[k];return;}r.fights=Math.max(0,Number(r.fights)||0);r.y=Number(r.y)||0;if(typeof r.n!=='string')r.n=k;if(s.killed&&s.killed[k]!=null&&r.out!=='killed'){r.out='killed';r.rel='';}});return s;}
@@ -101,18 +101,18 @@ function wfTweak(en,r){if(!r||r.out==='killed'||r.out==='ally')return;
   else if(r.rel==='rival'){en.lv=Math.max(1,Math.ceil(en.lv*1.03));en.statBias={taijutsu:2,speed:2};en.wfMood='rival';}
   else if(r.rel==='respect'){en.dmgBonus=(en.dmgBonus||0)-0.03;en.wfMood='respect';}}
 /* ---- building the enemy ---- */
-function wfEnemy(F,w,fv,y,risk){var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C',g=genEnemy(rk,F.generic?{village:fv,strict:1}:{generic:1}),f=F.f;
+function wfEnemy(F,w,fv,y,risk){var rk=(F.p&&F.p.tier)||(risk>1?'A':'B'),g=genEnemy(rk,F.generic?{village:fv,strict:1}:{generic:1}),f=F.f;
   if(F.generic){if(!g.canon)g.name=(g.tough?'Veteran ':'')+f.n;return g;}
   var p=F.p,m=p.m*(risk>1?1.05:1),en=g;en.name=f.n+' ('+vname(f.v).replace(/gakure/,'')+', '+p.title+')';en.tough=false;
   en.lv=Math.max(1,Math.round(g.lv*m));en.base=Math.max(8,Math.round(g.base*(0.75+0.25*m)));en.tier=p.tier;en.wf=f.id;en.wfm=Math.round(m*100)/100;en.__ca=1; // __ca: strength is already age-scaled here, skip canonage's second pass
-  /* no canon tech lists: they out-damage the game's own enemy tiers (a canon Hiruzen won 0/100), so moves come from the tier pool; strength = player-scaled enemy x age/tier factor */
+  /* no canon tech lists: they out-damage the game's own enemy tiers (a canon Hiruzen won 0/100), so moves come from the tier pool; strength = tier baseline × age/tier factor */
   if(f.cid&&CHAR[f.cid]){en.cid=f.cid;en.kg=(CHAR[f.cid].kg||[]).slice();
     if(p.age>=17&&window.MKU&&MKU.canon){try{var mk=MKU.canon(f.cid);if(mk&&mk.length)en.mku=mk;}catch(e){}}}
   if(f.o.nat)en.nat=f.o.nat.slice(0,2);
   return en;}
 function wfRisk(w,fv){return (WF_RISK[w.id]&&WF_RISK[w.id][fv])||1;}
 function wfMission(w,F,fv,y,risk,why,tf){
-  var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C',en=wfEnemy(F,w,fv,y,risk),f=F.f,rec=f.id?wfRec(f.id):null,line=rec?wfLine(rec):'';
+  var en=wfEnemy(F,w,fv,y,risk),rk=en.tier,f=F.f,rec=f.id?wfRec(f.id):null,line=rec?wfLine(rec):'';
   if(rec)wfTweak(en,rec);
   if(tf){en.lv=Math.max(1,Math.ceil(en.lv*1.15));en.dmgBonus=(en.dmgBonus||0)+0.05;}
   log('🗺️ '+WF_FR[fv][0]+': '+(F.generic?'a skirmish with '+f.n+'.':(f.o.x||(typeof wFoeText==='function'&&f.cid?wFoeText(CHAR[f.cid],y):f.n+' leads the attack.'))),'info');

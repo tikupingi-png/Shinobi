@@ -17,7 +17,7 @@ function stKonoha(){return S.village==='village_konoha';}
 function stHead(){return (S.posts||[]).indexOf('clan_head')>=0;}
 function stSave(id){if(!TL[id])return;stS();S.saved[id]=curYear();if(S.killed)delete S.killed[id];if(S.npc&&S.npc[id])delete S.npc[id].dead;}
 function stEnemy(name,cid,tier,lvAdj){tier=tier||'A';var c=cid&&CHAR[cid];
-  var lv=Math.max(1,Math.round(TIER_LV[tier]*0.8+S.level*0.2)+(lvAdj||0));
+  var lv=Math.max(1,TIER_LV[tier]+(lvAdj||0));
   if(c)return {name:c.name,lv:lv,base:TIER_STAT[tier],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,canon:1,tier:tier};
   var e=genEnemy(tier,{generic:1});e.name=name;e.lv=lv;e.tier=e.tier||tier;return e;}
 function stFight(title,en,rank,win,lose){fight({kind:'duel',rank:rank||en.tier||'A',title:title,enemy:en,lethal:false,onEnd:function(r){try{if(r==='win')win();else if(lose)lose();}catch(e){if(window.SL_DEBUG)throw e;}save();}});}

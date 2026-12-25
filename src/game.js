@@ -1446,13 +1446,31 @@ function ninjaTab(){
   h+='<h3>Stats</h3><div class="card">'+SHOWN_STATS.map(function(k){return '<div class="stat"><span>'+STAT_LABEL[k]+'</span><b>'+S.stats[k]+'</b></div>';}).join('')+'<div class="stat"><span>Fights W/L/fled</span><b>'+[S.combats.w,S.combats.l,S.combats.f].join('/')+'</b></div>'+(S.traits.length?'<div class="stat"><span>Traits</span><b style="font-size:11px;text-align:right">'+esc(S.traits.map(traitName).join(', '))+'</b></div>':'')+'<div class="stat"><span>Missions D/C/B/A/S</span><b>'+[S.missions.D,S.missions.C,S.missions.B,S.missions.A,S.missions.S].join('/')+'</b></div></div>';
   return h;
 }
+function bloodShowcase(id){
+  if(EYEFX.mine(id))return '<button class="btn" data-eyefx="'+id+'">▶ Show your eyes</button>';
+  return kgAwakenHTML(id)?'<button class="btn" data-kg-show="'+esc(id)+'">▶ Showcase '+esc(D.kgs[id].name)+'</button>':'';
+}
+if(!HEADLESS)document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-kg-show]');
+  if(!b||!S)return;
+  var id=b.getAttribute('data-kg-show'),html=kgAwakenHTML(id);
+  if(!html||!hasKG(id)||!D.kgs[id])return;
+  var box=document.createElement('dialog');
+  box.style.cssText='width:min(90vw,340px);box-sizing:border-box;padding:18px;border:1px solid #b79960;border-radius:18px;background:#090a11;color:#ffe5af;text-align:center';
+  box.innerHTML='<h3 style="color:inherit;margin:4px">'+esc(D.kgs[id].name)+'</h3><div data-stage>'+html+'</div><button class="btn" data-replay>▶ Replay</button><button class="btn" data-close>Close</button>';
+  box.setAttribute('aria-label',D.kgs[id].name+' showcase');
+  box.querySelector('[data-replay]').onclick=function(){box.querySelector('[data-stage]').innerHTML=html;};
+  box.querySelector('[data-close]').onclick=function(){box.close();};
+  box.onclose=function(){box.remove();b.focus({preventScroll:true});};
+  document.body.appendChild(box);box.showModal();
+});
 function bloodTab(){
   var c=CLAN[S.clan], h='<h2>👁️ Bloodline</h2>';
   var ids=Object.keys(S.kg);
   if(!ids.length)h+='<div class="card muted">No Kekkei Genkai awakened'+(c.kg.length?' yet. Your clan can carry: '+c.kg.map(function(k){return D.kgs[k]?D.kgs[k].name:k;}).join(', ')+'. Awakening odds come from the clan database; some are extremely rare.':'. Your path relies on hard work and the generic arts.')+'</div>';
   ids.forEach(function(id){var k=D.kgs[id],s=S.kg[id];if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan')return;
-    if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>';return;}
-    var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(EYEFX.mine(id)?'<button class="btn" data-eyefx="'+id+'">▶ Show your eyes</button>':'')+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
+    if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>'+bloodShowcase(id);return;}
+    var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+bloodShowcase(id)+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
   if(S.mk){
     h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+MKU.eyeHTML()+
       '<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div><button class="btn" data-eyefx="'+(hasKG('kg_eternal_mangekyo_sharingan')?'kg_eternal_mangekyo_sharingan':'kg_mangekyo_sharingan')+'">▶ Show your eyes</button>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
