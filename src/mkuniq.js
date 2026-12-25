@@ -192,7 +192,7 @@ function mkuMarkKoto(side){
 }
 function mkuSockState(){
   if(!S)return {L:null,R:null};
-  if(S.ey&&S.ey.sock)return S.ey.sock;
+  if(S.ey&&S.ey.sock)return eySock();
   if(hasKG('kg_sharingan')||hasKG('kg_mangekyo_sharingan')||hasKG('kg_eternal_mangekyo_sharingan'))return {L:'kg_sharingan',R:'kg_sharingan'};
   return {L:null,R:null};
 }
@@ -331,6 +331,7 @@ function mkuEnsure(s){
   if(!s)return s;
   var keep=S;S=s;
   try{
+    if(S.kg&&S.ey&&S.ey.sock)eySock();
     if(S.learned){Object.keys(S.learned).forEach(function(k){if(k.indexOf('st_mk_')===0||k.indexOf('tq_mk_')===0)delete S.learned[k];});}
     if(Array.isArray(S.techs))S.techs=S.techs.filter(function(t){return String(t).indexOf('tq_mk_')!==0;});
     if(Array.isArray(S.eq))S.eq=S.eq.filter(function(t){return String(t).indexOf('tq_mk_')!==0;});

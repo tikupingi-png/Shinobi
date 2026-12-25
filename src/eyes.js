@@ -101,7 +101,20 @@ if(typeof treeAction==='function'){var _eyTA=treeAction;treeAction=function(a,g)
 /* 4. two eye sockets: you choose which eye goes left and which right (e.g. one Sharingan + one Byakugan). An eye pushed out of both sockets goes to a jar;
    putting it back is surgery (jar → Transplant). Old saves fill the sockets from the eyes they have; extra old eyes stay. */
 var EY_SOCK=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_ketsuryugan'];
-function eySock(){var e=eyS();if(!e.sock){var o=EY_SOCK.filter(function(k){return hasKG(k);});e.sock={L:o[0]||null,R:o[1]||o[0]||null};}return e.sock;}
+function eySock(){
+  var e=eyS();
+  if(!e.sock){
+    var o=EY_SOCK.filter(function(k){return hasKG(k);});
+    e.sock={L:o[0]||null,R:o[1]||o[0]||null};
+  }
+  // The bloodline screen can create an empty pair before the first awakening.
+  // Never refill a single spent eye or displace another bloodline.
+  if(!e.sock.L&&!e.sock.R&&!S.blind&&hasKG('kg_sharingan')&&
+     !(e.stolen&&e.stolen.kg==='kg_sharingan')){
+    e.sock.L=e.sock.R='kg_sharingan';
+  }
+  return e.sock;
+}
 function eyNm(kg){if(!kg)return 'empty';if(kg==='kg_ketsuryugan')return (D.kgs[kg]&&D.kgs[kg].name)||'Ketsuryūgan';return (D.kgs[kg]||{}).name||kg;}
 function eySockPlace(kg,from){if(EY_SOCK.indexOf(kg)<0)return;var sk=eySock();if(sk.L===kg&&sk.R===kg)return;
   if(sk.L===kg){if(!sk.R)sk.R=kg;return;}if(sk.R===kg){if(!sk.L)sk.L=kg;return;}
