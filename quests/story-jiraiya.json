@@ -1,0 +1,930 @@
+{
+ "book": [
+  {
+   "key": "canon-jiraiya",
+   "actorId": "char_jiraiya",
+   "name": "Jiraiya",
+   "title": "The Spare Sandal",
+   "role": "Toad Sage",
+   "principle": "Who goes back for the man who always gets everyone else out?",
+   "theme": "Who goes back for the man who always gets everyone else out?",
+   "era": "naruto",
+   "village": "village_konoha",
+   "place": "Konoha",
+   "from": 72,
+   "to": 78,
+   "minAge": 7,
+   "years": [
+    72,
+    72,
+    73,
+    74,
+    74,
+    75,
+    76,
+    77,
+    77,
+    78
+   ],
+   "ends": [
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    78
+   ],
+   "eventId": "rain",
+   "chapters": [
+    [
+     "A Bad Fit",
+     "The ferry steps",
+     "A white-haired man is auctioning off his left sandal."
+    ],
+    [
+     "Left Foot First",
+     "Reed flats",
+     "“Touch the real one before the tide comes in.”"
+    ],
+    [
+     "The Blind Pigeon",
+     "Laundry roofs",
+     "A homing pigeon circles the same three chimneys until it drops."
+    ],
+    [
+     "A Name on the Flap",
+     "A roadside inn",
+     "Jiraiya sets a steaming kettle on a map of the mountain."
+    ],
+    [
+     "A Fish With Piercings",
+     "The salvage wharf",
+     "The fishmonger’s biggest carp has a black rod through its jaw. The dead fish turns to face you."
+    ],
+    [
+     "Three Desks",
+     "An abandoned border school",
+     "Three small desks face the wall. Jiraiya sits at the biggest and his knees lift it off the ground."
+    ],
+    [
+     "One Toad, One Trip",
+     "The lock gates",
+     "The little messenger toad can carry a coil of guide rope or a cipher block. Both together put his nose underwater."
+    ],
+    [
+     "Rain Under the Roof",
+     "Amegakure pumping station",
+     "It is raining inside a locked room."
+    ],
+    [
+     "Somebody Else’s Eyes",
+     "The gantry",
+     "One man ducks a dart he cannot see."
+    ],
+    [
+     "The Gallant Jiraiya",
+     "Under the towers",
+     "Year 78. His sandal turns slowly in the water. Somewhere inside the tower, a man with one shoe is buying you time."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_shoe",
+      "prompt": "A white-haired man is auctioning off his left sandal.\n\n“Last boat,” says the ferryman. “Two more passengers. Three more fares.” Behind the man two children clutch a cage full of pigeons. The bidders have their hands inside their coats.",
+      "choices": [
+       {
+        "id": "shoe",
+        "label": "Mend the split sole and bid it back to him.",
+        "passText": "You put a tack through the heel. He tests it on your toes. “A craftsman! My toes were getting lonely.”",
+        "bond": 6,
+        "keep": [
+         "shoe"
+        ],
+        "nextScene": "boat"
+       },
+       {
+        "id": "tails",
+        "label": "Watch the bidders instead.",
+        "passText": "They turn together as the children pass. Each has the same little puncture under his ear.",
+        "bond": 3,
+        "keep": [
+         "tails"
+        ],
+        "nextScene": "boat"
+       }
+      ]
+     },
+     {
+      "id": "boat",
+      "prompt": "A pigeon sails out of the cage. A man at the rail reaches for a dart. “Want to meet somebody important?” asks the stranger. He points at the bird.",
+      "choices": [
+       {
+        "id": "ferry",
+        "label": "Push off with the children aboard.",
+        "passText": "You leave the bidders on shore. “Jiraiya,” he says, wringing river water from his sleeve. “That was my ride too.”",
+        "bond": 4,
+        "keep": [
+         "ferry"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       },
+       {
+        "id": "trail",
+        "label": "Follow the dart thrower.",
+        "passText": "You lose him at the dye vats. Jiraiya waits there, wearing the improbable purple of a man who tried the same thing.",
+        "bond": 4,
+        "keep": [
+         "trail"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       },
+       {
+        "id": "needle",
+        "label": "Pull the darts from the bidders’ collars.",
+        "passText": "Both men crumple, breathing freely. Jiraiya crouches to feel a pulse. “Somebody else was driving.”",
+        "bond": 7,
+        "keep": [
+         "needle"
+        ],
+        "if": "tails",
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_reeds",
+      "prompt": "“Touch the real one before the tide comes in.”\n\nThree Jiraiyas walk away across the reeds. {feet}",
+      "choices": [
+       {
+        "id": "heel",
+        "label": "Step on the loose edge of his sole.",
+        "passText": "He pitches forward, laughing, and hooks your ankle on the way down.",
+        "bond": 7,
+        "keep": [
+         "heel"
+        ],
+        "if": "shoe",
+        "nextScene": "mud"
+       },
+       {
+        "id": "caught",
+        "label": "Challenge all three at once.",
+        "passText": "Two disappear in smoke. You catch the third by his braid.",
+        "bond": 8,
+        "keep": [
+         "caught"
+        ],
+        "nextScene": "mud",
+        "battle": {
+         "name": "Jiraiya",
+         "rank": "A",
+         "spar": true,
+         "win": "Two disappear in smoke. You catch the third by his braid.",
+         "loss": "He catches you like a fish in his hair. The three of him argue about throwing you back.",
+         "actor": "char_jiraiya"
+        },
+        "failText": "He catches you like a fish in his hair. The three of him argue about throwing you back.",
+        "lossScene": "mud",
+        "miss": [
+         "dunked"
+        ]
+       },
+       {
+        "id": "waited",
+        "label": "Sink under the reeds and wait.",
+        "passText": "Only the real one goes back to look for you. “That,” he says, “was thoroughly unfair.”",
+        "bond": 4,
+        "keep": [
+         "waited"
+        ],
+        "nextScene": "mud"
+       }
+      ]
+     },
+     {
+      "id": "mud",
+      "prompt": "The tide uncovers a leather tube. It bears his seal, broken twice.",
+      "choices": [
+       {
+        "id": "letter",
+        "label": "Return it unopened.",
+        "passText": "He turns it over. “My last instructions. I keep hoping someone will tell me if they sound pompous.”",
+        "bond": 4,
+        "keep": [
+         "letter"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       },
+       {
+        "id": "copy",
+        "label": "Read it before handing it back.",
+        "passText": "There is only a list of people to warn if he fails to return. Your ferry is first.",
+        "bond": -2,
+        "keep": [
+         "copy"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_bird",
+      "prompt": "A homing pigeon circles the same three chimneys until it drops.\n\n“Blind from birth,” says Jiraiya. “Somebody whistles it home. Today they stopped.”",
+      "choices": [
+       {
+        "id": "loft",
+        "label": "Climb to the loft before the lookout spots you.",
+        "passText": "You slip past his elbow. The blind woman who runs the loft has an arm in a sling.",
+        "bond": 6,
+        "keep": [
+         "loft"
+        ],
+        "if": "swift",
+        "nextScene": "whistle"
+       },
+       {
+        "id": "guard",
+        "label": "Drive the lookout off the tiles.",
+        "passText": "He drops a bamboo whistle as he flees.",
+        "bond": 6,
+        "keep": [
+         "guard"
+        ],
+        "nextScene": "whistle",
+        "battle": {
+         "name": "Loft lookout",
+         "rank": "C",
+         "spar": false,
+         "win": "He drops a bamboo whistle as he flees.",
+         "loss": "A tile gives way. The keeper pulls you through her skylight with her good arm."
+        },
+        "failText": "A tile gives way. The keeper pulls you through her skylight with her good arm.",
+        "lossScene": "whistle",
+        "miss": [
+         "brokenTile"
+        ]
+       },
+       {
+        "id": "call",
+        "label": "Imitate the echo in the chimney.",
+        "passText": "A shutter opens. “Wrong key,” says an old woman. She lets a rope down.",
+        "bond": 4,
+        "keep": [
+         "call"
+        ],
+        "nextScene": "whistle"
+       }
+      ]
+     },
+     {
+      "id": "whistle",
+      "prompt": "The keeper wants out. The birds know no other roof. Jiraiya sets out two rice cups and waits for her to say it again.",
+      "choices": [
+       {
+        "id": "names",
+        "label": "Learn every call before she leaves.",
+        "passText": "By dusk you can whistle six addresses in Rain dialect. The last is a school long since shut.",
+        "bond": 4,
+        "keep": [
+         "names"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       },
+       {
+        "id": "relocate",
+        "label": "Move the loft onto the ferry.",
+        "passText": "The first bird follows the boat for a mile. Its keeper whistles from the bow.",
+        "bond": 4,
+        "keep": [
+         "relocate"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_pupil",
+      "prompt": "Jiraiya sets a steaming kettle on a map of the mountain.\n\n{gift} “I’ve had pupils who could split a tree before breakfast. None could make a decent pot of tea.”",
+      "choices": [
+       {
+        "id": "pupil",
+        "label": "“Teach me. Starting with that mountain.”",
+        "passText": "He taps the steepest path. “Mount Myōboku. The toads will decide about you themselves.”",
+        "bond": 8,
+        "keep": [
+         "pupil"
+        ],
+        "nextScene": "terms"
+       },
+       {
+        "id": "partner",
+        "label": "“I’ll work beside you. You don’t get to order me home.”",
+        "passText": "He folds the map in half and gives you the western roads.",
+        "bond": 4,
+        "keep": [
+         "partner"
+        ],
+        "nextScene": "terms"
+       }
+      ]
+     },
+     {
+      "id": "terms",
+      "prompt": "“One rule. If one of us has to stay behind, who gets the last word?” He looks down into his tea. He raps the iron stove four times. “Run.” Then once more. “Take me with you. If I ever need to ask.”",
+      "choices": [
+       {
+        "id": "vow",
+        "label": "“I’ll come back for you, whatever you say.”",
+        "passText": "He pours the rest of the kettle into your already full cup. “Stubborn. Just my luck.”",
+        "bond": 6,
+        "keep": [
+         "vow"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       },
+       {
+        "id": "obey",
+        "label": "“Whoever is carrying the message goes first.”",
+        "passText": "He nods once. His cup has gone cold.",
+        "bond": 4,
+        "keep": [
+         "obey"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_rod",
+      "prompt": "The fishmonger’s biggest carp has a black rod through its jaw. The dead fish turns to face you.\n\n{lesson}",
+      "choices": [
+       {
+        "id": "hook",
+        "label": "Take on the diver retrieving the rod.",
+        "passText": "You pin his sleeve to the wharf. He cuts free and leaves his gloves.",
+        "bond": 6,
+        "keep": [
+         "hook"
+        ],
+        "nextScene": "rod",
+        "battle": {
+         "name": "Akatsuki salvage diver",
+         "rank": "B",
+         "spar": false,
+         "win": "You pin his sleeve to the wharf. He cuts free and leaves his gloves.",
+         "loss": "He pulls the jetty out from under you. The fishmonger saves the carp."
+        },
+        "failText": "He pulls the jetty out from under you. The fishmonger saves the carp.",
+        "lossScene": "rod",
+        "miss": [
+         "capsized"
+        ]
+       },
+       {
+        "id": "insulate",
+        "label": "Ground the rod through the wet chains.",
+        "passText": "The fish goes limp and the diver loses his bearings.",
+        "bond": 5,
+        "keep": [
+         "insulate"
+        ],
+        "if": "steady|needle",
+        "nextScene": "rod"
+       },
+       {
+        "id": "cover",
+        "label": "Buy the whole catch and carry it into the icehouse.",
+        "passText": "You escape with the evidence. The fishmonger has never liked a customer so much.",
+        "bond": 3,
+        "keep": [
+         "cover"
+        ],
+        "nextScene": "rod"
+       }
+      ]
+     },
+     {
+      "id": "rod",
+      "prompt": "Jiraiya’s hand jerks when he touches the spike. “There’s a pulse coming down this thing. Keep it and they may find us.”",
+      "choices": [
+       {
+        "id": "receiver",
+        "label": "Seal the receiver in a clay pot.",
+        "passText": "The lid ticks like a clock. You can feel a second heartbeat when you turn towards Rain.",
+        "bond": 4,
+        "keep": [
+         "receiver"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       },
+       {
+        "id": "destroyed",
+        "label": "Melt it before it gives away the wharf.",
+        "passText": "The screaming in the pipes stops. The fishmonger lets his children come out.",
+        "bond": 4,
+        "keep": [
+         "destroyed"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_kids",
+      "prompt": "Three small desks face the wall. Jiraiya sits at the biggest and his knees lift it off the ground.\n\n“I used to tell them to write down where they wanted to live when they grew up.” {message}",
+      "choices": [
+       {
+        "id": "address",
+        "label": "Show him the address hidden in the mistakes.",
+        "passText": "He touches the last line. “Our old house. He wanted to stay.”",
+        "bond": 7,
+        "keep": [
+         "address"
+        ],
+        "if": "names|decipher",
+        "nextScene": "chalk"
+       },
+       {
+        "id": "listen",
+        "label": "Sit at the smallest desk and wait.",
+        "passText": "He tells you about a girl who folded all her mistakes into flowers.",
+        "bond": 5,
+        "keep": [
+         "listen"
+        ],
+        "nextScene": "chalk"
+       }
+      ]
+     },
+     {
+      "id": "chalk",
+      "prompt": "He writes Yahiko, Konan, Nagato on the board. “If one of them ordered the killings, could I still take a good look at them?”",
+      "choices": [
+       {
+        "id": "plea",
+        "label": "“Let me ask what happened before you attack.”",
+        "passText": "He saves a stick of chalk for you. “Try their names first.”",
+        "bond": 5,
+        "keep": [
+         "plea"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       },
+       {
+        "id": "hard",
+        "label": "“I’ll stop them if you can’t.”",
+        "passText": "His hand pauses over the eraser. He leaves the names up.",
+        "bond": 1,
+        "keep": [
+         "hard"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_trip",
+      "prompt": "The little messenger toad can carry a coil of guide rope or a cipher block. Both together put his nose underwater.\n\n{cross}",
+      "choices": [
+       {
+        "id": "measure",
+        "label": "Trace the flood drain by sound.",
+        "passText": "The echo comes back twice. There is a dry ledge on the left.",
+        "bond": 4,
+        "keep": [
+         "measure"
+        ],
+        "nextScene": "load"
+       },
+       {
+        "id": "test",
+        "label": "Send a false dispatch across the lock.",
+        "passText": "A watcher intercepts it before it lands. You mark the blind side of his post.",
+        "bond": 4,
+        "keep": [
+         "test"
+        ],
+        "nextScene": "load"
+       }
+      ]
+     },
+     {
+      "id": "load",
+      "prompt": "“Pick one,” says the toad. “And stop calling me little.”",
+      "choices": [
+       {
+        "id": "tunnel",
+        "label": "Anchor a rope through the extraction tunnel.",
+        "passText": "The line draws taut. Even a wounded man could find his way out by touch.",
+        "bond": 4,
+        "keep": [
+         "tunnel"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       },
+       {
+        "id": "code",
+        "label": "Arrange a coded relay back to the Leaf.",
+        "passText": "The toad repeats the cipher twice and eats the paper. News can get out even if you can’t.",
+        "bond": 4,
+        "keep": [
+         "code"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       },
+       {
+        "id": "keyRoute",
+        "label": "Use Konan’s paper key and send the toad with the cipher.",
+        "passText": "The paper parts along a blue seam. Behind it runs a maintenance tunnel. The toad grins. “I could get used to her.”",
+        "bond": 6,
+        "keep": [
+         "tunnel",
+         "code"
+        ],
+        "if": "paperKey&paper",
+        "rewards": {
+         "xp": 90,
+         "qc": 1
+        }
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_roof",
+      "prompt": "It is raining inside a locked room.\n\nJiraiya holds up a finger. A stranger walks along the ceiling. {track}",
+      "choices": [
+       {
+        "id": "dry",
+        "label": "Cross between drops using the piston strokes.",
+        "passText": "You slip between the teeth of the gears. The stranger keeps walking.",
+        "bond": 6,
+        "keep": [
+         "dry"
+        ],
+        "if": "swift|measure",
+        "nextScene": "sluice"
+       },
+       {
+        "id": "pump",
+        "label": "Fight the pump guard before he trips the release.",
+        "passText": "You jam the alarm bell with his scabbard.",
+        "bond": 5,
+        "keep": [
+         "pump"
+        ],
+        "nextScene": "sluice",
+        "battle": {
+         "name": "Rain pump guard",
+         "rank": "B",
+         "spar": false,
+         "win": "You jam the alarm bell with his scabbard.",
+         "loss": "He opens the floodgate. Jiraiya hauls you into the service duct by the collar."
+        },
+        "failText": "He opens the floodgate. Jiraiya hauls you into the service duct by the collar.",
+        "lossScene": "sluice",
+        "miss": [
+         "soaked"
+        ]
+       },
+       {
+        "id": "divert",
+        "label": "Break the pipe and run in the spray.",
+        "passText": "The lookout loses you. Every grate below you fills with water.",
+        "bond": 3,
+        "keep": [
+         "divert"
+        ],
+        "nextScene": "sluice"
+       }
+      ]
+     },
+     {
+      "id": "sluice",
+      "prompt": "There’s room for one tool in the gap above the sluice.",
+      "choices": [
+       {
+        "id": "mirror",
+        "label": "Set a mirror to watch the gantry.",
+        "passText": "The world behind you appears in a strip of silver.",
+        "bond": 4,
+        "keep": [
+         "mirror"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       },
+       {
+        "id": "bell",
+        "label": "Tie the alarm wire around your wrist.",
+        "passText": "A tug tells you the instant the lower door opens.",
+        "bond": 4,
+        "keep": [
+         "bell"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_view",
+      "prompt": "One man ducks a dart he cannot see.\n\n{eyes} Jiraiya starts to raise his hand. A third shape rises under the walkway.",
+      "choices": [
+       {
+        "id": "separate",
+        "label": "Cut the hanging canvas between the men.",
+        "passText": "The first man flinches when the second loses sight of you.",
+        "bond": 6,
+        "keep": [
+         "separate"
+        ],
+        "if": "mirror|keen",
+        "nextScene": "last"
+       },
+       {
+        "id": "dodge",
+        "label": "Draw the third attacker into the open.",
+        "passText": "He sees through the soles of the walkway, or somebody else sees for him.",
+        "bond": 4,
+        "keep": [
+         "dodge"
+        ],
+        "nextScene": "last",
+        "battle": {
+         "name": "Path of Pain · outrider",
+         "rank": "A",
+         "spar": false,
+         "win": "He sees through the soles of the walkway, or somebody else sees for him.",
+         "loss": "A blow comes from under the boards. Jiraiya takes the second one for you."
+        },
+        "failText": "A blow comes from under the boards. Jiraiya takes the second one for you.",
+        "lossScene": "last",
+        "miss": [
+         "bruised"
+        ]
+       },
+       {
+        "id": "crawl",
+        "label": "Drop under the walkway with the current.",
+        "passText": "You see three sets of feet turn together as the water hits the wall.",
+        "bond": 3,
+        "keep": [
+         "crawl"
+        ],
+        "nextScene": "last"
+       }
+      ]
+     },
+     {
+      "id": "last",
+      "prompt": "{farewell} One sheet of explosive ink is still dry.",
+      "choices": [
+       {
+        "id": "linked",
+        "label": "Blind one field of view and test the others.",
+        "passText": "Three heads turn to compensate. You shout the discovery to Jiraiya. “Shared sight!” A gate slams between you. You spend the night listening for a knock.",
+        "bond": 4,
+        "keep": [
+         "linked"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       },
+       {
+        "id": "decoy",
+        "label": "Make a running double in Jiraiya’s coat.",
+        "passText": "The false sage races down the spillway. Two shadows peel off after him. The real man waves you back as the gate drops between you.",
+        "bond": 4,
+        "keep": [
+         "decoy"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "Year 78. His sandal turns slowly in the water. Somewhere inside the tower, a man with one shoe is buying you time.",
+      "choices": [
+       {
+        "id": "enter",
+        "label": "Take the stairs two at a time.",
+        "passText": "The hatch opens.",
+        "bond": 4,
+        "keep": [
+         "enter"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 2,
+    "finale": "rain",
+    "events": {
+     "end": "rain"
+    },
+    "cast": {
+     "jTeacher": "char_jiraiya",
+     "paper": "char_konan",
+     "fox": "char_naruto_uzumaki",
+     "painLeader": "char_nagato_uzumaki",
+     "slug": "char_tsunade_senju"
+    },
+    "conditions": {
+     "swift": {
+      "path": "stats.speed",
+      "gte": 55
+     },
+     "keen": {
+      "path": "stats.perception",
+      "gte": 50
+     },
+     "uzumaki": {
+      "path": "clan",
+      "eq": "clan_uzumaki"
+     },
+     "senju": {
+      "path": "clan",
+      "eq": "clan_senju"
+     },
+     "steady": {
+      "path": "stats.chakra_control",
+      "gte": 50
+     },
+     "decipher": {
+      "path": "stats.intelligence",
+      "gte": 55
+     },
+     "paperKey": {
+      "flag": "story.canon-konan.trust"
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "lines": {
+     "feet": [
+      [
+       "shoe",
+       "You recognise the little brass tack you hammered into his sandal. It is the only bit of him you can see."
+      ],
+      [
+       "",
+       "Three pairs of heels lift in exactly the same way."
+      ]
+     ],
+     "gift": [
+      [
+       "letter",
+       "He unfolds the page you refused to read. Your name has appeared on the outside."
+      ],
+      [
+       "",
+       "His notebook is open to a drawing of your worst stance."
+      ]
+     ],
+     "lesson": [
+      [
+       "pupil",
+       "“First field lesson,” he says. “Ask who gets hurt if we’re right.”"
+      ],
+      [
+       "",
+       "“You wanted an equal say. All right. Which way?”"
+      ]
+     ],
+     "message": [
+      [
+       "names",
+       "You know the Rain vowels. A page of mistakes becomes a list of lodgings."
+      ],
+      [
+       "",
+       "The hand is a child’s. Every capital leans left."
+      ]
+     ],
+     "cross": [
+      [
+       "ferry",
+       "The ferryman slips the two of you under his tarpaulin."
+      ],
+      [
+       "",
+       "The toll house has your description. You swim until the lights are behind you."
+      ]
+     ],
+     "track": [
+      [
+       "receiver",
+       "The spike you kept trembles whenever the man changes direction."
+      ],
+      [
+       "",
+       "One of the gutter grates shivers when the stranger moves."
+      ]
+     ],
+     "eyes": [
+      [
+       "mirror",
+       "In the mirror you left above the sluice you see the second man lift his head."
+      ],
+      [
+       "",
+       "A second man stands on the gantry with his back to you."
+      ]
+     ],
+     "farewell": [
+      [
+       "shoe",
+       "The brass tack glints. This time you know which foot is his."
+      ],
+      [
+       "",
+       "His sandal lies upside down on the grate."
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "fights": {}
+}

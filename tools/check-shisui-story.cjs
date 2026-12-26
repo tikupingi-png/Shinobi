@@ -12,7 +12,7 @@ const ctx={console,Math:math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,
  localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;
 vm.createContext(ctx);vm.runInContext(scripts[0],ctx,{timeout:10000});
-const exposed=scripts[1].replace(/boot\(\);(\s*\}\)\(\);\s*)$/,'window.__ev=function(x){return eval(x)};boot();$1');
+const exposed=scripts[1].replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');
 assert.notEqual(exposed,scripts[1],'boot hook not found');
 vm.runInContext(exposed,ctx,{timeout:15000});
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,ev=ctx.__ev;

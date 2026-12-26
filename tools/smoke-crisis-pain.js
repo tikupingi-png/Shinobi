@@ -1,11 +1,11 @@
 // Year 79, Pain's attack. Same headless harness as smoke-crisis.js.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');const APP=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const html=fs.readFileSync(process.argv[2]||path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
 function game(){
   const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
   ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;vm.createContext(ctx);
-  for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+  for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
 const NAG='char_nagato_uzumaki',KON='char_konan',NA='char_naruto_uzumaki',KAK='char_kakashi_hatake',HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',TS='char_tsunade_senju';
@@ -66,5 +66,23 @@ life();start();until(2);assert(!/You’re late/.test(C.scene('kak').text));asser
 {const NAR='char_naruto_uzumaki',kin=()=>S.family.push({id:'f_nar',name:'Naruto Uzumaki',role:'Younger brother',sib:1,sex:'m',age:17,alive:true,rel:80,charId:NAR});
 life();start();go('street','eat');assert(!C.choose('street','brother').ok,'only for his family');
 life();kin();start();go('street','eat');assert(/Not by blood/.test(go('street','brother').text));finish();}
+// Rain choices persist into the siege. The rescue, intelligence and negotiation are independent.
+const JI='char_jiraiya';
+function rainScene(flags){
+  life();W.setFlag('rain.played',true);
+  for(const key of flags)W.setFlag('rain.'+key,true);
+}
+rainScene(['peace']);start();assert(!A());assert.equal(past().end,'prevented');assert(!flag('flat'));assert(!flag('played'));assert(!ev("worldLines(79).join(' ').includes('levels Konoha')"));
+life();W.recordDeath(NAG,{year:78,cause:'fell in Ame',source:'crisis'});start();assert(!A());assert.equal(past().end,'prevented');assert(dead(NAG));
+rainScene([]);start();assert(!A().f.six);assert(A().m.knows>15);assert.notEqual(route('cistern').st,'open');until(2);assert(!C.scene('read').text.includes('Jiraiya'));finish();
+rainScene(['intel','located']);start();assert(A().f.six&&A().f.quiet&&A().f.cold);assert(A().m.safe>8);finish();
+function rescued(){rainScene(['saved']);ev("stSave('char_jiraiya')");assert(W.actorStatus(JI).available);}
+rescued();start();go('cistern','bird');assert(A().f.six&&A().f.five);until(3);go('deva','move');go('deva','duel');finish();assert(!flag('flat'));assert.equal(flag('cistern'),'bird');
+rescued();start();go('cistern','drain');finish();assert.equal(flag('cistern'),'field');
+rescued();W.recordDeath(JI,{year:79,cause:'died on patrol',source:'crisis'});start();assert.notEqual(route('cistern').st,'open');finish();
+life();(g._QUESTS_API.ensure(S).stories??={})['canon-tsunade_senju']={mudline:true};start();until(1);assert(/Hachi/.test(go('roof','squads').text));finish();assert.equal(flag('deployment'),'squads');
+life();Object.assign(g._QUESTS_API.ensure(S).stories??={},{
+ 'canon-konan':{trust:true,refuge:true},'canon-nagato_uzumaki':{parley:true},'canon-naruto_uzumaki':{rescue:true,signal:true,pursuit:true}});
+start();assert(A().f.quiet);until(9);assert(A().f.tower);go('tree','escort');go('tree','story');go('tree','armistice');finish();assert(flag('peace')&&flag('answered'));assert(!flag('hinata'));
 const w=WALK('pain',o=>life(o),['nara','uchiha','hyuga'],['konoha'],260,deeds);assert.deepEqual(w.never,[],'every choice can be reached');for(const e of ['return','names','struck','rain_stops'])assert(w.ends.includes(e),e+' '+w.ends);
 console.log('Year 79 passed: prevention, time bought by silence, the fire, the paper tree, absent people, replay, follow-ups and '+count()+' random days. Endings: '+w.ends.join(', '));

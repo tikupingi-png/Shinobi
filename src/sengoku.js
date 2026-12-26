@@ -188,7 +188,7 @@ var WS_FAM={clan_senju:{fa:'char_butsuma_senju',sib:['char_hashirama_senju','cha
  clan_sarutobi:{fa:'char_sasuke_sarutobi',sib:['char_hiruzen_sarutobi'],kin:[]},
  clan_namikaze:{fa:'char_ws_kazehaya_namikaze',sib:['char_ws_riku_namikaze'],kin:[]},
  clan_hyuga:{fa:'char_ws_sogen_hyuga',sib:[],kin:['char_ws_hakuen_hyuga']}};
-function wsFamily(){var cl=S.clan,F=WS_FAM[cl];if(!F){var e=WS_CL[cl];if(e&&e[4][0])F={fa:e[4][0][0],sib:[],kin:[]};}if(!F)return;var by=S.by,me=S.tree[S.myNode];
+function wsFamily(){if(S.cc)return;var cl=S.clan,F=WS_FAM[cl];if(!F){var e=WS_CL[cl];if(e&&e[4][0])F={fa:e[4][0][0],sib:[],kin:[]};}if(!F)return;var by=S.by,me=S.tree[S.myNode];
   if(TL[F.fa]&&by-TL[F.fa][0]<18)return;
   function meet(id,how,rel){var n=npc(id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,rel||55);n.mt={how:how,y:by};}
   var fa=socFam('f_father');if(fa&&CHAR[F.fa]&&canonAlive(F.fa,by)){var c=CHAR[F.fa];fa.charId=c.id;fa.name=c.name;fa.sex='m';fa.age=charAgeIn(c,by);fa.canon=1;if(fa.node&&S.tree[fa.node]){S.tree[fa.node].name=c.name;S.tree[fa.node].age=fa.age;}meet(c.id,'family',65);}

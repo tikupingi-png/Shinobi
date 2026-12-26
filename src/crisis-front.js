@@ -413,7 +413,9 @@ var FRONTB=(function(){
       lines:[b.i+' '+rec.title.replace(/^\S+ /,'')].concat(['a','b','d','c','e','g'].filter(function(k){return C[k];}).map(function(k){return C[k].n+' '+say[st[k]||'ok'];}))};
     if(r.win!==(r.our>r.their)){var t=r.our;r.our=r.their;r.their=t;}if(r.our===r.their)r[win?'our':'their']++;
     var t2=aoS();if(t2)t2.aoD=y+'#'+f.k+'#'+f.v;
-    try{aoAfter(war,f.v,r,true);}catch(e){if(window.SL_DEBUG)throw e;}
+    try{if(f.operation&&f.operation.retreat){
+      var liveWar=wtWar(f.k);if(liveWar&&liveWar.fronts.indexOf(f.v)>=0)wtNudge(liveWar,f.v,-6,'your squad withdrew from the battlefield');
+    }else aoAfter(war,f.v,r,true);}catch(e){if(window.SL_DEBUG)throw e;}
     try{wyAdd(f.k,b.i+' '+f.mem);}catch(e){}save();}
   function foeNote(q,war,v,y,out,r,b){wfEnsure();var m=S.wf.met,o=m[q.id]||(m[q.id]={n:q.n,v:v,fights:0});o.n=q.n;o.v=v;o.w=war.w&&war.w.id||'';o.y=y;o.out=out;o.rel=out==='killed'?'':r;o.fights=(o.fights||0)+1;o.front=v;o.t=o.t||'';S.wf.last={y:y,f:q.id};
     if(out!=='killed'&&CHAR[q.id]&&WLEDGER.actorStatus(q.id).state!=='dead'){var n=npc(q.id);if(!n.mt){n.met=1;n.mt={how:'fought at “'+b.t+'”',y:y};}WLEDGER.relate(q.id,{friendship:r==='respect'?8:0},r==='respect'?'You let them walk away in the war.':'You stood on opposite sides at “'+b.t+'”.');}}

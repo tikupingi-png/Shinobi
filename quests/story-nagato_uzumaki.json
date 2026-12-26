@@ -1,0 +1,850 @@
+{
+ "book": [
+  {
+   "key": "canon-nagato_uzumaki",
+   "actorId": "char_nagato_uzumaki",
+   "name": "Nagato",
+   "title": "Four Seconds of Silence",
+   "role": "The voice behind Pain",
+   "principle": "If a man can make the whole world listen, who can still interrupt him?",
+   "theme": "If a man can make the whole world listen, who can still interrupt him?",
+   "era": "naruto",
+   "village": "village_ame",
+   "place": "Amegakure",
+   "from": 72,
+   "to": 79,
+   "minAge": 7,
+   "years": [
+    72,
+    72,
+    73,
+    74,
+    74,
+    75,
+    76,
+    77,
+    77,
+    79
+   ],
+   "ends": [
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    79
+   ],
+   "eventId": "pain",
+   "chapters": [
+    [
+     "The Fourth Knock",
+     "A border listening post",
+     "You press your ear to a cracked brick. Someone on the other side is counting how long it takes the wounded to stop calling."
+    ],
+    [
+     "An Apple Each",
+     "The toll bridge",
+     "Three hungry children and a basket of apples stand on opposite sides of a painted line. {knock}"
+    ],
+    [
+     "Smoke East",
+     "A burnt orchard",
+     "{fruit}"
+    ],
+    [
+     "The Hearing",
+     "The roofless school",
+     "{trial}"
+    ],
+    [
+     "A Borrowed Mouth",
+     "The spillway",
+     "A stranger in a black cloak opens his mouth. Nagato’s voice comes out. His lips move a fraction late."
+    ],
+    [
+     "Terms of Hearing",
+     "A dry cistern",
+     "{cost}"
+    ],
+    [
+     "The Sound of Height",
+     "Storm drains",
+     "A bell rings in the drains. A moment later the very same bell rings over the rooftops."
+    ],
+    [
+     "Last Ferry Out",
+     "Flooded quarry",
+     "{way}"
+    ],
+    [
+     "The Hinge",
+     "An empty schoolroom",
+     "The little girl has hung a door on the burnt frame. It squeaks so loudly the whole valley can hear it."
+    ],
+    [
+     "Four Seconds of Silence",
+     "The last receiver",
+     "Year 79. The silence begins. Whether the Leaf is still standing when it ends depends on who gets to speak."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_1",
+      "prompt": "You press your ear to a cracked brick. Someone on the other side is counting how long it takes the wounded to stop calling.\n\n“Four seconds,” a voice says. “That is how long your patrol waited before walking on.”",
+      "choices": [
+       {
+        "id": "answered",
+        "label": "Tap the brick four times.",
+        "passText": "“Good. You can hear me. Now lift the beam.”",
+        "bond": 4,
+        "keep": [
+         "answered"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "search",
+        "label": "Dig where the voices went quiet.",
+        "passText": "Your hands meet another pair, pushing up from below.",
+        "bond": 4,
+        "keep": [
+         "search"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "You drag a boy into daylight. A black pin in his coat speaks with a grown man’s voice. “My name is Nagato. What will you tell them?”",
+      "choices": [
+       {
+        "id": "account",
+        "label": "“That our patrol left him here.”",
+        "passText": "The boy opens his eyes. He wants to know their names.",
+        "bond": 4,
+        "keep": [
+         "account"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       },
+       {
+        "id": "silence",
+        "label": "“Whatever gets him through the gate.”",
+        "passText": "You carry him in beneath an enemy cloak. The pin falls silent.",
+        "bond": 4,
+        "keep": [
+         "silence"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_2",
+      "prompt": "Three hungry children and a basket of apples stand on opposite sides of a painted line. {knock}",
+      "choices": [
+       {
+        "id": "crossing",
+        "label": "Challenge the man collecting the toll.",
+        "passText": "He drops his money belt and runs.",
+        "bond": 4,
+        "keep": [
+         "crossing"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Border toll enforcer",
+         "rank": "C",
+         "spar": false,
+         "win": "He drops his money belt and runs.",
+         "loss": "He takes your pack. The children duck under his arm."
+        },
+        "failText": "He takes your pack. The children duck under his arm.",
+        "lossScene": "turn",
+        "miss": [
+         "fine"
+        ]
+       },
+       {
+        "id": "buy",
+        "label": "Trade your lunch for the right to cross.",
+        "passText": "The toll keeper sniffs your rice and lets you through.",
+        "bond": 4,
+        "keep": [
+         "buy"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "“Tomorrow somebody else will come here hungry,” says Nagato. “What do you plan to do tomorrow?”",
+      "choices": [
+       {
+        "id": "leftFood",
+        "label": "Hang the basket where either side can reach it.",
+        "passText": "Before you leave, someone adds a pear.",
+        "bond": 4,
+        "keep": [
+         "leftFood"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       },
+       {
+        "id": "cut",
+        "label": "Cut down the toll barrier.",
+        "passText": "The children roll the pole all the way down to the water.",
+        "bond": 4,
+        "keep": [
+         "cut"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_3",
+      "prompt": "{fruit}\n\nAn artillery spotter has crawled under the trees. Nagato tells you through the pin that this man called the strike on the orchard.",
+      "choices": [
+       {
+        "id": "lens",
+        "label": "Read the angles scratched on his lens.",
+        "passText": "One mark points straight back at the post. He fired on his own roads.",
+        "bond": 4,
+        "keep": [
+         "lens"
+        ],
+        "if": "keen|decipher",
+        "nextScene": "turn"
+       },
+       {
+        "id": "ask",
+        "label": "Ask him what he thought he was aiming at.",
+        "passText": "“An ammunition cart.” He shows you the order. The paper is still wet.",
+        "bond": 4,
+        "keep": [
+         "ask"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The people who used to live here are coming up the hill. He cannot stand on his own.",
+      "choices": [
+       {
+        "id": "spared",
+        "label": "Carry him out to face the families in public.",
+        "passText": "“You’ll have to stand beside him,” says Nagato. “I know,” you answer.",
+        "bond": 4,
+        "keep": [
+         "spared"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       },
+       {
+        "id": "hidden",
+        "label": "Hide him in the root cellar until dusk.",
+        "passText": "He can walk by the time you let him out. The road is empty.",
+        "bond": 4,
+        "keep": [
+         "hidden"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_4",
+      "prompt": "{trial}\n\nEvery family has brought one thing from the orchard. A little girl lays down half a door hinge. “This was how I knew Dad was home.”",
+      "choices": [
+       {
+        "id": "names",
+        "label": "Learn who owned each object.",
+        "passText": "By the last name you recognise three different kinds of silence.",
+        "bond": 4,
+        "keep": [
+         "names"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "orders",
+        "label": "Trace the signature on the order.",
+        "passText": "The original commander had been transferred. Someone used his seal anyway.",
+        "bond": 4,
+        "keep": [
+         "orders"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "Nagato speaks through a metal hook in the wall. “I can promise nobody here will ever be weak again.”",
+      "choices": [
+       {
+        "id": "defied",
+        "label": "“You can’t promise that. You weren’t here either.”",
+        "passText": "The hook snaps. Nobody moves for four seconds.",
+        "bond": -3,
+        "keep": [
+         "defied"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       },
+       {
+        "id": "asked",
+        "label": "“How many more families would it take?”",
+        "passText": "He gives you an exact number. Someone in the front row walks out.",
+        "bond": 4,
+        "keep": [
+         "asked"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_5",
+      "prompt": "A stranger in a black cloak opens his mouth. Nagato’s voice comes out. His lips move a fraction late.\n\n“Tell me what you learned in the school.” {echo}",
+      "choices": [
+       {
+        "id": "listen",
+        "label": "Catch the delay between the words and his breath.",
+        "passText": "He has no breath. The black rods carry the voice.",
+        "bond": 4,
+        "keep": [
+         "listen"
+        ],
+        "if": "keen|answered",
+        "nextScene": "turn"
+       },
+       {
+        "id": "test",
+        "label": "Draw the stranger away from the families.",
+        "passText": "He falls apart at the joints. The voice keeps speaking.",
+        "bond": 4,
+        "keep": [
+         "test"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Remote sentry",
+         "rank": "B",
+         "spar": false,
+         "win": "He falls apart at the joints. The voice keeps speaking.",
+         "loss": "He flings you into the weir. A voice in the railing asks if you can still hear."
+        },
+        "failText": "He flings you into the weir. A voice in the railing asks if you can still hear.",
+        "lossScene": "turn",
+        "miss": [
+         "swept"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "“Would you have listened if I had come to you on crutches?”",
+      "choices": [
+       {
+        "id": "chair",
+        "label": "Pull up a chair facing the railing.",
+        "passText": "You sit until he asks you to tell him about the girl with the hinge.",
+        "bond": 4,
+        "keep": [
+         "chair"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       },
+       {
+        "id": "demand",
+        "label": "“Come in person and find out.”",
+        "passText": "“I can’t.” The answer is so quick you almost miss it.",
+        "bond": 4,
+        "keep": [
+         "demand"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_6",
+      "prompt": "{cost}\n\nA captive medic is locked behind the grate. Nagato will free her if she tells him where the next convoy will be.",
+      "choices": [
+       {
+        "id": "bargain",
+        "label": "Offer your own route instead.",
+        "passText": "He checks the road through a watcher and the lock turns.",
+        "bond": 4,
+        "keep": [
+         "bargain"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "release",
+        "label": "Break the guard’s hold on the wheel.",
+        "passText": "The medic scrambles clear of the grate.",
+        "bond": 4,
+        "keep": [
+         "release"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Cistern warden",
+         "rank": "B",
+         "spar": false,
+         "win": "The medic scrambles clear of the grate.",
+         "loss": "The medic reaches the release while the guard has both hands on you."
+        },
+        "failText": "The medic reaches the release while the guard has both hands on you.",
+        "lossScene": "turn",
+        "miss": [
+         "wrist"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The medic wants four seconds alone on the line. She spends them asking if the children made it over the bridge.",
+      "choices": [
+       {
+        "id": "parley",
+        "label": "Offer four seconds of uninterrupted speech to each side.",
+        "passText": "“Agreed.” He gives her the first turn. She asks again.",
+        "bond": 4,
+        "keep": [
+         "parley"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       },
+       {
+        "id": "sever",
+        "label": "Break the pin so nobody can follow her.",
+        "passText": "The medic hugs you hard enough to hurt. Your only line to him goes dead.",
+        "bond": 4,
+        "keep": [
+         "sever"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       },
+       {
+        "id": "families",
+        "label": "Bring the families who exposed the dye house onto the line.",
+        "passText": "He lets each family speak for as long as it takes. “Bring them to the tower when you come.”",
+        "bond": 6,
+        "keep": [
+         "parley"
+        ],
+        "if": "dye",
+        "rewards": {
+         "xp": 90,
+         "qc": 1
+        }
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_7",
+      "prompt": "A bell rings in the drains. A moment later the very same bell rings over the rooftops. A voice rolls down the pipe.\n\n{rope}",
+      "choices": [
+       {
+        "id": "timed",
+        "label": "Time the difference against your pulse.",
+        "passText": "Two heartbeats. You draw two circles on the floor in chalk.",
+        "bond": 4,
+        "keep": [
+         "timed"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "trace",
+        "label": "Send a thread of chakra back along the signal.",
+        "passText": "The thread bends sharply uphill towards a cluster of spires.",
+        "bond": 4,
+        "keep": [
+         "trace"
+        ],
+        "if": "steady|uzumaki",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "One branch leads up. The other passes a room of sleepers lit by a single candle.",
+      "choices": [
+       {
+        "id": "tower",
+        "label": "Follow the upper pipe to its source.",
+        "passText": "You mark the tower where the sound starts. A wheeled chair creaks behind the shutters.",
+        "bond": 4,
+        "keep": [
+         "tower"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       },
+       {
+        "id": "ward",
+        "label": "Shield the sleeping ward from the signal.",
+        "passText": "The patients unclench their hands. A nurse bursts into tears.",
+        "bond": 4,
+        "keep": [
+         "ward"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_8",
+      "prompt": "{way}\n\nTwo squads face each other across a ferry deck. A Rain scout makes for the engine. A Leaf captain draws on him.",
+      "choices": [
+       {
+        "id": "hold",
+        "label": "Disarm the first person to strike.",
+        "passText": "The captain’s sword goes over the side.",
+        "bond": 4,
+        "keep": [
+         "hold"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Quarry vanguard",
+         "rank": "B",
+         "spar": false,
+         "win": "The captain’s sword goes over the side.",
+         "loss": "The ferry lists. Both squads cling to the same rail."
+        },
+        "failText": "The ferry lists. Both squads cling to the same rail.",
+        "lossScene": "turn",
+        "miss": [
+         "capsize"
+        ]
+       },
+       {
+        "id": "command",
+        "label": "Call a stand-down under your own seal.",
+        "passText": "The captain salutes through clenched teeth.",
+        "bond": 4,
+        "keep": [
+         "command"
+        ],
+        "if": "authority|dispatch",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The ferry has fuel for one crossing. Rain fighters refuse to hand their blades to the people who shelled the orchard.",
+      "choices": [
+       {
+        "id": "yielded",
+        "label": "Let them keep their weapons and board last.",
+        "passText": "The scout turns the key and carries both squads home.",
+        "bond": 4,
+        "keep": [
+         "yielded"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       },
+       {
+        "id": "sinkarms",
+        "label": "Require both sides to throw their weapons overboard.",
+        "passText": "The first sword goes down slowly. The rest make a single splash.",
+        "bond": 4,
+        "keep": [
+         "sinkarms"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_9",
+      "prompt": "The little girl has hung a door on the burnt frame. It squeaks so loudly the whole valley can hear it.\n\n{debt}",
+      "choices": [
+       {
+        "id": "talk",
+        "label": "Ask Nagato to listen to the door.",
+        "passText": "“She remembers the sound too?” For once you hear him breathe.",
+        "bond": 4,
+        "keep": [
+         "talk"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "accuse",
+        "label": "Name the people his own fighters have hurt.",
+        "passText": "He repeats each name back to you, getting one wrong. You correct him.",
+        "bond": 4,
+        "keep": [
+         "accuse"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "“I am going to make the Leaf understand.” The rods in the floor begin to shake.",
+      "choices": [
+       {
+        "id": "truce",
+        "label": "Propose a ceasefire with the families as witnesses.",
+        "passText": "He agrees to hear them before he strikes. You still have to reach him in time.",
+        "bond": 4,
+        "keep": [
+         "truce"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       },
+       {
+        "id": "warning",
+        "label": "Break contact and warn the border posts.",
+        "passText": "The guards start opening the shelters. You leave the hinge squeaking.",
+        "bond": 4,
+        "keep": [
+         "warning"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "Year 79. The silence begins. Whether the Leaf is still standing when it ends depends on who gets to speak.",
+      "choices": [
+       {
+        "id": "answer",
+        "label": "Ask him for the first four seconds.",
+        "passText": "You take a breath.",
+        "bond": 4,
+        "keep": [
+         "answer"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_ame",
+    "fieldFrom": 2,
+    "finale": "pain",
+    "events": {
+     "end": "pain"
+    },
+    "cast": {
+     "jTeacher": "char_jiraiya",
+     "paper": "char_konan",
+     "fox": "char_naruto_uzumaki",
+     "painLeader": "char_nagato_uzumaki",
+     "slug": "char_tsunade_senju"
+    },
+    "conditions": {
+     "swift": {
+      "path": "stats.speed",
+      "gte": 55
+     },
+     "keen": {
+      "path": "stats.perception",
+      "gte": 50
+     },
+     "uzumaki": {
+      "path": "clan",
+      "eq": "clan_uzumaki"
+     },
+     "senju": {
+      "path": "clan",
+      "eq": "clan_senju"
+     },
+     "steady": {
+      "path": "stats.chakra_control",
+      "gte": 50
+     },
+     "decipher": {
+      "path": "stats.intelligence",
+      "gte": 55
+     },
+     "dye": {
+      "flag": "story.canon-konan.both"
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "lines": {
+     "knock": [
+      [
+       "answered",
+       "Four taps. You recognise his knock."
+      ],
+      [
+       "",
+       "A black splinter hums in the brickwork."
+      ]
+     ],
+     "fruit": [
+      [
+       "leftFood",
+       "An empty basket hangs on the hook, carefully mended."
+      ],
+      [
+       "",
+       "Somebody has scratched the price of an apple into the stone."
+      ]
+     ],
+     "trial": [
+      [
+       "spared",
+       "The gunner takes the stand with both hands shaking. He remembers you."
+      ],
+      [
+       "",
+       "An empty chair faces the witnesses."
+      ]
+     ],
+     "echo": [
+      [
+       "names",
+       "You say the names the families entrusted to you. He knows the last one."
+      ],
+      [
+       "",
+       "You can give him a number. He asks for a name."
+      ]
+     ],
+     "cost": [
+      [
+       "defied",
+       "“You have already accused me once. What did that cost you?”"
+      ],
+      [
+       "",
+       "“You were very quiet at the hearing. Are you quiet now?”"
+      ]
+     ],
+     "rope": [
+      [
+       "parley",
+       "He leaves you four seconds to answer. The silence is yours, by agreement."
+      ],
+      [
+       "",
+       "There is no gap between his sentences. You have to shout over him."
+      ]
+     ],
+     "way": [
+      [
+       "tower",
+       "You know which tower the sound comes from. Your voice can reach him directly."
+      ],
+      [
+       "",
+       "The voice arrives in fragments through the blade."
+      ]
+     ],
+     "debt": [
+      [
+       "yielded",
+       "“You let my people leave with their weapons. Your own side must have hated that.”"
+      ],
+      [
+       "",
+       "“If we speak, you come alone.”"
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "fights": {}
+}

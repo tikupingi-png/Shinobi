@@ -186,7 +186,9 @@ E.kind('story',{order:60,title:'A story',icon:'📖',big:true,fields:{title:'str
   env:function(en,env){Object.keys(en.data.w||{}).forEach(function(k){env.slots[k]=1;});(en.data.chapters||[]).forEach(function(_,i){env.flags['miss'+(i+1)]=1;});if(en.data.w&&Array.isArray(en.data.chapters))en.data.chapters=en.data.chapters.map(function(c){return c&&typeof c==='object'?Object.assign({},c,{w:Object.assign({},en.data.w,c.w)}):c;});},
   scenes:function(en){return en.data.chapters;},label:function(m){return m.en.data.title+' · chapter '+(m.i+1)+' of '+m.en.data.chapters.length;},
   skip:function(m,e){var t=e.t[m.en.id];return m.i!==(t?t.st:0);},
-  block:function(en,m,e){var t=e.t[en.id]||{st:0};if(m.i<t.st)return 'this chapter is behind you';if(m.i>t.st)return 'chapter '+(t.st+1)+' comes first';if(!m.i&&en.data.when){var l=E.lacks(en.data.when,E.plain(en.id));if(l.length)return l.join(', ');}
+  block:function(en,m,e){
+    if(en.id==='jiraiya_book'&&m.d.id==='rain'&&S.crisis?.past?.rain)return 'The Rain expedition has already ended.';
+    var t=e.t[en.id]||{st:0};if(m.i<t.st)return 'this chapter is behind you';if(m.i>t.st)return 'chapter '+(t.st+1)+' comes first';if(!m.i&&en.data.when){var l=E.lacks(en.data.when,E.plain(en.id));if(l.length)return l.join(', ');}
     var g=E.called(e,m.k)?0:m.d.gap!=null?m.d.gap:en.data.gap;return m.i&&curYear()-t.y<g?'the next chapter comes in year '+(t.y+g):'';},
   played:function(m,e,y){e.t[m.en.id]={st:m.i+1,y:y};},missed:function(m,e,y){skip(m.en,e,m.i,y);},
   year:function(en,e,y){var t=e.t[en.id],i=t?t.st:0,L=en.data.chapters,d;if(!t)return;

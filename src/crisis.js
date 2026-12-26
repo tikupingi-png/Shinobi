@@ -74,7 +74,7 @@ var CRISIS=(function(){
   function plan(){ // which registered event, if any, belongs to this year of this life
     if(!S||!S.alive||active())return null;
     var past=store().past,y=curYear();
-    for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||d.village!==S.village)continue;var c=d.check();if(c)return {def:d,c:c};}
+    for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||(d.village!==S.village&&!d.visiting?.()))continue;var c=d.check();if(c)return {def:d,c:c};}
     return null;}
   function start(id,own){ // own: an event that is called by its own module, not by the calendar (def.dyn)
     var p=own&&DEFS[id]&&DEFS[id].dyn&&S&&S.alive&&!active()?{def:DEFS[id],c:{run:1}}:plan();if(!p||(id&&p.def.id!==id))return false;
@@ -148,7 +148,9 @@ var CRISIS=(function(){
       return {c:c,id:c.id,ok:!why,why:why,odds:c.stat?odds(c,X):null};});}
   function odds(c,X){var v=(S.stats[c.stat]||0)*0.6+S.level*0.5;return clamp(0.5+(v-call(c.dc,X))/60,0.08,0.95);}
   function oddsWord(p){return p>=0.8?'very likely':p>=0.6?'likely':p>=0.4?'even odds':p>=0.2?'risky':'desperate';}
-  function wait(){var A=active();if(!A||A.pend)return false;var def=DEFS[A.id];A.log.push({t:A.t,x:word(def,'aidLog',ctx(def,A)),c:'you'});
+  function wait(){var A=active();if(!A||A.pend)return false;
+    if(A.f.operation)return choose('battleline','hold'+A.t).ok;
+    var def=DEFS[A.id];A.log.push({t:A.t,x:word(def,'aidLog',ctx(def,A)),c:'you'});
     A.aid=(A.aid||0)+1;if(A.aid<=2)A.pts++;tick(def,A);return true;}
   function choose(rid,cid,result){ // result: only for tests and headless callers that decide a fight or a roll themselves
     var A=active();if(!A||A.pend)return {ok:false,reason:'Finish the fight first.'};
@@ -173,7 +175,7 @@ var CRISIS=(function(){
   function fightNow(){
     var A=active(),p=A&&A.pend;if(!p)return {ok:false};
     var c=findChoice(p),f=c.fight,en=stEnemy(f.name,f.cid||null,f.tier,f.adj||0);en.name=f.name;
-    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,noKS:1,onEnd:function(r){var o=settle(r);if(o.ok)queueResult(o);}}});
+    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,noKS:1,onEnd:function(r){var o=settle(r);if(o.ok&&!A.f.operation)queueResult(o);}}});
     return {ok:true,fight:true};}
   function findChoice(p){var r=DEFS[active().id].routes.filter(function(x){return x.id===p.r;})[0],out=null;
     r.stages.forEach(function(s){s.ch.forEach(function(c){if(c.id===p.c)out=c;});});return out;}
@@ -207,7 +209,8 @@ var CRISIS=(function(){
       return '<div class="cr-a'+(up?'':' out')+'">'+face(a.look?a.look(X):a.id)+'<div><b>'+esc(call(a.n,X))+'</b><small>'+esc(hurt?hurt.why:up?a.doing(X):ws.reason)+'</small></div></div>';}).join('');}
   function html(){
     var A=active(),def=DEFS[A.id],X=ctx(def,A),ph=def.phases.filter(function(p){return p.from<=A.t;}).pop(),L=routes();
-    var h='<section class="cr" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
+    if(A.f.operation)return FRONT_CAMPAIGN.view(A);
+    var h='<section class="cr" data-crisis="'+esc(A.id)+'" data-blast="'+(A.f.white!=null?'yes':'no')+'" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
       '<div class="cr-c" role="img" aria-label="'+(def.len-A.t)+' of '+def.len+' moments left">'+Array.from({length:def.len},function(_,i){return '<i class="'+(i<A.t?'on':i===A.t?'now':'')+'"></i>';}).join('')+'</div>'+
       '<small>'+esc(def.clock(A.t))+' · '+(def.len-A.t)+' moment'+(def.len-A.t===1?'':'s')+' left before this is decided</small></div>';
     h+='<div class="cr-ms">'+Object.keys(def.meters).filter(function(k){return !def.meters[k].hide||!def.meters[k].hide(X);}).map(function(k){return meterHTML(k,def.meters[k],A.m[k]);}).join('')+'</div>';
@@ -253,7 +256,11 @@ var CRISIS=(function(){
   function onClick(e){
     var t=e.target&&e.target.closest?e.target.closest('[data-cr]'):null;
     if(t&&active()&&!modalOn){var a=t.getAttribute('data-cr');
-      if(a==='go')openRoute(t.getAttribute('data-r'));else if(a==='wait'){wait();render();}else if(a==='fight')fightNow();
+      if(a==='order'&&active().f.operation){
+        var o=choose('battleline',t.getAttribute('data-order'));
+        if(!o.ok)toast(o.reason);
+        else if(!o.fight&&!o.over)render();
+      }else if(a==='go')openRoute(t.getAttribute('data-r'));else if(a==='wait'){wait();render();}else if(a==='fight')fightNow();
       e.stopPropagation();return;}
   }
   var SAFE='#modal,#create,#m-close,#mn-x,#m-new,#m-tree,#m-grave,#m-jgal,#m-auto,#m-chron,#m-slots,#shindai-appearance-entry,#jgal,dialog,.cr-x,[data-cr]';

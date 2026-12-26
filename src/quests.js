@@ -14,6 +14,8 @@
   ];
 
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
+  const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
+  for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -59,21 +61,47 @@
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
+  for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
   const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b'];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
+  // The siege only runs once. Each witness gets a different last page, even in peace.
+  function lastPage(book,r,s){
+    const first=[].concat(r.text||[])[0]||r.title;
+    if(!rainBooks.includes(book))return first;
+    const memory=s.quests.stories?.[book]||{},quiet=r.end==='prevented';
+    const flags=s.ledger?.flags||{};
+    if(book==='canon-jiraiya')return [r.text].flat().filter(Boolean).join(' ')||first;
+    let line;
+    if(book==='canon-nagato_uzumaki'){
+      line=quiet?(flags['rain.peace']?'At the border, you wait four seconds before answering. This time the silence belongs to both sides.':'The tower stays silent. The gate watch hears only the wind in the wires.')
+        :r.end==='rain_stops'?'A pulse still moves in the wrist beside the cold receiver. Someone asks you for a blanket.'
+        :'You count four seconds after the last receiver goes quiet. Nobody gives another order.';
+    }else if(book==='canon-konan'){
+      line=quiet?(flags['rain.struck']?'The paper bridge is gone. On the bank lies a single wet square, folded so tightly you cannot open it.':'An unmarked sheet crosses the border. A child folds it into a boat and sets it on the stream.')
+        :memory.refuge?'In the shelter, the children take the paper arrows down. Each folds one into a bird to carry home.'
+        :'Rain washes the last ink off the paper at the gate. The creases hold.';
+    }else{
+      line=quiet?'The watch changes at noon. No alarm. You spend the hour you had set aside for the evacuation eating noodles on the step.'
+        :memory.rescue?'At roll call you start with the people who needed carrying. Each answer lets another pair of hands rest.'
+        :'You take the long road back from the hill, stopping at each doorway to count who made it home.';
+      if(flags['rain.played']&&!flags['rain.saved'])line+=' At the noodle stand you leave one stool empty for Jiraiya.';
+    }
+    return line+' '+first;
+  }
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
+      if(rainBooks.includes(book)&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
-      const text=[].concat(r.text||[])[0]||r.title;
+      const text=lastPage(book,r,s);
       q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
       delete q.active[id];
       q.consequences.push({year:r.y,age:r.y-(s.by??0),questId:id,text:'The story ended with: '+r.title});
@@ -450,7 +478,7 @@
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
-    if(d.step===1&&x.away&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
+    if(d.step===1&&x.away&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
     if(!x.has(d.written.with?.[d.step]))return 'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     return '';
@@ -1278,6 +1306,14 @@
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
+      if(rainBooks.includes(def.arcId)&&actorInfo(def.storyActor,s).dead){
+        delete q.active[id];
+        const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
+        q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};
+        q.consequences.push({year:y,age:s.age,questId:id,text});
+        actions.push({questId:id,action:'archived_deceased',reason:'deceased'});
+        return;
+      }
       // 1. Check required actor liveness
       var deadActor = null;
       if(Array.isArray(def.actors)){
@@ -1637,6 +1673,7 @@
     };
     const back='<button class="q-btn" data-arc="">‹ All characters</button>';
     const state=ENGINE.state();
+    const sideBooks=new Map();
     for(const en of ENGINE.list('story')){
       const data=en.data,key='engine-'+en.id,chapters=data.chapters;
       const [id,name]=names[en.id]||[en.id,data.title];
@@ -1655,6 +1692,10 @@
           h+='<div class="card"><b>'+esc(d.t)+'</b><div class="muted">'+(d.yr?'Years '+d.yr.join('–')+' · ':'')+label+'</div></div>';
         });
         return h+followHTML(id);
+      }
+      if(['jiraiya_book','naruto_lanterns'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
+        sideBooks.set(id,'<button class="q-btn" data-arc="'+esc(key)+'">Side story · '+esc(data.title)+' · '+info+'</button>');
+        continue;
       }
       cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
     }
@@ -1681,6 +1722,9 @@
         const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
           characterBar({...bar,note:relationship+(storyActorGone(profile,S)?' · Died'+(TL[profile]&&!contact?.dead?' in year '+TL[profile][1]:''):age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
+        h+=sideBooks.get(profile)||'';
+        if(key==='canon-jiraiya'&&q.stories?.[key]?.pupil)
+          h+='<button class="q-btn" data-mountain>Mount Myōboku · '+(S.mountain?.won?'Field trial passed':'Visit the toads')+'</button>';
         const mood=off||F()?.due(key,S)||!contact||contact.dead?'':(contact.met||F()?.of(key,S).facts?.has('foreign'))&&F()?.of(key,S).line;
         if(mood)h+='<div class="card q-mood">'+esc(mood)+'</div>';
         for(const d of extra){
@@ -1694,7 +1738,7 @@
         for(const d of arc){
           const record=q.resolved[d.id];
           if(record){
-            h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.summary||record.status)+'</details>';
+            h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc((rainBooks.includes(key)&&d.eventId&&record.outcome)||record.summary||record.status)+'</details>';
             continue;
           }
           if(q.active[d.id]){
@@ -1812,6 +1856,9 @@
 
     $('mbox').querySelectorAll('.qs-row').forEach((row,i)=>{
       row.scrollLeft=Q_UI['shelf'+i]||0;row.onscroll=()=>{Q_UI['shelf'+i]=row.scrollLeft;};
+    });
+    $('mbox').querySelectorAll('[data-mountain]').forEach(b=>b.onclick=()=>{
+      modalOn=false;$('modal').classList.remove('on');mountainVisit();
     });
     $('mbox').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{
       const k=b.getAttribute('data-story'),offer=ENGINE.offer();

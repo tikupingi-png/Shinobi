@@ -1541,6 +1541,43 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 .cr-w{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .cr-w img,.cr-w>i{flex:0 0 46px;width:46px;height:54px;border-radius:8px;object-fit:cover;object-position:top;display:grid;place-items:center;font-style:normal;background:var(--surface)}
 
+/* The skyline belongs to the event, even after reloading mid-battle. */
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{
+  position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
+  color:#fff9ee;background:#202733;border-left:3px solid var(--light);
+  text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
+}
+.cr[data-crisis="rain"]{
+  --light:#94e6fa;--sky:radial-gradient(ellipse at 87% 35%,#9fb9c9 0%,#385370 29%,#172239 73%);
+  --city:polygon(0 96%,0 55%,8% 52%,8% 68%,30% 65%,30% 50%,35% 50%,35% 58%,55% 60%,55% 48%,59% 46%,59% 39%,60% 19%,61% 39%,64% 42%,64% 57%,72% 54%,72% 23%,75% 21%,75% 11%,76% 21%,80% 26%,80% 68%,86% 62%,86% 44%,88% 42%,89% 19%,90% 42%,93% 48%,93% 30%,100% 25%,100% 100%,0 100%);
+}
+.cr[data-crisis="pain"]{
+  --light:#ffd694;--sky:radial-gradient(circle at 85% 22%,#fffbe5 0 4%,#ffc473 5%,#c16b53 19%,#473846 60%,#282432 95%);
+  --city:polygon(0 100%,0 63%,14% 48%,21% 60%,34% 50%,45% 68%,55% 58%,60% 64%,69% 59%,65% 58%,73% 49%,80% 58%,77% 58%,77% 68%,83% 63%,83% 50%,80% 49%,86% 42%,82% 40%,88% 33%,94% 40%,90% 42%,96% 49%,93% 51%,93% 65%,100% 61%,100% 100%);
+}
+.cr[data-crisis="pain"][data-blast="yes"]{
+  --light:#ffb692;--sky:radial-gradient(ellipse at 75% 92%,#e9975d,#806253 24%,#37323a 52%,#231e25);
+  --city:polygon(0 100%,0 45%,18% 63%,19% 54%,22% 64%,52% 82%,59% 71%,60% 84%,69% 83%,70% 65%,71% 67%,75% 81%,89% 62%,91% 47%,92% 61%,100% 44%,100% 100%);
+}
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{background-image:linear-gradient(100deg,#101523ec,#1015239c 65%,#10152333),var(--sky)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before,
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before{background:#10141eca;clip-path:var(--city)}
+.cr[data-crisis="rain"] .cr-h::after{background-image:linear-gradient(104deg,transparent 47%,#cce8ff21 49%,transparent 51%),linear-gradient(104deg,transparent 48%,#addcff2a 49%,transparent 50%);background-size:49px 109px,81px 168px}
+.cr[data-crisis="pain"] .cr-h::after{background-image:radial-gradient(circle,#fff6cba8 .65px,transparent 1.6px),radial-gradient(circle,#ffddb987 .8px,transparent 2px);background-size:71px 79px,131px 43px}
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i{background:#ffffff58}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.on{background:#0008}
+@media (prefers-reduced-motion:no-preference){
+ .cr[data-crisis="rain"] .cr-h::after{animation:crDownpour .85s linear infinite}
+ .cr[data-crisis="pain"] .cr-h::after{animation:crAsh 10s linear infinite}
+}
+@keyframes crDownpour{to{background-position:-49px 218px,-81px 336px}}
+@keyframes crAsh{to{background-position:71px -79px,-131px -43px}}
+
 /* ---------- npcsim.css: what a person did, holds and feels (roadmap stage 6) ---------- */
 .ns-box{margin-top:8px;font-size:13px;line-height:1.4;color:var(--text);text-align:left}
 .ns-top b{font-size:14px}
@@ -31460,6 +31497,48 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   if(!modalOn&&S&&e.target.closest&&e.target.closest('[data-sage154]'))pathOpen154();
 });
 
+// Jiraiya's introduction uses the same lifelong contract and trials as the Clan panel.
+function mountainVisit(){
+  if(!S.alive||!S.quests?.stories?.['canon-jiraiya']?.pupil||S.crisis?.active)return;
+  var owner=S,a=pathState154(),m=S.mountain||(S.mountain={});
+  function page(title,text,choices){
+    queueModal({title:title,tag:'Mount Myōboku',text:text,choices:choices.concat([{text:'Leave the mountain'}])});
+  }
+  function earn(){
+    if(S!==owner||m.trusted)return;
+    m.trusted=true;save();mountainVisit();
+  }
+  if(a.key&&a.key!=='toad')return page('An old promise','The elder reads the mark on your palm. “You already gave your word to the '+Paths154[a.key][1]+'. Keep it.” Your contract and training stay with you.',[{text:'Resume your path',fn:pathOpen154}]);
+  if(!m.trusted&&!a.key)return page('The empty sling','A little toad limps up the stairs carrying an empty sling. Far below, an egg rocks on the lip of a waterfall. “Don’t tell the elder. I said I could carry them all.”',[
+    {text:'Tie the sling to your belt and climb down together',fn:earn},
+    {text:'Call for the elder',fn:function(){
+      page('Two pairs of hands','The elder catches the egg in his tongue. The little toad won’t look up. “And who’ll walk him home?”',[
+        {text:'Sit beside him until he’s ready',fn:earn},
+        {text:'Go on alone',fn:function(){log('The mountain path loops back to the empty sling.','info');}}
+      ]);
+    }}
+  ]);
+  if(!a.key)return page('A print beside your name','The little toad presses a muddy foot beside your name. “If you call, I’ll come.” Signing the toad contract closes the other summoning schools for this life.',[
+    {text:'Sign the toad contract',fn:function(){if(S===owner&&pathSign154('toad'))mountainVisit();}}
+  ]);
+  if(a.stage<3)return pathOpen154();
+  if(m.won)return page('Two muddy prints','Your partner keeps the sling over the door. Beside your first print there’s a much larger one now. “Next time you fall, I’ll be there.”',[]);
+  page('The bell under the water','Your old partner vanishes under the pool. A bell rings in the reeds behind you. Win the spar after activating Sage Mode under Buff. You can try again if you miss the bell.',[
+    {text:'Step onto the pool',fn:function(){
+      if(S!==owner||m.won||S.crisis?.active)return;
+      fight({kind:'spar',spar:true,noKS:true,lethal:false,rank:'A',enemy:stEnemy('The keeper of the bell',null,'A'),title:'Mount Myōboku · The bell under the water',
+        onEnd:function(result,c){
+          if(S!==owner||m.won)return;
+          if(result==='win'&&c.p.modeUsed?.sage){
+            m.won=true;WLEDGER.setFlag('mountain.bell',true);gainXP(250,'Mount Myōboku');
+            log('You catch the bell before it sounds. Your partner lifts you out of the pond. · +250 XP','good');
+          }else log('“You’re listening for the bell. Feel the water move first.” Return to the mountain to try again.','info');
+          save();
+        }});
+    }}
+  ]);
+}
+
 // Cost is local to one cast. Never mutate the shared technique database with a player's charge.
 function ampSage154(f){return (typeof sgActive154==='function'?sgActive154(f):f.mode&&f.mode.k==='sage'&&!f.mode.gather&&f.mode.t>0)?1.5:1;}
 function ampPassive154(f,scale){return scale==='taijutsu'&&f.impact154?1.30:1;}
@@ -36117,6 +36196,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   ];
 
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
+  const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
+  for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -36162,21 +36243,47 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
+  for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
   const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b'];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
+  // The siege only runs once. Each witness gets a different last page, even in peace.
+  function lastPage(book,r,s){
+    const first=[].concat(r.text||[])[0]||r.title;
+    if(!rainBooks.includes(book))return first;
+    const memory=s.quests.stories?.[book]||{},quiet=r.end==='prevented';
+    const flags=s.ledger?.flags||{};
+    if(book==='canon-jiraiya')return [r.text].flat().filter(Boolean).join(' ')||first;
+    let line;
+    if(book==='canon-nagato_uzumaki'){
+      line=quiet?(flags['rain.peace']?'At the border, you wait four seconds before answering. This time the silence belongs to both sides.':'The tower stays silent. The gate watch hears only the wind in the wires.')
+        :r.end==='rain_stops'?'A pulse still moves in the wrist beside the cold receiver. Someone asks you for a blanket.'
+        :'You count four seconds after the last receiver goes quiet. Nobody gives another order.';
+    }else if(book==='canon-konan'){
+      line=quiet?(flags['rain.struck']?'The paper bridge is gone. On the bank lies a single wet square, folded so tightly you cannot open it.':'An unmarked sheet crosses the border. A child folds it into a boat and sets it on the stream.')
+        :memory.refuge?'In the shelter, the children take the paper arrows down. Each folds one into a bird to carry home.'
+        :'Rain washes the last ink off the paper at the gate. The creases hold.';
+    }else{
+      line=quiet?'The watch changes at noon. No alarm. You spend the hour you had set aside for the evacuation eating noodles on the step.'
+        :memory.rescue?'At roll call you start with the people who needed carrying. Each answer lets another pair of hands rest.'
+        :'You take the long road back from the hill, stopping at each doorway to count who made it home.';
+      if(flags['rain.played']&&!flags['rain.saved'])line+=' At the noodle stand you leave one stool empty for Jiraiya.';
+    }
+    return line+' '+first;
+  }
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
+      if(rainBooks.includes(book)&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
-      const text=[].concat(r.text||[])[0]||r.title;
+      const text=lastPage(book,r,s);
       q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
       delete q.active[id];
       q.consequences.push({year:r.y,age:r.y-(s.by??0),questId:id,text:'The story ended with: '+r.title});
@@ -36553,7 +36660,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
-    if(d.step===1&&x.away&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
+    if(d.step===1&&x.away&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
     if(!x.has(d.written.with?.[d.step]))return 'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     return '';
@@ -37381,6 +37488,14 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
+      if(rainBooks.includes(def.arcId)&&actorInfo(def.storyActor,s).dead){
+        delete q.active[id];
+        const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
+        q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};
+        q.consequences.push({year:y,age:s.age,questId:id,text});
+        actions.push({questId:id,action:'archived_deceased',reason:'deceased'});
+        return;
+      }
       // 1. Check required actor liveness
       var deadActor = null;
       if(Array.isArray(def.actors)){
@@ -37740,6 +37855,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     };
     const back='<button class="q-btn" data-arc="">‹ All characters</button>';
     const state=ENGINE.state();
+    const sideBooks=new Map();
     for(const en of ENGINE.list('story')){
       const data=en.data,key='engine-'+en.id,chapters=data.chapters;
       const [id,name]=names[en.id]||[en.id,data.title];
@@ -37758,6 +37874,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           h+='<div class="card"><b>'+esc(d.t)+'</b><div class="muted">'+(d.yr?'Years '+d.yr.join('–')+' · ':'')+label+'</div></div>';
         });
         return h+followHTML(id);
+      }
+      if(['jiraiya_book','naruto_lanterns'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
+        sideBooks.set(id,'<button class="q-btn" data-arc="'+esc(key)+'">Side story · '+esc(data.title)+' · '+info+'</button>');
+        continue;
       }
       cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
     }
@@ -37784,6 +37904,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
           characterBar({...bar,note:relationship+(storyActorGone(profile,S)?' · Died'+(TL[profile]&&!contact?.dead?' in year '+TL[profile][1]:''):age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
+        h+=sideBooks.get(profile)||'';
+        if(key==='canon-jiraiya'&&q.stories?.[key]?.pupil)
+          h+='<button class="q-btn" data-mountain>Mount Myōboku · '+(S.mountain?.won?'Field trial passed':'Visit the toads')+'</button>';
         const mood=off||F()?.due(key,S)||!contact||contact.dead?'':(contact.met||F()?.of(key,S).facts?.has('foreign'))&&F()?.of(key,S).line;
         if(mood)h+='<div class="card q-mood">'+esc(mood)+'</div>';
         for(const d of extra){
@@ -37797,7 +37920,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         for(const d of arc){
           const record=q.resolved[d.id];
           if(record){
-            h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.summary||record.status)+'</details>';
+            h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc((rainBooks.includes(key)&&d.eventId&&record.outcome)||record.summary||record.status)+'</details>';
             continue;
           }
           if(q.active[d.id]){
@@ -37915,6 +38038,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     $('mbox').querySelectorAll('.qs-row').forEach((row,i)=>{
       row.scrollLeft=Q_UI['shelf'+i]||0;row.onscroll=()=>{Q_UI['shelf'+i]=row.scrollLeft;};
+    });
+    $('mbox').querySelectorAll('[data-mountain]').forEach(b=>b.onclick=()=>{
+      modalOn=false;$('modal').classList.remove('on');mountainVisit();
     });
     $('mbox').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{
       const k=b.getAttribute('data-story'),offer=ENGINE.offer();
@@ -40306,7 +40432,7 @@ var CRISIS=(function(){
   function plan(){ // which registered event, if any, belongs to this year of this life
     if(!S||!S.alive||active())return null;
     var past=store().past,y=curYear();
-    for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||d.village!==S.village)continue;var c=d.check();if(c)return {def:d,c:c};}
+    for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||(d.village!==S.village&&!d.visiting?.()))continue;var c=d.check();if(c)return {def:d,c:c};}
     return null;}
   function start(id,own){ // own: an event that is called by its own module, not by the calendar (def.dyn)
     var p=own&&DEFS[id]&&DEFS[id].dyn&&S&&S.alive&&!active()?{def:DEFS[id],c:{run:1}}:plan();if(!p||(id&&p.def.id!==id))return false;
@@ -40442,7 +40568,7 @@ var CRISIS=(function(){
   function html(){
     var A=active(),def=DEFS[A.id],X=ctx(def,A),ph=def.phases.filter(function(p){return p.from<=A.t;}).pop(),L=routes();
     if(A.f.operation)return FRONT_CAMPAIGN.view(A);
-    var h='<section class="cr" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
+    var h='<section class="cr" data-crisis="'+esc(A.id)+'" data-blast="'+(A.f.white!=null?'yes':'no')+'" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
       '<div class="cr-c" role="img" aria-label="'+(def.len-A.t)+' of '+def.len+' moments left">'+Array.from({length:def.len},function(_,i){return '<i class="'+(i<A.t?'on':i===A.t?'now':'')+'"></i>';}).join('')+'</div>'+
       '<small>'+esc(def.clock(A.t))+' · '+(def.len-A.t)+' moment'+(def.len-A.t===1?'':'s')+' left before this is decided</small></div>';
     h+='<div class="cr-ms">'+Object.keys(def.meters).filter(function(k){return !def.meters[k].hide||!def.meters[k].hide(X);}).map(function(k){return meterHTML(k,def.meters[k],A.m[k]);}).join('')+'</div>';
@@ -42361,6 +42487,9 @@ window.CRISIS=CRISIS;
   'use strict';
   var LEAF='village_konoha',NAG='char_nagato_uzumaki',KON='char_konan',NA='char_naruto_uzumaki',TS='char_tsunade_senju',KAK='char_kakashi_hatake',
     HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',IR='char_iruka_umino',IN='char_inoichi_yamanaka',SK='char_shikaku_nara',JI='char_jiraiya',SA='char_sakura_haruno';
+  function remembers(id,k){var books=S.quests&&S.quests.stories;return !!(books&&books['canon-'+id]&&books['canon-'+id][k]);}
+  function rain(k){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags['rain.'+k]);}
+  function visiting(){var d=CRISIS.defs.rain;return !!(d&&d.visiting&&d.visiting());}
   function KM(k){var q=S.quests&&S.quests.stories&&S.quests.stories['canon-kakashi_hatake'];return !!(q&&q[k]);} // his book
   function page(){return KM('envelope')||KM('lunchbox')||KM('sleeve');}
   function fact(k,v){WLEDGER.setFlag('pain.'+k,v);}
@@ -42378,6 +42507,7 @@ window.CRISIS=CRISIS;
   function near(){var L=(S.family||[]).filter(function(f){return f&&f.alive&&!f.charId&&f.age>=0&&f.name;});return S.partner&&S.partner.alive&&S.partner.name?S.partner:L[0]||null;}
   function first(o){return String(o.name).split(' ')[0];}
   function calm(){
+    if(rain('peace'))return 'treaty';
     if(S.arc&&S.arc.prev&&(S.arc.prev.pain||S.arc.prev[79]))return 'before';
     if(S.arc&&S.arc.f&&S.arc.f.yahiko)return 'yahiko';
     if(!WLEDGER.actorStatus(NAG).available)return 'nobody';
@@ -42385,20 +42515,21 @@ window.CRISIS=CRISIS;
   function comes(){return !wsDiverged()&&!calm();}
   function news(line){return !S?line:comes()?line:S.village===LEAF?'':'A quiet year for Konoha.';}
   function check(){
-    if(wsDiverged()||S.rogue&&S.rogue.active)return null;
+    if(wsDiverged()||S.rogue&&S.rogue.active&&!visiting())return null;
     var c=calm();
     if(c)return {title:'🌧️ A day without a visitor',prevented:{
+        treaty:'🌧️ The gate opens for a messenger from Ame. She carries six iron rods in a string bag. The children at the gate count them twice before they believe it. The agreement you made in the Rain has held.',
         before:'🌧️ In the west it goes on raining. Nobody walks out of it towards Konoha, because of something you did.',
         yahiko:'🌧️ A man with orange hair comes to Konoha this spring. He is loud, he has brought his two oldest friends, and he wants to talk about a treaty. One of the friends never says a word, and folds paper cranes for the children at the gate.',
         nobody:'🌧️ In the west there is a tower with nobody in it. It is still raining there. Konoha never learns what it was spared.'}[c],
       apply:function(){fact('prevented',true);stS().prev.pain=1;}};
-    return S.age>=6&&S.village===LEAF?{run:1}:null;}
+    return S.age>=6&&(S.village===LEAF||visiting())?{run:1}:null;}
   function clock(t){var m=9*60+t*20;return Math.floor(m/60)+':'+('0'+m%60).slice(-2);}
   function light(X){return X.m.knows>=70?5:X.m.knows<40?7:6;} // silence buys a moment, talking costs one
   function white(X){return X.f.white!=null;}
 
   CRISIS.register({
-    id:'pain',title:'🌧️ The man who asks',village:LEAF,year:79,len:12,honor:'The one who answered',met:'the day Pain came',clock:clock,check:check,news:news,
+    id:'pain',visiting:visiting,title:'🌧️ The man who asks',village:LEAF,year:79,len:12,honor:'The one who answered',met:'the day Pain came',clock:clock,check:check,news:news,
     logStart:'🌧️ It is a warm morning. A single paper butterfly sits on the village gate.',fates:[NAG],
     words:{open:'Go out into the street',log:'The day so far',late:'It was over before you got there.',
       aid:function(X){return white(X)?'Lift stones':'Lend a hand where you stand';},
@@ -42409,17 +42540,33 @@ window.CRISIS=CRISIS;
       {from:8,n:'The paper tree',x:'Somewhere outside the village somebody is sitting who sees all of this, and who is very tired.'}],
     meters:{safe:{n:'🐌 With a slug on the shoulder',v:8,good:1,hide:function(X){return white(X);}},knows:{n:'❓ What he has found out',v:15,good:0,hide:function(X){return white(X)||X.t<1;}}},
     intro:function(X){
-      return (S.rank==='kage'?'You are the Hokage. The morning’s work is a complaint about a rooster, and you have read it three times, because it is well written.':
+      return (S.village!==LEAF?'You reach Konoha at daybreak. The west road is empty. Someone has folded the milestone into a fan.':
+        p4playerKage(LEAF)?'You are the Hokage. From your window you can see the sentry on the north wall. He has just drawn his sword.':
         kid()?'No Academy today! The teachers have a meeting. You have the whole morning, one coin, and a plan for the coin.':
         X.rank<2?'It’s market day. You can smell noodles from here to the bridge.':
         X.rank>=5?'You have the morning off, for the first time since winter. You had forgotten how loud the village is before lunch.':'You are on call from noon. Until then the day belongs to you.')+
         (me()?'\n\nSince sunrise the fox inside you has been awake. It isn’t growling. It is listening.':'')+
         '\n\nOn the gate sits a butterfly. When the guard reaches out for it, it unfolds, and it is only paper.';},
     begin:function(X){X.say('The barrier over the village rings once, like a glass.');
-      if(!X.alive(JI))X.say('In the Hokage tower they are still trying to read the numbers that Jiraiya wrote on the back of a toad.');},
+      var f=X.f;
+      if(rain('intel')){
+        f.six=f.quiet=1;X.add('safe',8);
+        X.say('The relay team reads the decoded message back to you. “Shared sight. Approach under cover. No one fights alone.” The first evacuation is already underway.','good');
+      }else if(rain('played')){
+        tell(X,12);X.say('The watch captain sent six patrols out alone. None has answered. The message from Ame never reached him.','bad');
+      }else if(!X.alive(JI))X.say('In the Hokage tower they are still trying to read the numbers that Jiraiya wrote on the back of a toad.');
+      if(X.up(JI)&&rain('saved'))X.say('A toad lands on your wrist, coughing. “East cistern. Hurry.” It has Jiraiya’s voice.','good');
+      if(rain('located')||remembers('nagato_uzumaki','tower')){f.cold=1;X.say('You remember the height of that transmitter in Ame. Here the signal must come from the hills.');}
+      if(X.up(KON)&&remembers('konan','trust')){
+        f.asked=1;
+        if(remembers('konan','refuge')){X.add('safe',9);X.say('White arrows, folded from a familiar sheet of paper, lead the last cartload of patients away from the gate.','good');}
+      }
+      if(X.up(NA)&&remembers('naruto_uzumaki','signal')){f.quiet=1;X.say('The guards remember Naruto’s relay signal. One hand drops. Every window on the avenue goes dark.');}
+    },
     actors:[
       {id:NAG,n:function(X){return X.f.tower||X.t>=9?'Nagato':'The man with the rings in his eyes';},look:function(X){return X.f.tower||X.t>=9?NAG:'';},doing:function(X){return X.f.peace?'Sitting very still. He is thinking':X.t<1?'At the gate':white(X)?X.f.tower?'In a tree made of paper':'Nobody can say where':'Walking down the main street, asking';}},
-      {id:TS,n:function(){return S.rank==='kage'?'Tsunade':'The Fifth Hokage';},doing:function(X){return white(X)?'On her knees in the dust, still healing':X.f.ts?'On the roof. Your chakra is helping hers':'On the roof of the tower, giving her chakra to everybody at once';}},
+      {id:JI,n:'Jiraiya',doing:function(X){return X.f.cistern?'Counting survivors at the water gate':white(X)?'Calling for the missing above the wreckage':'At the east cistern, baiting a trap';}},
+      {id:TS,n:'Tsunade',doing:function(X){return white(X)?'On her knees in the dust, still healing':X.f.ts?'On the roof. Your chakra is helping hers':'On the roof of the tower, giving her chakra to everybody at once';}},
       {id:KAK,n:'Kakashi',doing:function(X){return X.f.kak?'Leaning on a wall, alive, complaining about his back':X.t<2?'Late for something':'Facing one of the six alone';}},
       {id:NA,n:'Naruto',doing:function(X){return !boy(X)?'Fighting his way to the middle of the village':X.f.here?X.f.peace?'Carrying something heavy, and smiling':'In the middle of the hole. All alone':'Far away, on a mountain where the toads live';}},
       {id:HI,n:'Hinata',doing:function(X){return white(X)?'At the edge of the hole, looking down':'Bringing people out of the northern streets';}},
@@ -42438,12 +42585,23 @@ window.CRISIS=CRISIS;
         X.say('The man in the sky opens his arms. “Let the world know pain,” he says. He doesn’t even say it loudly. Then everything is white.','bad');
         X.say('When you can hear again, there is no main street. There is no tower and no Academy. There is a hole, as wide as the village was, and its edges are smoking.','bad');
         if(X.up(TS)&&!f.ts)X.hurtActor(TS,'Gave everything she had to the slugs. She is asleep and cannot be woken');}
-      if(white(X)&&t===f.white+1&&boy(X)){f.here=1;X.say('A cloud of smoke in the middle of the hole. When it blows away, a boy in a red cloak is standing on the head of a toad. He turns round once, all the way. He is looking for the village.','good');}
+      if(white(X)&&t===f.white+1&&boy(X)){f.here=1;
+        if(X.up(HI)&&remembers('naruto_uzumaki','rescue')){f.hina='relay';X.say('Naruto sends a clone to cover Hinata. You practised this rescue until neither of you could stand.','good');}
+        if(remembers('naruto_uzumaki','pursuit')){f.tower=1;X.say('A clone follows the black rods’ signal uphill. Just as you agreed, he leaves a trail for you.','good');}
+        X.say('A cloud of smoke in the middle of the hole. When it blows away, a boy in a red cloak is standing on the head of a toad. He turns round once, all the way. He is looking for the village.','good');}
       if(f.here&&t===f.white+2&&X.up(HI)&&!f.hina)X.say('Six black nails go through Naruto’s hands and into the ground. On the edge of the hole a girl with white eyes takes off her jacket.','bad');
       if(f.here&&t>=f.white+4&&X.up(HI)&&!f.hina){f.hina='alone';X.say('A girl with white eyes lands between him and the man with the rings. “I know I can’t win,” says Hinata. She fights him anyway.','bad');X.hurtActor(HI,'Stood between Naruto and Pain. She is breathing');}
       if(t===8&&f.deva)X.say('The other five stand still in the streets like people who have forgotten a word.','good');},
     over:function(X){return !!X.f.peace&&X.t>=9;},
     routes:[
+      {id:'cistern',i:'🐸',t:'Join Jiraiya at the east cistern',place:'The water gate',from:0,to:5,
+        why:function(X){return !rain('saved')||!X.up(JI)?'No summons from the water gate.':weak(X);},
+        stages:[{who:JI,x:'The pipes clang five times. Jiraiya has one ear to the iron. “A summon keeps smashing the sluice. Break that wheel and the entire lower ward floods.” A great grey beak punches through the brick. He passes you the key. “Which side do you want?”',ch:[
+          {id:'bird',t:'Fight the Animal Path while Jiraiya opens the drain',fight:{name:'Pain (Animal Path)',tier:'S',adj:1,lv:60,title:'The flooded sluice'},
+            ok:function(X){X.f.cistern='bird';X.f.five=X.f.six=1;out(X,12,8);return 'You plunge beneath the opaque water and come up under the bird. Its rider falls with it. From across the water Jiraiya shouts, “Count those knocks! Five seconds between the pushes!”';},
+            bad:function(X){X.f.cistern='flood';X.wound(15);X.add('safe',-6);return 'Jiraiya catches your collar a second before the wheel shears away. Two streets flood. On the roofs, people are shouting for ladders.';}},
+          {id:'drain',t:'Flood the empty training field to spare the ward',ok:function(X){X.f.cistern='field';X.f.six=1;out(X,18,5);return 'You turn the key. Targets pop out of the mud like corks. Every invader looks around at once. “See that?” Jiraiya asks. “Six pairs of eyes. One set of nerves.”';}}
+        ]}]},
       {id:'street',i:'🍜',t:'Have breakfast',place:'The noodle stand',from:0,to:3,stages:[
         {who:function(X){return X.up(IR)?IR:null;},x:function(X){return 'Four stools, one curtain, steam. The cook puts a bowl in front of you before you have sat down.'+(X.up(IR)?' On the next stool Iruka is marking schoolwork and getting soup on it. '+(X.knows(IR)||kid()?'“Don’t say it,” he says. “I know. I tell you all not to.”':'“Sorry,” he says, and makes room for you. “I’ll be done in a minute. That’s a lie.”'):'')+(boy(X)?'\n\nOn the wall hangs a photograph of a boy with noodles up his nose. Under it is written: OWES FOR 3.':'');},ch:[
           {id:'photo',free:1,t:function(X){return X.kin(NA)?'“You could take that photo down.”':'“Who’s that?”';},hide:function(X){return !boy(X);},ok:function(X){X.f.photo=1;if(X.kin(NA))return '“Not until he’s paid,” says the cook. “He owes for three. You owe for the other two.” He looks at the photograph of your brother, and then at you. “You’ve both got the same way of holding a bowl. As if somebody were about to take it away.” He’s already put the big pot on, for when he comes home.';return '“That’s Naruto,” says the cook, as if you had asked him what that round thing in the sky was. “He’s off training. He’ll come home hungry. I’ve got the big pot ready.” He wipes the photograph with a corner of his apron.';}},
@@ -42467,7 +42625,9 @@ window.CRISIS=CRISIS;
           {id:'girl',t:'Bring the young sensor something to drink. Tell her to breathe',ok:function(X){X.f.six=1;X.f.girl=1;out(X,5,3);return 'She drinks. She breathes. “My mum’s in the potters’ street,” she says. “It’s still all right there,” you say, and show her in the ball. After that her voice is steady, and she calls out the streets one after the other, and people come out of them alive.';}}]}]},
 
       {id:'roof',i:'🐌',t:'Go up to the roof of the tower',place:'The Hokage tower',from:1,to:5,why:function(X){return X.up(TS)?S.rank==='kage'||X.rank>=3||S.anbu||X.skill('medic')||X.bond(TS)>=30||X.kin(TS)?'':'The guards only let officers and healers up.':'There is nobody on the roof.';},stages:[
-        {who:TS,x:function(X){return 'Tsunade is standing at the railing with her hands pressed together. '+(S.rank==='kage'?'“You run the village,” she told you on the stairs. “I’ll keep it alive.”':X.knows(TS)||X.kin(TS)?'“Good, you,” she says without turning round. “Hold your hands out.”':'“Whoever you are,” she says without turning round, “have you got chakra left? Then hold your hands out.”')+' Behind her a slug as big as a house is falling apart into thousands of little ones, and every single one says “excuse me”.';},ch:[
+        {who:TS,x:function(X){return 'Tsunade is standing at the railing with her hands pressed together. '+(p4playerKage(LEAF)?'“You run the village,” she told you on the stairs. “I’ll keep it alive.”':X.knows(TS)||X.kin(TS)?'“Good, you,” she says without turning round. “Hold your hands out.”':'“Whoever you are,” she says without turning round, “have you got chakra left? Then hold your hands out.”')+' Behind her a slug as big as a house is falling apart into thousands of little ones, and every single one says “excuse me”.';},ch:[
+          {id:'squads',t:'Put a medic with every squad, even the rearguard',hide:function(X){return !p4playerKage(LEAF)&&!remembers('tsunade_senju','mudline')&&X.bond(TS)<45;},
+            ok:function(X){X.f.squads=1;X.f.ts=1;out(X,16,6);X.relate(TS,{trust:8},'You put a medic with every squad.');return (remembers('tsunade_senju','mudline')?'“Still lying in the mud with Hachi?” She remembers the line. ':'“And who covers the hospital?” she asks. “I will.” ')+'Tsunade divides the slugs among the squads. This time there are enough hands to share the strain.';}},
           {id:'give',t:'Give her everything you have',ok:function(X){X.f.ts=1;out(X,12,6);X.wound(10);X.relate(TS,{trust:10,respect:8},'You gave her your chakra on the roof of the tower.');return 'It goes out of you like water out of a bath. Then, for one breath, you feel them all: eleven thousand shoulders. An old man who is carrying his cat. Someone who is singing. Someone who is being born, right now, of all times. “Yes,” says Tsunade hoarsely. “It’s always like that.”';}},
           {id:'where',t:'Tell her which streets have nobody in them yet',stat:'intelligence',dc:function(X){return X.f.six?26:36;},ok:function(X){out(X,20,5);X.relate(TS,{respect:8});return '“Potters’ street. The bathhouse. The cellar under the bakery, they never hear anything there.” The slugs flow off the roof to the left and right. “You know your village,” says Tsunade. From her it’s practically a medal.';},bad:function(X){out(X,8,2);return 'You name nine streets. Two of them were pulled down years ago. She sends the slugs there all the same. In one of them they find a boy who is playing truant.';}},
           {id:'rest',t:'“You’re using yourself up. How much of you will be left?”',ok:function(X){X.f.age=1;X.pts(2);X.relate(TS,{friendship:8,trust:6},'You asked her what would be left of her.');return '“An old woman,” says Tsunade. For a heartbeat you see one: grey hair, thin hands. She laughs at your face. “My grandfather planted this village. My little brother wanted to be Hokage here. Did you think I was going to save up for something?”';}}]},
@@ -42497,7 +42657,7 @@ window.CRISIS=CRISIS;
           {id:'let',t:'Stay with him while he does it',ok:function(X){X.f.kfell=1;X.pts(3);X.relate(KAK,{friendship:12},'You stayed with him.');X.hurtActor(KAK,'Used his last chakra on a nail. He is sitting quite still');return 'The nail is gone, without a sound. “Tell me something nice,” says Kakashi. '+(KM('breakfasts')?'You tell him about a breakfast at your place, with eight dogs under the table, and how he burnt the fish.':KM('aubergine')||KM('aubergines')?'You tell him about aubergines. It takes a while. It turns out that you know a great deal about aubergines by now.':'You tell him about a morning, any morning, with soup.')+' He listens with his eye closed. At some point you notice that you’re the only one still breathing.'+(page()?' The page is in your '+(KM('sleeve')?'sleeve':KM('lunchbox')?'lunch box':'pocket')+'. You didn’t read it to him. He’d asked you not to.':'');}}]}]},
 
       {id:'read',i:'🗂️',t:'Bring the dead man to Inoichi',place:'The cellar of the intelligence corps',from:2,to:8,why:function(X){return !X.up(IN)?'Nobody down there can read the dead.':S.rank==='kage'||X.rank>=3||S.anbu?'':'Needs Chūnin rank or higher.';},stages:[
-        {who:IN,x:function(X){return 'On the table lies one of the visitors from the last few weeks, whom Jiraiya'+(X.alive(JI)?'':', before he died,')+' sent here in a barrel. Inoichi has his hand on the forehead and his eyes shut. Black bars are sticking out of the arms.\n\n“It isn’t a man,” he says. “It’s a letterbox. Somebody has been putting things in from outside.”';},ch:[
+        {who:IN,x:function(X){return (rain('played')&&!rain('intel')?'The gate patrol has brought in a body from the canal.':'On the table lies a body recovered by the intelligence corps from Ame.')+' Inoichi has his hand on the forehead and his eyes shut. Black bars are sticking out of the arms.\n\n“It isn’t a man,” he says. “It’s a letterbox. Somebody has been putting things in from outside.”';},ch:[
           {id:'bar',t:'Pull out one of the bars and hold it',stat:'willpower',dc:34,ok:function(X){X.f.tower=1;X.pts(6);return 'It hums in your fist like a wire. And then, for a moment, you are sitting somewhere high up. Paper all around you. Your ribs hurt. You are so thin. You’re looking at Konoha with six pairs of eyes, and what you feel isn’t hate. It’s homesickness. You let go. “A tree,” you say. “On the hill in the west.”';},bad:function(X){X.f.sad=1;X.wound(8);X.pts(2);return 'You see rain. You see a dog. You see two hands dividing a piece of bread into three. Then Inoichi hits it out of your hand. “Your nose is bleeding,” he says.';}},
           {id:'map',t:'“How far can something like that be sent? From where?”',stat:'intelligence',dc:34,ok:function(X){X.f.tower=1;X.pts(5);return '“Not far. And from high up,” says Inoichi. You both look at the map. There is only one hill in the west from which one can see the whole village. Children fly their kites there in autumn.';},bad:function(X){X.pts(1);return 'From high up, you both agree. Konoha is surrounded by hills. Somebody planned it that way, for safety.';}}]},
         {who:IN,x:'Under the table is a second box, with old files from Ame. Inoichi pushes it over with his foot. “Second War. Civilians. Nobody’s ever asked for them.” He is trying to make it sound like an ordinary sentence.',ch:[
@@ -42532,7 +42692,7 @@ window.CRISIS=CRISIS;
           {id:'list',t:'Read out the names',ok:function(X){X.f.list=1;X.pts(3);X.relate(IR,{trust:10},'You read out the names for him.');return 'You read slowly. After each name you wait. “Here,” somebody calls. “Here.” “Here!” Then a name comes after which it stays quiet. You wait for as long as you can stand it. Then you wait a little longer. “Next one,” says a woman beside you, and takes your hand.';}},
           {id:'pot',t:'Find the big pot and light a fire',ok:function(X){X.f.pot=1;X.pts(3);return 'The noodle stand is gone. The pot isn’t. It’s lying upside down in the hole, and underneath sits the cook, quite unharmed, with a photograph in his shirt pocket. “Water,” he says. “Who’s got water?” Somebody has salt. Somebody has an onion. After a time people come to where the smoke is.';}}]}]},
 
-      {id:'hina',i:'🤍',t:'Stand beside Hinata',place:'The edge of the hole, looking down',from:5,to:11,why:function(X){return !X.up(HI)?'She isn’t there any more.':!X.f.here?'There is nobody down there yet.':'';},stages:[
+      {id:'hina',i:'🤍',t:'Stand beside Hinata',place:'The edge of the hole, looking down',from:5,to:11,why:function(X){return X.f.hina==='relay'?'Naruto’s clone has already reached her.':!X.up(HI)?'She isn’t there any more.':!X.f.here?'There is nobody down there yet.':'';},stages:[
         {who:HI,x:function(X){return 'Down in the hole Naruto is lying on his stomach. Black nails are going through his hands into the ground. The man with the orange hair is standing over him, talking quietly.\n\n'+(X.knows(HI)||X.kin(HI)?'“I’m going down there,” says Hinata.':'The girl beside you has white eyes. “I’m going down there,” she says. She doesn’t know you. She just had to tell somebody.')+' It’s not a plan. Her voice isn’t even shaking. “He never gave up. So I didn’t either. He doesn’t know that.”';},ch:[
           {id:'why',free:1,t:'“You’ll lose.”',ok:function(X){X.relate(HI,{respect:4});return '“Yes,” says Hinata. She takes off her jacket and folds it up, very neatly, and puts it on a stone. “Would you look after that for me?”';}},
           {id:'told',free:1,t:'“Does he know how you feel?”',ok:function(X){X.f.told=1;X.relate(HI,{friendship:8});return 'She goes red. In the middle of all this, in front of a hole that used to be a village, she goes red up to her ears. “I always wanted to wait for a good moment,” she says. You both look down. Then she starts to laugh, very softly, and so do you.';}}]},
@@ -42544,6 +42704,8 @@ window.CRISIS=CRISIS;
       {id:'tree',i:'🌳',t:'Go to the tree made of paper',place:'The hill in the west',from:8,to:12,why:function(X){return !X.up(NAG)?'Nobody is sitting there any more.':X.f.tower||X.f.here&&X.up(NA)&&X.rank>=2||me()?'':X.f.here?'Naruto goes there alone. He isn’t taking anybody he would have to protect.':'Nobody knows where he is hiding.';},stages:[
         {who:function(X){return X.up(KON)?KON:null;},x:function(X){return (X.f.here&&X.up(NA)?'Naruto walks ahead. He has a black bar in his fist, and he hasn’t said a word since the river. '+(X.f.nails?'Once he turned round. “You pulled them out,” he said. “Thanks.” That was all.':X.kin(NA)?(window.CCHILD&&CCHILD.is('stranger')?'He didn’t ask you to come. He didn’t send you away either. He walks three steps ahead, exactly three.':'“You can’t come. You’re all I’ve got,” he said at the gate. “Same here,” you said. After that there was nothing more to discuss.'):X.knows(NA)?'“You don’t have to come,” he said to you at the gate. You came.':'“Who are you?” he asked at the gate. You told him. He nodded.'):me()?'The fox pulls you up the hill like a dog that knows the way. This time it isn’t growling.':'You walk up the hill on your own. It’s where the children fly their kites.')+
             '\n\nThe tree is as high as a house, and it rustles, although there’s no wind. '+(X.up(KON)?'A woman with blue hair and a paper flower in it is standing in front of it. She looks as if she hadn’t slept for eighteen years. “You’ve come to kill him,” says Konan.':'It is made of thousands of folded sheets. One of them comes loose and lets you in.');},ch:[
+          {id:'escort',free:1,t:'Ask Konan to stay with you inside',hide:function(X){return !X.up(KON)||!remembers('konan','trust');},
+            ok:function(X){X.f.kon=X.f.escort=X.f.yah=1;X.relate(KON,{trust:8});return '“You kept my confidence in Ame,” she says. She slips her hand through yours. “Now let me try.” She folds the door open and calls him by his name.';}},
           {id:'talk',free:1,t:'“I’ve come to ask him something.”',ok:function(X){X.f.kon=1;X.relate(KON,{respect:6});return X.up(KON)?'She looks at your hands. They’re empty, or almost. “He’ll answer,” she says. “He hasn’t had a visitor for a very long time.” The paper folds back like a curtain.':'“Then ask,” says a voice from inside. It’s hoarse and very quiet, and not at all like the voice in the streets.';}},
           {id:'yes',free:1,t:'“I don’t know yet.”',ok:function(X){X.f.kon=1;return (X.up(KON)?'“That’s honest,” says Konan. She steps aside. ':'')+'Inside it smells of old books and of medicine. It smells like a sickroom.';}},
           {id:'flower',free:1,t:'“Your friend. Was he called Yahiko?”',hide:function(X){return !X.up(KON)||!X.f.asked;},ok:function(X){X.f.kon=1;X.f.yah=1;X.relate(KON,{friendship:10,trust:6},'You knew Yahiko’s name.');return 'Her face doesn’t change. But the whole tree stops rustling at once. “Nobody has said his name like that for a long time,” she says. “As if he were a person.” And after a while: “He snored.”';}}]},
@@ -42551,11 +42713,13 @@ window.CRISIS=CRISIS;
           {id:'story',free:1,t:'“First I want to hear it. From the beginning.”',ok:function(X){X.f.asked=1;X.f.heard=1;return 'So he tells it. The house. The two hungry men. The dog he had afterwards, and how the dog died. A man with white hair, who stayed for three years because of three children he didn’t know. “He said the day would come when people would understand each other,” says Nagato. “I believed him until I was fifteen.” It takes a long time. Nobody interrupts him.';}},
           {id:'page',free:1,t:'Give him the page with the coffee stain',hide:function(X){return !X.f.file||!!X.f.read;},ok:function(X){X.f.read=1;X.f.heard=1;return 'He can hardly hold it. He reads it twice. “Very hungry,” he says. “It says here that they were very hungry.” It’s a long time before he goes on. “I never knew that. I thought… it had been about something.”';}},
           {id:'anger',free:1,t:'“I’d like to hit you. I’d like to so much that my hands hurt.”',ok:function(X){X.f.true=1;return '“Yes,” says Nagato. He almost sounds relieved. “That’s it. That’s exactly it.” He waits for you to do it. He has closed his eyes. You notice that you’re standing right in front of him, and that he weighs hardly anything, and that it wouldn’t help at all.';}}]},
-        {who:[NAG,'Nagato'],x:function(X){return 'Outside somebody is calling a name, far down in the hole. Again and again, the same one.\n\n“I’m listening,” says Nagato.'+(X.f.here&&X.up(NA)?'\n\nNaruto has taken a book out of his jacket. It’s old and has been read to pieces. “The pervy sage wrote this,” he says. “The hero’s got my name. I think… he got the idea from you.” He looks at you. He has run out of words, for the first time in his life.':'');},ch:[
+        {who:[NAG,'Nagato'],x:function(X){return 'Outside somebody is calling a name, '+(white(X)?'far down in the hole':'down on the main street')+'. Again and again, the same one.\n\n“I’m listening,” says Nagato.'+(X.f.here&&X.up(NA)?'\n\nNaruto has taken a book out of his jacket. It’s old and has been read to pieces. “The pervy sage wrote this,” he says. “The hero’s got my name. I think… he got the idea from you.” He looks at you. He has run out of words, for the first time in his life.':'');},ch:[
+          {id:'armistice',t:'Let Konan repeat the terms you offered in Ame',hide:function(X){return !X.f.escort||!X.up(KON)||!(remembers('nagato_uzumaki','parley')||remembers('nagato_uzumaki','truce'));},
+            ok:function(X){X.f.peace=1;X.pts(12);X.relate(NAG,{trust:12});return '“You wanted a witness from each village. Here we are,” Konan says. On the road below, all six bodies lower their hands. “And if I have already done too much?” he asks. She takes his hand. “Then begin here.”';}},
           {id:'carry',t:'“I’ll carry it. And I won’t pass it on.”',stat:'willpower',dc:function(X){return 52-(X.f.heard?10:0)-(X.f.read?8:0)-(X.f.soup?6:0)-(X.f.here&&X.up(NA)?18:0)-(X.f.yah?4:0);},ok:function(X){X.f.peace=1;X.pts(12);X.relate(NAG,{trust:20},'You told him you would not pass it on.');return 'He looks at you. The rings in his eyes stand quite still, like water after the rain has stopped.\n\n“That’s all?” asks Nagato. “It’s a lot,” you say. “Yes,” he says. “It is.” Then he puts his hands together. They’re shaking so badly that '+(X.up(KON)?'Konan has to hold them':'it takes him three tries')+'. “I should like to believe in it once more,” he says. “I was good at that.”';},bad:function(X){X.pts(4);X.f.tried=1;return '“You mean it,” says Nagato. “He did too.” He looks past you. “And tomorrow somebody will come who doesn’t mean it.” He is so tired that he can’t even be angry about it.';}},
           {id:'book',t:'“Then let him finish reading it to you.”',hide:function(X){return !(X.f.here&&X.up(NA));},ok:function(X){X.f.peace=1;X.pts(8);X.relate(NA,{friendship:12,trust:10},'You let him read the book out loud.');return 'Naruto reads. He reads badly, he stumbles over the long words, and he does all the voices. “‘And if I give up,’” he reads, “‘then who’s going to…’” He stops. His nose is running. “‘…who’s going to stop the curse,’” says Nagato, who is looking at the ceiling. “I said that. I was twelve.” Nobody speaks for a while. Then he puts his thin hands together.';}},
           {id:'child',t:'“You could say sorry. That’s what I’d have to do.”',hide:function(){return !kid();},ok:function(X){X.f.peace=1;X.pts(9);X.relate(NAG,{friendship:16},'You told him he could say sorry.');return 'It’s very quiet in the paper tree. The most dangerous man in the world looks at you, and you look back. You mean it. You had to do it last week, because of the window.\n\n“And that helps?” asks Nagato. “Not at first,” you say.\n\nHe thinks about it seriously. Then he laughs, quite hoarsely, like a door that hasn’t been opened for a long time.';}},
-          {id:'strike',t:'End it with your own hands',hide:kid,why:function(X){return X.up(KON)&&X.f.yah?'You can’t. Not any more':'';},fight:{name:'Nagato',tier:'S',adj:0,lv:66,title:'🌳 The sickroom'},ok:function(X){X.f.struck=1;X.pts(3);return 'It’s over quickly. He didn’t defend himself for very long. “I see,” says Nagato, and he sounds like somebody who has guessed the end of a story and would have liked to be wrong. Down in the hole they’re still calling the same name. Nobody is going to answer now.';},bad:function(X){X.wound(25);X.pts(1);return 'The bars in his back light up, and something throws you out through the paper, down the hill, into the brambles. When you get up, the tree is still there. So is the question.';}}]}]}
+          {id:'strike',t:'End it with your own hands',hide:kid,why:function(X){return X.up(KON)&&X.f.yah?'You can’t. Not any more':'';},fight:{name:'Nagato',tier:'S',adj:0,lv:66,title:'🌳 The sickroom'},ok:function(X){X.f.struck=1;X.pts(3);return 'It’s over quickly. He didn’t defend himself for very long. “I see,” says Nagato, and he sounds like somebody who has guessed the end of a story and would have liked to be wrong. Down below they’re still calling the same name. Nobody is going to answer now.';},bad:function(X){X.wound(25);X.pts(1);return 'The bars in his back light up, and something throws you out through the paper, down the hill, into the brambles. When you get up, the tree is still there. So is the question.';}}]}]}
     ],
     resolve:function(X){
       var f=X.f,T=[],up=X.up(NAG),few=f.deva||X.m.safe>=78;
@@ -42564,7 +42728,7 @@ window.CRISIS=CRISIS;
       T.push(f.deva?'☄️ The village is still standing. In the main street there’s a dent in the paving, about as big as two people. Nobody ever mends it. On hot days children pour water into it.':
         '☄️ Where Konoha used to be there is a round hole. In the evening people light fires along its edge, and from the mountain it looks as if somebody had drawn a circle and written HERE beside it.');
       if(up&&f.peace){
-        T.push('🌧️ '+(f.peace==='naruto'?'Naruto climbs the hill in the west alone. What was said up there, he later tells in four different versions, and in none of them does he win. At the end':'In the paper tree')+' Nagato puts his hands together. Green lights rise over the hole like sparks from a fire that somebody is blowing on. They look round, each of them, and find the place where they belong. All over the village people who had stopped breathing sit up and ask what time it is.');
+        T.push('🌧️ '+(f.peace==='naruto'?'Naruto climbs the hill in the west alone. What was said up there, he later tells in four different versions, and in none of them does he win. At the end':'In the paper tree')+' Nagato puts his hands together. Green lights rise over the village like sparks from a fire that somebody is blowing on. They look round, each of them, and find the place where they belong. All over the village people who had stopped breathing sit up and ask what time it is.');
         if(f.kfell)T.push('📖 Kakashi opens his eye. “I had a long talk with my father,” he says to nobody in particular. Then he looks for the page he had got to.');
         if(few&&f.peace!=='naruto'){f.lives=1;X.spare(NAG,'He had little enough to undo, and somebody had answered him.');
           T.push('🍞 There weren’t many to bring back. That is why he survives it. His hair is as white as paper now, and he can’t walk. '+(X.up(KON)?'Konan carries him home on her back. ':'')+'Two days later, travellers say, the rain stopped in Ame, and people came out of their houses and didn’t know what to do with their hands.');}
@@ -42580,11 +42744,11 @@ window.CRISIS=CRISIS;
       if(X.up(NA)&&f.here&&f.peace)T.push('🍜 They’re all standing at the edge of the wood when Naruto comes back. The whole village. '+(X.up(KAK)||f.kfell?'He has got one arm round Kakashi’s neck, or the other way round. ':'')+'He looks behind him to see who they’re all waiting for.'+(f.pot?' The cook has crossed out OWES FOR 3.':''));
       if(X.alive(KAK)&&X.knows(KAK)&&(f.kak||f.kfell)&&(KM('breakfasts')||KM('sleepin')||KM('thursday')||KM('love')))T.push('🐕 The next morning somebody knocks at what’s left of your door. It’s eight o’clock on the dot. Kakashi is standing there, with a fish wrapped in paper and eight dogs. “I haven’t got an excuse,” he says, quite baffled. “I simply came.”');
       if(f.kono)T.push('🌀 Konohamaru tells the story of the round hole in the fence eleven times before he goes to sleep. The hole gets bigger every time.');
-      if(f.hina&&X.alive(HI))T.push('🤍 Hinata wakes up in a tent. “Did I say it out loud?” is the first thing she asks. Everybody in the tent suddenly has something to do.');
+      if(f.hina&&f.hina!=='relay'&&X.alive(HI))T.push('🤍 Hinata wakes up in a tent. “Did I say it out loud?” is the first thing she asks. Everybody in the tent suddenly has something to do.');
       if(f.list)T.push('📋 Iruka keeps the sheet with the names. On the front is a drawing of a bowl of soup with nine people round it.');
       if(X.alive(TS)&&!f.ts&&white(X)&&!f.deva)T.push('🐌 Tsunade lies in a tent and doesn’t wake up. Somebody has put a hundred paper tags round her bed, and on every one is written the name of a person she healed that day. There isn’t enough paper.');
       else if(f.ts&&X.alive(TS))T.push('🐌 Tsunade sits on a stone, grey-haired and awake, and drinks out of the bottle. “Eleven thousand,” she says. “Not bad for two people.”');
-      fact('hinata',!!f.hina);fact('dark',!!f.back);fact('kono',!!f.kono);fact('coat',!!f.coat);fact('kakashi_fell',!!f.kfell);fact('nagato_alive',!!f.lives);fact('answered',!!f.peace&&f.peace!=='naruto');fact('pot',!!f.pot);
+      fact('deployment',f.squads?'squads':f.ts?'tower':'none');fact('cistern',f.cistern||'none');fact('hinata',!!f.hina&&f.hina!=='relay');fact('dark',!!f.back);fact('kono',!!f.kono);fact('coat',!!f.coat);fact('kakashi_fell',!!f.kfell);fact('nagato_alive',!!f.lives);fact('answered',!!f.peace&&f.peace!=='naruto');fact('pot',!!f.pot);
       var end=f.lives?'rain_stops':f.peace?'return':f.struck?'struck':f.deva?'stands':'names';
       return {id:end,title:{rain_stops:'🍞 The rain stops',return:'🌧️ Everybody comes home',struck:'🕯️ An answer',stands:'☄️ The village that stayed',names:'🕯️ Three days of names'}[end],text:T};}
   });
@@ -42627,6 +42791,171 @@ window.CRISIS=CRISIS;
           c('know','“To see that you’re only a person.”',null,'Nagato says nothing for a long time. Below you somebody is learning to swim in what used to be a street. “Then I’ll go on sitting here,” he says at last, “where people can see me.” He pulls the terrible hat down over his forehead. “Does it get this hot every year?”',{relDelta:{[NAG]:18},rewards:{xp:420,qc:6,rep:2}}),
           c('notknow','“Maybe he didn’t know either. Is he coming again?”',null,'“Tomorrow,” says Nagato. “He asked if there was a second chair.” You look round. There isn’t one. So you spend the afternoon building one, you with the hammer, he with good advice, and it wobbles. The next morning, you hear later, two men were sitting up there from sunrise on, and towards noon one of them passed the other the bread.',{relDelta:{[NAG]:20},rewards:{xp:420,qc:6}})]}]}
   ]);
+})();
+
+/* The fifth knock. The last chapter of Jiraiya's book, before Pain's assault. */
+(function(){
+  'use strict';
+  const J='char_jiraiya',N='char_nagato_uzumaki',K='char_konan',LEAF='village_konoha';
+  const book=id=>'canon-'+id.slice(5);
+  const memory=(id,k)=>!!S.quests?.stories?.[book(id)]?.[k];
+  function visiting(){
+    return [J,K,N,'char_naruto_uzumaki'].some(id=>{
+      const key=book(id)+'-9';
+      return S.quests?.active?.[key]||S.quests?.resolved?.[key]?.status==='completed';
+    });
+  }
+  function check(){
+    if(wsDiverged()||S.age<7||(!visiting()&&S.rogue?.active)||!WLEDGER.actorStatus(J).available)return null;
+    if(stS().prev.pain||S.arc.f.yahiko||!WLEDGER.actorStatus(N).available)
+      return {title:'The dry side of the door',prevented:'The toad returns with a shopping list. Jiraiya wants ginger and a change of socks. There is no ambush in the Rain.',
+        apply:X=>{X.spare(J,'No ambush in Amegakure.');WLEDGER.setFlag('rain.saved',true);}};
+    return {run:1};
+  }
+  const trusted=X=>X.up(K)&&(memory(K,'trust')||X.bond(K)>=45);
+  const close=X=>memory(J,'pupil')||X.kin(J)||X.bond(J)>=45||stSensei(J);
+  const fight=(name,lv,title)=>({name:'Pain ('+name+' Path)',lv,tier:'S',adj:lv>70?3:1,title});
+  const noContact=X=>X.f.out?'He’s clear of the tower.':!X.m.breath?'The knocking has stopped.':'';
+  function extract(X){
+    X.f.out=true;X.f.intel=true;X.pts(10);
+    X.relate(J,14,'You answered the fifth knock.');
+    return 'His sandals slide across the boards of the ferry. “You owe me a pair,” he wheezes. He’s still holding the straps in his teeth. The boat takes him beyond the rain with the secret of the six.';
+  }
+  function lose(X,n){X.wound(12);X.add('breath',-n);}
+  function prevent(why){
+    stS().prev.pain=1;
+    WLEDGER.setFlag('pain.prevented',true);
+    const past=CRISIS.ensure().past;
+    if(!past.pain)past.pain={y:79,end:'prevented',title:'The gate stays open',text:[why],pts:0,routes:[]};
+  }
+  CRISIS.register({
+    id:'rain',year:78,village:LEAF,visiting,check,len:10,fates:[J],
+    title:'The fifth knock',met:'the flooded pump house in Amegakure',honor:'The one who answered',
+    clock:t=>'23:'+String(10+4*t).padStart(2,'0'),
+    words:{open:'Answer the pipe',aid:'Listen at the pipe',aidLog:X=>X.f.out?'Water slaps the pilings as the ferry grows smaller.':X.m.breath?'The knocks are getting further apart.':'Only the pump answers now.',log:'Echoes in the pipe'},
+    logStart:'🐸 Someone in the Rain is tapping out your name on an iron pipe.',
+    intro:X=>(close(X)?'Jiraiya once taught you to signal through a prison wall. Four knocks meant run. A fifth meant take me with you.':'The toad at your collar translates. Four knocks mean run. A fifth means take me with you.')+
+      '\n\nFour. You’re halfway to the drain when the fifth comes. The toad’s fingers tighten on your ear. “That’s the first time he’s ever asked.”',
+    phases:[
+      {from:0,n:'Below the turbines',x:'Get Jiraiya to the ferry before his breath runs out. The pipes carry sound both ways.'},
+      {from:3,n:'The floodgate',x:'A bell rings under the water. Three more figures appear in the reflection.'},
+      {from:6,n:'Low water',x:'The drain is emptying. A signal in the black rods runs back towards its source.'},
+      {from:8,n:'Last crossing',x:'Two whistles from the river. After the third the border closes.'}
+    ],
+    meters:{breath:{n:'Breath left',good:1,v:60,hide:X=>X.f.out},trace:{n:'Signal traced',good:1,v:0}},
+    actors:[
+      {id:J,n:'Jiraiya',doing:X=>X.f.out?'On the ferry, breathing':X.m.breath?'Counting beats between the pumps':'No reply from below'},
+      {id:K,n:'Konan',doing:X=>trusted(X)?'Holding open a fold of paper':'Listening to the gutters'},
+      {id:N,n:'Nagato',doing:X=>X.f.located?'Above the bell tower':'Looking through six pairs of eyes'}
+    ],
+    begin(X){
+      if(S.mountain?.won){X.add('breath',10);X.say('Under the pumps you hear the bell from the mountain. Your old sparring partner is holding Jiraiya above the water.');}
+      if(memory(J,'decoy')){X.add('breath',20);X.say('The decoy drew off two bodies. You bought two moments.');}
+      if(memory(J,'linked')){X.f.blind=true;X.say('You hang Jiraiya’s cloak over one set of eyes. All six hesitate.');}
+      if(memory(J,'receiver'))X.add('trace',40);
+      if(memory(N,'tower')){X.add('trace',100);X.f.located=true;X.say('You remember the way to the tower.');}
+      if(memory(J,'code')){X.f.intel=true;X.say('Your courier has already crossed the border with the key.');}
+      if(S.saved?.[J]!=null){X.f.out=true;X.f.intel=true;X.say('Your earlier rescue stands. Jiraiya is safe.');}
+    },
+    tick(t,X){
+      if(!X.f.out&&X.m.breath){
+        X.add('breath',-10);
+        if(!X.m.breath)X.say('You press your ear to the iron until it hurts. The answer doesn’t come.','bad');
+        else if(X.m.breath<=20)X.say('A fingernail scrapes the iron. He can barely knock.','bad');
+      }
+    },
+    over:X=>X.f.leave||X.f.peace||X.f.struck,
+    routes:[
+      {id:'pump',at:'canal',i:'⚔️',t:'Break through to Jiraiya',place:'The pump house',from:0,to:10,why:noContact,stages:[
+        {x:'A dog fills the passage. As you reach for its collar a second head grows from the first. Behind it someone with orange hair claps his hands.',ch:[
+          {id:'animal',t:'Go for the summoner',fight:fight('Animal',63,'A whistle only dogs can hear'),ok:X=>{X.f.blind=true;X.pts(5);X.add('breath',10);return 'The whistle stops halfway through a note. The dogs disappear. One wet paw print remains on your chest.';},bad:X=>{lose(X,10);return 'A jaw closes on your sleeve. You slip out of the jacket and drop through the grating into the next room.';}},
+          {id:'mist',t:'Find the blind spot and crawl through',why:X=>X.skill('sense')||X.f.blind||S.clan==='clan_hyuga'?'':'Requires sensory skill or knowledge of the shared vision',ok:X=>{X.pts(4);X.f.blind=true;return 'You move only when the dog shakes the water from its eyes.';}},
+          {id:'pipe',t:'Squeeze through the pressure valve',stat:'speed',dc:42,ok:X=>{X.pts(3);return 'The valve clips your sandal. It tumbles away, knocking loudly enough to draw the guard.';},bad:X=>{lose(X,10);return 'You get through. The skin of your shoulder stays behind.';}}
+        ]},
+        {who:J,x:'“Mind the loose step,” Jiraiya whispers. His back is against the wheel. An arm unfolds from an arm above him, steel fingers reaching for his throat.',ch:[
+          {id:'asura',t:'Meet the Asura Path head-on',fight:fight('Asura',72,'The loose step'),ok:X=>{X.f.clear=true;X.add('breath',20);X.pts(6);return 'The extra arm drops into the gears. The step under the other man gives way. “Told you.”';},bad:X=>{lose(X,15);return 'The metal hand catches you under the chin. Jiraiya drops the sluice between you and it, using up his last reserve of chakra.';}},
+          {id:'trap',t:'Lead it onto the loose step',why:X=>X.f.blind||X.rank>=5||S.clan==='clan_nara'?'':'Requires a blind spot, Nara tactics or Jōnin command experience',ok:X=>{X.f.clear=true;X.pts(5);return 'You give it your reflection in the water. Its foot breaks through the rust and the turbine takes it under.';}}
+        ]},
+        {who:J,x:'He tries to stand. You feel all his weight land on your shoulder. The ferry rope is sliding through the last ring.',ch:[
+          {id:'carry',t:'Carry him down to the ferry',why:X=>X.f.clear||X.skill('swift')||S.level>=45||memory(J,'tunnel')?'':'Clear the path, prepare the tunnel, learn Body Flicker or reach level 45',ok:extract},
+          {id:'heal',t:'Steady his breathing with medical chakra and walk him out',why:X=>X.skill('medic')?'':'Requires medical ninjutsu',ok:extract},
+          {id:'trust',t:'Knock once against his palm. Let him summon the way out.',why:X=>close(X)?'':'Requires his trust or apprenticeship',ok:extract},
+          {id:'push',t:'Risk the open crossing',stat:'strength',dc:48,ok:extract,bad:X=>{lose(X,20);return 'Your grip slips at the waterline. The ferry swings away. His fingers are an inch beyond yours.';}}
+        ]}
+      ]},
+      {id:'shortcut',at:'canal',i:'🌀',t:'Pull him through a side passage',place:'The spillway',from:0,to:10,
+        why:X=>noContact(X)||(!X.skill('space')&&!memory(J,'tunnel')&&!(X.up(K)&&memory(K,'bridge'))?'Requires Flying Thunder God, a prepared tunnel or Konan’s crossing':''),
+        stages:[{x:'There’s a narrow strip under the gantry that the six can’t see.',ch:[
+          {id:'mark',t:'Send a marked kunai through the grate and teleport',hide:X=>!X.skill('space'),ok:extract},
+          {id:'tunnel',t:'Open the escape tunnel you scouted',hide:()=>!memory(J,'tunnel'),ok:extract},
+          {id:'paper',t:'Cross on the underside of Konan’s bridge',hide:X=>!X.up(K)||!memory(K,'bridge'),ok:extract}
+        ]}]},
+      {id:'signal',at:'canal',i:'📡',t:'Follow the black receivers',place:'The water main',from:0,to:10,why:X=>X.f.located?'You know the source.':'',stages:[
+        {x:'A broken rod vibrates against your palm. Six ripples run outwards. A seventh travels against the current.',ch:[
+          {id:'feel',t:'Let the chakra enter your hand',ok:X=>{X.wound(6);X.add('trace',60);X.f.located=X.m.trace===100;return 'For a second you can see your own back. Somewhere high up a man is looking down at you.';}},
+          {id:'read',t:'Read the returning pulse',why:X=>X.skill('sense')?'':'Requires sensory skill',ok:X=>{X.add('trace',100);X.f.located=true;X.pts(4);return 'You follow the seventh ripple straight up the bell tower.';}}
+        ]},
+        {x:'The pipe forks at a brass joint. One branch rattles each time the bell moves.',ch:[
+          {id:'bell',t:'Stop the bell with your shoulder',ok:X=>{X.add('trace',40);X.f.located=true;X.pts(3);return 'The sound stops. The pulse doesn’t. It leads up the stairs to the bell tower.';}}
+        ]}
+      ]},
+      {id:'message',at:'canal',i:'🐸',t:'Send the warning to Konoha',place:'The outflow',from:0,to:10,why:X=>X.f.intel?'The message is on its way.':'',stages:[
+        {x:'One small toad offers you its back. There is room for a sentence. Above the open channel, shadows keep passing in pairs.',ch:[
+          {id:'send',t:'“Six bodies. One pair of eyes.” Send the toad beneath the grating.',ok:X=>{X.f.intel=true;X.pts(4);return 'You feel the sentence jump out of your hand and into the current.';}},
+          {id:'guard',t:'Fight the Preta Path to send the receiver as proof',fight:fight('Preta',65,'Something the Leaf can hold'),ok:X=>{X.f.intel=true;X.add('trace',60);X.f.located=X.m.trace===100;X.pts(6);return 'The toad ties a rod to its belly. The broken half in your hand trembles towards the tower.';},bad:X=>{lose(X,10);X.f.lost=true;return 'A hand closes around the little courier. It vanishes in a puff of smoke, leaving the unsent message behind.';}}
+        ]}
+      ]},
+      {id:'tower',at:'tower',i:'🕊️',t:'Reach the man behind the six',place:'The bell tower',from:0,to:10,
+        why:X=>!X.up(N)?'The tower is empty.':!X.f.located&&!trusted(X)?'Trace the signal or win Konan’s trust.':'',stages:[
+        {who:X=>X.up(K)?K:null,x:X=>X.up(K)?'Konan folds the stairs flat. “There’s a man up there who still sets three places when he eats. What have you come to take from him?”':'A paper stair spirals up to a room set for three. Through the wall you hear one spoon scraping a bowl.',ch:[
+          {id:'witness',t:'Ask Konan to stand beside you',who:K,why:X=>trusted(X)?'':'Requires Konan’s trust',ok:X=>{X.f.witness=true;X.f.located=true;X.add('trace',100);X.pts(5);return 'She folds a fourth place mat, very slowly. Then she opens the stair.';}},
+          {id:'word',t:'Call in the promised parley',why:()=>memory(N,'parley')?'':'Requires a promise from Nagato',ok:X=>{X.f.witness=true;X.pts(4);return '“I remember,” a voice says from above. “Five minutes.”';}},
+          {id:'drop',t:'Lay down every weapon, including the receiver',ok:X=>{X.f.unarmed=true;return 'You hear something heavy land upstairs. A black rod rolls down to meet yours.';}},
+          {id:'climb',t:'Break through the last body',fight:fight('Deva',78,'One flight of stairs'),ok:X=>{X.pts(7);X.f.forced=true;return 'Your shoulder hits the door first. A spoon drops into a bowl.';},bad:X=>{lose(X,12);X.f.leave=true;return 'The bell hits you square in the chest. You wake on the far bank.';}}
+        ]},
+        {who:N,x:'“My mother died feeding Leaf soldiers. She opened the door to them. Tell me what you would have had her do.” His hand hangs over a cold bowl.',ch:[
+          {id:'truce',t:'“She did enough. Let us open our gates first.” Offer a public exchange at the border.',why:X=>X.f.witness||X.f.unarmed&&(X.f.out||X.rank>=6||X.bond(N)>=45)?'':'Bring a witness, or disarm and bring his teacher, his trust or the authority of a Kage',ok:X=>{X.f.peace=true;X.pts(10);X.relate(N,18,'Agreed to meet you at the border.');return '“Tomorrow,” he says. “I want the mothers to go first.” Below you, six pairs of feet turn back from the road.';}},
+          {id:'strike',t:'Fight Nagato here and end his command',hide:X=>X.f.unarmed,fight:{name:'Nagato',tier:'S',lv:72,title:'The last receiver'},ok:X=>{X.f.struck=true;X.pts(6);return 'The pulse stops. A long way below you six bodies slump against the railing.';},bad:X=>{X.wound(24);X.f.leave=true;return 'You go through the paper wall and into the canal. Your reflection has rings around its eyes for a long time.';}},
+          {id:'return',t:'Leave the bowl untouched and take his position home',ok:X=>{X.f.intel=true;X.f.leave=true;return 'The spoon begins scraping again before you reach the stairs.';}}
+        ]}
+      ]},
+      {id:'retreat',at:'*',i:'🛶',t:'Withdraw across the border',place:'The ferry',from:0,to:10,stages:[
+        {x:X=>X.f.out?'Jiraiya is clear. Leave now and the tower stays out of reach.':'The pilot can take you now. If you leave Jiraiya here he will not make it back.',ch:[
+          {id:'leave',t:'Take the ferry now',final:true,ok:X=>{X.f.leave=true;return 'You cast off. The city flattens into a line of light.';}}
+        ]}
+      ]}
+    ],
+    resolve(X){
+      const f=X.f,stopped=!!(f.peace||f.struck);
+      const saved=X.alive(J)&&!!(f.out||stopped&&X.m.breath>0);
+      // Without interference the last toad escapes, as it does in the original history.
+      const intel=!!(f.intel||saved||!f.lost&&!X.A.prog.pump&&!X.A.prog.tower);
+      const text=[];
+      if(saved){
+        X.spare(J,'The fifth knock was answered.');
+        text.push('Jiraiya reaches the far bank. He tries to sign his name for the ferryman and has to hold the brush with both hands. The first thing he writes is yours.');
+      }else{
+        X.die(J,'Fell in the flooded pump house in Amegakure.',N,'Pain');
+        text.push('The ferryman waits until dawn. On his way back he ties a pair of sandals to the rail. Nobody takes them down.');
+      }
+      if(f.peace){
+        X.spare(N,'Agreed to meet the Leaf at the border.');
+        if(X.up(K))X.spare(K,'The assault was called off.');
+        text.push('Nagato calls off the attack. At the border the first delegation is made up of women carrying photographs.');
+      }else if(f.struck){
+        X.die(N,'Fell in the bell tower in Amegakure.','player',S.name);
+        if(X.up(K))X.relate(K,-60,'You killed Nagato in the bell tower.');
+        text.push('Nagato is dead. The Six Paths will never reach Konoha.');
+      }else text.push(intel?'The Leaf learns that the six bodies share a field of vision.':'No warning reaches Konoha. The defenders will have to learn how the six fight on their own.');
+      if(stopped)prevent(text[1]);
+      const flags={played:true,saved,intel,located:!!f.located,peace:!!f.peace,struck:!!f.struck};
+      for(const k in flags)WLEDGER.setFlag('rain.'+k,flags[k]);
+      return {id:f.peace?'peace':f.struck?'struck':saved?'rescued':intel?'message':'silence',
+        title:saved?'A signature in wet ink':'The empty crossing',text};
+    }
+  });
+  ST_EV.unshift({id:'rain',t:'The fifth knock',y:[78,78],p:1,
+    pre:()=>CRISIS.plan()?.def.id==='rain',run:()=>CRISIS.start('rain')});
 })();
 
 /* ---------- crisis-decoy.js: the last one out (Year 32) on the event engine ----------
@@ -46854,7 +47183,9 @@ E.kind('story',{order:60,title:'A story',icon:'📖',big:true,fields:{title:'str
   env:function(en,env){Object.keys(en.data.w||{}).forEach(function(k){env.slots[k]=1;});(en.data.chapters||[]).forEach(function(_,i){env.flags['miss'+(i+1)]=1;});if(en.data.w&&Array.isArray(en.data.chapters))en.data.chapters=en.data.chapters.map(function(c){return c&&typeof c==='object'?Object.assign({},c,{w:Object.assign({},en.data.w,c.w)}):c;});},
   scenes:function(en){return en.data.chapters;},label:function(m){return m.en.data.title+' · chapter '+(m.i+1)+' of '+m.en.data.chapters.length;},
   skip:function(m,e){var t=e.t[m.en.id];return m.i!==(t?t.st:0);},
-  block:function(en,m,e){var t=e.t[en.id]||{st:0};if(m.i<t.st)return 'this chapter is behind you';if(m.i>t.st)return 'chapter '+(t.st+1)+' comes first';if(!m.i&&en.data.when){var l=E.lacks(en.data.when,E.plain(en.id));if(l.length)return l.join(', ');}
+  block:function(en,m,e){
+    if(en.id==='jiraiya_book'&&m.d.id==='rain'&&S.crisis?.past?.rain)return 'The Rain expedition has already ended.';
+    var t=e.t[en.id]||{st:0};if(m.i<t.st)return 'this chapter is behind you';if(m.i>t.st)return 'chapter '+(t.st+1)+' comes first';if(!m.i&&en.data.when){var l=E.lacks(en.data.when,E.plain(en.id));if(l.length)return l.join(', ');}
     var g=E.called(e,m.k)?0:m.d.gap!=null?m.d.gap:en.data.gap;return m.i&&curYear()-t.y<g?'the next chapter comes in year '+(t.y+g):'';},
   played:function(m,e,y){e.t[m.en.id]={st:m.i+1,y:y};},missed:function(m,e,y){skip(m.en,e,m.i,y);},
   year:function(en,e,y){var t=e.t[en.id],i=t?t.st:0,L=en.data.chapters,d;if(!t)return;
@@ -57740,7 +58071,7 @@ function play(index,subtitle){
      if(start==null)start=now;
      if(now-start>=3200)return stop();
      if(now-last>=1000/32){
-       try{frame(index,(now-start)/1000);}catch(e){stop();SLERR(e,'moments');return;}
+       try{frame(index,(now-start)/1000);}catch(e){SLERR(e,'moments');stop();SLERR(e,'moments');return;}
        last=now;
      }
      raf=requestAnimationFrame(draw);
@@ -57748,7 +58079,7 @@ function play(index,subtitle){
    active=stop;host.addEventListener('click',e=>{e.stopPropagation();stop();});
    host.addEventListener('cancel',stop);host.addEventListener('close',stop);
    document.body.appendChild(host);host.showModal();timer=setTimeout(stop,3500);raf=requestAnimationFrame(draw);
- }catch(e){if(host.isConnected)host.remove();if(active)active();SLERR(e,'moments');}
+ }catch(e){SLERR(e,'moments');if(host.isConnected)host.remove();if(active)active();SLERR(e,'moments');}
 }
 const fate=wtConqFate;
 wtConqFate=function(v,how){
@@ -57773,15 +58104,15 @@ ENGINE.seal(); // all content is registered: check it together
 function installShindaiOpening(){
   if(HEADLESS||window.SL_AUTO)return;
   var stop=null,ctx,key='shindai.intro';
-  function pref(k){try{return localStorage.getItem(key+k)!=='off';}catch(e){return true;}}
-  function set(k,on){try{localStorage.setItem(key+k,on?'on':'off');}catch(e){}}
+  function pref(k){try{return localStorage.getItem(key+k)!=='off';}catch(e){SLERR(e,'game');return true;}}
+  function set(k,on){try{localStorage.setItem(key+k,on?'on':'off');}catch(e){SLERR(e,'game');}}
   function audio(){
     try{
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return;
       if(!ctx)ctx=new AC();
       if(ctx.state==='suspended')ctx.resume().catch(function(){});
-    }catch(e){}
+    }catch(e){SLERR(e,'game');}
   }
   function show(life){
     if(stop)stop();
@@ -57801,7 +58132,7 @@ function installShindaiOpening(){
     }
     function close(){
       if(closed)return;closed=true;cancelAnimationFrame(frame);clearTimeout(timer);
-      sources.forEach(function(s){try{s.stop();}catch(e){}});
+      sources.forEach(function(s){try{s.stop();}catch(e){SLERR(e,'game');}});
       if(ctx)ctx.onstatechange=null;
       box.close();box.remove();stop=null;
     }
@@ -57821,10 +58152,10 @@ function installShindaiOpening(){
         }
         g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime([.16,.025,.18][type],now+(type===0?.065:.008));
         g.gain.exponentialRampToValueAtTime(.0001,now+len);s.connect(g);g.connect(ctx.destination);s.start();s.stop(now+len);sources.push(s);
-      }catch(e){}
+      }catch(e){SLERR(e,'game');}
     }
     var skip=control('Skip  ›','right',close),sound=control('Sound off','left',function(){
-      if(ready()){set('.sound',false);sources.forEach(s=>{try{s.stop();}catch(e){}});}
+      if(ready()){set('.sound',false);sources.forEach(s=>{try{s.stop();}catch(e){SLERR(e,'game');}});}
       else{set('.sound',true);audio();if(ctx){ctx.onstatechange=label;ctx.resume().then(()=>{if(!closed)hit(2);}).catch(()=>{});}}
       label();
     });

@@ -1385,6 +1385,7 @@ function afterModalChoice(){
 /*__CRISIS-MASSACRE__*/
 /*__CRISIS-CRUSH__*/
 /*__CRISIS-PAIN__*/
+/*__CRISIS-RAIN__*/
 /*__CRISIS-DECOY__*/
 /*__CRISIS-CLAY__*/
 /*__CRISIS-KINKAKU__*/
@@ -1759,6 +1760,22 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 });
 
 if(typeof a3Last==='function')a3Last();
+/*__BEAST-EAST__*/
+/*__BEAST-WEST__*/
+/*__NINE-PATHS__*/
+/*__LEGACY-NOTES__*/
+/*__LEGENDFAMILIES__*/
+/*__CONTINUITY__*/
+/*__MADARA__*/
+/*__BATTLECRAFT__*/
+/*__CAMPAIGN__*/
+/*__FRONTIERS__*/
+/*__LIVINGHISTORY__*/
+/*__POWERLEGACY__*/
+/*__CABINET__*/
+/*__OUTCASTS__*/
+/*__HISTORYGUARD__*/
+/*__MOMENTS__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

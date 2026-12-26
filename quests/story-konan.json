@@ -1,0 +1,868 @@
+{
+ "book": [
+  {
+   "key": "canon-konan",
+   "actorId": "char_konan",
+   "name": "Konan",
+   "title": "The Dry Side",
+   "role": "Paper Angel",
+   "principle": "Whose side is a shelter on?",
+   "theme": "Whose side is a shelter on?",
+   "era": "naruto",
+   "village": "village_ame",
+   "place": "Amegakure",
+   "from": 72,
+   "to": 79,
+   "minAge": 7,
+   "years": [
+    72,
+    72,
+    73,
+    74,
+    74,
+    75,
+    76,
+    77,
+    77,
+    79
+   ],
+   "ends": [
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    79
+   ],
+   "eventId": "pain",
+   "chapters": [
+    [
+     "Wrong Side Up",
+     "The mill race",
+     "A roof made of paper slides down the river with a family clinging to the chimney. A woman wades in after them, dissolving at the elbows."
+    ],
+    [
+     "The Red Thread",
+     "A kite market",
+     "A small boy is flying a kite shaped like his missing father’s coat. Someone is reeling it in from the wrong roof."
+    ],
+    [
+     "The Orchard Fire",
+     "Outside the evacuation camp",
+     "Konan sends a flock of white birds into a burning orchard. All return black except one."
+    ],
+    [
+     "Paper Cuts",
+     "The dye house",
+     "{account}"
+    ],
+    [
+     "The Spare Key",
+     "A room with no windows",
+     "Konan folds a key out of a scrap of her own sleeve."
+    ],
+    [
+     "A Bridge in a Sleeve",
+     "The broken span",
+     "{transfer}"
+    ],
+    [
+     "The Mason",
+     "An abandoned pier",
+     "{promise}"
+    ],
+    [
+     "An Open Roof",
+     "The foundations",
+     "{house}"
+    ],
+    [
+     "Where the Wind Turns",
+     "The last dry street",
+     "A warning flare breaks over the roofs. {wall}"
+    ],
+    [
+     "The Dry Side",
+     "A roof between two villages",
+     "Year 79. Konan spreads her hands. There are people on both sides of the paper."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_1",
+      "prompt": "A roof made of paper slides down the river with a family clinging to the chimney. A woman wades in after them, dissolving at the elbows.\n\n“Turn it over!” she calls. “Blue side in!”",
+      "choices": [
+       {
+        "id": "inside",
+        "label": "Fold the wet edge inwards as she asks.",
+        "passText": "The paper stiffens into a hull. The father rows with a broken shutter.",
+        "bond": 4,
+        "keep": [
+         "inside"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "swim",
+        "label": "Swim the smallest child straight to shore.",
+        "passText": "The child spits river water down your collar. You have never liked a sound more.",
+        "bond": 4,
+        "keep": [
+         "swim"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The woman pulls herself back together sheet by sheet. “Konan.” A wet slip sticks to your boot. It has the family’s hiding place on it.",
+      "choices": [
+       {
+        "id": "burn",
+        "label": "Burn the address over the mill lamp.",
+        "passText": "She uses the flame to dry her fingertips. “Thank you.”",
+        "bond": 4,
+        "keep": [
+         "burn"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       },
+       {
+        "id": "copy",
+        "label": "Memorise the address in case the river rises again.",
+        "passText": "“You read upside down,” she says. “So do I.”",
+        "bond": -1,
+        "keep": [
+         "copy"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_2",
+      "prompt": "A small boy is flying a kite shaped like his missing father’s coat. Someone is reeling it in from the wrong roof.\n\n{fold}",
+      "choices": [
+       {
+        "id": "climb",
+        "label": "Climb the kite line to the spy.",
+        "passText": "He lets go. You catch him between the chimneys.",
+        "bond": 4,
+        "keep": [
+         "climb"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Rooftop wire thief",
+         "rank": "C",
+         "spar": false,
+         "win": "He lets go. You catch him between the chimneys.",
+         "loss": "His boot sends you through an awning. Konan slices the wire before it catches the boy."
+        },
+        "failText": "His boot sends you through an awning. Konan slices the wire before it catches the boy.",
+        "lossScene": "turn",
+        "miss": [
+         "torn"
+        ]
+       },
+       {
+        "id": "switch",
+        "label": "Tie the line to a passing cart.",
+        "passText": "The thief tumbles into a wagonload of onions.",
+        "bond": 4,
+        "keep": [
+         "switch"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The kite comes down carrying a roll of wire covered with tiny knots. Each marks a safe house.",
+      "choices": [
+       {
+        "id": "spool",
+        "label": "Wind false distances onto the spool.",
+        "passText": "Konan marks the false end red. “Give this back if you ever need to disappear.”",
+        "bond": 4,
+        "keep": [
+         "spool"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       },
+       {
+        "id": "untie",
+        "label": "Let the boy untie them one by one.",
+        "passText": "He makes a loop at the end for his wrist. “Now it can’t run away.”",
+        "bond": 4,
+        "keep": [
+         "untie"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_3",
+      "prompt": "Konan sends a flock of white birds into a burning orchard. All return black except one.\n\n“Find me the wind that blows that way.”",
+      "choices": [
+       {
+        "id": "ash",
+        "label": "Crush a black bird between your palms.",
+        "passText": "The soot is sticky and golden underneath.",
+        "bond": 4,
+        "keep": [
+         "ash"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "clear",
+        "label": "Lead the families out along the white bird’s path.",
+        "passText": "You bring the last grandmother out with both her geese.",
+        "bond": 4,
+        "keep": [
+         "clear"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The camp guard refuses entry without a village seal. Konan presses a wet square of paper into your hand.",
+      "choices": [
+       {
+        "id": "cover",
+        "label": "Stamp the blankets and hide the seal.",
+        "passText": "He waves twenty bundles through. Three of them sneeze.",
+        "bond": 4,
+        "keep": [
+         "cover"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       },
+       {
+        "id": "exposed",
+        "label": "Show him who authorised the evacuation.",
+        "passText": "He opens the gate, then copies the seal onto his wrist.",
+        "bond": -4,
+        "keep": [
+         "exposed"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_4",
+      "prompt": "{account}\n\nThe arsonist runs a dye house. He has flooded the floor with indigo to make every footstep visible.",
+      "choices": [
+       {
+        "id": "air",
+        "label": "Cross on the thread above the vats.",
+        "passText": "You land behind him. He backs away, leaving a perfect blue trail.",
+        "bond": 4,
+        "keep": [
+         "air"
+        ],
+        "if": "swift|spool",
+        "nextScene": "turn"
+       },
+       {
+        "id": "duel",
+        "label": "Drive him away from the lamps.",
+        "passText": "The lamp falls harmlessly into cold dye.",
+        "bond": 4,
+        "keep": [
+         "duel"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Dye house incendiary",
+         "rank": "B",
+         "spar": false,
+         "win": "The lamp falls harmlessly into cold dye.",
+         "loss": "He flings a lamp. Konan smothers it beneath a wing while he escapes."
+        },
+        "failText": "He flings a lamp. Konan smothers it beneath a wing while he escapes.",
+        "lossScene": "turn",
+        "miss": [
+         "blue"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "Under a vat you find a list of clients. One side paid for oil. The other paid for reconstruction.",
+      "choices": [
+       {
+        "id": "both",
+        "label": "Show both columns to the displaced families.",
+        "passText": "The families bar the doors before either buyer arrives.",
+        "bond": 4,
+        "keep": [
+         "both"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       },
+       {
+        "id": "buyer",
+        "label": "Follow the reconstruction buyer in secret.",
+        "passText": "He carries a mason’s hammer and a little girl’s packed lunch.",
+        "bond": 4,
+        "keep": [
+         "buyer"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       },
+       {
+        "id": "trace",
+        "label": "Match the seal with the order from the roofless school.",
+        "passText": "Identical flaws in both impressions. You take the stamp out of the buyer’s pocket before he can sell it again.",
+        "bond": 6,
+        "keep": [
+         "buyer",
+         "both"
+        ],
+        "if": "torch",
+        "rewards": {
+         "xp": 90,
+         "qc": 1
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_5",
+      "prompt": "Konan folds a key out of a scrap of her own sleeve.\n\n{truth}",
+      "choices": [
+       {
+        "id": "confess",
+        "label": "Tell her every place you could find again.",
+        "passText": "She listens without blinking and corrects one street name.",
+        "bond": 4,
+        "keep": [
+         "confess"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "price",
+        "label": "Ask how much a secret costs in Rain.",
+        "passText": "“One bed,” she says. “A dry bed, for as long as it rains.”",
+        "bond": 4,
+        "keep": [
+         "price"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The key can open the flood shelter from outside. Her people are trapped behind the door. Your commander wants the route for a raid.",
+      "choices": [
+       {
+        "id": "trust",
+        "label": "Open the door, then destroy the approach map.",
+        "passText": "The people file out. “Next time,” she says, “you may come to me directly.”",
+        "bond": 9,
+        "keep": [
+         "trust"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       },
+       {
+        "id": "raid",
+        "label": "Mark the approach for your own side.",
+        "passText": "She gets the families out and collapses the entrance. “There won’t be a next time.”",
+        "bond": -8,
+        "keep": [
+         "raid"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_6",
+      "prompt": "{transfer}\n\n“Five hundred sheets to get one man over,” she says. “One sheet to tell him he can’t.” A messenger waits at the edge.",
+      "choices": [
+       {
+        "id": "rope",
+        "label": "Offer to hold the far end.",
+        "passText": "{friendship} You lean out until the water fills your vision.",
+        "bond": 4,
+        "keep": [
+         "rope"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "pilot",
+        "label": "Guide a paper swallow through the crosswind.",
+        "passText": "The swallow drops a line across the far post.",
+        "bond": 4,
+        "keep": [
+         "pilot"
+        ],
+        "if": "steady|inside",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The messenger wears the badge of a village that once occupied this street.",
+      "choices": [
+       {
+        "id": "bridge",
+        "label": "Mark a safe crossing for unarmed messengers.",
+        "passText": "A blue seam appears above the water. He steps on it, eyes shut.",
+        "bond": 4,
+        "keep": [
+         "bridge"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       },
+       {
+        "id": "closed",
+        "label": "Take his message across yourself.",
+        "passText": "The old man puts his forehead against your hand. He stays behind.",
+        "bond": 4,
+        "keep": [
+         "closed"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_7",
+      "prompt": "{promise}\n\nA mason with a little girl’s lunch is tied to a piling. Water is halfway up his chin. His former clients are waiting for high tide.",
+      "choices": [
+       {
+        "id": "rush",
+        "label": "Take the guards on the narrow pier.",
+        "passText": "They turn sideways to draw their swords. You have already passed them.",
+        "bond": 4,
+        "keep": [
+         "rush"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Canal collectors",
+         "rank": "B",
+         "spar": false,
+         "win": "They turn sideways to draw their swords. You have already passed them.",
+         "loss": "A chain catches your ankle. You go under beside the mason."
+        },
+        "failText": "A chain catches your ankle. You go under beside the mason.",
+        "lossScene": "turn",
+        "miss": [
+         "under"
+        ]
+       },
+       {
+        "id": "ropework",
+        "label": "Slip under the pier and unravel the bindings.",
+        "passText": "The knots are the ones you saw on the kite line.",
+        "bond": 4,
+        "keep": [
+         "ropework"
+        ],
+        "if": "spool|keen",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "One hand can reach the mason. The other is holding you up. His account book is about to float away.",
+      "choices": [
+       {
+        "id": "saved",
+        "label": "Take his hand.",
+        "passText": "He coughs up river water and the names of two buyers. The rest disappear downstream.",
+        "bond": 4,
+        "keep": [
+         "saved"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       },
+       {
+        "id": "evidence",
+        "label": "Reach for the account book.",
+        "passText": "You come up alone. Konan reads the names with her face turned away.",
+        "bond": -4,
+        "keep": [
+         "evidence"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_8",
+      "prompt": "{house}\n\nKonan lays three little paper figures in a row. “We used to play this. Whoever built a house all three could fit in won.”",
+      "choices": [
+       {
+        "id": "third",
+        "label": "Leave room for a fourth figure.",
+        "passText": "“That was Yahiko’s answer too.” She presses a thumb into the open space.",
+        "bond": 4,
+        "keep": [
+         "third"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "garden",
+        "label": "Fold the walls outwards into a garden.",
+        "passText": "“Nagato always put in a garden.” She folds a dog for the doorstep.",
+        "bond": 4,
+        "keep": [
+         "garden"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The roof must lift in a flood. It must also keep out burning paper. There is only enough clay for one job.",
+      "choices": [
+       {
+        "id": "firewall",
+        "label": "Fireproof the walls and leave the roof loose.",
+        "passText": "Konan tests a corner with a candle. The clay turns red.",
+        "bond": 4,
+        "keep": [
+         "firewall"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       },
+       {
+        "id": "sluice",
+        "label": "Line an escape chute under the floor.",
+        "passText": "A paper dog slides out into the canal. A child fishes it out.",
+        "bond": 4,
+        "keep": [
+         "sluice"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_9",
+      "prompt": "A warning flare breaks over the roofs. {wall}\n\nKonan is already pulling her house apart to make a hundred little wings.",
+      "choices": [
+       {
+        "id": "tunnel",
+        "label": "Use the chute to carry the children clear.",
+        "passText": "The first child out waits to catch the rest.",
+        "bond": 4,
+        "keep": [
+         "tunnel"
+        ],
+        "if": "sluice",
+        "nextScene": "turn"
+       },
+       {
+        "id": "battle",
+        "label": "Fight through the men blocking the lane.",
+        "passText": "The last shield drops. The lane opens onto the docks.",
+        "bond": 4,
+        "keep": [
+         "battle"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Canal cordon",
+         "rank": "A",
+         "spar": false,
+         "win": "The last shield drops. The lane opens onto the docks.",
+         "loss": "They push you into a doorway. Konan gives up a wing to carry the children over their heads."
+        },
+        "failText": "They push you into a doorway. Konan gives up a wing to carry the children over their heads.",
+        "lossScene": "turn",
+        "miss": [
+         "wing"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "“If we go to the Leaf,” she says, “where will their children hide?” She hands you her last clean square.",
+      "choices": [
+       {
+        "id": "refuge",
+        "label": "Fold a shelter sign both villages will recognise.",
+        "passText": "A blue roof on a white field. She starts making copies before you finish the last crease.",
+        "bond": 4,
+        "keep": [
+         "refuge"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       },
+       {
+        "id": "challenge",
+        "label": "Fold the three figures and ask who they became.",
+        "passText": "She puts them inside her cloak. “Ask me again when we get there.”",
+        "bond": 4,
+        "keep": [
+         "challenge"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       },
+       {
+        "id": "whistle",
+        "label": "Show her the two-whistle relay and give the clones a sign to follow.",
+        "passText": "Two small holes through a folded roof turn every paper shelter sign into a whistle.",
+        "bond": 6,
+        "keep": [
+         "refuge"
+        ],
+        "if": "relay",
+        "rewards": {
+         "xp": 90,
+         "qc": 1
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "Year 79. Konan spreads her hands. There are people on both sides of the paper.",
+      "choices": [
+       {
+        "id": "hands",
+        "label": "Take one corner.",
+        "passText": "The paper catches the wind.",
+        "bond": 4,
+        "keep": [
+         "hands"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_ame",
+    "fieldFrom": 2,
+    "finale": "pain",
+    "events": {
+     "end": "pain"
+    },
+    "cast": {
+     "jTeacher": "char_jiraiya",
+     "paper": "char_konan",
+     "fox": "char_naruto_uzumaki",
+     "painLeader": "char_nagato_uzumaki",
+     "slug": "char_tsunade_senju"
+    },
+    "conditions": {
+     "swift": {
+      "path": "stats.speed",
+      "gte": 55
+     },
+     "keen": {
+      "path": "stats.perception",
+      "gte": 50
+     },
+     "uzumaki": {
+      "path": "clan",
+      "eq": "clan_uzumaki"
+     },
+     "senju": {
+      "path": "clan",
+      "eq": "clan_senju"
+     },
+     "steady": {
+      "path": "stats.chakra_control",
+      "gte": 50
+     },
+     "decipher": {
+      "path": "stats.intelligence",
+      "gte": 55
+     },
+     "torch": {
+      "flag": "story.canon-nagato_uzumaki.orders"
+     },
+     "relay": {
+      "flag": "story.canon-naruto_uzumaki.signal"
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "lines": {
+     "fold": [
+      [
+       "inside",
+       "Konan turns the blue seam towards you. You used the same fold at the mill."
+      ],
+      [
+       "",
+       "Konan catches you studying her hands. She folds the last corner more slowly."
+      ]
+     ],
+     "friendship": [
+      [
+       "spool",
+       "You still carry the red spool. She unrolls a length between your hands."
+      ],
+      [
+       "",
+       "She tears a strip from the bottom of her cloak."
+      ]
+     ],
+     "account": [
+      [
+       "ash",
+       "The ash you kept leaves an oily streak. This fire had help."
+      ],
+      [
+       "",
+       "The only witness remembers a smell like lamp oil."
+      ]
+     ],
+     "truth": [
+      [
+       "exposed",
+       "“You gave them my seal once. Why should I give you another?”"
+      ],
+      [
+       "",
+       "“You could have sold my seal. You didn’t.”"
+      ]
+     ],
+     "transfer": [
+      [
+       "trust",
+       "She opens her palm. The small paper key is yours to keep."
+      ],
+      [
+       "",
+       "The key flutters just beyond your reach. You will have to ask her every time."
+      ]
+     ],
+     "promise": [
+      [
+       "bridge",
+       "Your blue mark still holds on the centre span."
+      ],
+      [
+       "",
+       "The water under the bridge is fast and full of nails."
+      ]
+     ],
+     "house": [
+      [
+       "saved",
+       "The mason you rescued waits with two bags of lime and an apology."
+      ],
+      [
+       "",
+       "The old foundation has settled in the shape of a cradle."
+      ]
+     ],
+     "wall": [
+      [
+       "firewall",
+       "The firebreak holds, barely. You can taste the glue cooking."
+      ],
+      [
+       "",
+       "Three walls go up together. The fourth folds in on itself."
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "fights": {}
+}

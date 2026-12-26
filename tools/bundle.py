@@ -167,9 +167,19 @@ def write_index(js, meta):
     for _m in ['faces', 'qol', 'mastery', 'combat2', 'social', 'progress', 'worldmap', 'srank', 'uzu', 'clanhead', 'story', 'warplay', 'romance', 'dmgrank', 'mkboost', 'rasengan', 'modes', 'cleanup', 'newkg', 'trees', 'libplus', 'swords', 'eras', 'seals', 'warfront', 'teamwar', 'allout', 'dialog', 'council', 'romance2', 'history', 'heirs', 'menus', 'msys', 'warstory', 'weapons', 'fame', 'bingo', 'teach', 'clanlife', 'eyes', 'dedup', 'senju', 'allycard', 'squad', 'sengoku', 'gmap', 'kin', 'bijuu', 'ownclan', 'clandip', 'founding', 'tilewar', 'wslife', 'legacy', 'dynasty', 'rumour', 'combo', 'duo', 'board', 'episode', 'episode-arcs', 'episode-people', 'episode-trips', 'beast', 'beast-kurama', 'beast-world', 'canonchild', 'canonchild-minato', 'canonchild-minato2', 'intent', 'frontline', 'erajump']:
         _f = os.path.join(src, _m + '.js')
         if os.path.exists(_f): game = game.replace('/*__' + _m.upper() + '__*/', js_src(_m + '.js'))
-    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline","vista","clanmemory","chronicle","academy154mod","sage154mod","combat154mod","story154154mod","relationships154mod","councilvote154mod","brush","navart","skillart","portraits","rogue","world-ledger","friction","quests","quest-bridge","crisis","crisis-kyuubi","crisis-kannabi","crisis-massacre","crisis-crush","crisis-pain","crisis-decoy","crisis-clay","crisis-harbour","crisis-kinkaku","crisis-sannin","crisis-cliff","crisis-front","engine","engine-world","engine-kinds","engine-inspect","quarrel","quarrel-scenes","summit","summit-kage","summit-scenes","charquests1","charquests2","msnew","msnew-scenes","fightread","hardfoe","paths","learnways","learnways-scenes","paths-data","alllevels","invent","invent-scenes","eyefx","warroad","npcsim","clanfolk","upgrades","travel"]:
+    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline","vista","clanmemory","chronicle","academy154mod","sage154mod","combat154mod","story154154mod","relationships154mod","councilvote154mod","brush","navart","skillart","portraits","rogue","world-ledger","friction","quests","quest-bridge","crisis","crisis-kyuubi","crisis-kannabi","crisis-massacre","crisis-crush","crisis-pain","crisis-rain","crisis-decoy","crisis-clay","crisis-harbour","crisis-kinkaku","crisis-sannin","crisis-cliff","crisis-front","engine","engine-world","engine-kinds","engine-inspect","quarrel","quarrel-scenes","summit","summit-kage","summit-scenes","charquests1","charquests2","msnew","msnew-scenes","fightread","hardfoe","paths","learnways","learnways-scenes","paths-data","alllevels","invent","invent-scenes","eyefx","warroad","npcsim","clanfolk","upgrades","travel"]:
         _f = os.path.join(src, _m + '.js')
         game = game.replace('/*__' + _m.upper() + '__*/', js_src(_m + '.js'))
+    # Late extensions wrap existing gameplay and must run before registration closes.
+    for name in (
+        'beast-east', 'beast-west', 'nine-paths', 'legacy-notes', 'legendfamilies',
+        'continuity', 'madara', 'battlecraft', 'campaign', 'frontiers',
+        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments',
+    ):
+        marker = '/*__' + name.upper() + '__*/'
+        if game.count(marker) != 1 or game.index(marker) >= game.index('ENGINE.seal();'):
+            raise ValueError(f'Expected exactly one {marker} before ENGINE.seal()')
+        game = game.replace(marker, js_src(name + '.js'))
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')

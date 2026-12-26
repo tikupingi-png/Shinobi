@@ -1,0 +1,853 @@
+{
+ "book": [
+  {
+   "key": "canon-naruto_uzumaki",
+   "actorId": "char_naruto_uzumaki",
+   "name": "Naruto Uzumaki",
+   "title": "The Front Row",
+   "role": "Shadow clone specialist",
+   "principle": "Who stays to watch when the hero loses?",
+   "theme": "Who stays to watch when the hero loses?",
+   "era": "naruto",
+   "village": "village_konoha",
+   "place": "Konoha",
+   "from": 72,
+   "to": 79,
+   "minAge": 7,
+   "years": [
+    72,
+    72,
+    73,
+    74,
+    74,
+    75,
+    76,
+    77,
+    77,
+    79
+   ],
+   "ends": [
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    77,
+    79
+   ],
+   "eventId": "pain",
+   "chapters": [
+    [
+     "Somebody in the Stands",
+     "The Academy fence",
+     "A boy in goggles has painted a hundred little faces on the boards around the practice yard. All of them are cheering."
+    ],
+    [
+     "Late Entry",
+     "The cross-country course",
+     "The race finished an hour ago. Naruto is still running, a younger student on his back."
+    ],
+    [
+     "A Seat Kept Warm",
+     "A noodle counter",
+     "Two steaming bowls. Three stools. A customer recognises Naruto and changes his mind about dinner."
+    ],
+    [
+     "Too Many Left Hands",
+     "The training yard",
+     "Thirty Narutos stand in a line. “One of us stole your purse. Good luck.”"
+    ],
+    [
+     "The Missing Hour",
+     "The cedar road",
+     "A clone sent ahead to scout fails to return. Naruto knows exactly where he would hide if he were scared. He heads the other way."
+    ],
+    [
+     "Two Short Blasts",
+     "The market roofs",
+     "The lookouts can see the whole village except the street beneath their own feet."
+    ],
+    [
+     "The Wrong Face",
+     "A ravine beneath the wall",
+     "A raider who looks exactly like Naruto stands between you and the real one. Both demand that you punch the other."
+    ],
+    [
+     "Front Row Repairs",
+     "The Academy fence",
+     "{line} {face}"
+    ],
+    [
+     "The Last Bowl",
+     "The empty high street",
+     "An alarm scatters the evening crowd. A masked scout darts through the steam. {call}"
+    ],
+    [
+     "The Front Row",
+     "The village walls",
+     "Year 79. The village is waiting for Naruto. What he finds at the gate depends on what you did in Rain."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_1",
+      "prompt": "A boy in goggles has painted a hundred little faces on the boards around the practice yard. All of them are cheering.\n\n“Sit anywhere,” he says. “Except the front. That’s reserved.”",
+      "choices": [
+       {
+        "id": "paint",
+        "label": "Paint yourself into the front row.",
+        "passText": "He draws a worried eyebrow on your face. “There. Perfect.”",
+        "bond": 4,
+        "keep": [
+         "paint"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "real",
+        "label": "Climb the fence and sit beside him.",
+        "passText": "“You’re blocking their view!” He scoots over to make room.",
+        "bond": 4,
+        "keep": [
+         "real"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "His last shuriken misses. The yard goes quiet. “Did you see the one before that?”",
+      "choices": [
+       {
+        "id": "clap",
+        "label": "Applaud the one that landed.",
+        "passText": "Naruto takes three bows and nearly swallows a goggle strap.",
+        "bond": 4,
+        "keep": [
+         "clap"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       },
+       {
+        "id": "elbow",
+        "label": "Show him why the last one missed.",
+        "passText": "He rubs his elbow. “Fine. Stay until I get it right.” You get home in the dark.",
+        "bond": 4,
+        "keep": [
+         "elbow"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 20
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_2",
+      "prompt": "The race finished an hour ago. Naruto is still running, a younger student on his back.\n\n{race}",
+      "choices": [
+       {
+        "id": "relay",
+        "label": "Carry the boy for the next stretch.",
+        "passText": "Naruto runs backwards beside you, instructing you on the finer points of being a horse.",
+        "bond": 4,
+        "keep": [
+         "relay"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "path",
+        "label": "Leap the ravine to lower a line.",
+        "passText": "The boy gets to fly for the last twenty yards.",
+        "bond": 4,
+        "keep": [
+         "path"
+        ],
+        "if": "swift|elbow",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The chalk finish line has washed away. Naruto takes off his goggles. “Does it count if there’s nobody here?”",
+      "choices": [
+       {
+        "id": "finish",
+        "label": "Draw the line with your heel.",
+        "passText": "He falls over it with his hands up. The little boy does too.",
+        "bond": 4,
+        "keep": [
+         "finish"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       },
+       {
+        "id": "witness",
+        "label": "Bring the instructor back.",
+        "passText": "Naruto waits just short of the line until someone is there to call his name.",
+        "bond": 4,
+        "keep": [
+         "witness"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 30
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_3",
+      "prompt": "Two steaming bowls. Three stools. A customer recognises Naruto and changes his mind about dinner.\n\n“More for us,” Naruto says to his chopsticks.",
+      "choices": [
+       {
+        "id": "eat",
+        "label": "Compete to see who can finish first.",
+        "passText": "You burn your tongue. He laughs so hard that noodles come out of his nose.",
+        "bond": 4,
+        "keep": [
+         "eat"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "kin",
+        "label": "Tell him what your shared clan name means to you.",
+        "passText": "He traces the spiral on his sleeve. “I thought it was just a pattern.”",
+        "bond": 4,
+        "keep": [
+         "kin"
+        ],
+        "if": "uzumaki",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The owner asks who gets the spare bowl. Naruto slides it in front of the empty stool.",
+      "choices": [
+       {
+        "id": "invite",
+        "label": "Invite the next hungry stranger inside.",
+        "passText": "A small figure in a rain cloak climbs up and asks for a fork.",
+        "bond": 4,
+        "keep": [
+         "invite"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       },
+       {
+        "id": "save",
+        "label": "Ask who the seat is for.",
+        "passText": "“Whoever wants to sit with me tomorrow.” You find yourself making breakfast plans.",
+        "bond": 4,
+        "keep": [
+         "save"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 40
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_4",
+      "prompt": "Thirty Narutos stand in a line. “One of us stole your purse. Good luck.”\n\n{stance}",
+      "choices": [
+       {
+        "id": "spar",
+        "label": "Take on the entire line in a spar.",
+        "passText": "The last clone bursts into smoke. Your purse lands on your head.",
+        "bond": 4,
+        "keep": [
+         "spar"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Naruto Uzumaki",
+         "rank": "B",
+         "spar": true,
+         "win": "The last clone bursts into smoke. Your purse lands on your head.",
+         "loss": "A mountain of orange lands on top of you. Someone at the bottom apologises.",
+         "actor": "char_naruto_uzumaki"
+        },
+        "failText": "A mountain of orange lands on top of you. Someone at the bottom apologises.",
+        "lossScene": "turn",
+        "miss": [
+         "pile"
+        ]
+       },
+       {
+        "id": "pocket",
+        "label": "Check your own other pocket first.",
+        "passText": "A knot you didn’t tie holds the purse shut. Twenty-nine faces fall.",
+        "bond": 4,
+        "keep": [
+         "pocket"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "One clone ducks away and starts practising the throw that used to miss. “He does that when I’m tired,” Naruto says.",
+      "choices": [
+       {
+        "id": "teach",
+        "label": "Teach the clone a counterthrow.",
+        "passText": "When it disperses Naruto ducks under your arm and throws you. “Hey! It worked!”",
+        "bond": 4,
+        "keep": [
+         "teach"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       },
+       {
+        "id": "listen",
+        "label": "Ask the clone what happens when he disappears.",
+        "passText": "“I go home.” Naruto goes very still when the memory reaches him.",
+        "bond": 4,
+        "keep": [
+         "listen"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 50
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_5",
+      "prompt": "A clone sent ahead to scout fails to return. Naruto knows exactly where he would hide if he were scared. He heads the other way.",
+      "choices": [
+       {
+        "id": "trail",
+        "label": "Follow the trail of snapped saplings.",
+        "passText": "A steel snare holds a very angry clone by the ankle.",
+        "bond": 4,
+        "keep": [
+         "trail"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "flank",
+        "label": "Circle behind the man setting the snares.",
+        "passText": "He drops the trigger wire.",
+        "bond": 4,
+        "keep": [
+         "flank"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Cedar road trapper",
+         "rank": "C",
+         "spar": false,
+         "win": "He drops the trigger wire.",
+         "loss": "A loop tightens on your arm. Naruto cuts you down with a kunai."
+        },
+        "failText": "A loop tightens on your arm. Naruto cuts you down with a kunai.",
+        "lossScene": "turn",
+        "miss": [
+         "snared"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "Naruto reaches for the clone and stops. “When I let him go, I get the whole hour. Every second.”",
+      "choices": [
+       {
+        "id": "together",
+        "label": "Stay until the memories come through.",
+        "passText": "He grips your sleeve for exactly an hour. Neither of you mentions it afterwards.",
+        "bond": 4,
+        "keep": [
+         "together"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       },
+       {
+        "id": "work",
+        "label": "Give him something to do with his hands.",
+        "passText": "The two of you strip every trap on the road. He keeps a piece of copper wire.",
+        "bond": 4,
+        "keep": [
+         "work"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 60
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_6",
+      "prompt": "The lookouts can see the whole village except the street beneath their own feet.\n\n{wire}",
+      "choices": [
+       {
+        "id": "count",
+        "label": "Time a clone running to each blind corner.",
+        "passText": "The slowest route takes thirty breaths. A fire could cross the street in ten.",
+        "bond": 4,
+        "keep": [
+         "count"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "memory",
+        "label": "Send one clone to each corner and recall them.",
+        "passText": "Naruto sees six alleys at once. He has to sit down.",
+        "bond": 4,
+        "keep": [
+         "memory"
+        ],
+        "if": "listen|steady",
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "“When the bell goes, everybody runs to the bell. What if that’s the wrong way?”",
+      "choices": [
+       {
+        "id": "signal",
+        "label": "Teach the clones a two-whistle evacuation relay.",
+        "passText": "Two short blasts mean follow the next clone. By dusk the shopkeepers are doing it too.",
+        "bond": 4,
+        "keep": [
+         "signal"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       },
+       {
+        "id": "scouts",
+        "label": "Put the fastest clones on the walls instead.",
+        "passText": "By dusk you can name every wagon on the road to the gate.",
+        "bond": 4,
+        "keep": [
+         "scouts"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 70
+        }
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_7",
+      "prompt": "A raider who looks exactly like Naruto stands between you and the real one. Both demand that you punch the other.\n\n{fear}",
+      "choices": [
+       {
+        "id": "counter",
+        "label": "Feint the counterthrow you taught him.",
+        "passText": "Only one ducks under your arm. “About time!”",
+        "bond": 4,
+        "keep": [
+         "counter"
+        ],
+        "if": "teach",
+        "nextScene": "turn"
+       },
+       {
+        "id": "fight",
+        "label": "Force the impostor to break his disguise.",
+        "passText": "His orange sleeve melts into grey cloth.",
+        "bond": 4,
+        "keep": [
+         "fight"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Transformation specialist",
+         "rank": "B",
+         "spar": false,
+         "win": "His orange sleeve melts into grey cloth.",
+         "loss": "He breaks cover as he runs. Naruto catches your wrist above the drop."
+        },
+        "failText": "He breaks cover as he runs. Naruto catches your wrist above the drop.",
+        "lossScene": "turn",
+        "miss": [
+         "ledge"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "The raider slips. He is hanging from a root with one hand. He calls for his brother.",
+      "choices": [
+       {
+        "id": "rope",
+        "label": "Throw him the end of your belt.",
+        "passText": "Naruto hauls you both up. The raider tells you who paid for the disguise.",
+        "bond": 4,
+        "keep": [
+         "rope"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       },
+       {
+        "id": "run",
+        "label": "Run ahead to intercept his partner.",
+        "passText": "Naruto stays to pull him up alone. The partner escapes through a breach in the wall.",
+        "bond": -3,
+        "keep": [
+         "run"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 80
+        }
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_8",
+      "prompt": "{line} {face}\n\nNaruto has come back with a scraper and a tin of orange paint. “I promised I’d clean it off when I got strong.”",
+      "choices": [
+       {
+        "id": "scrape",
+        "label": "Scrape off the old spectators with him.",
+        "passText": "Under the paint, the names of graduates go back forty years.",
+        "bond": 4,
+        "keep": [
+         "scrape"
+        ],
+        "nextScene": "turn"
+       },
+       {
+        "id": "fresh",
+        "label": "Give each spectator a fresh coat.",
+        "passText": "The new crowd includes a man hanging from a root, both arms raised.",
+        "bond": 4,
+        "keep": [
+         "fresh"
+        ],
+        "nextScene": "turn"
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "“When I’m Hokage, how do I know if they’re cheering because they like me or because they have to?”",
+      "choices": [
+       {
+        "id": "answer",
+        "label": "“Lose a fight. See who stays.”",
+        "passText": "He laughs once. “You stayed.”",
+        "bond": 4,
+        "keep": [
+         "answer"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       },
+       {
+        "id": "chair",
+        "label": "“Save a seat for someone who disagrees with you.”",
+        "passText": "He paints a single little frown in a sea of open mouths.",
+        "bond": 4,
+        "keep": [
+         "chair"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 90
+        }
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_9",
+      "prompt": "An alarm scatters the evening crowd. A masked scout darts through the steam. {call}",
+      "choices": [
+       {
+        "id": "ring",
+        "label": "Cut him off with a ring of clones.",
+        "passText": "The scout turns straight into a waiting pair of arms. He vanishes in a puff of smoke, leaving a black rod behind.",
+        "bond": 4,
+        "keep": [
+         "ring"
+        ],
+        "if": "scouts|signal",
+        "nextScene": "turn"
+       },
+       {
+        "id": "rush",
+        "label": "Take the alley and meet him head-on.",
+        "passText": "A black rod rolls out of his sleeve.",
+        "bond": 4,
+        "keep": [
+         "rush"
+        ],
+        "nextScene": "turn",
+        "battle": {
+         "name": "Rain reconnaissance scout",
+         "rank": "A",
+         "spar": false,
+         "win": "A black rod rolls out of his sleeve.",
+         "loss": "He leaves a black rod embedded in the door and vanishes into the dusk."
+        },
+        "failText": "He leaves a black rod embedded in the door and vanishes into the dusk.",
+        "lossScene": "turn",
+        "miss": [
+         "escaped"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "Back at the counter the broth is cold. {bowl} “If somebody comes here looking for me, what should I do first?”",
+      "choices": [
+       {
+        "id": "rescue",
+        "label": "“Get everyone out. I’ll cover your back.”",
+        "passText": "He assigns each clone a street. One sits on the spare stool, waiting for the slowest customer.",
+        "bond": 4,
+        "keep": [
+         "rescue"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       },
+       {
+        "id": "pursuit",
+        "label": "“Find the one giving the orders. I’ll follow.”",
+        "passText": "He marks the high ground beyond the walls. “Next time we go all the way.”",
+        "bond": 4,
+        "keep": [
+         "pursuit"
+        ],
+        "rewards": {
+         "qc": 1,
+         "xp": 100
+        }
+       },
+       {
+        "id": "safeStreet",
+        "label": "Draw Konan’s blue roof on the counter and show Naruto where it leads.",
+        "passText": "A clone takes the first mark to the shelter. Before you leave, two whistles answer from the high street.",
+        "bond": 6,
+        "keep": [
+         "signal",
+         "rescue"
+        ],
+        "if": "safe",
+        "rewards": {
+         "xp": 90,
+         "qc": 1
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "Year 79. The village is waiting for Naruto. What he finds at the gate depends on what you did in Rain.",
+      "choices": [
+       {
+        "id": "gate",
+        "label": "Meet him there.",
+        "passText": "The gate swings wide.",
+        "bond": 4,
+        "keep": [
+         "gate"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 2,
+    "finale": "pain",
+    "events": {
+     "end": "pain"
+    },
+    "cast": {
+     "jTeacher": "char_jiraiya",
+     "paper": "char_konan",
+     "fox": "char_naruto_uzumaki",
+     "painLeader": "char_nagato_uzumaki",
+     "slug": "char_tsunade_senju"
+    },
+    "conditions": {
+     "swift": {
+      "path": "stats.speed",
+      "gte": 55
+     },
+     "keen": {
+      "path": "stats.perception",
+      "gte": 50
+     },
+     "uzumaki": {
+      "path": "clan",
+      "eq": "clan_uzumaki"
+     },
+     "senju": {
+      "path": "clan",
+      "eq": "clan_senju"
+     },
+     "steady": {
+      "path": "stats.chakra_control",
+      "gte": 50
+     },
+     "decipher": {
+      "path": "stats.intelligence",
+      "gte": 55
+     },
+     "safe": {
+      "flag": "story.canon-konan.refuge"
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "lines": {
+     "race": [
+      [
+       "clap",
+       "“You can start cheering any time now!”"
+      ],
+      [
+       "",
+       "He tucks his elbows in when he sees you."
+      ]
+     ],
+     "stance": [
+      [
+       "elbow",
+       "All but one have their elbows too high."
+      ],
+      [
+       "",
+       "Every single one is looking at your pockets."
+      ]
+     ],
+     "wire": [
+      [
+       "work",
+       "Naruto twists a length of copper into a whistle. You know where he got it."
+      ],
+      [
+       "",
+       "Naruto borrows a whistle from a very confused crossing guard."
+      ]
+     ],
+     "fear": [
+      [
+       "together",
+       "He bunches your sleeve in his fist again. This time he lets go on his own."
+      ],
+      [
+       "",
+       "His fingers open and close against his palm."
+      ]
+     ],
+     "line": [
+      [
+       "finish",
+       "A heel mark in the dirt. He remembers the finish line."
+      ],
+      [
+       "",
+       "Somebody has roped off the practice yard."
+      ]
+     ],
+     "face": [
+      [
+       "paint",
+       "Somewhere under the peeling paint there’s a drawing of you with one worried eyebrow."
+      ],
+      [
+       "",
+       "The cheering faces have almost washed away."
+      ]
+     ],
+     "call": [
+      [
+       "signal",
+       "Two whistles answer from the far roofs. The relay works."
+      ],
+      [
+       "",
+       "The streets swallow his shout."
+      ]
+     ],
+     "bowl": [
+      [
+       "invite",
+       "A child in a rain cloak sets a fork beside the bowl."
+      ],
+      [
+       "",
+       "One stool is still empty."
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "fights": {}
+}

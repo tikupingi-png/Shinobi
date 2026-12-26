@@ -30,3 +30,40 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 .cr-p{line-height:1.5;margin:0 0 10px}
 .cr-w{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .cr-w img,.cr-w>i{flex:0 0 46px;width:46px;height:54px;border-radius:8px;object-fit:cover;object-position:top;display:grid;place-items:center;font-style:normal;background:var(--surface)}
+
+/* The skyline belongs to the event, even after reloading mid-battle. */
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{
+  position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
+  color:#fff9ee;background:#202733;border-left:3px solid var(--light);
+  text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
+}
+.cr[data-crisis="rain"]{
+  --light:#94e6fa;--sky:radial-gradient(ellipse at 87% 35%,#9fb9c9 0%,#385370 29%,#172239 73%);
+  --city:polygon(0 96%,0 55%,8% 52%,8% 68%,30% 65%,30% 50%,35% 50%,35% 58%,55% 60%,55% 48%,59% 46%,59% 39%,60% 19%,61% 39%,64% 42%,64% 57%,72% 54%,72% 23%,75% 21%,75% 11%,76% 21%,80% 26%,80% 68%,86% 62%,86% 44%,88% 42%,89% 19%,90% 42%,93% 48%,93% 30%,100% 25%,100% 100%,0 100%);
+}
+.cr[data-crisis="pain"]{
+  --light:#ffd694;--sky:radial-gradient(circle at 85% 22%,#fffbe5 0 4%,#ffc473 5%,#c16b53 19%,#473846 60%,#282432 95%);
+  --city:polygon(0 100%,0 63%,14% 48%,21% 60%,34% 50%,45% 68%,55% 58%,60% 64%,69% 59%,65% 58%,73% 49%,80% 58%,77% 58%,77% 68%,83% 63%,83% 50%,80% 49%,86% 42%,82% 40%,88% 33%,94% 40%,90% 42%,96% 49%,93% 51%,93% 65%,100% 61%,100% 100%);
+}
+.cr[data-crisis="pain"][data-blast="yes"]{
+  --light:#ffb692;--sky:radial-gradient(ellipse at 75% 92%,#e9975d,#806253 24%,#37323a 52%,#231e25);
+  --city:polygon(0 100%,0 45%,18% 63%,19% 54%,22% 64%,52% 82%,59% 71%,60% 84%,69% 83%,70% 65%,71% 67%,75% 81%,89% 62%,91% 47%,92% 61%,100% 44%,100% 100%);
+}
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{background-image:linear-gradient(100deg,#101523ec,#1015239c 65%,#10152333),var(--sky)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before,
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before{background:#10141eca;clip-path:var(--city)}
+.cr[data-crisis="rain"] .cr-h::after{background-image:linear-gradient(104deg,transparent 47%,#cce8ff21 49%,transparent 51%),linear-gradient(104deg,transparent 48%,#addcff2a 49%,transparent 50%);background-size:49px 109px,81px 168px}
+.cr[data-crisis="pain"] .cr-h::after{background-image:radial-gradient(circle,#fff6cba8 .65px,transparent 1.6px),radial-gradient(circle,#ffddb987 .8px,transparent 2px);background-size:71px 79px,131px 43px}
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i{background:#ffffff58}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.on{background:#0008}
+@media (prefers-reduced-motion:no-preference){
+ .cr[data-crisis="rain"] .cr-h::after{animation:crDownpour .85s linear infinite}
+ .cr[data-crisis="pain"] .cr-h::after{animation:crAsh 10s linear infinite}
+}
+@keyframes crDownpour{to{background-position:-49px 218px,-81px 336px}}
+@keyframes crAsh{to{background-position:71px -79px,-131px -43px}}

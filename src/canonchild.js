@@ -47,11 +47,11 @@ var CCHILD=(function(){
   function sibling(){ // the brother or sister who is born later: their own entry, from the first day
     if(!on())return;pair().sibs.forEach(function(b){
       if(curYear()<b.by||fam(b.id)||!canonAlive(b.id))return;
-      var c=CHAR[b.id],sx=sexOf(c),rel=b.rel||60,f={id:'f_cc_'+b.id.split('_')[1],sex:sx,name:c.name,role:'Younger '+PN({sex:sx}).bro,age:curYear()-TL[b.id][0],alive:true,rel:rel,sib:true,charId:b.id,canon:1,cc:1,sy:rel};
+      var c=CHAR[b.id],sx=sexOf(c),rel=b.rel||60,f={id:'f_cc_'+b.id.split('_')[1],sex:sx,name:c.name,role:(b.by<S.by?'Older ':b.by===S.by?'Twin ':'Younger ')+PN({sex:sx}).bro,age:curYear()-TL[b.id][0],alive:true,rel:rel,sib:true,charId:b.id,canon:1,cc:1,sy:rel};
       S.family.push(f);var n=npc(b.id);n.rel=rel;n.met=1;n.st='family';n.mt={how:'family',y:TL[b.id][0]};
       var me=S.tree&&S.tree[S.myNode];if(me){var nid='n_'+uid();f.node=nid;S.tree[nid]={id:nid,name:c.name,clan:S.clan,gen:S.gen,parents:(me.parents||[]).slice(),spouse:null,kids:[],alive:true,age:f.age};
         (me.parents||[]).forEach(function(p){if(S.tree[p]&&S.tree[p].kids.indexOf(nid)<0)S.tree[p].kids.push(nid);});}
-      log('👶 '+b.born,'good');});}
+      log(b.by<=S.by?'🏡 '+c.name+' is your '+f.role.toLowerCase()+'.':'👶 '+b.born,'good');});}
   function fits(o){ // a normal life in the right place and year: now and then the parents turn out to be them
     if(!o||o.cc===null)return null;if(o.cc)return PAIRS[o.cc]||null;
     var L=ORDER.map(function(k){return PAIRS[k];}).filter(function(p){return o.village===p.village&&(o.clan===p.clan||(p.clans||[]).indexOf(o.clan)>=0)&&o.by>=p.by[0]&&o.by<=p.by[1]&&R()<p.chance;});
@@ -59,12 +59,14 @@ var CCHILD=(function(){
   var _nl=newLife;newLife=function(o){
     var p=fits(o);pend=p;if(!p){shift(null);return _nl.apply(this,arguments);}
     o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
-    try{return _nl.call(this,o);}finally{pend=null;}};
+    try{var r=_nl.call(this,o);if(p.sibs.some(function(b){return b.by<=S.by;})){sibling();sync();save();if(!HEADLESS)render();}return r;}finally{pend=null;}};
   var _mf=makeFamily;makeFamily=function(){
     if(!pend)return _mf.apply(this,arguments);
     var p=pend;S.cc={pair:p.id,y:S.by,n:{}};S.flags.canonFam=2;shift(S);
     S.blood=Object.assign({},p.blood);S.purity=60;S.eligible=S.eligible||{};Object.keys(p.blood).forEach(function(k){S.eligible[k]=true;});
-    parent(p.father.id,'Father',p.father.rel);parent(p.mother.id,'Mother',p.mother.rel);
+    parent(p.father.id,'Father',p.father.rel);
+    if(p.mother.id)parent(p.mother.id,'Mother',p.mother.rel);
+    else S.family.push({id:'f_mother',name:nameFor('f')+' '+surname(),role:'Mother',age:ri(21,30),alive:true,rel:p.mother.rel,sex:'f'});
     Object.keys(p.gifts||{}).forEach(function(k){if(S.stats[k]!=null)S.stats[k]=clamp(S.stats[k]+p.gifts[k],5,70);});
     S.cc.look=R()<0.5?'mother':'father';
     log(p.birth(S.cc.look),'good');if(window.WLEDGER)WLEDGER.setFlag('cc.'+p.id,true);};
@@ -75,7 +77,7 @@ var CCHILD=(function(){
   function T(){return EPISODE.T[tid()];}
   function prog(){var e=EPISODE.state(),t=e.t[tid()]||(e.t[tid()]={st:0,y:curYear()});return t;}
   function free(){
-    if(!S||!S.alive||wsOn()||S.crisis&&S.crisis.active||S.rogue&&S.rogue.active||S.village!==pair().village)return false;
+    if(!S||!S.alive||wsOn()&&!pair().preVillage||S.crisis&&S.crisis.active||S.rogue&&S.rogue.active||S.village!==pair().village)return false;
     if(window.AO&&AO.pending()||typeof wtPost==='function'&&wtPost())return false;return true;}
   function due(){ // the chapter that waits now; chapters whose time is over are passed on the way
     if(!on())return null;var t=prog(),E=T().eps,y=curYear(),ep;
