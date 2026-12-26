@@ -1,0 +1,7 @@
+# Working on SHINDAI
+
+Read [Quest and frozen-time design](docs/quest-standard.md) before changing stories, events, or character history. The file records player decisions and release checks. Keep the approved design separate from the record of what has shipped.
+
+When a system decision affects future work, update its short design note under docs/ and link it here in the same change. Record what the player should experience, which state owns it, the exceptions and a playable acceptance case. Label proposals clearly. Never treat a planning request as permission to ship a change.
+
+Edit source, rebuild the published game, and test the resulting page and fetched story packs. Preserve saved lives and prior choices.
