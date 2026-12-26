@@ -510,6 +510,7 @@ function rgRefreshBoard(force, manual){
 
   // Pick up to 3 canon targets (era-aware via canonAlive, strictly excluding Shared World Ledger deaths)
   var canonPool = RG_CANON_TARGETS.filter(function(t){
+    if(!uchihaEnemy(t.id,y))return false;
     if(S && S.canonId && t.id === S.canonId) return false;
     if(window.WLEDGER && window.WLEDGER.isDead(t.id)) return false;
     if(S && S.killed && S.killed[t.id] != null) return false;
@@ -529,6 +530,7 @@ function rgRefreshBoard(force, manual){
       if(window.WLEDGER && window.WLEDGER.isDead(cid || pt.name)) return false;
       if(cid && S && S.killed && S.killed[cid] != null) return false;
       if(cid && S && S.npc && S.npc[cid] && S.npc[cid].dead) return false;
+      if(cid&&!uchihaEnemy(cid,y))return false;
       if(r.activeBounty && (r.activeBounty.packId === pt.id || (cid && r.activeBounty.charId === cid))) return false;
       if(r.pendingTurnIn && (r.pendingTurnIn.packId === pt.id || (cid && r.pendingTurnIn.charId === cid))) return false;
       if(r.completedBounties.some(function(cb){ return cb && (cb.packId === pt.id || (cid && cb.charId === cid) || cb.name === pt.name); })) return false;

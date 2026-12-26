@@ -1,0 +1,1096 @@
+{
+  "book": [
+    {
+      "key": "canon-sasuke_uchiha",
+      "actorId": "char_sasuke_uchiha",
+      "name": "Sasuke Uchiha",
+      "title": "Two Stones in the River",
+      "minAge": 7,
+      "years": [
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ],
+      "ends": [
+        74,
+        75,
+        76,
+        77,
+        78,
+        78,
+        79,
+        79,
+        79,
+        89
+      ],
+      "chapters": [
+        [
+          "Two Stones",
+          "The river pier",
+          "A meeting with Sasuke at The river pier."
+        ],
+        [
+          "The First Fireball",
+          "The east jetty",
+          "A meeting with Sasuke at The east jetty."
+        ],
+        [
+          "The Sleeve",
+          "The house behind the station",
+          "A meeting with Sasuke at The house behind the station."
+        ],
+        [
+          "The Blind Throw",
+          "The cedar range",
+          "A meeting with Sasuke at The cedar range."
+        ],
+        [
+          "A Mark on the Neck",
+          "The broken footbridge",
+          "A meeting with Sasuke at The broken footbridge."
+        ],
+        [
+          "The Gate",
+          "North gate",
+          "A meeting with Sasuke at North gate."
+        ],
+        [
+          "The Decoy",
+          "The police yard",
+          "A meeting with Sasuke at The police yard."
+        ],
+        [
+          "The Challenge",
+          "The shrine steps",
+          "A meeting with Sasuke at The shrine steps."
+        ],
+        [
+          "Across the Water",
+          "The upper ford",
+          "A meeting with Sasuke at The upper ford."
+        ],
+        [
+          "The Second Stone",
+          "The river pier",
+          "A meeting with Sasuke at The river pier."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "prompt": "{teach} Sasuke has worn a groove into the boards chasing the same impossible throw. A stone lands beside your foot. “Will you try it with me?”",
+            "choices": [
+              {
+                "id": "pair",
+                "label": "Throw together on the second tap.",
+                "passText": "Two stones pass under the pier from opposite banks. They touch once before sinking.",
+                "keep": [
+                  "pair",
+                  "lesson1"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "training": true
+              },
+              {
+                "id": "solo",
+                "label": "Move the target beyond the current.",
+                "passText": "He misses twice, then makes the third stone turn in the eddy. Nobody showed him that.",
+                "keep": [
+                  "solo"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": {
+              "itachiTwin": "“You have Itachi’s hands. I looked twice.”",
+              "sasukeTwin": "“We were born minutes apart. Why do they keep asking you about me?”",
+              "oldest": "“You’re the eldest. Tell them I’m old enough to come.”",
+              "older": "“You used to carry me across here.”",
+              "younger": "“Stay behind me, little one. These planks give way.”"
+            },
+            "id": "story_river1",
+            "loss": {
+              "prompt": "Sasuke is hauling a drawer out of the river. Inside, under the wet cloth, are two smooth stones. {night}",
+              "choices": [
+                {
+                  "id": "pair",
+                  "label": "Tap the stones together. Wait for an answer.",
+                  "passText": "Two taps from under the pier. Sasuke climbs up and sits beside you until his sleeves dry.",
+                  "keep": [
+                    "pair"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "copy",
+                  "label": "Lift the wet cloth before the ink runs.",
+                  "passText": "You press the reversed impression onto your sleeve. Beneath the fan is a second seal.",
+                  "keep": [
+                    "copy"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                }
+              ],
+              "family": {
+                "itachiTwin": "“You have Itachi’s hands. I looked twice.”",
+                "sasukeTwin": "“We were born minutes apart. Why do they keep asking you about me?”",
+                "oldest": "“You’re the eldest. Tell them I’m old enough to come.”",
+                "older": "“You used to carry me across here.”",
+                "younger": "“Stay behind me, little one. These planks give way.”"
+              }
+            }
+          }
+        ],
+        "2": [
+          {
+            "prompt": "A paper wick hangs between two bells. {teach} Sasuke has to light it without making either bell ring.",
+            "choices": [
+              {
+                "id": "wick",
+                "label": "Set your palm against his back and count the breath.",
+                "passText": "One thread of flame. Neither bell moves. His laugh costs him the last of his air.",
+                "keep": [
+                  "wick",
+                  "lesson2"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "training": true
+              },
+              {
+                "id": "force",
+                "label": "Give him the full width of the river.",
+                "passText": "Steam lifts off the far bank. They hear the bells from three streets away.",
+                "keep": [
+                  "force"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river2",
+            "loss": {
+              "prompt": "He practises the fireball until his lip splits. {porch} “Did anyone ever tell you when to stop?”",
+              "choices": [
+                {
+                  "id": "cool",
+                  "label": "Catch his sleeve and lead him into the shallows.",
+                  "passText": "For a minute he fights you. Then he gets his feet under him and lets the cold do its work.",
+                  "keep": [
+                    "cool"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "trail",
+                  "label": "Follow the footprints circling the practice ground.",
+                  "passText": "A watcher has taken the same route every evening. The prints end behind a sealed door.",
+                  "keep": [
+                    "trail"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "3": [
+          {
+            "prompt": "{porch} A smaller child has been blamed for burning the target shed. Sasuke has charcoal on his cuffs.",
+            "choices": [
+              {
+                "id": "admit",
+                "label": "Stand beside him as he shows the cuffs.",
+                "passText": "He opens his palm too. There is a second burn where he pulled the child clear.",
+                "keep": [
+                  "admit",
+                  "lesson3"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "training": true
+              },
+              {
+                "id": "repair",
+                "label": "Climb onto the roof together before the rain.",
+                "passText": "You keep the water out. The child still walks home alone.",
+                "keep": [
+                  "repair"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river3",
+            "loss": {
+              "prompt": "{night} The cupboard sticks. Behind it someone has hidden a duty mask and a scrap of cord.",
+              "choices": [
+                {
+                  "id": "tell",
+                  "label": "Show him the second seal.",
+                  "passText": "He traces its outline. “Then it was an order. Who sent it?”",
+                  "keep": [
+                    "tell"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "evidence",
+                  "truth": true
+                },
+                {
+                  "id": "pairMeal",
+                  "label": "Cook enough rice for whoever comes back.",
+                  "passText": "At dusk there is a second bowl by the door. He has saved it for you.",
+                  "keep": [
+                    "pairMeal"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "trail",
+                  "label": "Match the cord to the watcher’s knot.",
+                  "passText": "The same left-handed hitch holds the station shutters shut. Someone watched the house from inside.",
+                  "keep": [
+                    "trail"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "4": [
+          {
+            "prompt": "{teach} Three targets swing behind the cedars. Sasuke is watching your shadow instead of the ropes.",
+            "choices": [
+              {
+                "id": "cross",
+                "label": "Throw a deflection shot off his blade.",
+                "passText": "One ring of steel. His blade turns the corner and buries itself in the third target.",
+                "keep": [
+                  "cross",
+                  "lesson4"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "pair|lesson2",
+                "training": true
+              },
+              {
+                "id": "ghost",
+                "label": "Cut the ropes and make him find the falling targets.",
+                "passText": "He takes two on the way down and digs the third out of the mud.",
+                "keep": [
+                  "ghost"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river4",
+            "loss": {
+              "prompt": "A masked courier slips between the cedars. Sasuke draws steel. {reason}",
+              "choices": [
+                {
+                  "id": "copy",
+                  "label": "Pin the courier’s sleeve and take the duplicate order.",
+                  "passText": "The date matches the night. Sasuke reads the order twice before he lowers his weapon.",
+                  "keep": [
+                    "copy"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "trail|copy",
+                  "truth": true
+                },
+                {
+                  "id": "cool",
+                  "label": "Call him back before he throws.",
+                  "passText": "He drives the blade into a tree. You stay until his hand lets go of it.",
+                  "keep": [
+                    "cool"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "chase",
+                  "label": "Take the high path and cut off the courier.",
+                  "passText": "The mask is empty. A thread leads from its chin toward the border.",
+                  "keep": [
+                    "chase"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "5": [
+          {
+            "prompt": "{runner} Across the gorge two students are hanging from a training wire. {lesson}",
+            "choices": [
+              {
+                "id": "pull",
+                "label": "Let Sasuke direct the rescue.",
+                "passText": "He sends you to the anchor and crosses alone. Both students come back wearing his jacket.",
+                "keep": [
+                  "pull",
+                  "lesson5"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "training": true
+              },
+              {
+                "id": "cut",
+                "label": "Cut the line and catch the students below.",
+                "passText": "You catch one each. “You could have trusted me,” he says.",
+                "keep": [
+                  "cut"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river5",
+            "loss": {
+              "prompt": "A stranger has offered Sasuke a shortcut to power. On the rail a pale snake sheds its skin. “How long would it take me to catch the ones responsible?”",
+              "choices": [
+                {
+                  "id": "anchor",
+                  "label": "Offer a different bargain. Train together until dawn.",
+                  "passText": "At sunrise the skin lies untouched and Sasuke is asleep against the rail.",
+                  "keep": [
+                    "anchor"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "cool|pairMeal|pair"
+                },
+                {
+                  "id": "snake",
+                  "label": "Follow the snake to the tunnel mouth.",
+                  "passText": "A voice inside promises him strength. Sasuke memorises the way.",
+                  "keep": [
+                    "snake"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "tell",
+                  "label": "Tell him why the order matters more than strength.",
+                  "passText": "“Then I should find the person who issued it.” He drops the skin.",
+                  "keep": [
+                    "tell"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "evidence",
+                  "truth": true
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "6": [
+          {
+            "prompt": "Two patrols are arguing over who has to cross the flooded fields. Neither will take orders from a boy.",
+            "choices": [
+              {
+                "id": "wade",
+                "label": "Take the first step into the water with him.",
+                "passText": "By the time you turn around both patrols are waist deep behind Sasuke.",
+                "keep": [
+                  "wade",
+                  "lesson6"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "training": true
+              },
+              {
+                "id": "race",
+                "label": "Race him across the rooftops to the far field.",
+                "passText": "He wins by a tile. The patrols are still arguing.",
+                "keep": [
+                  "race"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": {
+              "itachiTwin": "“You know what it’s like to have his name called instead of yours.”",
+              "sasukeTwin": "“If I go, will you feel it?”",
+              "oldest": "“You’ve had to choose for us since we were small. Let me.”",
+              "older": "“For once, let me walk ahead.”",
+              "younger": "“I was supposed to make this road safe for you.”"
+            },
+            "id": "story_river6",
+            "loss": {
+              "prompt": "His bag is packed. {signal} “Give me one good reason to put it down.”",
+              "choices": [
+                {
+                  "id": "stay",
+                  "label": "Take him to confront the people who gave the order.",
+                  "passText": "His bag drops into the dust. He turns back toward the tower.",
+                  "keep": [
+                    "stay"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "knowsTruth|anchor|rescued|pairMeal",
+                  "path": "stay"
+                },
+                {
+                  "id": "leave",
+                  "label": "Step aside and tell him the cost of leaving.",
+                  "passText": "He takes the long road east. His headband stays with you.",
+                  "keep": [
+                    "leave"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "",
+                  "path": "revenge"
+                }
+              ],
+              "family": {
+                "itachiTwin": "“You know what it’s like to have his name called instead of yours.”",
+                "sasukeTwin": "“If I go, will you feel it?”",
+                "oldest": "“You’ve had to choose for us since we were small. Let me.”",
+                "older": "“For once, let me walk ahead.”",
+                "younger": "“I was supposed to make this road safe for you.”"
+              }
+            }
+          }
+        ],
+        "7": [
+          {
+            "prompt": "{runner} The real intruder has a child’s hand in his. Sasuke has one clear shot.",
+            "choices": [
+              {
+                "id": "free",
+                "label": "Signal the falling target drill.",
+                "passText": "His blade takes the belt. The child runs free while the intruder trips over his trousers.",
+                "keep": [
+                  "free",
+                  "lesson7"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "ghost|cross",
+                "training": true
+              },
+              {
+                "id": "block",
+                "label": "Take the shot away by stepping between them.",
+                "passText": "The child runs to you. The intruder vaults the wall.",
+                "keep": [
+                  "block"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river7",
+            "loss": {
+              "prompt": "{where} A hunter is following a second set of tracks, made with a pair of sandals tied to a stick.",
+              "choices": [
+                {
+                  "id": "trail",
+                  "label": "Catch up to the hunter and expose the trick.",
+                  "passText": "The hunter drops a copy of the order. The seal is still warm.",
+                  "keep": [
+                    "trail"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "pair",
+                  "label": "Knock two stones together in the culvert.",
+                  "passText": "From the other side of the road comes the same sound. You and Sasuke slip past unseen.",
+                  "keep": [
+                    "pair"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "8": [
+          {
+            "prompt": "Two blank plaques hang beside the ring. One is for the challenger. The other is for the person who will answer for him.",
+            "choices": [
+              {
+                "id": "second",
+                "label": "Stand as Sasuke’s second.",
+                "passText": "He hangs the plaques side by side. They knock together in the wind.",
+                "keep": [
+                  "second",
+                  "lesson8"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "training": true
+              },
+              {
+                "id": "test",
+                "label": "Ask him who he would put in charge during a retreat.",
+                "passText": "He names the student he rescued. “She counted everyone twice.”",
+                "keep": [
+                  "test"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "pull"
+              },
+              {
+                "id": "silence",
+                "label": "Leave him to make his own challenge.",
+                "passText": "He ties the second plaque to his belt.",
+                "keep": [
+                  "silence"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river8",
+            "loss": {
+              "prompt": "{reason} In the hollow beneath the shrine is the original order. Sasuke reaches for the lacquered box.",
+              "choices": [
+                {
+                  "id": "read",
+                  "label": "Match your evidence against the seal.",
+                  "passText": "The order is genuine. Sasuke finally has a name to set beside his brother’s.",
+                  "keep": [
+                    "read"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "evidence|knowsTruth",
+                  "truth": true
+                },
+                {
+                  "id": "open",
+                  "label": "Break the lid before the trap springs.",
+                  "passText": "The order burns from the edges inward. He saves a strip of paper with his own name on it.",
+                  "keep": [
+                    "open"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": ""
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "9": [
+          {
+            "prompt": "{signal} {meeting} The waterwheel starts. Sasuke lifts a practice blade and beckons you onto the stones.",
+            "choices": [
+              {
+                "id": "counter",
+                "label": "Call the timing of the blind throw.",
+                "passText": "Sasuke ducks on the second beat. His blade comes to rest a finger’s width from your throat.",
+                "keep": [
+                  "counter",
+                  "lesson9"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "cross|second",
+                "training": true
+              },
+              {
+                "id": "mercy",
+                "label": "Yield the moment his footing slips.",
+                "passText": "He offers a hand. “Next time wait until I ask.”",
+                "keep": [
+                  "mercy"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": ""
+              }
+            ],
+            "family": null,
+            "id": "story_river9",
+            "loss": {
+              "prompt": "{meeting} {reason}",
+              "choices": [
+                {
+                  "id": "lower",
+                  "label": "Put the order between them and demand an answer.",
+                  "passText": "Sasuke kneels in the water and reads aloud. He puts away his blade.",
+                  "keep": [
+                    "lower"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "knowsTruth&brother",
+                  "path": "stay"
+                },
+                {
+                  "id": "mourn",
+                  "label": "Help him set the letter afloat.",
+                  "passText": "He watches the current take it. “What do I do with all this anger now?”",
+                  "keep": [
+                    "mourn"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "!brother"
+                },
+                {
+                  "id": "duel",
+                  "label": "Intercept the first strike.",
+                  "passText": "Steel bites into your guard. By the time he pulls free, the far bank is empty.",
+                  "keep": [
+                    "duel"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "brother"
+                }
+              ],
+              "family": null
+            }
+          }
+        ],
+        "10": [
+          {
+            "prompt": "{cupResult} Two stones lie on the boards. “Who gets to learn this throw next?”",
+            "choices": [
+              {
+                "id": "teach",
+                "label": "Bring the youngest students onto the pier.",
+                "passText": "Sasuke kneels to straighten a wrist. He taps it twice, so gently the child almost misses it.",
+                "keep": [
+                  "teach"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "path": "stay"
+              },
+              {
+                "id": "patrol",
+                "label": "Take him to train the patrols together.",
+                "passText": "The signal carries from bank to bank. This time both sides answer.",
+                "keep": [
+                  "patrol"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 25
+                },
+                "if": "",
+                "path": "stay"
+              }
+            ],
+            "family": {
+              "itachiTwin": "“I can tell you apart now. He pauses before the second tap.”",
+              "sasukeTwin": "“Two stones. One for each of us.”",
+              "oldest": "“Do you still count us when we come through the gate?”",
+              "older": "“You taught me this place had two banks.”",
+              "younger": "“Come closer. I saved you the smooth one.”"
+            },
+            "id": "story_river10",
+            "loss": {
+              "prompt": "{where} {reason} “What do you call a place that remembers everything you did?”",
+              "choices": [
+                {
+                  "id": "return",
+                  "label": "Walk home beside him and offer to testify.",
+                  "passText": "At the gate Sasuke gives his own name first. “I came back of my own accord.”",
+                  "keep": [
+                    "return"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "knowsTruth|anchor|rescued|!left",
+                  "path": "return"
+                },
+                {
+                  "id": "stay",
+                  "label": "Take him back to the pier to teach the throw.",
+                  "passText": "By dusk there are a dozen children trying to make the stones touch.",
+                  "keep": [
+                    "stay"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "!left",
+                  "path": "stay"
+                },
+                {
+                  "id": "revenge",
+                  "label": "Let him follow the trail alone.",
+                  "passText": "He pockets the second stone. The next morning the east road is empty.",
+                  "keep": [
+                    "revenge"
+                  ],
+                  "bond": 3,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 25
+                  },
+                  "if": "",
+                  "path": "revenge"
+                }
+              ],
+              "family": {
+                "itachiTwin": "“I can tell you apart now. He pauses before the second tap.”",
+                "sasukeTwin": "“Two stones. One for each of us.”",
+                "oldest": "“Do you still count us when we come through the gate?”",
+                "older": "“You taught me this place had two banks.”",
+                "younger": "“Come closer. I saved you the smooth one.”"
+              }
+            }
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 5,
+        "finale": "succession",
+        "events": {
+          "cup": "succession"
+        },
+        "cast": {
+          "brother": "char_itachi_uchiha",
+          "father": "char_fugaku_uchiha",
+          "mother": "char_mikoto_uchiha",
+          "shisui": "char_shisui_uchiha"
+        },
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "teach": [
+            [
+              "teacherHere",
+              "Itachi kneels on the pier. “Your wrist, Sasuke.” He taps his own twice."
+            ],
+            [
+              "",
+              "Sasuke studies a worn set of prints in the boards. “My brother always stood here.”"
+            ]
+          ],
+          "porch": [
+            [
+              "father",
+              "Fugaku waits outside with a second practice jacket. The sleeves are too long."
+            ],
+            [
+              "mother",
+              "Mikoto has stitched a new fan over the burn mark."
+            ],
+            [
+              "",
+              "On a peg hangs a jacket with its fan burned through."
+            ]
+          ],
+          "night": [
+            [
+              "rescued",
+              "“I knew your footsteps before I knew your face,” he says."
+            ],
+            [
+              "mother",
+              "Mikoto has kept one lamp burning all night."
+            ],
+            [
+              "father",
+              "Behind the screen, Fugaku coughs. Sasuke lets his breath go."
+            ],
+            [
+              "",
+              "The paper screens have been taken down. He can hear the wind right through the rooms."
+            ]
+          ],
+          "signal": [
+            [
+              "pair",
+              "Two stones knock together at your feet. You recognise the signal."
+            ],
+            [
+              "",
+              "Sasuke flicks a single pebble across the water."
+            ]
+          ],
+          "runner": [
+            [
+              "shisui",
+              "Shisui edges a decoy onto the bridge. “I give you ten seconds.”"
+            ],
+            [
+              "",
+              "A decoy rocks on the bridge. Its shadow moves against the wind."
+            ]
+          ],
+          "lesson": [
+            [
+              "lesson2",
+              "The narrow flame you drilled cuts the fuse cleanly."
+            ],
+            [
+              "",
+              "Sasuke tries to scorch the fuse. The whole target goes up."
+            ]
+          ],
+          "reason": [
+            [
+              "knowsTruth",
+              "“Someone gave an order. I want to know who benefited.”"
+            ],
+            [
+              "evidence",
+              "“I have a lead. I’m afraid to read it.”"
+            ],
+            [
+              "",
+              "“All I have is what people think I saw.”"
+            ]
+          ],
+          "where": [
+            [
+              "left",
+              "His sandals are caked in clay from the far side of the border."
+            ],
+            [
+              "",
+              "He has left his village headband on the rail."
+            ]
+          ],
+          "meeting": [
+            [
+              "teacherHere",
+              "Itachi waits across the water, his headband intact. “Ask me yourself.”"
+            ],
+            [
+              "brother",
+              "Itachi stands in the shallows, hands open at his sides."
+            ],
+            [
+              "",
+              "There is no one on the opposite bank. Sasuke puts down the challenge letter."
+            ]
+          ],
+          "cupResult": [
+            [
+              "sasukeWon",
+              "Sasuke sits in the head’s chair, astonished by how low it is."
+            ],
+            [
+              "playerWon",
+              "Sasuke sets the clan seal in front of you. “What do you need me to do?”"
+            ],
+            [
+              "itachiWon",
+              "Sasuke straightens the cushion beside his brother’s seat."
+            ],
+            [
+              "",
+              "The chief’s cushion is empty this morning. Sasuke sets his old practice jacket beside it."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

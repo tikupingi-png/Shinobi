@@ -18,6 +18,7 @@ var HISTORY_GUARD=(function(){
     return originalAlive(id,y);
   };
   hxAway=function(id,y){
+    const home=uchihaHome(id,year(y));if(home!=null)return !home;
     if(accord()&&(id==='char_itachi_uchiha'||id==='char_sasuke_uchiha'))return false;
     return away(id,y);
   };
@@ -71,6 +72,7 @@ var HISTORY_GUARD=(function(){
       if(before(S.saved?.[id],y)&&canonAlive(id,y)&&/dies|gives his life|killed|dead/.test(n))return name+' survives. The village amends its public record.';
       if(death(id,y)&&/survive|survived/.test(n))return null;
     }
+    if(y===76&&/Sasuke Uchiha leaves/.test(n)&&(uchihaHome('char_sasuke_uchiha',y)||!canonAlive('char_sasuke_uchiha',y)))return n.replace(' Sasuke Uchiha leaves the village.','');
     if(accord()&&((y===63&&/moved to the edge/.test(n))||(y===76&&/Sasuke Uchiha leaves/.test(n))))return null;
     if((y===56||y===64)&&S.cv?.cp?.mist==='end'&&/bloody|kill each other|fight to the death/i.test(n))return null;
     if(y===80&&['prevented','defeat'].includes(S.wars?.ww4?.out)&&/lasting alliance/.test(n))return null;

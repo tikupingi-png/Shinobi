@@ -173,5 +173,8 @@ life();S.quests=S.quests||{};(g._QUESTS_API||g.quests).ensure(S);S.quests.storie
 go('fan','show');go('fan','eat');for(const c of ['thief','statement'])assert(offered('fan',c).ok,c);go('cliff','sit');go('cliff','street');for(const c of ['saved','arrest'])assert(offered('cliff',c).ok,c);until(7);for(const c of ['tap','order'])assert(offered('sasuke',c).ok,c);finish();
 (g._QUESTS_API||g.quests).ensure(S);for(const b of [BOOK,FBOOK])assert.equal(S.quests.resolved[b+'-10'].status,'completed',b);
 fbook({},'lightson','statement');go('fan','show');go('fan','eat');go('fan','statement');go('office','kids');go('office','letter');go('word','both');assert(/furious/i.test(text()));
+// The living witness cannot appear on the untouched calendar.
+life();ev("stSave('char_shisui_uchiha')");start();go('ink','escort');go('ink','vouch');go('ink','expose');assert.equal(past().end,'accord');
+life();start();go('ink','press');go('ink','call');go('ink','conceal');assert.equal(S.ledger.flags['uchiha.itachi'],'framed');
 {const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

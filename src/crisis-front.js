@@ -27,7 +27,7 @@ var FRONTB=(function(){
   function last(k){var h=fb().h,L=h.filter(function(x){return !k||x.k===k;});return L[L.length-1]||null;}
 
   /* ---- who is there ---- */
-  function belongs(c,y){var o=OUT[c.id];return o==null||o>y;}
+  function belongs(c,y){var home=uchihaHome(c.id,y);if(home!=null)return home;var o=OUT[c.id];return o==null||o>y;}
   function age(id){return TL[id]?curYear()-TL[id][0]:30;}
   function seat(id,v){try{var k=kageOf(v,curYear());return !!(k&&k.c&&k.c.id===id);}catch(e){return false;}}
   function fits(c,v,lo){var y=curYear(),t=TL[c.id];if(!c||!t||c.village!==v||c.id.indexOf('char_ws_')===0||'ABCS'.indexOf(c.tier)<0||!belongs(c,y)||seat(c.id,v))return false;var a=y-t[0];

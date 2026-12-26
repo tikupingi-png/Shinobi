@@ -11214,13 +11214,13 @@ var ST_EV=[
      {text:'⚔️ Finish it',fn:function(){stOk('🌊 The mission is over. The bridge is built.','info');}}]);});}},
   {text:'🛡️ Guard the bridge builder',fn:function(){S.rep+=6;stOk('🌊 The client survives. The bridge is named after a Konoha ninja.');}}]);}},
 {id:'retrieval',t:'The Sasuke Retrieval',y:[76,76],p:0.6,
- pre:function(){return stKonoha()&&S.age>=12&&S.age<=20&&stRk()>=2&&stRk()<=3&&stAlive('char_sasuke_uchiha')&&!S.arc.f.uchihaSafe;},
+ pre:function(){return stKonoha()&&S.age>=12&&S.age<=20&&stRk()>=2&&stRk()<=3&&stAlive('char_sasuke_uchiha')&&!S.arc.f.uchihaSafe&&!uchihaHome('char_sasuke_uchiha',76)&&!S.quests?.stories?.['canon-sasuke_uchiha'];},
  run:function(){stModal('🎴 Sasuke leaves','Sasuke Uchiha is leaving for Orochimaru with the Sound Four. A team of Genin is sent after him.',[
   {text:'⚔️ Chase him to the Valley of the End',fn:function(){stFight('🎴 The Sound Four',stEnemy('Sound Four',null,'B',3),'B',function(){stFight('🎴 Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A'),'A',function(){S.arc.f.sasukeHome=1;stAddRel('char_sasuke_uchiha',20);S.rep+=20;stOk('🎴 You bring Sasuke back. He is angry, but home.');},function(){stOk('🎴 Sasuke gets away.','bad');});});}},
   {text:'🏥 Stay behind with the wounded',fn:function(){stOk('🎴 Sasuke leaves the village.','info');}}]);}},
 {id:'bijuu_hunt',t:'The tailed-beast hunt',y:[78,78],p:0.25,
  pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18&&!S.jin;}, // a jinchūriki player gets bijuu.js's own Akatsuki hunt
- run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']].filter(function(p){return p[0]!=='Deidara'||!(S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home']);}));
+ run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']].filter(function(p){if(p[0]==='Itachi Uchiha')return uchihaEnemy('char_itachi_uchiha',curYear())&&stAlive('char_kisame_hoshigaki');return p[0]!=='Deidara'||!(S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home']);}));
   stModal('🐾 Akatsuki hunts the jinchūriki',pair.join(' and ')+' are after your village’s jinchūriki.',[
   {text:'⚔️ Intercept them',fn:function(){stFight('🐾 '+pair[0],stEnemy(pair[0],pair[0]==='Itachi Uchiha'?'char_itachi_uchiha':null,'S'),'S',function(){S.rep+=25;gainXP(900,'story');stOk('🐾 You beat '+pair[0]+'. The jinchūriki is safe for now.');},function(){stOk('🐾 Akatsuki takes the jinchūriki.','bad');});}},
   {text:'🛡️ Hide the jinchūriki',fn:function(){if(R()<0.5){S.rep+=8;stOk('🐾 Akatsuki searches in vain.');}else stOk('🐾 They find the hideout anyway.','bad');}}]);}},
@@ -21754,7 +21754,7 @@ function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.ind
 function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;if(!S.jin&&window.BEAST)BEAST.strip();}
   else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
 function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||S.jin.bk||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
-  var pr=BJ_AKA_P.filter(function(p){return !(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
+  var pr=BJ_AKA_P.filter(function(p){return uchihaEnemy(p[1],y)&&!(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
   var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
   var lost=function(){var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}
     else if(r<0.8||S.jin.tn){bjLoseBeast(k,{aka:1,until:79});S.health=clamp(S.health-50,1,100);log('🌧️ Akatsuki rips the '+d.n+' out of you over three days. Somehow you survive, empty and cold.','bad');}
@@ -32528,6 +32528,10 @@ skillsTab=function(){
 
   function pSlugForId(id, year){
     if(!id || typeof id !== 'string') return null;
+    if(typeof uchihaHome==='function'&&uchihaHome(id,year)){
+      if(id==='char_itachi_uchiha')return 'itachi-anbu';
+      if(id==='char_sasuke_uchiha')return 'sasuke-genin';
+    }
     if(P_ERA[id]){
       var arr = P_ERA[id];
       for(var i = 0; i < arr.length; i++){
@@ -33104,6 +33108,7 @@ function rgRefreshBoard(force, manual){
 
   // Pick up to 3 canon targets (era-aware via canonAlive, strictly excluding Shared World Ledger deaths)
   var canonPool = RG_CANON_TARGETS.filter(function(t){
+    if(!uchihaEnemy(t.id,y))return false;
     if(S && S.canonId && t.id === S.canonId) return false;
     if(window.WLEDGER && window.WLEDGER.isDead(t.id)) return false;
     if(S && S.killed && S.killed[t.id] != null) return false;
@@ -33123,6 +33128,7 @@ function rgRefreshBoard(force, manual){
       if(window.WLEDGER && window.WLEDGER.isDead(cid || pt.name)) return false;
       if(cid && S && S.killed && S.killed[cid] != null) return false;
       if(cid && S && S.npc && S.npc[cid] && S.npc[cid].dead) return false;
+      if(cid&&!uchihaEnemy(cid,y))return false;
       if(r.activeBounty && (r.activeBounty.packId === pt.id || (cid && r.activeBounty.charId === cid))) return false;
       if(r.pendingTurnIn && (r.pendingTurnIn.packId === pt.id || (cid && r.pendingTurnIn.charId === cid))) return false;
       if(r.completedBounties.some(function(cb){ return cb && (cb.packId === pt.id || (cid && cb.charId === cid) || cb.name === pt.name); })) return false;
@@ -36258,6 +36264,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
   const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
   for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
+  const SASUKE='canon-sasuke_uchiha';
+  actorBooks[SASUKE]=['mass','naruto'];
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -36629,7 +36637,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined,
-      epilogue:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -36685,6 +36693,18 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(typeof kageOf==='function')for(const [key,person] of Object.entries(rules.cast))flag(key+'Leads',kageOf(rules.home,y)?.c?.id===person);
     for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
+    if(d.arcId===SASUKE){
+      const f=s.ledger?.flags||{};
+      flag('whole',f['massacre.occurred']===false||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
+      flag('teacherHere',available('char_itachi_uchiha')&&(f['uchiha.itachi']?['loyal','cleared'].includes(f['uchiha.itachi']):tags.has('whole')));
+      flag('evidence',f['massacre.truth']||f['massacre.signed']||f['uchiha.itachi']==='cleared'||mem.copy||mem.trail);
+      flag('rescued',f['massacre.care']||f['massacre.sasuke_knows_you']);
+      flag('knowsTruth',f['uchiha.truth']);
+      flag('left',f['uchiha.sasuke']==='revenge');
+      flag('sasukeWon',f['uchiha.head']==='char_sasuke_uchiha'||f['uchiha.head']==='sasuke');
+      flag('playerWon',f['uchiha.head']==='player');
+      flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
+    }
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
       const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
@@ -36711,6 +36731,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(d.epilogue&&!x.has('present')&&!['missing','dead'].includes(window.WLEDGER?.actorStatus(d.storyActor,s,curYear(s))?.state))return 'This shinobi is unavailable.';
       const gate=arcEntryReason(d,s,s.quests.active[d.id]);if(gate)return gate;
     }
+    if(d.arcId===SASUKE&&d.step===10&&x.has('whole')&&s===S&&window.CRISIS?.plan()?.def?.id==='succession')return 'Finish the succession tournament first.';
     if(d.epilogue){
       if(!x.event&&!x.away&&window.CRISIS?.defs?.[d.written.finale]&&curYear(s)===d.yearMin&&
           !s.arc?.done?.[d.written.finale]&&s===S&&window.CRISIS.plan()?.def?.id===d.written.finale)
@@ -36720,7 +36741,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
-    if(d.step===1&&x.away&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
+    if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
     if(!x.has(d.written.with?.[d.step]))return 'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     return '';
@@ -36728,6 +36749,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function writtenScene(d,a,s,base){
     const x=writtenState(d,s),reason=writtenLock(d,s,x);
     if(reason)return {id:base.id,reason,choices:[]};
+    if(d.arcId===SASUKE){
+      const scene=x.has('whole')?base:base.loss;
+      const kin=scene.family&&typeof uchihaLine==='function'?uchihaLine(scene.family,s):'';
+      base={...base,...scene,prompt:[scene.prompt,kin].filter(Boolean).join('\n\n')};
+    }
     if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
     const shut=F()?.doors(d,s,x,base.id)||[];
@@ -36746,6 +36772,18 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     for(const k of (ok?ch.keep:ch.miss)||[]){
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
+    }
+    if(d.arcId===SASUKE&&ok){
+      const put=(key,value)=>window.WLEDGER.setFlag('uchiha.'+key,value,s);
+      if(ch.training)put('support',Object.keys(mem).filter(k=>/^lesson[1-9]$/.test(k)).length);
+      if(ch.path)put('sasuke',ch.path);
+      if(ch.path==='return')put('returnYear',curYear(s));
+      if(ch.path==='stay'&&curYear(s)<79){
+        const id='char_itachi_uchiha';
+        if(!actorInfo(id,s).dead&&!window.WLEDGER.isDead(id,curYear(s)))
+          (s.saved??={})[id]??=curYear(s);
+      }
+      if(ch.truth)put('truth',true);
     }
     if(d.epilogue&&!writtenState(d,s).has(d.written.after?'returned':'present'))return;
     const n=(s.npc??={})[id]??={rel:0};
@@ -37006,7 +37044,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function liveScene(def,act,s){
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
-    if(def.written)return writtenScene(def,act,s,base);
+    if(def.written){
+      const scene=writtenScene(def,act,s,base);
+      if(['canon-itachi_uchiha','canon-fugaku_uchiha','canon-shisui_uchiha'].includes(def.arcId)&&typeof uchihaBookLine==='function')
+        return uchihaBookLine(def,act,s,scene);
+      return scene;
+    }
     const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
@@ -37548,7 +37591,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
-      if(rainBooks.includes(def.arcId)&&actorInfo(def.storyActor,s).dead){
+      if((def.arcId===SASUKE||rainBooks.includes(def.arcId))&&actorInfo(def.storyActor,s).dead){
         delete q.active[id];
         const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
         q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};
@@ -41778,6 +41821,10 @@ window.CRISIS=CRISIS;
   function out(X,n,p){X.add('safe',n);X.pts(p==null?3:p);}
   function flag(k,v){WLEDGER.setFlag('massacre.'+k,v);}
   function ratify(X){
+    if(X.up(IT)&&X.alive(IT)){
+      X.spare(IT,'Itachi refused to kill his clan.');
+      WLEDGER.setFlag('uchiha.itachi',X.f.framed?'framed':'loyal');
+    }
     var a=stS();a.prev[70]=1;a.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
     [FU,MI,IZ].forEach(function(id){if(X.alive(id))X.spare(id,'The night of the Uchiha never came.');});}
 
@@ -41854,6 +41901,23 @@ window.CRISIS=CRISIS;
     hold:function(X){return X.f.mark&&!X.f.faced?'mark':'';},
 
     routes:[
+      {id:'ink',i:'🕯️',t:'Follow the courier with the burnt sleeve',place:'The charcoal shop',from:0,to:6,
+       why:X=>!X.up(DA)||!blade(X)?'The order has no messenger tonight.':X.f.signed?'You signed the order yourself.':S.age<12&&!house(X)&&!X.up(SH)?'You need an older guide or family inside.':'',
+       stages:[
+        {x:'A girl pulls a dispatch out of the stove with her bare hand. The black seal is still smoking. “They told me to put the district on the night watch. Then they sent me back here to burn the watch list.”',ch:[
+          {id:'press',t:'Lift the seal with wax from the lamp',ok(X){X.f.wax=1;X.f.know=1;X.pts(2);return 'A split in the seal catches your nail. Danzō’s order. The entire watch is to abandon the district.';}},
+          {id:'escort',t:'Take her out through the drying yard',ok(X){X.f.courier=1;X.f.know=1;X.pts(2);return 'You cut the hot cloth off her arm. She tells you who gave the order and which patrol has been sent away.';}}
+        ]},
+        {x:X=>X.up(SH)?'Shisui slides off a beam. “I saw him stamp it. I can name the men who took copies.”':'On a line above the yard are six sets of washed patrol clothes. Six men have gone on duty without uniforms.',ch:[
+          {id:'call',t:'Find the watch captain and bring the patrol back',ok(X){X.f.watch=1;X.pts(2);return 'Six men step out of the darkness. The captain still has his half of the duty slip. You tear the edges together. A perfect fit.';}},
+          {id:'vouch',who:SH,t:'Ask Shisui to bring the witnesses',ok(X){X.f.watch=1;X.f.vouch=1;X.add('wait',15);X.pts(3);return 'Shisui is back before the flame straightens. This time there are six pairs of sandals on the step.';}}
+        ]},
+        {who:IT,x:'Itachi puts his mask on the stove. “I won’t do it.” He says it again, louder, so the watch can hear. Beyond the door, someone is copying down the names of everyone in the yard.',ch:[
+          {id:'expose',t:'Take the seal and both watch lists to the Hokage',why:X=>X.f.wax||X.f.vouch||X.f.letter||X.f.recall?'':'Bring a seal impression, Shisui’s witnesses or a written promise from the negotiations.',
+           ok(X){X.f.expose=1;X.f.truce=1;X.pts(9);return 'The captain holds his list against the firelight. The shadow of Danzō’s order fits across it. The Hokage recalls the squads in front of the whole watch.';}},
+          {id:'conceal',t:'Hide the witness and sound the alarm · Itachi risks being framed',ok(X){X.f.framed=1;X.f.truce=1;X.pts(5);return 'You ring the fire bell. Families spill into the street. Nobody can move unseen. The captain pins the evacuation order up and someone slips a forged confession underneath it.';}}
+        ]}
+       ]},
       {id:'fan',i:'🍅',t:'Talk to the boy on the step',place:'The Uchiha main street',from:0,to:4,stages:[
         {who:SA,when:function(X){return X.up(SA);},x:function(X){return 'A boy of '+(X.year-62)+' sits outside the senbei shop with plasters on four fingers and nine throwing stars laid out in a row, sharpest first.\n\n'+
             (house(X)?'“You’re early,” he says. “Nobody in this family is ever early.”':X.knows(SA)?'“Oh. You,” says Sasuke, and moves over exactly one hand’s width.':'He looks at your '+(X.rank>=2?'forehead protector':'hands')+', then at your face. He is deciding whether you are worth a word. “I’m not lost,” he says. “I’m waiting for my brother.”')+' He glares up the road as if the road were to blame.';},ch:[
@@ -42068,12 +42132,17 @@ window.CRISIS=CRISIS;
         ratify(X);id='accord';title='🏮 The lamps stay lit';
         T.push('🏮 In the morning Uruchi sweeps the street, although it was not her turn. Nobody in the village notices anything, except that the Hokage'+(X.rank>=6?'':', who looks as if he had not slept,')+' walks to the Uchiha police station on foot, knocks, and is offered tea.');
         T.push('📜 It is not peace yet. It is two pieces of paper, and people who now have to keep their word every day. The wall around the district comes down in spring. '+(X.up(DA)?'Danzō resigns from one committee and joins another.':''));
-        if(X.up(IT))T.push(f.home?'🎯 Itachi misses his report for the first time in his life. He is at the training field. Sasuke hits nine of nine, and this time somebody sees it.':'🌙 Itachi sleeps for two days. When he wakes, his father is sitting next to the bed with a cup of cold tea and no idea how to begin. He begins anyway.');
+        if(f.expose)T.push('The patrol captain reads out Danzō’s order. The watch takes Itachi’s name off the arrest list before the ink dries.');
+        if(f.framed){
+          flag('in_hiding',true);WLEDGER.setFlag('uchiha.seal',!!f.wax);WLEDGER.setFlag('uchiha.courier',!!f.courier);
+          T.push('Itachi refused the order. The confession says he planned the coup. He goes into hiding until the hearing next year. Keep the courier safe.');
+        }else if(X.up(IT)&&X.up(SA)&&X.up(FU))T.push(f.home?'🎯 Itachi misses his report for the first time in his life. He is at the training field. Sasuke hits nine of nine, and this time somebody sees it.':'🌙 Itachi sleeps for two days. When he wakes, his father is sitting next to the bed with a cup of cold tea and no idea how to begin. He begins anyway.');
         if(f.no&&X.up(IT))T.push('🐈 On Monday somebody asks Itachi whether he could just quickly do them a favour. “No,” says Itachi. “But I still like you.” People talk about it for weeks.');
-        if(his('lightson')&&X.up(IT)&&X.up(FU))T.push('⛓️ On Tuesday evening Fugaku’s standing outside his elder son’s door. He’s got something behind his back. It takes him as long as it takes to boil an egg. “You’re under arrest,” he says then. “On what charge?” asks Itachi. “I’ll think of one later,” says Fugaku. He’s broken his own rule. There’s nobody in the house who doesn’t cry, except for Sasuke, who’s FURIOUS, because he wanted to be first.');
+        if(!f.framed&&his('lightson')&&X.up(IT)&&X.up(FU)&&X.up(SA))T.push('⛓️ On Tuesday evening Fugaku’s standing outside his elder son’s door. He’s got something behind his back. It takes him as long as it takes to boil an egg. “You’re under arrest,” he says then. “On what charge?” asks Itachi. “I’ll think of one later,” says Fugaku. He’s broken his own rule. There’s nobody in the house who doesn’t cry, except for Sasuke, who’s FURIOUS, because he wanted to be first.');
         if(mem('shoes'))T.push('👟 The shoemaker offers him his money back. Itachi thinks about it. Then he leaves the five boxes where they are. “But I’ll come and fetch them with him,” he says.');
         if(masked())T.push('🌀 The man on the gatepost has not been seen again. People who were there still look at gateposts.');
       }else{
+        if(X.alive(IT))WLEDGER.setFlag('uchiha.itachi','exiled');
         id=safe>=60?'refuge':'massacre';title=id==='refuge'?'🌊 Those who crossed the river':'🌑 The night the lamps went out';
         T.push(id==='refuge'?'🌊 By dawn the Uchiha street is silent. But on the other bank smoke rises from the ferryman’s chimney, and there are so many people in his house that they are sitting on the stairs.':
           safe>=25?'🌑 By dawn the Uchiha street is silent. The clan that built the police of Konoha is gone in one night, apart from a few families who are wearing other people’s coats.':'🌑 By dawn the Uchiha street is silent. The clan that built the police of Konoha is gone in one night.');
@@ -42165,7 +42234,7 @@ window.CRISIS=CRISIS;
           c('did','“He came that night. You were asleep.”',null,'“I KNOW that,” says Sasuke. “You told me. I said it didn’t count.” He’s holding on to his left wrist. He looks at the word for so long that they’ve cleared the whole house in the meantime. “It counts,” he says.',{flags:{'massacre.little_book':true},relDelta:{[SA]:18},rewards:{xp:340,qc:5}}),
           c('last','Say nothing about the last page',null,'He’s seen it. He puts his finger on the rough place. You can see something in his face that doesn’t fit in with the rest of it, and that he doesn’t want. “He never got one,” says Sasuke. It isn’t hatred, just then. It’s gone again at once. He shuts the book, and puts it in his shirt, right against his skin. “So that it doesn’t get cold,” he says, as if you’d asked him something stupid.',{flags:{'massacre.little_book':true,'massacre.sasuke_suspects':true},relDelta:{[SA]:16},rewards:{xp:340,qc:5}}),
           c('potato','Light the stove, there on the pavement, and put two sweet potatoes on it',null,'It smokes horribly. People stop. A little girl’s standing there with no gloves on. Sasuke looks at her for a while, extremely severely. “You’re in the way of the wind,” he says to her. “You’ve got to come over here.” Then he’s given her his half. He doesn’t know what he’s just said. You do.',{flags:{'massacre.little_book':true},relDelta:{[SA]:18},rewards:{xp:320,qc:5,rep:3}})]}]},
-    {id:'AFT-UCH-BENCH',firstMeeting:true,title:'The Bench Outside the Senbei Shop',storyActor:IT,storyName:'Itachi Uchiha',village:KON,landmark:'Uchiha district',yearMin:70,yearMax:75,when:{all:[F('itachi_knows_you'),not(F('occurred')),{flag:'world.uchiha_accord'}]},waitReason:'This story belongs to another history.',
+    {id:'AFT-UCH-BENCH',firstMeeting:true,title:'The Bench Outside the Senbei Shop',storyActor:IT,storyName:'Itachi Uchiha',village:KON,landmark:'Uchiha district',yearMin:70,yearMax:75,when:{all:[F('itachi_knows_you'),not(F('in_hiding')),not(F('occurred')),{flag:'world.uchiha_accord'}]},waitReason:'This story belongs to another history.',
       premise:'Itachi has nothing to do on a Tuesday afternoon. He is not coping.',scenes:[
         {id:'story_bench',prompt:'Itachi sits on the bench with two sticks of dango and the expression of somebody defusing a trap. “I have been told to take a month off,” he says. “What do people do?”',choices:[
           c('nothing','“Nothing. That’s the exercise.”','story_ask','He does nothing with terrifying concentration. After ten minutes he asks whether he is doing it correctly.',{relDelta:{[IT]:8}}),
@@ -45154,7 +45223,7 @@ var FRONTB=(function(){
   function last(k){var h=fb().h,L=h.filter(function(x){return !k||x.k===k;});return L[L.length-1]||null;}
 
   /* ---- who is there ---- */
-  function belongs(c,y){var o=OUT[c.id];return o==null||o>y;}
+  function belongs(c,y){var home=uchihaHome(c.id,y);if(home!=null)return home;var o=OUT[c.id];return o==null||o>y;}
   function age(id){return TL[id]?curYear()-TL[id][0]:30;}
   function seat(id,v){try{var k=kageOf(v,curYear());return !!(k&&k.c&&k.c.id===id);}catch(e){SLERR(e,'crisis-front');return false;}}
   function fits(c,v,lo){var y=curYear(),t=TL[c.id];if(!c||!t||c.village!==v||c.id.indexOf('char_ws_')===0||'ABCS'.indexOf(c.tier)<0||!belongs(c,y)||seat(c.id,v))return false;var a=y-t[0];
@@ -54592,7 +54661,7 @@ var NPCSIM=(function(){
     if(o.cap){var ci=IDX[o.cap];if(ci<2)k.g=9999;if(ci<3)k.c=9999;if(ci<4)k.s=9999;if(ci<5)k.j=9999;}
     k.an=o.an;k.nin=o.nin;k.free=o.free;if(P.canon||P.id.slice(0,4)==='sim:')P.k=k;return k;}
   function delta(id){return S&&S.sim&&S.sim.p&&S.sim.p[id]||null;}
-  function nin(P,y){var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;if(P.id==='char_deidara'&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return false;return true;}
+  function nin(P,y){var home=uchihaHome(P.id,y);if(home!=null)return !home;var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;if(P.id==='char_deidara'&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return false;return true;}
   function rankOf(P,y){
     var a=y-P.born,r,k,d;if(a<6)return 'child';
     if(P.peer)r=P.peer.rank||'student';
@@ -55737,6 +55806,7 @@ E.hook('lg_ford',function(){
  (S.ford??={}).warning=true;
  return 'Izuna sends a scout ahead. Watch for his signal at the ford in year −3.';
 });
+for(const role of ['oldest','itachiTwin','older','sasukeTwin','younger'])E.BASE['sibling_'+role]=()=>uchihaKin()===role;
 E.BASE.lg_older=function(){return S.age>=9;};
 // Give the family a head start, but the live crisis still determines who returns.
 function aid(key,pair,fn){
@@ -56167,6 +56237,7 @@ She lays three clean sheets before you. “Choose your words before somebody cho
 `),
 chapter(68,69,'Before the lamps','The veranda','Itachi is folding and unfolding a towel.',`
 # porch @I
+[sibling_oldest:“I used to let you take the blame because you were the eldest. I can’t ask that of you again.”|sibling_itachiTwin:“Remember how we used to swap places at supper? I wish we could swap for five minutes tonight. I want to know what you see.”|sibling_older:“If he asks, tell him yourself. I know how often I’ve made you carry words between us.”|sibling_sasukeTwin:“Sasuke says you two tell each other everything. I’m counting on it.”|sibling_younger:“They sent you to bed. Good. That means no one will look for you out here.”]
 [H:Shisui has left a wet footprint on the veranda.|There is only one pair of sandals at the door.] Itachi folds the towel once more. “If I asked you to take Sasuke away for a while, would you ask me why?”
 > “Every step of the way.” => He looks up for the first time. “Good.” -> towel ; keep:ask ; bond:I+5
 > “Only if you came too.” => He folds the towel into a square so small it almost disappears. -> towel ; keep:stay ; bond:I+3
@@ -58168,6 +58239,7 @@ var HISTORY_GUARD=(function(){
     return originalAlive(id,y);
   };
   hxAway=function(id,y){
+    const home=uchihaHome(id,year(y));if(home!=null)return !home;
     if(accord()&&(id==='char_itachi_uchiha'||id==='char_sasuke_uchiha'))return false;
     return away(id,y);
   };
@@ -58221,6 +58293,7 @@ var HISTORY_GUARD=(function(){
       if(before(S.saved?.[id],y)&&canonAlive(id,y)&&/dies|gives his life|killed|dead/.test(n))return name+' survives. The village amends its public record.';
       if(death(id,y)&&/survive|survived/.test(n))return null;
     }
+    if(y===76&&/Sasuke Uchiha leaves/.test(n)&&(uchihaHome('char_sasuke_uchiha',y)||!canonAlive('char_sasuke_uchiha',y)))return n.replace(' Sasuke Uchiha leaves the village.','');
     if(accord()&&((y===63&&/moved to the edge/.test(n))||(y===76&&/Sasuke Uchiha leaves/.test(n))))return null;
     if((y===56||y===64)&&S.cv?.cp?.mist==='end'&&/bloody|kill each other|fight to the death/i.test(n))return null;
     if(y===80&&['prevented','defeat'].includes(S.wars?.ww4?.out)&&/lasting alliance/.test(n))return null;
@@ -58753,7 +58826,7 @@ function fordVote(madara){
  function family(event,pair,title,opening,lines,choices,can){
    const def=CRISIS.defs[event],intro=def.intro,resolve=def.resolve;
    const belongs=X=>S.cc?.pair===pair&&(!can||can(X));
-   def.intro=function(X){return (belongs(X)?opening+'\n\n':'')+intro.call(this,X);};
+   def.intro=function(X){return (belongs(X)?[opening,uchihaDoor(event)].filter(Boolean).join(' ')+'\n\n':'')+intro.call(this,X);};
    def.routes.unshift({id:'home_'+pair,i:'🏮',t:title,at:'*',place:'Family story',from:0,to:Math.min(5,def.len),family:belongs,
      stages:[{x:lines,ch:choices.map(([id,t,stat,delta,text,after,needs])=>({
        id,t,why:needs?()=>CCHILD.is(needs)?'':'Requires an earlier family choice':undefined,
@@ -58911,6 +58984,253 @@ function fordVote(madara){
   }
   save=watch(save);
   render=watch(render);
+})();
+
+// Family identity belongs to this life. World outcomes follow the heir.
+function uchihaKin(s=S){
+ if(s?.cc?.pair!=='fugaku_mikoto')return '';
+ return s.by<57?'oldest':s.by===57?'itachiTwin':s.by<62?'older':s.by===62?'sasukeTwin':'younger';
+}
+function uchihaLine(lines,s=S){return lines[uchihaKin(s)]||'';}
+function uchihaHome(id,y,s=S){
+ const f=s?.ledger?.flags||{},peace=f['massacre.occurred']===false||s?.arc?.prev?.[70]||s?.arc?.f?.uchihaSafe||f['world.uchiha_accord'];
+ if(id==='char_itachi_uchiha'&&y>=70){
+   const state=f['uchiha.itachi'];
+   if(state)return state==='loyal'||(state==='cleared'&&y>=71);
+   if(peace)return true;
+ }
+ if(id==='char_sasuke_uchiha'&&y>=76){
+   const state=f['uchiha.sasuke'];
+   if(state)return state==='stay'||(state==='return'&&y>=(f['uchiha.returnYear']||76));
+   if(peace)return true;
+ }
+ return null;
+}
+function uchihaBookLine(d,a,s,scene){
+ if(!scene||scene.reason||a.branchLog?.length||!uchihaKin(s)||d.scenes[0].id!==scene.id)return scene;
+ const kin=uchihaKin(s),bro=s.sex==='f'?'sister':'brother';
+ const lines={
+  'canon-itachi_uchiha':{
+   oldest:['“You’re the eldest. Tell me the truth. Did you ever pretend to be asleep so Dad would carry you in?”','“He still asks you first. Tonight I need you to answer before he asks.”'],
+   itachiTwin:['“Mum says you kicked me first. I’ve had seven years to get even.” Itachi nudges your ankle with his.','Itachi taps twice against your wrist. Your old signal for a lie. “I’m all right,” he says.'],
+   older:['“How does it feel being someone’s big '+bro+' now?” Itachi waits for a real answer.','“When you stand between us I can never tell which of us you’re protecting.”'],
+   sasukeTwin:['“You used to wake up at exactly the same minute. Now you take turns. Is that on purpose?”','“You and Sasuke asked me the same question this morning. I owe both of you an answer.”'],
+   younger:['“You’ve grown into my sandals. Don’t tell Mum I let you wear them.”','“You’re the youngest. Everyone thinks that means you hear the least.”']},
+  'canon-shisui_uchiha':{
+   oldest:['“Your little brother says you’re impossible to fool. Close your eyes.”','“If I send him home, can you keep him there for an hour?”'],
+   itachiTwin:['“I know which twin you are. You’re the one who checks my pockets.”','“He can fool a whole squad. How long has he been fooling you?”'],
+   older:['“You’re the one in the middle. Do you ever get a whole dumpling?”','“Your brothers keep sending messages through you. What do YOU want me to do?”'],
+   sasukeTwin:['“Which of you two stole my lid?” He opens his fist. It’s been there all along.','“You and Sasuke have a hiding place, right? Don’t tell me where.”'],
+   younger:['“Smallest in the house gets first refusal. That’s a rule I just made up.”','“If a mask asks where your brothers went, you can say no. Even to mine.”']},
+  'canon-fugaku_uchiha':{
+   oldest:['“My first patrol was the night you were born. I walked past our window eleven times.”','“I keep asking you to look after the others. I forgot to ask who looks after you.”'],
+   itachiTwin:['“You took your first steps holding each other up.”','“I gave your twin an order. I am asking you a question. There is a difference.”'],
+   older:['“Between those two I sometimes lose sight of you. Walk beside me today.”','“You hear both sides at supper. Which one have I stopped listening to?”'],
+   sasukeTwin:['“Two names on the same line. Your mother made me write yours separately.”','“If I send you home together, will you and Sasuke actually go?”'],
+   younger:['“Last one out of the house locks up. Today that means you.”','“You’re my youngest. I should have let you ask first.”']}
+ };
+ const pair=lines[d.arcId]?.[kin];if(!pair)return scene;
+ // One intimate exchange early and one before the shared crisis.
+ const first=d.arcId==='canon-fugaku_uchiha'?7:(s.by>=62?6:1);
+ if(d.step!==first&&d.step!==9)return scene;
+ return {...scene,prompt:pair[d.step===9?1:0]+'\n\n'+scene.prompt};
+}
+function uchihaDoor(event){
+ if(event==='cliff')return uchihaLine({
+  oldest:'“You’re the eldest. You can order him back.” The mask has no idea how little that means to Itachi.',
+  itachiTwin:'“You were seen on the river.” He has mistaken you for your twin. You have a moment before he notices.',
+  older:'“Which brother?” you ask. His hesitation tells you he has never been inside your house.',
+  sasukeTwin:'“Sasuke?” You shake your head. The mask checks his description again.',
+  younger:'“Go find an adult.” He turns his back on you. A mistake.'});
+ if(event==='massacre')return uchihaLine({
+  oldest:'You hear a child whisper the words you taught your brothers during storms. “Shoes first. Then the back window.”',
+  itachiTwin:'A neighbour grabs your sleeve. “I saw you on the roof.” For once you wish nobody could tell the two of you apart.',
+  older:'One knock for Itachi, two for Sasuke. Three means you. Someone behind the wall answers your third knock.',
+  sasukeTwin:'“Where’s your other half?” a little girl asks. It’s the first time you’ve hated that nickname.',
+  younger:'“You’re too small to lift the latch.” You pull the stool out from under the stove.'});
+ return '';
+}
+function uchihaEnemy(id,y){
+ if(id!=='char_itachi_uchiha'&&id!=='char_sasuke_uchiha')return true;
+ if(y<(id==='char_itachi_uchiha'?70:76))return false;
+ if(id==='char_itachi_uchiha'&&(S?.ledger?.flags?.['uchiha.itachi']==='framed'||S?.ledger?.flags?.['massacre.in_hiding']))return false;
+ return !uchihaHome(id,y)&&canonAlive(id,y);
+}
+
+// The same sealed dispatch and witness the player chose to protect in Year 70.
+(function(){
+  const IT='char_itachi_uchiha',SH='char_shisui_uchiha',FU='char_fugaku_uchiha';
+  const flag=k=>S.ledger?.flags?.['uchiha.'+k];
+  CRISIS.register({
+    id:'hearing',year:71,village:'village_konoha',tells:'uchiha_hearing',visiting:()=>flag('itachi')==='framed',
+    title:'The split in the seal',logStart:'The courier sends you a strip of burnt cloth. Today is Itachi’s hearing.',len:5,
+    check(){return flag('itachi')==='framed'&&WLEDGER.actorStatus(IT).available?{run:1}:null;},
+    intro(){return 'The accusation hangs outside the tribunal. Someone has pinned up the forged confession beside a drawing of Itachi. You have five moments to prove he refused the order. Find a witness, get independent evidence and bring both inside.\n\n'+uchihaLine({
+      itachiTwin:'Your twin signed his name beside yours a thousand times. He never crossed that stroke.',
+      sasukeTwin:!WLEDGER.actorStatus('char_sasuke_uchiha').available?'You trace the place your twin’s hand would rest beside yours.':'Your twin nudges your hand. “If they take our brother’s picture down, can we keep it?”',
+      oldest:'When Itachi first learned to write, he copied your hand. Whoever wrote this copied neither of you.',
+      older:!WLEDGER.actorStatus('char_sasuke_uchiha').available?'You fold the accusation down to a single name.':'Sasuke keeps trying to see over your shoulder. You fold the accusation so he can see his brother’s face.',
+      younger:'You stand on tiptoe to reach the corner of your brother’s portrait.'
+    });},
+    words:{open:'Find the courier',aid:'Watch the door',aidLog:'Another witness is called. No one answers.',log:'Testimony'},
+    phases:[{from:0,n:'Before the bell',x:'Two masked observers guard the public entrance.'},{from:3,n:'Final witnesses',x:'Present the proof before the fifth bell.'}],
+    clock:t=>'10:'+String(t*10).padStart(2,'0'),meters:{proof:{n:'Case for the defence',v:0,good:1}},
+    actors:[{id:IT,n:'Itachi',doing:()=> 'Waiting below the courthouse'}],
+    begin(X){X.say(flag('seal')?'The split in the seal left a line in your wax.':'The courier remembers the drying yard. She has been looking for you.');},
+    tick(t,X){if(t===3&&!X.f.end)X.say('One last moment to address the judges.');},over:X=>!!X.f.end,
+    routes:[
+      {id:'witness',i:'🧵',at:'*',t:'Protect the courier',place:'The back steps',from:0,to:4,stages:[{
+        x:'The girl with the burn scar slips her hand into her sleeve. “I see those masks every time I go to market.”',ch:[
+          {id:'cover',t:'Trade coats and lead the watchers away',ok(X){X.f.witness=1;X.add('proof',45);X.pts(3);return 'Two shadows follow you to the river. Under your coat she makes it safely inside.';}},
+          {id:'shisui',who:SH,t:'Ask Shisui to escort her and testify',ok(X){X.f.witness=1;X.f.proof=1;X.add('proof',90);X.pts(5);return 'Shisui names all six men on the night watch. The girl names the seventh man, the one who called them off.';}}
+        ]}]},
+      {id:'proof',i:'🕯️',at:'*',t:'Prove the confession was forged',place:'The watch house',from:0,to:4,stages:[{
+        x:'The confession bears a perfect seal. The captain sets a lamp beside a stack of night orders.',ch:[
+          {id:'wax',t:'Fit the wax impression against the original',why:()=>flag('seal')?'':'You rescued the courier instead of taking the impression.',ok(X){X.f.proof=1;X.add('proof',45);X.pts(4);return 'A ridge of wax settles into the split. The confession was stamped before the seal broke, months before that night.';}},
+          {id:'father',who:FU,t:'Ask Fugaku for his copy of the order',ok(X){X.f.proof=1;X.add('proof',45);X.pts(3);return 'Fugaku takes a watch slip out of his boot. “I have been walking on this thing for a year.”';}},
+          {id:'archive',t:'Search the bundles by lamplight',ok(X){X.f.search=1;return 'You find a packet tied with a charred thread.';}}
+        ]},{when:X=>X.f.search,x:'There are two slips under one knot.',ch:[{id:'match',t:'Match the torn edges',ok(X){X.f.proof=1;X.add('proof',45);X.pts(3);return 'The captain’s copy fits. The confession carries a seal that had already cracked.';}}]}]},
+      {id:'bench',i:'⚖️',at:'*',t:'Address the judges',place:'The tribunal',from:0,to:5,stages:[{
+        x:'The presiding judge offers to hear you behind the screen. The public benches are full.',ch:[
+          {id:'present',t:'Call the witness and present the proof',why:X=>X.f.witness&&X.f.proof?'':'Secure the witness and independent evidence.',ok(X){X.f.end='cleared';X.add('proof',10);X.pts(6);return 'The court breaks the seal on the old orders. The crowd falls quiet as the courier speaks.';}},
+          {id:'leave',t:'Withdraw and help Itachi escape · exile',ok(X){X.f.end='exiled';return 'You leave the back gate open. His sandals are gone by dusk.';}}
+        ]}]}
+    ],
+    resolve(X){
+      const cleared=X.f.end==='cleared'&&X.alive(IT),id=cleared?'cleared':'exiled';
+      WLEDGER.setFlag('uchiha.itachi',id);
+      if(cleared)WLEDGER.setFlag('massacre.in_hiding',false);
+      return {id,title:cleared?'The charge is struck':'The warrant stands',text:[cleared?'The forged confession is torn from the wall. Itachi returns to Leaf duty. The courier brings him his first assignment. This time he opens it with her.':'The judges leave the forged confession on the wall. The Leaf still considers Itachi a missing-nin.']};
+    }
+  });
+})();
+
+/* A single contest. The ledger records the result, the elected head takes the real clan seat. */
+(function(){
+  'use strict';
+  const clan='clan_uchiha',I='char_itachi_uchiha',B='char_sasuke_uchiha',F='char_fugaku_uchiha';
+  const flag=k=>S.ledger?.flags?.['uchiha.'+k];
+  const peace=()=>S.ledger?.flags?.['massacre.occurred']===false||
+    (S.ledger?.flags?.['massacre.occurred']==null&&(S.arc?.f?.uchihaSafe||S.arc?.prev?.[70]||S.ledger?.flags?.['world.uchiha_accord']));
+  const home=X=>X.up(I)&&(flag('itachi')?['loyal','cleared'].includes(flag('itachi')):!!peace());
+  // An heir gets a new clan book, but living winners retain the seat.
+  const incumbent=khHeadChar;
+  khHeadChar=function(){
+    if(S?.clan===clan&&!khIsHead()){
+      const id=flag('head'),book=cbBook();
+      if(id&&!book.cupSeen){
+        book.cupSeen=true;
+        if(id==='local'||CHAR[id]&&cbLiving(id))book.head=id;
+      }
+    }
+    return incumbent.apply(this,arguments);
+  };
+  const family=()=>typeof uchihaLine==='function'?uchihaLine({
+    itachiTwin:'Your twin’s name is still beside yours on the old height chart by the door.',
+    sasukeTwin:'Your two first footprints are still pressed into the clay beside the ring.',
+    oldest:'You used to knot the smaller belts before you tied your own. Today somebody has left yours tied for you.',
+    older:'You recognise the little notch you cut in the post to mark your younger brother’s first reach.',
+    younger:'They have finally taken the crate away. You can see over the rail on your own now.'
+  }):'';
+  const ready=()=>S.clan!==clan?'Only an Uchiha may enter.':S.age<16||S.level<15?'Entrants must be sixteen and level fifteen.':S.rogue?.active?'Return from exile first.':'';
+  function check(){
+    if(!peace()||flag('head')||S.clan===clan&&khIsHead())return null;
+    return {run:1};
+  }
+  // Previous wounds already affect cbVitality. Keep absolute remaining HP and chakra
+  // as ceilings during subsequent rounds, even after reopening a pending duel.
+  const playing=()=>S?.crisis?.active?.id==='succession'&&S.crisis.active.pend?.r==='ring'?S.crisis.active.f:null;
+  const start=newCombat,end=finish;
+  newCombat=function(spec){
+    const c=start.apply(this,arguments),f=playing();
+    if(f&&f.hp!=null){
+      c.p.hp=c.p.start=Math.max(1,Math.min(f.hp,c.p.hp));
+      c.p.ch=Math.min(f.ch,c.p.ch);
+    }
+    return c;
+  };
+  finish=function(c,result){
+    const f=playing();
+    if(f&&c&&!c.over&&c.p){f.hp=c.p.hp;f.ch=c.p.ch;}
+    return end.apply(this,arguments);
+  };
+  combatAPI.newCombat=newCombat;combatAPI.finish=finish;
+  const bouts=[
+    {id:'captain',name:'Uchiha patrol captain',tier:'A',lv:42,title:'First bell · The chalk line'},
+    {id:'sasuke',name:'Sasuke Uchiha',tier:'S',lv:72,title:'Second bell · The blind side',cid:B},
+    {id:'itachi',name:'Itachi Uchiha',tier:'S',lv:79,title:'Last bell · The returning blade',cid:I},
+    {id:'elder',name:'Uchiha guard instructor',tier:'A',lv:51,title:'Last bell · The returning blade'}
+  ];
+  const withdraw={id:'bow',t:'Bow out and watch the final',final:true,ok:X=>{X.f.done=true;return 'You unfasten the red cord. The referee takes it in both hands.';}};
+  function duel(i){
+    const fight=bouts[i];
+    return {id:fight.id,t:'Duel '+fight.name,fight,
+      hide:X=>i===2?!home(X):i===3&&(home(X)||X.f.beatSasuke),
+      ok:X=>{
+        X.pts(4);
+        if(i===1)X.f.beatSasuke=true;
+        if(!i){if(X.f.read&&X.f.ch!=null)X.f.ch+=Math.round(playerFighter().maxch*.25);X.f.entered=true;return 'The captain’s heel crosses the chalk. Behind you, the judge sweeps the print away. You have one breath.';}
+        if(i===1&&home(X))return 'Sasuke hits the sand, looks up and points past you. His brother is already at the line.';
+        X.f.won=X.f.done=true;
+        return 'The third judge raises your colour. Someone in the front row drops a cup.';
+      },
+      bad:X=>{X.f.done=true;X.f.lost=fight.cid||'local';return 'Your knee hits the sand. '+fight.name+' stays inside the line. The judge unties your cord.';}
+    };
+  }
+  CRISIS.register({
+    id:'succession',year:80,title:'The red cord',tag:'Uchiha succession · Time is frozen',village:'village_konoha',
+    tells:'clan_uchiha',visiting:()=>S.clan===clan||flag('support')>0,check,len:6,
+    met:'at the Uchiha succession tournament',clock:t=>'09:'+String(t*8).padStart(2,'0'),
+    words:{open:'Step into the courtyard',aid:'Stay by the rail',aidLog:'The judge knots another red cord.',log:'At the ring'},
+    intro:X=>[family(),X.up(F)?'Fugaku removes the key to the district hall from his belt. “I leave the chair today. Who takes the key?”':'The elders hang the key to the district hall above the chalk circle.',
+      'The last fighter standing leads the clan. Two or three bouts, no fresh reserves between bells. You may help a contender or take the cord yourself.'].filter(Boolean).join('\n\n'),
+    logStart:'The Uchiha open the district hall for the succession bouts.',
+    phases:[{from:0,n:'Before the bell',x:'Study a rival’s footwork or enter the ring.'},{from:3,n:'The last names',x:'Finish your bouts before the final bell.'}],
+    actors:[{id:B,n:'Sasuke',doing:X=>X.f.beatSasuke?'Watching from the rail':'Working the weak side of his stance'},
+      {id:I,n:'Itachi',doing:X=>home(X)?'Winding white tape round his fingers':'Absent from the ring'},
+      {id:F,n:'Fugaku',doing:()=>'Overseeing his last tournament as head'}],
+    meters:{form:{n:'Sasuke’s preparation',good:1,v:0,hide:X=>!X.up(B)}},
+    begin(X){X.m.form=clamp(20+7*(Number(flag('support'))||0),0,100);},
+    tick(t,X){if(t===3)X.say('The judge bars the gate to new entrants.');},
+    over:X=>X.f.done,
+    routes:[
+      {id:'corner',at:'ring',from:0,to:3,i:'🥋',place:'The practice post',t:'Train with Sasuke',
+       why:X=>!X.up(B)?'Sasuke is unavailable.':X.f.entered?'You are already in the bracket.':'',
+       stages:[
+         {who:B,x:'His left foot leaves a groove in the dirt every time he turns. “You saw it too?”',ch:[
+           {id:'heel',t:'Tie a bell to his heel. Make him turn silently.',ok:X=>{X.add('form',23);X.pts(2);return 'On the sixth turn the bell falls silent. You feel two fingers on your shoulder.';}},
+           {id:'warm',t:'Trade feints and study his blind side',ok:X=>{X.f.read=true;X.add('form',8);X.pts(2);return 'You learn his timing. After the first bout you can conserve a quarter of your chakra reserve.';}}]},
+         {who:B,x:'One last practice throw. He looks at the empty space beside him.',ch:[
+           {id:'back',t:'Tie his cord and stand in his corner',final:true,ok:X=>{X.add('form',26);X.pts(3);X.f.done=true;return 'You take the corner stool. Sasuke gestures to the judges. “That’s my second.”';}},
+           {id:'enter',t:'Leave the corner free and go to the line',ok:()=> 'The judge holds out the next cord.'}]}
+       ]},
+      {id:'ring',at:'ring',from:0,to:6,i:'⚔️',place:'Chalk circle',t:'Fight for leadership',
+       why:X=>ready()||(!X.f.entered&&X.t>=3?'The bracket has closed.':''),
+       stages:[
+         {x:'The patrol captain takes the high ground. Cross the chalk once and you are out.',ch:[duel(0),withdraw]},
+         {when:X=>X.up(B),who:B,x:'Sasuke steps between you and the morning sun. “Watch my feet.”',ch:[duel(1),withdraw]},
+         {x:X=>(X.f.hp!=null?'Remaining · '+X.f.hp+' HP · '+X.f.ch+' chakra. ':'')+'The judge lowers the last white handkerchief.',ch:[duel(2),duel(3),withdraw]}
+       ]},
+      {id:'stand',at:'ring',from:0,to:6,i:'🎐',place:'North rail',t:'Watch the deciding bout',
+       stages:[{x:'From the benches you can see both sides of the line.',ch:[withdraw]}]}
+    ],
+    resolve(X){
+      const f=X.f,brother=home(X),sasuke=X.up(B)&&!f.beatSasuke;
+      const head=f.won&&!X.A.absent?'player':sasuke&&(X.m.form+(f.lost===B?18:0)>=(brother?77:48))?B:brother?I:'local';
+      const name=head==='player'?S.name:head==='local'?(S.clan===clan?cbLocal():'The Uchiha guard instructor'):CHAR[head].name;
+      WLEDGER.setFlag('uchiha.head',head);
+      if(S.clan===clan){
+        cbBook().cupSeen=true;
+        if(head==='player'){p4ensure(S);p4givePost('clan_head');khEnsure();}
+        else cbBook().head=head;
+      }
+      gwEnsure().hd.uchiha={id:CHAR[head]?head:null,n:name,y:curYear(),tr:CHAR[head]?.tier||'A'};
+      const text=[name+' takes the key and becomes head of the Uchiha.'];
+      if(head===B)text.push('The other fighter lunges for the groove in the sand. Sasuke turns silently. This time there is no footprint there.');
+      else if(sasuke&&head!=='player')text.push('Sasuke looks down. One heel has scuffed the white line. He stays to sweep the courtyard.');
+      return {id:head,title:'The key to the district hall',text};
+    }
+  });
 })();
 
 ENGINE.seal(); // all content is registered: check it together

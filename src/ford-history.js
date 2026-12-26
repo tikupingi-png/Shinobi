@@ -42,7 +42,7 @@ function fordVote(madara){
  function family(event,pair,title,opening,lines,choices,can){
    const def=CRISIS.defs[event],intro=def.intro,resolve=def.resolve;
    const belongs=X=>S.cc?.pair===pair&&(!can||can(X));
-   def.intro=function(X){return (belongs(X)?opening+'\n\n':'')+intro.call(this,X);};
+   def.intro=function(X){return (belongs(X)?[opening,uchihaDoor(event)].filter(Boolean).join(' ')+'\n\n':'')+intro.call(this,X);};
    def.routes.unshift({id:'home_'+pair,i:'🏮',t:title,at:'*',place:'Family story',from:0,to:Math.min(5,def.len),family:belongs,
      stages:[{x:lines,ch:choices.map(([id,t,stat,delta,text,after,needs])=>({
        id,t,why:needs?()=>CCHILD.is(needs)?'':'Requires an earlier family choice':undefined,

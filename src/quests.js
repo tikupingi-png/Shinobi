@@ -16,6 +16,8 @@
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
   const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
   for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
+  const SASUKE='canon-sasuke_uchiha';
+  actorBooks[SASUKE]=['mass','naruto'];
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -387,7 +389,7 @@
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined,
-      epilogue:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -443,6 +445,18 @@
     if(typeof kageOf==='function')for(const [key,person] of Object.entries(rules.cast))flag(key+'Leads',kageOf(rules.home,y)?.c?.id===person);
     for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
+    if(d.arcId===SASUKE){
+      const f=s.ledger?.flags||{};
+      flag('whole',f['massacre.occurred']===false||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
+      flag('teacherHere',available('char_itachi_uchiha')&&(f['uchiha.itachi']?['loyal','cleared'].includes(f['uchiha.itachi']):tags.has('whole')));
+      flag('evidence',f['massacre.truth']||f['massacre.signed']||f['uchiha.itachi']==='cleared'||mem.copy||mem.trail);
+      flag('rescued',f['massacre.care']||f['massacre.sasuke_knows_you']);
+      flag('knowsTruth',f['uchiha.truth']);
+      flag('left',f['uchiha.sasuke']==='revenge');
+      flag('sasukeWon',f['uchiha.head']==='char_sasuke_uchiha'||f['uchiha.head']==='sasuke');
+      flag('playerWon',f['uchiha.head']==='player');
+      flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
+    }
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
       const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
@@ -469,6 +483,7 @@
       if(d.epilogue&&!x.has('present')&&!['missing','dead'].includes(window.WLEDGER?.actorStatus(d.storyActor,s,curYear(s))?.state))return 'This shinobi is unavailable.';
       const gate=arcEntryReason(d,s,s.quests.active[d.id]);if(gate)return gate;
     }
+    if(d.arcId===SASUKE&&d.step===10&&x.has('whole')&&s===S&&window.CRISIS?.plan()?.def?.id==='succession')return 'Finish the succession tournament first.';
     if(d.epilogue){
       if(!x.event&&!x.away&&window.CRISIS?.defs?.[d.written.finale]&&curYear(s)===d.yearMin&&
           !s.arc?.done?.[d.written.finale]&&s===S&&window.CRISIS.plan()?.def?.id===d.written.finale)
@@ -478,7 +493,7 @@
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
-    if(d.step===1&&x.away&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
+    if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
     if(!x.has(d.written.with?.[d.step]))return 'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     return '';
@@ -486,6 +501,11 @@
   function writtenScene(d,a,s,base){
     const x=writtenState(d,s),reason=writtenLock(d,s,x);
     if(reason)return {id:base.id,reason,choices:[]};
+    if(d.arcId===SASUKE){
+      const scene=x.has('whole')?base:base.loss;
+      const kin=scene.family&&typeof uchihaLine==='function'?uchihaLine(scene.family,s):'';
+      base={...base,...scene,prompt:[scene.prompt,kin].filter(Boolean).join('\n\n')};
+    }
     if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
     const shut=F()?.doors(d,s,x,base.id)||[];
@@ -504,6 +524,18 @@
     for(const k of (ok?ch.keep:ch.miss)||[]){
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
+    }
+    if(d.arcId===SASUKE&&ok){
+      const put=(key,value)=>window.WLEDGER.setFlag('uchiha.'+key,value,s);
+      if(ch.training)put('support',Object.keys(mem).filter(k=>/^lesson[1-9]$/.test(k)).length);
+      if(ch.path)put('sasuke',ch.path);
+      if(ch.path==='return')put('returnYear',curYear(s));
+      if(ch.path==='stay'&&curYear(s)<79){
+        const id='char_itachi_uchiha';
+        if(!actorInfo(id,s).dead&&!window.WLEDGER.isDead(id,curYear(s)))
+          (s.saved??={})[id]??=curYear(s);
+      }
+      if(ch.truth)put('truth',true);
     }
     if(d.epilogue&&!writtenState(d,s).has(d.written.after?'returned':'present'))return;
     const n=(s.npc??={})[id]??={rel:0};
@@ -764,7 +796,12 @@
   function liveScene(def,act,s){
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
-    if(def.written)return writtenScene(def,act,s,base);
+    if(def.written){
+      const scene=writtenScene(def,act,s,base);
+      if(['canon-itachi_uchiha','canon-fugaku_uchiha','canon-shisui_uchiha'].includes(def.arcId)&&typeof uchihaBookLine==='function')
+        return uchihaBookLine(def,act,s,scene);
+      return scene;
+    }
     const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
@@ -1306,7 +1343,7 @@
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
-      if(rainBooks.includes(def.arcId)&&actorInfo(def.storyActor,s).dead){
+      if((def.arcId===SASUKE||rainBooks.includes(def.arcId))&&actorInfo(def.storyActor,s).dead){
         delete q.active[id];
         const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
         q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};

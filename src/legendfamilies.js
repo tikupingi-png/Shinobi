@@ -28,6 +28,7 @@ E.hook('lg_ford',function(){
  (S.ford??={}).warning=true;
  return 'Izuna sends a scout ahead. Watch for his signal at the ford in year −3.';
 });
+for(const role of ['oldest','itachiTwin','older','sasukeTwin','younger'])E.BASE['sibling_'+role]=()=>uchihaKin()===role;
 E.BASE.lg_older=function(){return S.age>=9;};
 // Give the family a head start, but the live crisis still determines who returns.
 function aid(key,pair,fn){
@@ -458,6 +459,7 @@ She lays three clean sheets before you. “Choose your words before somebody cho
 `),
 chapter(68,69,'Before the lamps','The veranda','Itachi is folding and unfolding a towel.',`
 # porch @I
+[sibling_oldest:“I used to let you take the blame because you were the eldest. I can’t ask that of you again.”|sibling_itachiTwin:“Remember how we used to swap places at supper? I wish we could swap for five minutes tonight. I want to know what you see.”|sibling_older:“If he asks, tell him yourself. I know how often I’ve made you carry words between us.”|sibling_sasukeTwin:“Sasuke says you two tell each other everything. I’m counting on it.”|sibling_younger:“They sent you to bed. Good. That means no one will look for you out here.”]
 [H:Shisui has left a wet footprint on the veranda.|There is only one pair of sandals at the door.] Itachi folds the towel once more. “If I asked you to take Sasuke away for a while, would you ask me why?”
 > “Every step of the way.” => He looks up for the first time. “Good.” -> towel ; keep:ask ; bond:I+5
 > “Only if you came too.” => He folds the towel into a square so small it almost disappears. -> towel ; keep:stay ; bond:I+3
