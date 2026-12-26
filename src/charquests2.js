@@ -306,19 +306,19 @@ And then he’s standing in front of you, up to his knees in the river, with red
 
 {id:'room',t:'A Room Without a Lamp',i:'🕯️',a:[10,64],yr:[-3,-1],when:'dead.izuna_uchiha',now:true,pr:60,mood:'hard',p:'The camp of the Uchiha',d:'The falcon’s sitting on your window sill, and there’s nothing on its leg. It won’t go away.',b:`
 # sill
-Everybody’s heard about it. Izuna Uchiha’s dead. It was a blade of the Senju, faster than anybody can see. On the last evening he gave his brother his eyes.
+Everybody’s heard about it. Izuna Uchiha’s dead. Nobody’s seen his brother since the funeral.
 The falcon’s sitting on your window sill. No thread, no paper. It’s ruffled, and it hasn’t eaten. It looks at you, flies a few metres, and comes back again.
 > Follow it => [clan.uchiha:It isn’t far. Nobody at the fire dares to go into that house. They look up when you walk past them, and one of them shakes his head.|It’s the camp of the Uchiha. The sentries lift their spears, and then they see the bird, and what it’s doing. It’s sitting down on your shoulder. An old man with one arm says: “Let them through. Somebody’s got to.”] -> room
 > Send it back with a feather of your own on its leg => It’s the only thing that you’ve got. It flies. You never find out if it arrived. -> end ; keep:sentfeather ; rel:madara_uchiha+3 ; trauma+3 ; log:When Izuna was dead you sent Madara a feather.
 # room @M
-It’s dark in there. He’s sitting on the floor in the middle of the room, and for the first time since you’ve known him there’s no wall behind him. He’s got a bandage over his eyes.
+It’s dark in there. He’s sitting on the floor in the middle of the room, and for the first time since you’ve known him there’s no wall behind him. He’s got his palms pressed against his eyes.
 “Stay in front of me,” he says. “Or don’t. It doesn’t matter any more.”
 [threecups:There are three cups on the floor. One of them’s lying on its side.|There’s a box next to him. It’s full of small, folded papers.]
 > Sit down behind him, back to back => He goes stiff as a board. You feel how he stops breathing. You stay sitting there, and don’t do anything at all. It takes a very long time. Then a weight comes against your shoulder blades, bit by bit, until he’s leaning there. -> brother ; rel:madara_uchiha+20 ; keep:backtoback
 > Sit down in front of him, where he can hear you => “You breathe loudly,” he says after a while. “Izuna did that, too.” -> brother ; rel:madara_uchiha+10
 > Light a lamp => “What for?” he asks. “For me,” you say. “I can’t see you otherwise.” He makes a sound that could be anything. -> brother ; rel:madara_uchiha+8 ; keep:lamp
 # brother @M
-“They want to make peace,” says Madara. “Hashirama. He was standing there with tears in his eyes, and he put out his hand. Over my brother.” You can hear how he’s swallowing. “Izuna said: don’t believe them. It was the last thing he said to me. And I’ve got his eyes in my head now. Do you know what I see when I shut them? Him. When I open them, everything that he won’t see any more.”
+“They want to make peace,” says Madara. “Hashirama. He was standing there with tears in his eyes, and he put out his hand. Over my brother.” You can hear how he’s swallowing. “Izuna said: don’t believe them. It was the last thing he said to me. Do you know what I see when I shut them? Him. When I open them, everything that he won’t see any more.”
 > “What do you want? Not Izuna. You.” => “I’m not used to that question,” says Madara. After that comes nothing for a long time. “A place where nobody’s brother’s got to die,” he says. “We’d thought that up once. By a river. We were children.” -> hope ; rel:madara_uchiha+10 ; keep:river
 > “He said it because he was dying. He was afraid for you.” => “Do you think that I don’t know that?” he shouts. The lamp, or the dark, or something trembles. Then, quite small: “If I believe Hashirama, I leave Izuna alone.” -> hope ; rel:madara_uchiha+7 ; keep:fear
 > ?warm| “Now it’s going to get warm. Is it?” => He remembers. He’s got every word in there that was ever said to him. “Yes,” says Madara. “I’ve already thought about where I’d begin.” But he doesn’t get up. -> hope ; rel:madara_uchiha+6 ; keep:fire

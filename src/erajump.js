@@ -27,13 +27,20 @@ var EJ_CM=[
   [79,'char_neji_hyuga','🕊️ Neji in the Fourth War','Neji throws himself in front of the wood spikes meant for Naruto and Hinata.']
 ];
 function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
+  if(id==='char_izuna_uchiha'&&S.ford?.resolved)return S.ford.saved?'changed':'ford';
+  if(id==='char_tobirama_senju'&&S.ford?.tobiramaDead)return 'ford';
   if(y<=end)return 'soon';
   var alive=false;try{alive=canonAlive(id,end+1);}catch(e){}
   if(alive||(S.saved&&S.saved[id]!=null))return 'changed';
   if(S.killed&&S.killed[id]!=null){var d=window.WLEDGER&&WLEDGER.getDeath(id);if(!d||!d.killer||d.killer==='player')return 'you';}return 'canon';}
-function ejCmModal(){var y=curYear(),L={soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
+function ejCmModal(){var y=curYear(),L={ford:'🌊 Fell at the crossing',soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
   var h='<div class="muted" style="margin-bottom:6px">The famous canon moments and what became of them in your world. You change them by being there: story events, era chapters and quests give you the chance.</div>';
-  h+=EJ_CM.map(function(m,i){var st=ejStatus(m),nm=CHAR&&CHAR[m[1]]?CHAR[m[1]].name:'';
+  h+=EJ_CM.map(function(m,i){var st=ejStatus(m);
+    if(st==='ford'||(m[0]===-3&&S.ford?.resolved)){
+      var rec=S.crisis?.past?.ford;
+      return '<div class="card"><b>'+esc(CHAR[m[1]].name)+' · The Last Crossing</b> <span class="chip">'+L[st]+'</span><p>'+esc((rec?.text||[]).join(' '))+'</p></div>';
+    }
+    var nm=CHAR&&CHAR[m[1]]?CHAR[m[1]].name:'';
     return '<div class="card"><b>'+m[2]+'</b> <span class="chip'+(st==='changed'?' ok':st==='you'?' no':'')+'">'+L[st]+'</span> <span class="muted">· Year '+m[0]+'</span>'+
       (st==='changed'?'<div class="muted">'+esc(nm)+' lived past that day in your world.</div>':'')+(st==='soon'&&m[0]-y<=3?'<div class="muted">Coming within '+Math.max(0,m[0]-y)+' year'+(m[0]-y===1?'':'s')+'.</div>':'')+
       '<button class="chip actchip" data-cm="'+i+'">🎬 Watch the canon scene</button></div>';}).join('');

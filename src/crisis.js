@@ -134,7 +134,7 @@ var CRISIS=(function(){
   function at(A,r,X){var i=A.prog[r.id]||0;while(i<r.stages.length&&r.stages[i].when&&!r.stages[i].when(X))i++;return i;} // the stage that is really next
   function routes(){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A);
-    return def.routes.map(function(r){
+    return def.routes.filter(r=>!r.family||r.family(X)).map(function(r){
       var i=at(A,r,X),done=i>=r.stages.length,why='',tr=travel(A,r),st='open';
       if(done){st='done';why=A.prog[r.id]?'You have done what you could here.':'There is nobody here any more.';}
       else if(A.t+tr>=r.to){st='missed';why=A.t<r.to?'You could not get there in time.':'Too late. This moment has passed.';}
@@ -321,6 +321,7 @@ var CRISIS=(function(){
       if(r!==false&&S&&S!==o&&o){
         S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
         S.saved=Object.assign({},o.saved,S.saved);
+        if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
         Object.keys(P.status||{}).forEach(function(k){if(P.status[k].lost)L.status[k]=Object.assign({},P.status[k]);});

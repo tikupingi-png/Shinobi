@@ -164,7 +164,9 @@ var ER_CH=[
   {text:'🤝 Join a joint mission',fn:function(){erGood('You make friends from four other villages.',8,250);}},
   {text:'🏡 Rest at home',fn:function(){erInfo('You finally have time to rest.');S.health=clamp(S.health+10,1,100);}}];}])];
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
-function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
+function erOK(c,y){
+  if(c.id==='f_hashirama'&&(!canonAlive('char_tobirama_senju',y)||S.saved?.char_hashirama_senju!=null))return false;
+  if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,typeof c.x==='function'?c.x():c.x,ch);}
 function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;if(window.CRISIS&&CRISIS.active()&&/^kannabi/.test(CRISIS.active().id))return; /* this year's news waits for the outcome; the crisis calls back */
   var e=erS(),y=curYear();

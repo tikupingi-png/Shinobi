@@ -73,7 +73,9 @@ var _eyTE3=takeEyes;takeEyes=function(kg,from){
   S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
 /* 5. eye jars: keep taken eyes, transplant later, give them to your clan, or plant Sharingan in your arm like Danzō (no black market yet: Tiku, later) */
 var EY_ARM_MAX=10;
-function eyJarAdd(kg,from,d){var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)?d.kgs.slice():[kg],cid:(d&&d.cid)||null,y:curYear()};if(d&&d.mkSet)j.mkSet=d.mkSet;if(d&&d.mkAb)j.mkAb=d.mkAb.slice();if(d&&d.kin)j.kin=true;if(d&&d.stage!=null)j.stage=d.stage;if(d&&d.fromVault)j.fromVault=true;
+function eyJarAdd(kg,from,d){
+  if(d?.cid==='char_izuna_uchiha'&&FordEyes?.owner()&&!d.fromVault)return false;
+  var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)?d.kgs.slice():[kg],cid:(d&&d.cid)||null,y:curYear()};if(d&&d.mkSet)j.mkSet=d.mkSet;if(d&&d.mkAb)j.mkAb=d.mkAb.slice();if(d&&d.kin)j.kin=true;if(d&&d.stage!=null)j.stage=d.stage;if(d&&d.fromVault)j.fromVault=true;
   if(d&&d.ent){j.ent=d.ent;j.taken=d.taken;j.mast=d.mast;if(d.ms)j.ms=d.ms;if(d.ems)j.ems=d.ems;if(d.mk)j.mk=d.mk;}
   e.jar.push(j);log('🫙 You sealed '+from+'’s '+eyNm(kg)+' in a jar (Clan → Bloodline tab).','kg');}
 function eyArmRisk(){return (S.ey&&S.ey.cells)||S.clan==='clan_senju'?0.05:0.30;}
@@ -511,6 +513,7 @@ function eyDetectEnemyDojutsu(en,sp,fighter){
   if(!en&&!fighter)return null;
   en=en||{};sp=sp||{};
   var cid=en.cid||en.charId||sp.cid||null;
+  if(cid==='char_izuna_uchiha'&&FordEyes?.owner())return null;
   var ch=cid&&CHAR[cid]?CHAR[cid]:null;
   var raw=[];
   function addList(x){
@@ -526,6 +529,7 @@ function eyDetectEnemyDojutsu(en,sp,fighter){
   if(lv>=60&&raw.indexOf('kg_rinnegan')>=0&&raw.some(function(k){return /sharingan/.test(k);})&&raw.indexOf('kg_rinne_sharingan')<0){
     raw.push('kg_rinne_sharingan');
   }
+  if(cid==='char_madara_uchiha'&&FordEyes&&!FordEyes.madaraEMS())raw=raw.filter(k=>k!=='kg_eternal_mangekyo_sharingan');
   if(!raw.length)return null;
   var baseEyes=typeof eyesOf==='function'?eyesOf(raw):raw.filter(function(k){return k!=='kg_mangekyo_sharingan'&&k!=='kg_eternal_mangekyo_sharingan';});
   if(!baseEyes.length)return null;

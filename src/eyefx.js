@@ -154,6 +154,22 @@ var EYEFX=(function(){
       op=clip((t-z)/(q0?.16:.3)),open=op<1?ease(op):1,gl=op<=0?0:Math.max(.16,1-(t-z)/(q0?.7:1.7)),a=ease((t-z-(q0?.1:.35))/(q0?.2:.7)),w=t-z-(q0?.3:1.25),
       turn=w<=0?0:q0?w*w*9:Math.PI*2*(ease(w/.55)+(w>1?ease((w-1)/.45)*2:0)),live=!/^(byakugan|rinnegan|ketsuryugan)$/.test(eye);
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);
+    if(o.ford){
+      c.save();c.translate(W/2,H*.44);c.scale(s,s);
+      // Three signal beats reflected on the water under the eyes.
+      for(let j=0;j<3;j++){
+        const a=t-.36*j;
+        if(a<=0||a>2.6)continue;
+        c.globalAlpha=Math.sin(a*Math.PI/2.6);
+        c.strokeStyle=j===2?'#ee382c':'#7899ad';
+        for(let i=0;i<5;i++){
+          const r=28+195*a+i*6;
+          c.lineWidth=2/(1+i);
+          c.beginPath();c.ellipse(0,193,r,r*.18,0,0,Math.PI*2);c.stroke();
+        }
+      }
+      c.restore();
+    }
     c.translate(W/2,H*.44);c.scale(s,s);if(f&&t>z+.35){c.translate(Math.sin(t*90)*3,Math.cos(t*77)*3);}c.translate(-455,-240);
     var st=o.stage||4,key=f==='giant'&&guardianKey(st),sprite=key&&castImage(key);
     if(sprite&&t>.49){
@@ -200,7 +216,9 @@ var EYEFX=(function(){
     requestAnimationFrame(frame);}
   /* which eyes somebody has right now */
   function mine(id){if(id==='kg_sharingan')return 's'+Math.min(3,kgStage('kg_sharingan'));if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan'){var q=S.mk&&mkuResolveSet(S.mk.set)||'itachi';return q+(id==='kg_eternal_mangekyo_sharingan'?'+ems':'');}return KG[id];}
-  function show(id){var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
+  function show(id){
+    if(id==='kg_mangekyo_sharingan'&&FordEyes?.awakening())return play('izuna',{title:'The Last Signal',sub:'Mangekyō · Izuna',ford:true,blood:true,eyePair:msEyePair('izuna')});
+    var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
   return {play:play,draw:draw,show:show,mine:mine,on:on,JUTSU:JUTSU,KEY:KEY,LOOK:LOOK,busy:function(){return !!cur;}};})();
 // Tapered bands with soft edges, sampled on continuously moving curves.
 function msBrush(c,hue,t,opacity){

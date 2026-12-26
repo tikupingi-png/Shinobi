@@ -1542,7 +1542,7 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 .cr-w img,.cr-w>i{flex:0 0 46px;width:46px;height:54px;border-radius:8px;object-fit:cover;object-position:top;display:grid;place-items:center;font-style:normal;background:var(--surface)}
 
 /* The skyline belongs to the event, even after reloading mid-battle. */
-html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h{
   position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
   color:#fff9ee;background:#202733;border-left:3px solid var(--light);
   text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
@@ -1559,24 +1559,36 @@ html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{
   --light:#ffb692;--sky:radial-gradient(ellipse at 75% 92%,#e9975d,#806253 24%,#37323a 52%,#231e25);
   --city:polygon(0 100%,0 45%,18% 63%,19% 54%,22% 64%,52% 82%,59% 71%,60% 84%,69% 83%,70% 65%,71% 67%,75% 81%,89% 62%,91% 47%,92% 61%,100% 44%,100% 100%);
 }
-html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{background-image:linear-gradient(100deg,#101523ec,#1015239c 65%,#10152333),var(--sky)}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before,
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::after{
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h{background-image:linear-gradient(100deg,#101523ec,#1015239c 65%,#10152333),var(--sky)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h::before,
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
 }
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before{background:#10141eca;clip-path:var(--city)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h::before{background:#10141eca;clip-path:var(--city)}
 .cr[data-crisis="rain"] .cr-h::after{background-image:linear-gradient(104deg,transparent 47%,#cce8ff21 49%,transparent 51%),linear-gradient(104deg,transparent 48%,#addcff2a 49%,transparent 50%);background-size:49px 109px,81px 168px}
 .cr[data-crisis="pain"] .cr-h::after{background-image:radial-gradient(circle,#fff6cba8 .65px,transparent 1.6px),radial-gradient(circle,#ffddb987 .8px,transparent 2px);background-size:71px 79px,131px 43px}
-html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i{background:#ffffff58}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.on{background:#0008}
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-c i{background:#ffffff58}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-c i.on{background:#0008}
 @media (prefers-reduced-motion:no-preference){
  .cr[data-crisis="rain"] .cr-h::after{animation:crDownpour .85s linear infinite}
  .cr[data-crisis="pain"] .cr-h::after{animation:crAsh 10s linear infinite}
 }
 @keyframes crDownpour{to{background-position:-49px 218px,-81px 336px}}
 @keyframes crAsh{to{background-position:71px -79px,-131px -43px}}
+/* A low sun between the ridges. The reflection moves independently of the bank. */
+.cr[data-crisis="ford"]{
+ --light:#ffd294;
+ --sky:radial-gradient(circle at 84% 29%,#fff5cd 0 4%,#ffa862 4.5%,transparent 17%),linear-gradient(#553b50,#e98760 35%,#ffd1a1 53%,#59788a 54%,#163643);
+ --city:polygon(0 57%,0 0,14% 12%,24% 4%,42% 27%,53% 19%,56% 24%,60% 19%,69% 41%,76% 48%,82% 53%,90% 44%,94% 29%,100% 24%,100% 56%,88% 55%,80% 58%,65% 58%,60% 62%,44% 64%,60% 65%,77% 67%,78% 72%,63% 73%,38% 75%,28% 78%,52% 82%,60% 84%,0 100%);
+}
+.cr[data-crisis="ford"] .cr-h::after{
+ top:54%;background:repeating-linear-gradient(3deg,transparent 0 8px,#ffe7a94d 9px,transparent 11px 16px),linear-gradient(90deg,transparent 69%,#ffe4a864 84%,transparent 95%);
+ background-size:151px 48px,100% 100%;
+}
+@media (prefers-reduced-motion:no-preference){.cr[data-crisis="ford"] .cr-h::after{animation:crCurrent 10s linear infinite}}
+@keyframes crCurrent{to{background-position:151px 0,0 0}}
 
 /* ---------- npcsim.css: what a person did, holds and feels (roadmap stage 6) ---------- */
 .ns-box{margin-top:8px;font-size:13px;line-height:1.4;color:var(--text);text-align:left}
@@ -5866,6 +5878,7 @@ function p4pickMask(){
     S.anbu={rank:0,codename:cn,mask:m.id,missions:0,story:0};log('🎭 You joined the ANBU as “'+cn+'”.','good');p4refresh();}}]});
 }
 function p4seatTick(){
+  if(!S.pol)p4ensure(S);
   if(window.CRISIS&&(CRISIS.active()||CRISIS.plan()))return;   // v0.5.186: who leads is decided by the crisis; it calls this again when it ends
   var p=S.pol,y=curYear(),v=S.village;if(!v||v==='village_none')return;
   if(S.rank==='kage'){if(!p.seat||!p.seat.player)p.seat={id:'player',n:S.name,t:VILLAGES[v].kage,until:null,c:0,player:1};p.kage=S.name;whSync(S);return;}
@@ -6710,8 +6723,10 @@ function mkuRoll(why,cause){
   if(!S||!S.mk)return null;
   if(S.mk.L||S.mk.R)return MKU_SETS[S.mk.set]||null;
   var f=typeof window!=='undefined'&&window.SL_FORCE_MKU;
-  var sid=mkuResolveSet(f)||pickA(MKU_SET_IDS);
+  var fordSide=FordEyes?.awakening();
+  var sid=fordSide?'izuna':mkuResolveSet(f)||pickA(MKU_SET_IDS);
   var singleSide=typeof window!=='undefined'&&window.SL_FORCE_MKU_SIDE; // 'L' or 'R' for single-socket transplant
+  if(fordSide)singleSide=fordSide==='both'?null:fordSide;
   var st=mkuSetSockets(sid,singleSide||'both');
   var abL=MKU_AB[st.L],abR=MKU_AB[st.R];
   if(why==='migrate'){
@@ -6932,7 +6947,7 @@ function mkuNames(ids){return ids.map(function(i){return MKU_AB[i]?MKU_AB[i].n:i
 function mkuCharLine(cid){
   var o=MKU_OWNERS[cid],sid=MKU_OWNER_SET[cid];
   if(!o)return '';
-  var ico=sid?mkuEyeIconHTML(sid,'ms-eye-mini',cid==='char_madara_uchiha',MKU_SETS[sid].name):'🩸';
+  var ico=sid?mkuEyeIconHTML(sid,'ms-eye-mini',cid==='char_madara_uchiha'&&FordEyes?.madaraEMS(),MKU_SETS[sid].name):'🩸';
   return '<div class="muted ms-char-line" style="font-size:12px">'+ico+' <span>Mangekyō: '+esc(mkuNames(o))+'</span></div>';
 }
 function mkuFamTag(f){
@@ -11237,6 +11252,7 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
+  if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){SLERR(x,'story');ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){SLERR(x,'story');if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){SLERR(x,'story');if(window.SL_DEBUG)throw x;}}}
@@ -12360,7 +12376,9 @@ var ER_CH=[
   {text:'🤝 Join a joint mission',fn:function(){erGood('You make friends from four other villages.',8,250);}},
   {text:'🏡 Rest at home',fn:function(){erInfo('You finally have time to rest.');S.health=clamp(S.health+10,1,100);}}];}])];
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
-function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
+function erOK(c,y){
+  if(c.id==='f_hashirama'&&(!canonAlive('char_tobirama_senju',y)||S.saved?.char_hashirama_senju!=null))return false;
+  if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,typeof c.x==='function'?c.x():c.x,ch);}
 function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;if(window.CRISIS&&CRISIS.active()&&/^kannabi/.test(CRISIS.active().id))return; /* this year's news waits for the outcome; the crisis calls back */
   var e=erS(),y=curYear();
@@ -16315,6 +16333,7 @@ var TC_T={
  tq_tc_weighted_boulder:{n:'Earth Release: Weighted Boulder',r:'A',t:'ninjutsu',na:'earth',c:130,cd:3,e:[{k:'d',p:520,s:'ninjutsu'},{k:'t',s:'slowed',c:0.9,t:3}],p:520,d:'One touch makes the target many times heavier. 520 power, slows hard.',cl:'canon',g:'deb'},
  tq_tc_rock_fist:{n:'Earth Release: Iron Rock Fist',r:'B',t:'taijutsu',na:'earth',c:60,cd:2,e:[{k:'d',p:310,s:'taijutsu'}],p:310,d:'A fist hardened into stone. 310 power.',cl:'canon',g:'off'}};
 var TC_KNOW={
+ char_izuna_uchiha:['tq_uchiha_great_fireball','tq_uchiha_dragon_fire','tq_uchiha_flame_armament'],
  char_tobirama_senju:['tq_senju_shadow_clone','tq_tr_senju_water_release_water_formation_wall'],
  char_minato_namikaze:['tq_namikaze_flying_thunder_step','tq_tr_namikaze_guiding_thunder','tq_uzumaki_reaper_death_seal','tq_uzumaki_eight_trigrams_seal','tq_senju_shadow_clone'],
  char_kushina_uzumaki:['tq_uzumaki_uzumaki_sealing_method','tq_tr_uzumaki_barrier_canopy_method_formation'],
@@ -16990,7 +17009,9 @@ var _eyTE3=takeEyes;takeEyes=function(kg,from){
   S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
 /* 5. eye jars: keep taken eyes, transplant later, give them to your clan, or plant Sharingan in your arm like Danzō (no black market yet: Tiku, later) */
 var EY_ARM_MAX=10;
-function eyJarAdd(kg,from,d){var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)?d.kgs.slice():[kg],cid:(d&&d.cid)||null,y:curYear()};if(d&&d.mkSet)j.mkSet=d.mkSet;if(d&&d.mkAb)j.mkAb=d.mkAb.slice();if(d&&d.kin)j.kin=true;if(d&&d.stage!=null)j.stage=d.stage;if(d&&d.fromVault)j.fromVault=true;
+function eyJarAdd(kg,from,d){
+  if(d?.cid==='char_izuna_uchiha'&&FordEyes?.owner()&&!d.fromVault)return false;
+  var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)?d.kgs.slice():[kg],cid:(d&&d.cid)||null,y:curYear()};if(d&&d.mkSet)j.mkSet=d.mkSet;if(d&&d.mkAb)j.mkAb=d.mkAb.slice();if(d&&d.kin)j.kin=true;if(d&&d.stage!=null)j.stage=d.stage;if(d&&d.fromVault)j.fromVault=true;
   if(d&&d.ent){j.ent=d.ent;j.taken=d.taken;j.mast=d.mast;if(d.ms)j.ms=d.ms;if(d.ems)j.ems=d.ems;if(d.mk)j.mk=d.mk;}
   e.jar.push(j);log('🫙 You sealed '+from+'’s '+eyNm(kg)+' in a jar (Clan → Bloodline tab).','kg');}
 function eyArmRisk(){return (S.ey&&S.ey.cells)||S.clan==='clan_senju'?0.05:0.30;}
@@ -17428,6 +17449,7 @@ function eyDetectEnemyDojutsu(en,sp,fighter){
   if(!en&&!fighter)return null;
   en=en||{};sp=sp||{};
   var cid=en.cid||en.charId||sp.cid||null;
+  if(cid==='char_izuna_uchiha'&&FordEyes?.owner())return null;
   var ch=cid&&CHAR[cid]?CHAR[cid]:null;
   var raw=[];
   function addList(x){
@@ -17443,6 +17465,7 @@ function eyDetectEnemyDojutsu(en,sp,fighter){
   if(lv>=60&&raw.indexOf('kg_rinnegan')>=0&&raw.some(function(k){return /sharingan/.test(k);})&&raw.indexOf('kg_rinne_sharingan')<0){
     raw.push('kg_rinne_sharingan');
   }
+  if(cid==='char_madara_uchiha'&&FordEyes&&!FordEyes.madaraEMS())raw=raw.filter(k=>k!=='kg_eternal_mangekyo_sharingan');
   if(!raw.length)return null;
   var baseEyes=typeof eyesOf==='function'?eyesOf(raw):raw.filter(function(k){return k!=='kg_mangekyo_sharingan'&&k!=='kg_eternal_mangekyo_sharingan';});
   if(!baseEyes.length)return null;
@@ -17870,6 +17893,7 @@ learn=function(id){
 };
 
 /* ---- Signature Senju Clan Actions: Tobirama Lab, Byakugō Charging, Konoha Hospital ---- */
+function sjLostNotes(){return !!S?.ford?.tobiramaDead;}
 function sjLabResearch(){
   if(!S||S.clan!=='clan_senju'||!S.alive)return false;
   var sj=sjS();
@@ -17877,7 +17901,10 @@ function sjLabResearch(){
   if(sj.labYr===S.age){log('🧪 You’ve already sat over Tobirama’s notes this year.','info');return false;}
   sj.labYr=S.age;
   sj.labCount++;
-  var invName=SJ_INVENTIONS[(sj.labCount-1)%SJ_INVENTIONS.length];
+  // The incomplete notebooks survive. Reconstruct the seal before advancing the original research.
+  var reconstruct=sjLostNotes()&&!sj.reconstructed&&sj.labCount<=2;
+  if(reconstruct){sj.reconstructed=true;sj.labCount--;}
+  var invName=reconstruct?'Reconstructed river seal':SJ_INVENTIONS[(sj.labCount-1)%SJ_INVENTIONS.length];
   if(sj.inventions.indexOf(invName)<0)sj.inventions.push(invName);
   S.stats.intelligence=clamp((S.stats.intelligence||20)+2,1,100);
   S.stats.ninjutsu=clamp((S.stats.ninjutsu||20)+2,1,100);
@@ -17891,7 +17918,7 @@ function sjLabResearch(){
     S.rep+=4;
     extra=' You uncovered Tobirama’s sealed forbidden jutsu notes.';
   }
-  log('🧪 Senju Clan Lab (#'+sj.labCount+'): You sat over Tobirama’s notes until you understood the '+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
+  log('🧪 Senju Clan Lab · '+(reconstruct?'Tobirama left a torn notebook at the ford. You reconstructed its missing diagram. ':sjLostNotes()?'Working from the recovered fragments, you developed the ':'You sat over Tobirama’s notes until you understood the ')+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
   save(); if(!HEADLESS)render();
   return true;
 }
@@ -18208,7 +18235,7 @@ function sjHTML(){
     '</div></div>';
   h+='<div class="card" style="margin-bottom:8px"><b>🏛️ Three Signature Paths</b>'+
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
-    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: Tobirama’s Notes</button>'+
+    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: '+(sjLostNotes()?'The unfinished notebook':'Tobirama’s Notes')+'</button>'+
     '<button class="chip actchip" data-sj="hosp"'+(S.age<16||!sjHasMedical(S)||(sj.hospitalChief&&sj.triageYr===S.age)?' disabled':'')+'>🏥 '+(sj.hospitalChief?'War-Front Triage':'Lead Konoha Hospital')+'</button>'+
     '<button class="chip actchip" data-sj="own">💡 Your own jutsu</button>'+
     (!sj.fate&&S.age>=16?'<button class="chip actchip" data-sj="fate">🏯 Decide Clan Fate</button>':'')+
@@ -18558,7 +18585,7 @@ var SJ={
     if(cid&&CHAR[cid]&&Array.isArray(CHAR[cid].kg))kgs=kgs.concat(CHAR[cid].kg);
     if(obj&&Array.isArray(obj.kg))kgs=kgs.concat(obj.kg);
     var yr=curYear(),ag=cid&&CHAR[cid]?charAgeIn(CHAR[cid],yr):null;
-    var hasNatEMS=kgs.indexOf('kg_eternal_mangekyo_sharingan')>=0||cid==='char_madara_uchiha';
+    var hasNatEMS=cid==='char_madara_uchiha'?FordEyes?.madaraEMS():kgs.indexOf('kg_eternal_mangekyo_sharingan')>=0;
     var hasNatMS=kgs.indexOf('kg_mangekyo_sharingan')>=0||!!(obj&&obj.mk);
     if(cid&&typeof MKU_OWNER_SET!=='undefined'&&MKU_OWNER_SET[cid]&&(ag==null||ag>=17)){
       hasNatMS=true;
@@ -22096,7 +22123,11 @@ function vfElection(){var v=vfS(),cl=vfVilClans(),me=1,h=0,m=0,madara=canonAlive
   cl.forEach(function(c){var l=vfLean(c)+(hb>=60?-10:0),who;if(c==='clan_uchiha'&&madara&&S.clan!=='clan_uchiha'&&l<60)who='m';else if(c==='clan_senju'&&S.clan!=='clan_senju'&&l<80)who='h';else who=l>=30?'me':'h';
     if(who==='me')me++;else if(who==='m')m++;else h++;L.push([c,who]);});
   if(S.clan==='clan_senju'&&hb<60)h++;
-  v.el={me:me,h:h,m:m,v:L};var win=me>h&&me>m;
+  // A surviving Izuna can bring his river patrol to the founding vote.
+  var backing=fordVote(madara);
+  if(backing){if(backing==='me')me++;else if(backing==='m')m++;else h++;
+    log('Izuna brings the river patrol to the council. Its vote goes to '+({me:'you',m:'Madara',h:'Hashirama'})[backing]+'.','info');}
+  v.el={me:me,h:h,m:m,v:L,ford:backing};var win=me>h&&me>m;
   if(win){v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('First Hokage')<0)S.titles.push('First Hokage');promote('kage','The founding clans of Konoha elected you First Hokage ('+me+' votes to Hashirama’s '+h+(m?', Madara '+m:'')+').');
     try{S.npc.char_hashirama_senju=S.npc.char_hashirama_senju||{rel:0};S.npc.char_hashirama_senju.rel=clamp((S.npc.char_hashirama_senju.rel||0)+10,-100,100);}catch(e){SLERR(e,'founding');}}
   else{v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Founder of Konoha')<0)S.titles.push('Founder of Konoha');S.rep=(S.rep||0)+10;log('🗳️ Konoha’s clans chose '+(m>h?'Madara Uchiha':'Hashirama Senju')+' as First Hokage ('+(m>h?m:h)+' votes, you '+me+'). You sit on the founding council.','info');}
@@ -22575,10 +22606,10 @@ function twAlive(id){return !!TL[id]&&canonAlive(id,curYear())&&!(S.killed&&S.ki
 function twBond(id,d){try{if(typeof meetChar==='function')meetChar(id,'the Naka River');var n=npc(id);n.rel=clamp((n.rel||0)+d,-100,100);return n.rel;}catch(e){SLERR(e,'tilewar');return 0;}}
 function twB(id){try{return (S.npc&&S.npc[id]&&S.npc[id].rel)||0;}catch(e){SLERR(e,'tilewar');return 0;}}
 function twRvOK(){return twWS()&&twNatOf(twMine())==='fire'&&twAlive(TW_H)&&twAlive(TW_M);}
-function twRiverYear(){if(!S||!S.alive||!twWS())return;var rv=twRv(),y=curYear(),ha=twAgeOf(TW_H);if(rv.st<0||rv.end)return;
+function twRiverYear(){if(!S||!S.alive||!twWS())return;var rv=twRv(),y=curYear(),ha=twAgeOf(TW_H);if(rv.st<0||rv.end||y===-3||!twRvOK())return;
   if(rv.st===0){if(twRvOK()&&S.age>=8&&S.age<=10&&ha>=7&&ha<=12)twRvMeet();return;}
   if(rv.st===1||rv.st===2){if(!twRvOK()){rv.st=3;return;}if(ha>=12&&rv.n>=1)twRvAmbush();else twRvSecret();return;}
-  if(rv.st===3){if(S.age>=15&&R()<0.35)twRvReunion();if(twAlive(TW_IZ)&&!(S.saved&&S.saved[TW_IZ])&&rv.izy==null&&S.age>=16&&y>=-6&&y<0&&R()<0.5)twRvIzuna();
+  if(rv.st===3){if(S.age>=15&&R()<0.35)twRvReunion();
     if(y===-1&&S.age>=18)twRvEnding();}}
 function twRvMeet(){var rv=twRv(),me=S.clan==='clan_senju'?'Senju':S.clan==='clan_uchiha'?'Uchiha':twCN(twMine());
   queueModal({title:'🏞️ Stones on the Naka River',text:'At the Naka River two boys your age are skipping stones. One, with a bowl cut, keeps failing and sulks dramatically. The other, with wild black hair, gets his stone to the far bank on the first try.\n"I\u2019m Hashirama," says the first. "Just Hashirama." The other only says: "Madara."\nNeither gives a clan name. You understand why: you are '+me+'.',choices:[
@@ -22603,12 +22634,10 @@ function twRvReunion(){var rv=twRv();rv.re=(rv.re||0)+1;
    {text:'🤝 Carry a message of peace between them',fn:function(){rv.pact=(rv.pact||0)+1;twBond(TW_H,8);twBond(TW_M,8);twRvLog('🤝 You carried words of peace across the river (talk '+rv.pact+').');}},
    {text:'🛑 Hold back your blade today',fn:function(){twBond(TW_H,4);twBond(TW_M,4);twRvLog('🛑 You held back. Old friends noticed.');}},
    {text:'⚔️ Fight as hard as anyone',fn:function(){S.rep=(S.rep||0)+3;twBond(TW_H,-4);twBond(TW_M,-6);twD('kills');twRvLog('⚔️ You fought without holding back.');}}]});}
-function twRvIzuna(){var rv=twRv();rv.izy=curYear();
-  queueModal({title:'🗡️ Tobirama\u2019s blade',text:'In the thick of the battle Tobirama Senju\u2019s sword finds an opening on Izuna Uchiha. In the old story Izuna dies of this wound, and Madara never forgives the world. You are closer than anyone.',choices:[
-   {text:'🛡️ Throw yourself between them',fn:function(){var en=twCanonEn(TW_TB,'Tobirama Senju','A');(TW_API.fight||fight)({kind:'mission',rank:'A',title:'Save Izuna: stop Tobirama Senju',enemy:en,lethal:true,deathChance:0.05,deathCause:'Cut down shielding Izuna Uchiha',onEnd:function(r){if(r==='win')twIzunaSaved('shield');else twRvLog('Tobirama was too fast. Izuna fell.','bad');}});}},
-   {text:'🩹 Drag Izuna out and stop the bleeding',fn:function(){if(R()<0.45+Math.min(0.3,(S.level||1)/200))twIzunaSaved('heal');else twRvLog('🩹 You got Izuna off the field, but the wound was too deep.','bad');}},
-   {text:'Let it happen',fn:function(){twRvLog('You did not move. Madara\u2019s scream carried across the whole battlefield.','bad');}}]});}
-function twIzunaSaved(how){var rv=twRv();if(typeof stSave==='function')stSave(TW_IZ);twS().izuna='saved';rv.izs=how;twBond(TW_M,25);twBond(TW_IZ,30);twBond(TW_H,how==='shield'?5:8);twD('saves');
+function twIzunaSaved(how){
+  if(!twAlive(TW_IZ)||S.ford?.resolved||S.saved?.[TW_IZ]!=null)return;
+  if(curYear()<=-3){(S.ford??={}).pact=true;return;}
+  var rv=twRv();if(typeof stSave==='function')stSave(TW_IZ);twS().izuna='saved';rv.izs=how;twBond(TW_M,25);twBond(TW_IZ,30);twBond(TW_H,how==='shield'?5:8);twD('saves');
   if(typeof tlAdd==='function')tlAdd('🛡️ Saved Izuna Uchiha from Tobirama\u2019s blade.','good');twRvLog('🛡️ Izuna Uchiha lives. Madara owes you his brother, and the darkness that took him in the old story has one reason less.','good');}
 function twRvEnding(){var rv=twRv(),bh=twB(TW_H),bm=twB(TW_M),ch=[];rv.endY=curYear();
   if(bh>=50&&bm>=50&&twAlive(TW_H)&&twAlive(TW_M))ch.push({text:'🍃 Found the village together: a three-way pact',fn:function(){twRvEnd('pact');}});
@@ -28583,7 +28612,7 @@ var CCHILD=(function(){
   'use strict';
   var PAIRS={},ORDER=[],TL0={},pend=null;
   function couple(id,o){PAIRS[id]=Object.assign({id:id},o);ORDER.push(id);
-    Object.keys(o.tl||{}).forEach(function(c){if(TL[c])TL0[c]=TL[c].slice();});
+    Object.keys(Object.assign({},o.tl,o.alternate?.tl)).forEach(function(c){if(TL[c]&&!TL0[c])TL0[c]=TL[c].slice();});
     var w={};Object.keys(o.cast).forEach(function(k){w[k]='~cast';});
     EPISODE.T['cc_'+id]={id:'cc_'+id,kind:'cc',i:o.thread.i,w:w,eps:o.thread.eps,label:function(i){return 'Child of '+o.title+' · chapter '+(i+1)+' of '+o.thread.eps.length;}};}
   function on(){return !!(S&&S.cc&&PAIRS[S.cc.pair]);}
@@ -28597,10 +28626,17 @@ var CCHILD=(function(){
   function here(id){return on()&&WLEDGER.actorStatus(id,S).available&&canonAlive(id);}
 
   /* the years of the parents belong to the life that is loaded */
+  function older(p,y){return !!p?.alternate&&y>=p.alternate.by[0]&&y<=p.alternate.by[1];}
   function shift(s){
-    ORDER.forEach(function(p){var o=PAIRS[p],mine=s&&(s.cc&&s.cc.pair===p||s.ccT===p);
-      Object.keys(o.tl||{}).forEach(function(c){var t=mine?o.tl[c]:TL0[c];if(!t||!TL[c]||TL[c][0]===t[0])return;TL[c][0]=t[0];
-        try{var w=window.NPCSIM&&NPCSIM.who&&NPCSIM.who(c);if(w&&w.born!=null)w.born=t[0];}catch(e){SLERR(e,'canonchild');}});});}
+    var p=PAIRS[s?.cc?.pair||s?.ccT],alt=s?.cc?older(p,s.cc.y??s.by):s?.ccAlt;
+    var dates=alt?p?.alternate?.tl:p?.tl;
+    Object.keys(TL0).forEach(function(c){
+      var t=dates?.[c]||TL0[c];
+      if(TL[c][0]===t[0])return;
+      TL[c][0]=t[0];
+      var w=window.NPCSIM?.who?.(c);if(w&&w.born!=null)w.born=t[0];
+    });
+  }
 
   /* one relationship, kept in two places: whatever changed one of them changes the other */
   function sync(){
@@ -28630,7 +28666,7 @@ var CCHILD=(function(){
     return L[0]||null;}
   var _nl=newLife;newLife=function(o){
     var p=fits(o);pend=p;if(!p){shift(null);return _nl.apply(this,arguments);}
-    o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
+    o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:older(p,o.by)?o.by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
     try{var r=_nl.call(this,o);if(p.sibs.some(function(b){return b.by<=S.by;})){sibling();sync();save();if(!HEADLESS)render();}return r;}finally{pend=null;}};
   var _mf=makeFamily;makeFamily=function(){
     if(!pend)return _mf.apply(this,arguments);
@@ -28643,7 +28679,7 @@ var CCHILD=(function(){
     S.cc.look=R()<0.5?'mother':'father';
     log(p.birth(S.cc.look),'good');if(window.WLEDGER)WLEDGER.setFlag('cc.'+p.id,true);};
   var _ft=fixTimeline;fixTimeline=function(s){shift(s);var r=_ft.apply(this,arguments);if(r&&r.cc){var k=S;S=r;try{sync();}finally{S=k;}}return r;};
-  var _ca=continueAs;continueAs=function(){var t=S&&(S.cc&&S.cc.pair||S.ccT),old=S,r=_ca.apply(this,arguments);if(t&&S&&S!==old){S.ccT=t;shift(S);save();}return r;};try{famAPI.continueAs=continueAs;}catch(e){SLERR(e,'canonchild');}
+  var _ca=continueAs;continueAs=function(){var t=S&&(S.cc&&S.cc.pair||S.ccT),old=S,r=_ca.apply(this,arguments);if(t&&S&&S!==old){S.ccT=t;S.ccAlt=old.cc?older(PAIRS[t],old.cc.y??old.by):old.ccAlt;shift(S);save();}return r;};try{famAPI.continueAs=continueAs;}catch(e){SLERR(e,'canonchild');}
 
   /* ---- the chapters ---- */
   function T(){return EPISODE.T[tid()];}
@@ -28689,7 +28725,19 @@ var CCHILD=(function(){
 
   /* the form for a new life */
   function options(){return ORDER.map(function(k){var p=PAIRS[k];return '<option value="'+k+'">'+esc(p.title)+'</option>';}).join('');}
-  function years(id){var p=PAIRS[id],h='';for(var y=p.by[0];y<=p.by[1];y++)h+='<option value="'+y+'">'+esc(p.year(y))+'</option>';return h;}
+  function years(id){
+    var p=PAIRS[id];
+    function range(by){
+      var h='';for(var y=by[0];y<=by[1];y++)h+='<option value="'+y+'">'+esc(p.year(y))+'</option>';
+      return h;
+    }
+    return p.alternate?'<optgroup label="Original · camp">'+range(p.by)+'</optgroup><optgroup label="Alternate · battlefield">'+range(p.alternate.by)+'</optgroup>':range(p.by);
+  }
+  function preview(p,y){
+    var alt=older(p,y),t=alt?p.alternate.tl:p.tl;
+    var ages=[p.father,p.mother].filter(x=>x.id).map(x=>CHAR[x.id].name+' ('+(y-(t?.[x.id]||TL0[x.id]||TL[x.id])[0])+')');
+    return [alt?p.alternate.blurb:p.blurb,'At birth · '+ages.join(' and '),p.year(y)].join('\n');
+  }
   var _oc=openCreate;openCreate=function(){
     var r=_oc.apply(this,arguments);if(HEADLESS)return r;var c=$('c-clan');if(!c||!c.insertAdjacentHTML)return r;
     var lab=c.previousElementSibling;if(!lab)return r;
@@ -28697,13 +28745,18 @@ var CCHILD=(function(){
     var rest=[],n=lab,go=$('c-go');while(n&&n!==go){rest.push(n);n=n.nextElementSibling;}rest=rest.filter(function(x){return x.id!=='c-info';}).concat($('c-info')||[]);
     var old=rest.map(function(x){return x.style.display;}),was=go.onclick;
     $('c-cc').onchange=function(){var v=$('c-cc').value,p=PAIRS[v];rest.forEach(function(x,i){x.style.display=p?'none':old[i];});$('c-cc-box').style.display=p?'block':'none';
-      if(p){$('c-cc-info').innerHTML='<b style="color:var(--text)">'+p.icon+' '+esc(p.title)+'</b><br>'+esc(p.blurb);$('c-cc-by').innerHTML=years(v);}};
+      if(p){
+        var field=$('c-cc-by');field.innerHTML=years(v);
+        field.onchange=function(){
+          $('c-cc-info').innerHTML='<b style="color:var(--text)">'+p.icon+' '+esc(p.title)+'</b><br>'+esc(preview(p,+field.value)).replace(/\n/g,'<br>');
+        };field.onchange();
+      }};
     go.onclick=function(){var v=$('c-cc').value,p=PAIRS[v];if(!p)return was.apply(this,arguments);
       var nm=($('c-name').value||'').trim()||'Nameless';$('create').style.display='none';tab='life';setTab();
       newLife({name:nm,sex:$('c-sex').value,cc:v,clan:p.clan,village:p.village,by:+$('c-cc-by').value});};
     return r;};
 
-  return {couple:couple,cast:cast,PAIRS:PAIRS,ORDER:ORDER,on:on,pair:pair,is:is,mark:mark,fam:fam,here:here,sync:sync,shift:shift,sibling:sibling,due:due,start:start,open:open,card:card,night:night,begin:begin,running:running,tid:function(){return on()?tid():null;},prog:prog,manual:manual};
+  return {preview:preview,years:years,couple:couple,cast:cast,PAIRS:PAIRS,ORDER:ORDER,on:on,pair:pair,is:is,mark:mark,fam:fam,here:here,sync:sync,shift:shift,sibling:sibling,due:due,start:start,open:open,card:card,night:night,begin:begin,running:running,tid:function(){return on()?tid():null;},prog:prog,manual:manual};
 })();
 window.CCHILD=CCHILD;
 
@@ -29633,13 +29686,20 @@ var EJ_CM=[
   [79,'char_neji_hyuga','🕊️ Neji in the Fourth War','Neji throws himself in front of the wood spikes meant for Naruto and Hinata.']
 ];
 function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
+  if(id==='char_izuna_uchiha'&&S.ford?.resolved)return S.ford.saved?'changed':'ford';
+  if(id==='char_tobirama_senju'&&S.ford?.tobiramaDead)return 'ford';
   if(y<=end)return 'soon';
   var alive=false;try{alive=canonAlive(id,end+1);}catch(e){SLERR(e,'erajump');}
   if(alive||(S.saved&&S.saved[id]!=null))return 'changed';
   if(S.killed&&S.killed[id]!=null){var d=window.WLEDGER&&WLEDGER.getDeath(id);if(!d||!d.killer||d.killer==='player')return 'you';}return 'canon';}
-function ejCmModal(){var y=curYear(),L={soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
+function ejCmModal(){var y=curYear(),L={ford:'🌊 Fell at the crossing',soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
   var h='<div class="muted" style="margin-bottom:6px">The famous canon moments and what became of them in your world. You change them by being there: story events, era chapters and quests give you the chance.</div>';
-  h+=EJ_CM.map(function(m,i){var st=ejStatus(m),nm=CHAR&&CHAR[m[1]]?CHAR[m[1]].name:'';
+  h+=EJ_CM.map(function(m,i){var st=ejStatus(m);
+    if(st==='ford'||(m[0]===-3&&S.ford?.resolved)){
+      var rec=S.crisis?.past?.ford;
+      return '<div class="card"><b>'+esc(CHAR[m[1]].name)+' · The Last Crossing</b> <span class="chip">'+L[st]+'</span><p>'+esc((rec?.text||[]).join(' '))+'</p></div>';
+    }
+    var nm=CHAR&&CHAR[m[1]]?CHAR[m[1]].name:'';
     return '<div class="card"><b>'+m[2]+'</b> <span class="chip'+(st==='changed'?' ok':st==='you'?' no':'')+'">'+L[st]+'</span> <span class="muted">· Year '+m[0]+'</span>'+
       (st==='changed'?'<div class="muted">'+esc(nm)+' lived past that day in your world.</div>':'')+(st==='soon'&&m[0]-y<=3?'<div class="muted">Coming within '+Math.max(0,m[0]-y)+' year'+(m[0]-y===1?'':'s')+'.</div>':'')+
       '<button class="chip actchip" data-cm="'+i+'">🎬 Watch the canon scene</button></div>';}).join('');
@@ -40492,7 +40552,7 @@ var CRISIS=(function(){
   function at(A,r,X){var i=A.prog[r.id]||0;while(i<r.stages.length&&r.stages[i].when&&!r.stages[i].when(X))i++;return i;} // the stage that is really next
   function routes(){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A);
-    return def.routes.map(function(r){
+    return def.routes.filter(r=>!r.family||r.family(X)).map(function(r){
       var i=at(A,r,X),done=i>=r.stages.length,why='',tr=travel(A,r),st='open';
       if(done){st='done';why=A.prog[r.id]?'You have done what you could here.':'There is nobody here any more.';}
       else if(A.t+tr>=r.to){st='missed';why=A.t<r.to?'You could not get there in time.':'Too late. This moment has passed.';}
@@ -40679,6 +40739,7 @@ var CRISIS=(function(){
       if(r!==false&&S&&S!==o&&o){
         S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
         S.saved=Object.assign({},o.saved,S.saved);
+        if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
         Object.keys(P.status||{}).forEach(function(k){if(P.status[k].lost)L.status[k]=Object.assign({},P.status[k]);});
@@ -49798,19 +49859,19 @@ And then he’s standing in front of you, up to his knees in the river, with red
 
 {id:'room',t:'A Room Without a Lamp',i:'🕯️',a:[10,64],yr:[-3,-1],when:'dead.izuna_uchiha',now:true,pr:60,mood:'hard',p:'The camp of the Uchiha',d:'The falcon’s sitting on your window sill, and there’s nothing on its leg. It won’t go away.',b:`
 # sill
-Everybody’s heard about it. Izuna Uchiha’s dead. It was a blade of the Senju, faster than anybody can see. On the last evening he gave his brother his eyes.
+Everybody’s heard about it. Izuna Uchiha’s dead. Nobody’s seen his brother since the funeral.
 The falcon’s sitting on your window sill. No thread, no paper. It’s ruffled, and it hasn’t eaten. It looks at you, flies a few metres, and comes back again.
 > Follow it => [clan.uchiha:It isn’t far. Nobody at the fire dares to go into that house. They look up when you walk past them, and one of them shakes his head.|It’s the camp of the Uchiha. The sentries lift their spears, and then they see the bird, and what it’s doing. It’s sitting down on your shoulder. An old man with one arm says: “Let them through. Somebody’s got to.”] -> room
 > Send it back with a feather of your own on its leg => It’s the only thing that you’ve got. It flies. You never find out if it arrived. -> end ; keep:sentfeather ; rel:madara_uchiha+3 ; trauma+3 ; log:When Izuna was dead you sent Madara a feather.
 # room @M
-It’s dark in there. He’s sitting on the floor in the middle of the room, and for the first time since you’ve known him there’s no wall behind him. He’s got a bandage over his eyes.
+It’s dark in there. He’s sitting on the floor in the middle of the room, and for the first time since you’ve known him there’s no wall behind him. He’s got his palms pressed against his eyes.
 “Stay in front of me,” he says. “Or don’t. It doesn’t matter any more.”
 [threecups:There are three cups on the floor. One of them’s lying on its side.|There’s a box next to him. It’s full of small, folded papers.]
 > Sit down behind him, back to back => He goes stiff as a board. You feel how he stops breathing. You stay sitting there, and don’t do anything at all. It takes a very long time. Then a weight comes against your shoulder blades, bit by bit, until he’s leaning there. -> brother ; rel:madara_uchiha+20 ; keep:backtoback
 > Sit down in front of him, where he can hear you => “You breathe loudly,” he says after a while. “Izuna did that, too.” -> brother ; rel:madara_uchiha+10
 > Light a lamp => “What for?” he asks. “For me,” you say. “I can’t see you otherwise.” He makes a sound that could be anything. -> brother ; rel:madara_uchiha+8 ; keep:lamp
 # brother @M
-“They want to make peace,” says Madara. “Hashirama. He was standing there with tears in his eyes, and he put out his hand. Over my brother.” You can hear how he’s swallowing. “Izuna said: don’t believe them. It was the last thing he said to me. And I’ve got his eyes in my head now. Do you know what I see when I shut them? Him. When I open them, everything that he won’t see any more.”
+“They want to make peace,” says Madara. “Hashirama. He was standing there with tears in his eyes, and he put out his hand. Over my brother.” You can hear how he’s swallowing. “Izuna said: don’t believe them. It was the last thing he said to me. Do you know what I see when I shut them? Him. When I open them, everything that he won’t see any more.”
 > “What do you want? Not Izuna. You.” => “I’m not used to that question,” says Madara. After that comes nothing for a long time. “A place where nobody’s brother’s got to die,” he says. “We’d thought that up once. By a river. We were children.” -> hope ; rel:madara_uchiha+10 ; keep:river
 > “He said it because he was dying. He was afraid for you.” => “Do you think that I don’t know that?” he shouts. The lamp, or the dark, or something trembles. Then, quite small: “If I believe Hashirama, I leave Izuna alone.” -> hope ; rel:madara_uchiha+7 ; keep:fear
 > ?warm| “Now it’s going to get warm. Is it?” => He remembers. He’s got every word in there that was ever said to him. “Yes,” says Madara. “I’ve already thought about where I’d begin.” But he doesn’t get up. -> hope ; rel:madara_uchiha+6 ; keep:fire
@@ -50485,6 +50546,22 @@ var EYEFX=(function(){
       op=clip((t-z)/(q0?.16:.3)),open=op<1?ease(op):1,gl=op<=0?0:Math.max(.16,1-(t-z)/(q0?.7:1.7)),a=ease((t-z-(q0?.1:.35))/(q0?.2:.7)),w=t-z-(q0?.3:1.25),
       turn=w<=0?0:q0?w*w*9:Math.PI*2*(ease(w/.55)+(w>1?ease((w-1)/.45)*2:0)),live=!/^(byakugan|rinnegan|ketsuryugan)$/.test(eye);
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);
+    if(o.ford){
+      c.save();c.translate(W/2,H*.44);c.scale(s,s);
+      // Three signal beats reflected on the water under the eyes.
+      for(let j=0;j<3;j++){
+        const a=t-.36*j;
+        if(a<=0||a>2.6)continue;
+        c.globalAlpha=Math.sin(a*Math.PI/2.6);
+        c.strokeStyle=j===2?'#ee382c':'#7899ad';
+        for(let i=0;i<5;i++){
+          const r=28+195*a+i*6;
+          c.lineWidth=2/(1+i);
+          c.beginPath();c.ellipse(0,193,r,r*.18,0,0,Math.PI*2);c.stroke();
+        }
+      }
+      c.restore();
+    }
     c.translate(W/2,H*.44);c.scale(s,s);if(f&&t>z+.35){c.translate(Math.sin(t*90)*3,Math.cos(t*77)*3);}c.translate(-455,-240);
     var st=o.stage||4,key=f==='giant'&&guardianKey(st),sprite=key&&castImage(key);
     if(sprite&&t>.49){
@@ -50531,7 +50608,9 @@ var EYEFX=(function(){
     requestAnimationFrame(frame);}
   /* which eyes somebody has right now */
   function mine(id){if(id==='kg_sharingan')return 's'+Math.min(3,kgStage('kg_sharingan'));if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan'){var q=S.mk&&mkuResolveSet(S.mk.set)||'itachi';return q+(id==='kg_eternal_mangekyo_sharingan'?'+ems':'');}return KG[id];}
-  function show(id){var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
+  function show(id){
+    if(id==='kg_mangekyo_sharingan'&&FordEyes?.awakening())return play('izuna',{title:'The Last Signal',sub:'Mangekyō · Izuna',ford:true,blood:true,eyePair:msEyePair('izuna')});
+    var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
   return {play:play,draw:draw,show:show,mine:mine,on:on,JUTSU:JUTSU,KEY:KEY,LOOK:LOOK,busy:function(){return !!cur;}};})();
 // Tapered bands with soft edges, sampled on continuously moving curves.
 function msBrush(c,hue,t,opacity){
@@ -55513,7 +55592,7 @@ function register(id,o,eps){
   var bl={};bl[o.clan]=100;
   if(o.mother){o.cast.M=o.mother;if(o.mother!==M){bl[o.clan]=50;bl.clan_uzumaki=50;}}
   o.cast.F=o.father;
-  C.couple(id,{title:o.title,icon:o.icon,blurb:o.blurb,village:'village_konoha',clan:o.clan,blood:bl,by:o.by,chance:0,
+  C.couple(id,{title:o.title,icon:o.icon,blurb:o.blurb,village:'village_konoha',clan:o.clan,blood:bl,by:o.by,alternate:o.alternate,chance:0,
     preVillage:o.by[0]<0,year:o.year||function(y){return 'Year '+y+' · age '+(o.pivot-y)+' '+o.when;},
     father:{id:o.father,rel:o.rel},mother:{id:o.mother||null,rel:78},gifts:o.gifts,sibs:o.sibs||[],cast:o.cast,
     birth:function(){return o.icon+' '+o.birth;},thread:{i:o.icon,eps:eps}});
@@ -55522,11 +55601,15 @@ function intervene(id,reason){
   var f=C.fam(id);if(!f||!f.alive||WLEDGER.isDead(id)||!canonAlive(id))return 'The message came too late.';
   if(lgSaved(id))return f.name+' is already safe.';
   stSave(id);WLEDGER.recordEvent({type:'family',summary:reason,meta:{saved:id},dedupKey:'legend_'+id},{silent:true});
-  if(id===I){twS().izuna='saved';twRv().izs='family';twBond(MA,15);}
   return f.name+' will live beyond the year you feared.';
 }
 E.hook('lg_roots',function(){return intervene(H,'The field hospital receives a living cell sample in time to treat Hashirama.');});
-E.hook('lg_ford',function(){return intervene(I,'An advance warning brings Izuna home from the ford.');});
+E.hook('lg_ford',function(){
+ if(!C.here(I)||S.crisis?.past?.ford)return 'The warning comes too late.';
+ (S.ford??={}).warning=true;
+ return 'Izuna sends a scout ahead. Watch for his signal at the ford in year −3.';
+});
+E.BASE.lg_older=function(){return S.age>=9;};
 // Give the family a head start, but the live crisis still determines who returns.
 function aid(key,pair,fn){
  var def=CRISIS.defs[key],begin=def.begin;
@@ -55542,7 +55625,7 @@ aid('massacre','fugaku_mikoto',function(X){
  if(C.is('oath')){X.add('wait',-6);X.say('The clan takes your warning for a call to arms. A runner slips out early.');}
 });
 
-register('hashirama_mito',{title:'Hashirama and Mito',icon:'🌳',father:H,mother:'char_mito_uzumaki',rel:79,clan:'clan_senju',by:[-2,0],pivot:0,when:'when the village is founded',cast:{T:T},gifts:{stamina:6,chakra_reserve:7},
+register('hashirama_mito',{title:'Hashirama and Mito',icon:'🌳',father:H,mother:'char_mito_uzumaki',rel:79,clan:'clan_senju',by:[-2,0],year:y=>'Year '+y+' · age '+(-y)+' at the founding · '+(26-y)+' when Hashirama falls ill',cast:{T:T},gifts:{stamina:6,chakra_reserve:7},
  blurb:'Grow up in a village still learning to be a village. Your father can grow a forest. Your mother knows exactly what it costs him.',
  birth:'Hashirama grows a cradle from a branch. By morning the branch has grown through the roof. Mito keeps the branch.'},[
 chapter(1,5,'The house on the wrong street','A half-built lane','Your father has moved the front door again.',`
@@ -55778,14 +55861,20 @@ A little voice says, “You’re watching. I can’t do it if you’re watching.
 `)]);
 
 register('izuna',{title:'Izuna',icon:'🪶',father:I,rel:81,clan:'clan_uchiha',by:[-9,-8],pivot:-3,when:'at the battle of the ford',cast:{U:MA},gifts:{speed:5,perception:5},
- blurb:'Before the villages, your family runs messages by kite. Your uncle Madara never misses a signal. You have a few short years to learn them all.',
+ alternate:{by:[-19,-15],tl:{
+   char_izuna_uchiha:[-37,-3],char_madara_uchiha:[-40,1],char_tajima_uchiha:[-62,-6],
+   char_hashirama_senju:[-40,26],char_tobirama_senju:[-36,32],char_butsuma_senju:[-62,-6]
+ },blurb:'Alternate timeline · The brothers and their Senju rivals were born a decade earlier. You can take the field at the ford or help from camp.'},
+ year:y=>'Year '+y+' · age '+(-3-y)+' at the ford · '+(y<=-15?'Battlefield or camp':'Camp signals'),
+ blurb:'Original timeline · Before the villages, your family runs messages by kite. Your uncle Madara never misses a signal. You have a few short years to learn them all.',
  birth:'Your father inks a little fan on the tail of a kite. By nightfall every outpost knows you have arrived.'},[
 chapter(-6,-5,'A crow with string','The camp behind the cedars','Somebody has stolen the sky.',`
 # kite @F
 The sky has got caught up a tree. Dad is underneath it, tugging a string. “You asked for a crow,” he says. “This is a very good crow. It never needs feeding.”
 The paper bird has one blue wing and a pair of alarmingly familiar eyebrows.
 > “It looks like Uncle!” => Dad lies down in the grass and laughs until the string slips through his fingers. -> tail ; keep:crow ; bond:F+5
-> Climb onto his shoulders => You can see the river glinting between the tents. -> tail ; stat:perception+1
+> ?!lg_older| Climb onto his shoulders => You can see the river glinting between the tents. -> tail ; stat:perception+1
+> ?lg_older| Take the high branch and cut the line => From the crown you can see both banks of the river. -> tail ; stat:perception+1
 # tail
 Madara returns the string with three knots in it. “If the river rises, pull three times.”
 > Try it now => Your uncle turns round at once, halfway up the hill. -> end ; keep:three ; bond:U+4
@@ -55798,19 +55887,19 @@ Madara holds up two strips of cloth. One means rain. One means the ford is watch
 > Cut a notch in the dangerous one => “Which way round?” You cut both ends. -> cloth ; keep:notch ; stat:intelligence+1
 > Ask for a bell instead => He rummages through the tack and finds a tiny brass one. -> cloth ; keep:bell ; bond:U+3
 # cloth @F
-Your father has come to fetch you. He holds the strips behind his back and lets you choose a hand.
+[lg_older:Your watch is ending. Dad comes to take over.|Your father has come to fetch you.] He holds the strips behind his back and lets you choose a hand.
 > Show him the new signal => He makes the other lookouts learn it before bed. -> end ; keep:taught ; bond:F+5
 > Keep it between you and Uncle => You see a rare smile in the dying fire. -> end ; bond:U+6
 `),
 chapter(-4,-4,'Upstream','Home camp','There is a light under the water.',`
 # ford
-Your father’s patrol will leave at dawn. Under the ford, a square of paper shines blue each time the water parts. Your mother is boiling bandages. Nobody else looks up.
+Your father’s patrol will leave at dawn. Under the ford, a square of paper shines blue each time the water parts. [lg_older:Your squad is still asleep.|Your mother is boiling bandages.] Nobody else looks up.
 > ?taught&notch/taught&bell| Fly the warning from the cooking tent => The signal you showed Dad goes up over the pots. -> turn
 > ?three/feel| Pull the cord three times => [three:Your uncle turns round as he did that first day.|Your fingers find the knots.] He sees where you point. -> turn
 > Fetch the nearest sentry => He sees only the moon. By morning your father’s sandals are gone. -> late
 # turn
 The patrol waits. Dad kneels to show you what a transport mark looks like. It is the shape under the water.
-> Make him promise to take another road => He changes the crossing on every copy of the map. This time your warning gets there first. -> end ; keep:warning ; do:lg_ford ; bond:F+6
+> Make him promise to take another road => He scratches a second crossing on your map. “If I see that mark again, we turn.” -> end ; keep:warning ; do:lg_ford ; bond:F+6
 # late
 The kettle has boiled dry. A grown-up lifts you down from the fence.
 > Wait where he can see you => For the first time, your mother lets you sit up all night. -> end ; keep:watch ; trauma+3
@@ -55838,7 +55927,7 @@ One of them has a fishhook through a cuff. You have a pair of scissors.
 `),
 chapter(1,4,'The blank square','On the green','Someone has drawn a settlement on a blanket.',`
 # map
-The grown-ups are moving little houses made of bark around on the blanket. A space by the river is still empty.
+[lg_older:The patrol leaders ask you to lay out the roads.|The grown-ups are moving little houses made of bark around on the blanket.] A space by the river is still empty.
 [F:Your father puts one finger on the space. “Yours.”|Your mother passes you the piece Dad carved for you.]
 > Set a school between the two banks => The little houses all face the same way for a moment. -> bridge ; keep:school
 > Build a shelter beside the ford => [names:You know who to put there.|It has room for children from both sides.] -> bridge ; keep:shelter
@@ -56129,7 +56218,8 @@ E.BASE.md_earned=function(){var f=kin('f_father');return !!f&&f.rel>=70;};
 });
 E.hook('md_ford',function(){
  if(!ours()||!canonAlive(I)||WLEDGER.isDead(I)||lgSaved(I))return '';
- twIzunaSaved('family');return 'Izuna crosses upstream and survives the ambush.';
+ if(S.crisis?.past?.ford)return '';
+ (S.ford??={}).warning=true;return 'Your warning reaches the scouts. The ford will be watched in year −3.';
 });
 E.hook('md_return',function(){
  if(!ours()||!kin('f_father')||!canonAlive(M)||WLEDGER.isDead(M)||lgSaved(M))return '';
@@ -56144,7 +56234,7 @@ E.hook('md_school',function(){
 function ch(from,to,t,p,d,b){return {y:[from,to],a:[3,100],same:1,t:t,p:p,d:d,b:b};}
 C.couple('madara',{title:'Madara',icon:'🪭',village:'village_konoha',clan:'clan_uchiha',blood:{clan_uchiha:100},by:[-11,-9],chance:0,preVillage:true,
  blurb:'Before the village, there was a house with a red gate. Grow up with your younger sister Yura under the eyes of Madara and his brother Izuna. Who gets to decide what you inherit?',
- year:function(y){return 'Year '+y+' · age '+(-3-y)+' at the battle of the ford';},
+ year:function(y){return 'Year '+y+' · age '+(-3-y)+' at the ford · '+(1-y)+' at the valley';},
  father:{id:M,rel:62},mother:{id:null,rel:80},sibs:[],cast:{F:M,U:I,H:H},gifts:{willpower:6,ninjutsu:5},
  birth:function(){return '🪭 Madara cuts a notch in the red gatepost at the height of your head. The carpenter has to crouch to see it.';},
  thread:{i:'🪭',eps:[
@@ -56858,7 +56948,7 @@ function legacy(d,y){
 function discover(){
  if(!S||!S.alive||S.crisis?.active)return;
  const y=curYear();
- if(S.village===K&&rescued(I,y))turn('ford','Izuna survived the crossing.',I,'clan_uchiha','Sponsor a shared patrol school','Keep the river guard independent');
+ if(S.village===K&&rescued(I,y))turn('ford',fordDispatch(),I,'clan_uchiha','Sponsor a shared patrol school','Keep the river guard independent');
  if(S.village===K&&rescued(N,y))turn('fourth','The Fourth survived the attack.',N,'clan_namikaze','Open a public sealing class','Place the formula in the village archive');
  if(S.village===K&&accord())turn('lamps','The Uchiha accord holds.',null,'clan_uchiha','Fund a mixed police watch','Defend district autonomy');
  if(S.village===K&&S.ledger?.flags?.['family.madara.return'])turn('valley','The road back from the valley is open.',M,'clan_uchiha','Invite the rival clans to train','Strengthen the Uchiha guard');
@@ -56898,6 +56988,14 @@ function decide(key,side){
  }else{
    if(e.clan===S.clan)S.clanStanding=clamp((S.clanStanding||0)+6,0,100);
    if(w.forces)w.forces.chunin+=4;
+ }
+ if(key==='ford'&&S.ford?.saved&&alive(I)){
+   const stance=S.ford.stance,agree=joint?stance==='peace':stance==='independent';
+   const effect=agree?10:-3;
+   twBond(I,effect);
+   if(alive(M))twBond(M,joint?(agree?6:-4):6);
+   if(alive('char_hashirama_senju'))twBond('char_hashirama_senju',joint?8:-4);
+   print(agree?'Izuna signs his name below yours.':'Izuna folds up his own proposal and asks for a second vote.');
  }
  if(e.id&&alive(e.id))WLEDGER.relate(e.id,{trust:joint?5:2,friendship:3},e[side]);
  d.echo.push({key,y:curYear()+2});print(e[side]+'.');save();render();return true;
@@ -58097,6 +58195,369 @@ continueAs=function(){
 };
 famAPI.continueAs=continueAs;
 return {mastered:name=>play(0,name)};
+})();
+
+// The case changes hands once. A child's own awakening is independent of the case.
+var FordEyes=(function(){
+  'use strict';
+  const I='char_izuna_uchiha',M='char_madara_uchiha',SH='kg_sharingan',MS='kg_mangekyo_sharingan';
+  const child=()=>S.cc?.pair==='izuna';
+  const inJar=()=>S?.ey?.jar?.some(j=>j.cid===I);
+  function owner(){
+    const o=S?.ford?.eyeOwner;
+    if(o==='keep'&&!inJar())return 'taken';
+    return o||(inJar()?'keep':null);
+  }
+  function madaraEMS(){
+    if(!S)return false;
+    const o=owner();
+    if(o)return o==='madara';
+    // Lives begun after the battle inherit the ordinary history.
+    return curYear()>-3&&!S.ford?.saved&&S.saved?.[I]==null&&!canonAlive(I);
+  }
+  const promise=X=>X.f.promise||S.ford?.promise;
+  const canKeep=X=>S.alive&&(child()||X.kin(I)||X.f.near&&S.clan==='clan_uchiha');
+  const choices=[
+    {id:'keep',t:'Keep the sealed case for yourself',final:true,hide:X=>!!owner()||!canKeep(X)||!!promise(X),
+     ok:X=>{X.f.bequest='keep';return 'The medic knots the cord twice and slips the case into your bag.';}},
+    {id:'madara',who:M,t:X=>promise(X)?'Keep your promise to Madara':'Put the case in Madara’s hands',final:true,hide:()=>!!owner(),
+     ok:X=>{X.f.bequest='madara';return 'Madara sits with the case on his knees until the lamps burn down.';}},
+    {id:'seal',t:()=>owner()?'Close the empty case':'Bury the case with Izuna',final:true,hide:X=>!owner()&&!!promise(X)&&X.up(M),
+     ok:X=>{X.f.bequest='seal';return owner()?'Someone has already taken the eyes.':'The medic snaps the key in the lock.';}}
+  ];
+  let sides=null;
+  function awakenChild(X){
+    if(!X.f.witness||!child()||!S.alive||S.blind||S.mk||hasKG(MS)||hasKG('kg_eternal_mangekyo_sharingan')||
+        !hasKG(SH)||kgStage(SH)<3||S.eyeTaken?.[SH])return false;
+    const sk=eySock();
+    if(sk.L!==SH&&sk.R!==SH)return false;
+    sides=sk.L===sk.R?'both':sk.L===SH?'L':'R';
+    try{return awaken(MS,'Your father’s last signal hangs in the air above the river.');}
+    finally{sides=null;}
+  }
+  function resolve(X){
+    if(X.alive(I)||S.ford?.saved||S.ford?.eyeOwner)return [];
+    const d=S.ford??={},lines=[];
+    const requested=X.f.witness&&!promise(X)&&X.f.bequest;
+    let o=owner()||(requested==='keep'&&canKeep(X)?'keep':requested==='seal'||!X.up(M)?'seal':'madara');
+    if(o==='keep'&&!inJar()){
+      const st=MKU_SETS.izuna;
+      eyJarAdd(SH,'Izuna Uchiha',{cid:I,kgs:[SH,MS],lv:60,stage:3,mkSet:'izuna',mkAb:[st.L,st.R],kin:child()||X.kin(I)});
+    }
+    d.eyeOwner=o;
+    WLEDGER.setFlag('ford.eyes',o);
+    lines.push(o==='keep'?'Izuna’s Mangekyō stays sealed in your jar. You can decide on a transplant in Bloodline.':
+      o==='madara'?'Madara takes his brother’s eyes. When the bandages come off, his sight is clear again.':'Izuna’s eyes go to the grave with him.');
+    if(awakenChild(X)){
+      d.awakened=true;
+      lines.push('In the dark water you see your father’s pattern turning in your own reflection.');
+    }
+    return lines;
+  }
+  // Suppress the generic family transplant offer for the same pair.
+  const offer=emsOffer;
+  emsOffer=function(donor){
+    if(donor?.charId===I&&(owner()||S?.crisis?.active?.id==='ford'))return;
+    return offer.apply(this,arguments);
+  };
+  return {owner,madaraEMS,choices,resolve,awakening:()=>sides};
+})();
+
+/* One crossing, including the view from the signal tent. */
+(function(){
+  'use strict';
+  const I='char_izuna_uchiha',T='char_tobirama_senju',M='char_madara_uchiha',H='char_hashirama_senju';
+  const child=()=>S.cc?.pair==='izuna';
+  function eligible(){
+    return S.age>=5&&(child()||S.ford?.warning||S.ford?.pact||['clan_uchiha','clan_senju'].includes(S.clan)||S.cc?.pair==='madara');
+  }
+  function check(){
+    if(!eligible()||S.ford?.resolved||!WLEDGER.actorStatus(I).available)return null;
+    if(!WLEDGER.actorStatus(T).available)return {title:'The empty bank',prevented:'The Senju column takes another road. Izuna comes back before the signal fires go out.',
+      apply(X){X.spare(I,'No ambush at the ford.');record(X,true);}};
+    return {run:1};
+  }
+  function record(X,saved){
+    const f=X.f,d=S.ford??={};
+    const leaning=f.truce||f.boats&&X.bond(H)>=20?'peace':f.strike||X.bond(M)>=40?'alliance':'independent';
+    Object.assign(d,{saved,tobiramaDead:!X.alive(T),sacrifice:!!f.sacrifice,witness:!!f.witness,
+      stance:saved?(f.stance||leaning):null,resolved:true});
+    for(const k of ['saved','tobiramaDead','sacrifice','witness','stance'])WLEDGER.setFlag('ford.'+k,d[k]);
+    twS().izuna=saved?'saved':'killed';
+    if(saved){twRv().izs='ford';if(X.up(M))twBond(M,15);}
+  }
+  const done=X=>X.f.safe||X.f.fell||X.f.left;
+  function saveHim(X){
+    X.f.safe=true;X.add('chance',100);X.pts(6);
+    return child()?'Your father drops into the skiff. He catches sight of you and lifts three fingers. The old signal.':'Izuna drops into the skiff and lifts three fingers. A kite dips in answer.';
+  }
+  function lost(X){
+    X.f.fell=true;X.add('chance',-100);
+    X.f.witness=!!(X.f.near||X.f.tent);
+    X.say(X.f.witness?'Izuna tries to raise his hand a third time. His fingers fall still.':'A single grey pennant goes up from the boat. Izuna has fallen.','bad');
+  }
+  const shield=X=>{
+    X.f.sacrifice=true;saveHim(X);X.kill('Gave your life to save Izuna at the Naka River');
+    return 'Izuna lands in the boat. You hold the crossing until the last oar clears the stones.';
+  };
+  const fight=(name,tier,lv,title,cid)=>({name,tier,lv,title,cid});
+  const enemy=fight('Tobirama Senju','S',79,'The mark under the water',T);
+  const family=k=>!!S.ep?.f?.['cc_izuna.'+k];
+  CRISIS.register({
+    id:'ford',year:-3,village:'village_konoha',visiting:eligible,check,len:9,fates:[I,T],title:'The Last Crossing',
+    honor:'Keeper of the ford',met:'at the Naka River',clock:t=>'05:'+String(10+5*t).padStart(2,'0'),
+    words:{open:'Watch the ford',aid:'Keep the river in sight',aidLog:'Another knot of the towrope passes through the ring.',log:'Dispatches from the bank'},
+    intro:X=>(child()?'Dad left before the rice was cooked. The bowl beside yours is still warm.':'The patrol leaves before breakfast. Nobody touches the bowls by the fire.')+
+      '\n\nIn the shallows a marked blade shines through the water. A white-haired man on the opposite bank takes one step and disappears.'+
+      (S.age<12?'\n\nYou can reach the signal line without leaving camp.':'\n\nYou have time to reach the stones or send a warning from camp.'),
+    logStart:'The sentry shouts that the Senju are across. The river is still smooth.',
+    phases:[
+      {from:0,n:'The warning',x:'Three knots mean danger. The patrol is walking towards the marked stones.'},
+      {from:2,n:'The crossing',x:'Smoke spreads over the water. The ferry rope is still taut.'},
+      {from:4,n:'The flash',x:'The reeds bend upstream. Watch for the white pennant.'},
+      {from:6,n:'The last boat',x:'The ferry pushes off after this moment.'},
+      {from:7,n:'Daybreak',x:'The two patrols are counting their people.'}
+    ],
+    meters:{chance:{n:'Time to reach Izuna',good:1,v:100,hide:done},signal:{n:'Signal received',good:1,v:0,hide:done}},
+    actors:[
+      {id:I,n:'Izuna',doing:X=>X.f.safe?'Aboard the ferry':X.f.fell?'Fallen at the ford':X.f.hit?'Down by the reeds':'Leading the patrol'},
+      {id:T,n:'Tobirama',doing:X=>X.f.strike?'Fallen on the stones':X.f.down?'Disarmed':'Moving between his marks'},
+      {id:M,n:'Madara',doing:X=>X.f.heard?'Following the kite':'Searching the smoke'},
+      {id:H,n:'Hashirama',doing:X=>X.f.truce?'Calling his patrols back':'Above the opposite bank'}
+    ],
+    begin(X){
+      if(S.ford?.pact||S.saved?.[I]!=null){X.f.safe=true;X.say('The safe passage you secured holds. Izuna has already crossed upstream.','good');}
+      else if(S.ford?.warning){X.f.heard=true;X.add('signal',70);X.say('The sentry repeats your earlier warning. The patrol waits for a new crossing.','good');}
+      X.f.tent=S.age<12&&child();
+    },
+    tick(t,X){
+      if(done(X))return;
+      X.add('chance',t===6?-100:-14);
+      if(t===3&&!X.f.down)X.say('A flash at the waterline. The patrol drops to one knee.');
+      if(t===5&&!X.f.down)X.say('The pilot casts off the first rope. One moment left.','bad');
+      if(t===6){if((X.f.heard||X.f.down||X.m.signal>=100)&&!X.f.hit)X.say(saveHim(X),'good');else lost(X);}
+    },
+    over:X=>X.f.left||X.f.closed||X.f.sacrifice,
+    routes:[
+      {id:'signal',at:'bank',t:'Take the signal line',place:'The kite tent',i:'🪁',from:0,to:7,
+        why:X=>done(X)||X.f.near?'The patrol has passed the signal post.':'',
+        stages:[
+          {x:'A gust has wrapped the line round a post. Three knots bite into your wrist. On the other side the sentry is looking straight at you.',ch:[
+            {id:'cord',t:'Pull three times for danger',ok:X=>{X.f.code=true;X.add('signal',family('three')||family('feel')?60:40);return family('three')||family('feel')?'The knots fit your hand exactly as they did in the cedar tree. A lookout waves back.':'The sentry feels the tugs. He points left and right. Which bank?';}},
+            {id:'bell',t:'Ring the little bell',hide:()=>!family('bell'),ok:X=>{X.f.heard=true;X.add('signal',80);return 'The bell vanishes in the noise. Then, faintly, another answers.';}},
+            {id:'run',t:'Run for the watch captain',ok:X=>{X.add('signal',20);return 'He runs beside you. “Show me exactly where you saw it.”';}}
+          ]},
+          {x:'Two flags hang from the rail. The white one bears the same dark mark as the blade. Red means a flood. The men are halfway across.',ch:[
+            {id:'white',t:'Point the white flag at the blade',ok:X=>{X.f.heard=true;X.add('signal',100);return 'The sentry sees the mark. His whistle cuts through everything. The first pair stop inches short.';}},
+            {id:'red',t:'Raise red to send everyone downstream',ok:X=>{X.f.heard=!!(X.f.heard||X.m.signal>=100||family('taught')&&X.f.code);return X.f.heard?'Izuna checks the second signal and turns back.':'They hurry downhill. Right towards the blade. You can still send the ferry.';}}
+          ]},
+          {x:'There’s a ferryman waiting under the bank. He has enough rope for one pass. “Whose colours?”',ch:[
+            {id:'boats',t:'Take the nearest from both sides',ok:X=>{X.f.boats=true;X.f.truce=X.f.heard;if(X.f.heard)return saveHim(X);return 'The first boat comes back with a wounded Senju. Izuna never saw the signal.';}},
+            {id:'call',t:'Tell Madara to send the second skiff',who:M,ok:X=>{X.f.called=true;return saveHim(X);}},
+            {id:'loop',t:'Lead the pilot along the knotted cord',why:X=>X.f.code?'':'The cord is still tangled',ok:saveHim}
+          ]}
+        ]},
+      {id:'line',at:'bank',t:'Break through to the stones',place:'The east bank',i:'⚔️',from:0,to:7,secret:true,
+        why:X=>S.age<12?'Remain with the signal team.':done(X)?'The boat has gone.':'',
+        stages:[
+          {x:'Two scouts are unrolling wire across the footpath. One has a whistle between his teeth.',ch:[
+            {id:'scout',t:'Challenge the wire team',fight:fight('Senju outrider','B',24,'The whistle'),ok:X=>{X.f.near=true;X.pts(3);return 'You pin the wire with your heel. The whistle spins away.';},bad:X=>{X.wound(7);X.f.alert=true;return 'Three sharp notes. The rearguard turns.';}},
+            {id:'flank',t:'Slip through the reeds',stat:'speed',dc:27,ok:X=>{X.f.near=true;return 'Only the tips of the reeds move.';},bad:X=>{X.f.alert=true;X.wound(6);return 'The wire snags your heel. They heard you.';}}
+          ]},
+          {x:'A water wall rises in sheets. Between them you see the open hand of a Senju officer counting down.',ch:[
+            {id:'guard',t:'Drive back the water squad',fight:fight('Senju water specialist','A',46,'Between the sheets of water'),ok:X=>{X.f.near=true;X.pts(4);return 'The wall collapses. You see the entire ford.';},bad:X=>{X.f.near=true;X.wound(12);if(X.f.homeChoice?.id==='gate')return 'The stretcher team from your house pulls you out. Izuna keeps his footing.';X.f.hit=true;return 'You surface beside Izuna. He takes a hit pulling you clear.';}},
+            {id:'call',t:'Have the rear rank throw smoke',why:X=>X.rank>=3||X.f.heard?'':'Needs command experience or a warning',ok:X=>{X.f.near=true;return 'The count stops at two. You are across.';}}
+          ]},
+          {x:'There’s a second mark. One on the knife, another on the underside of Izuna’s shoulder plate.',ch:[
+            {id:'ink',t:'Smear both marks with sealing ink',why:X=>X.skill('seal')||X.skill('sense')||X.skill('space')?'':'Requires sealing, perception of chakra or Flying Thunder God',ok:X=>{X.f.traced=true;X.pts(4);return 'The light runs up the ink and stops. A third mark shines in the mud.';}},
+            {id:'read',t:'Read the order of the flashes with your Sharingan',hide:()=>!S.kg?.kg_sharingan,why:()=>!S.blind&&S.kg.kg_sharingan.mastery>=55?'':'Requires sight and Sharingan mastery 55',ok:X=>{X.f.traced=true;X.f.read=true;X.pts(4);return 'Heel, shoulder, knife. You catch the rhythm and call the third mark before the light comes.';}},
+            {id:'plate',t:'Throw the plate into deep water',ok:X=>{X.f.traced=!X.f.alert;return 'The plate flashes white below the surface. You have a heartbeat to move.';}}
+          ]},
+          {who:T,x:'Tobirama appears on the third mark. His hand opens. The blade is already gone.',ch:[
+            {id:'duel',t:'Face Tobirama Senju',fight:enemy,ok:X=>{X.f.down=true;X.pts(8);return 'Your blade stops at his collar. He turns his empty palms up.';},bad:X=>{X.wound(16);X.f.hit=true;return 'He is past you. Izuna folds against the ferry rail.';}},
+            {id:'redirect',t:'Divert him to the empty mark',why:X=>X.f.traced&&X.skill('space')?'':'Trace the marks and learn Flying Thunder God',ok:X=>{X.f.down=true;X.f.truce=true;return 'He lands on the far bank with both feet in the water.';},final:true},
+            {id:'break',t:'Call the next step so Izuna can parry',hide:X=>!X.f.read,ok:X=>{X.f.down=true;X.pts(5);return 'Izuna turns before the flash. Tobirama’s blade falls point first into the sand.';}},
+            {id:'shield',t:'Shield Izuna at the cost of your life',ok:shield,final:true}
+          ]},
+          {when:X=>X.f.down,who:T,x:'The last kunai lies between you. Across the ford the Senju have fallen silent.',ch:[
+            {id:'spare',t:'Let him lead the wounded back',ok:X=>{X.f.truce=true;X.relate(T,8,'You gave him back his weapons at the ford.');return 'He gathers his patrol. “The river is yours until sundown.”';}},
+            {id:'kill',t:'Kill Tobirama',final:true,ok:X=>{X.f.strike=true;return 'The Senju lower their banners. The oars stop beating.';}}
+          ]}
+        ]},
+      {id:'rescue',at:'bank',t:'Get Izuna to the ferry',i:'🩹',place:'The reeds',from:0,to:7,secret:true,
+        why:X=>done(X)||!X.f.near||(!X.f.down&&!X.f.hit)?'Reach the ferry rail first.':'',
+        stages:[{who:I,x:'The last skiff is pulling away. A thin red thread winds downstream from Izuna’s hand. “That knot,” he whispers. “It slips.”',ch:[
+          {id:'heal',t:'Close the wound with medical chakra',why:X=>X.skill('medic')?'':'Requires medical ninjutsu',ok:saveHim},
+          {id:'carry',t:'Carry him into the boat',why:X=>X.f.down||X.skill('swift')||S.level>=45?'':'Stop Tobirama, learn Body Flicker or reach level 45',ok:saveHim},
+          {id:'rope',t:'Haul him over the rail by the rope',stat:'strength',dc:40,ok:saveHim,bad:X=>{X.wound(12);lost(X);return 'The strand parts in your hand. The next wave lifts the boat beyond your reach.';}},
+          {id:'shield',t:'Trade your life for his at the rail',hide:X=>X.f.down,ok:shield}
+        ]}]},
+      {id:'promise',at:'*',t:'Answer Madara before he rides out',place:'The tether post',i:'🪭',from:0,to:2,secret:true,
+        why:X=>!child()||!X.up(M)||done(X)||X.f.near?'The riders have left.':'',
+        stages:[{who:M,x:'Your uncle is trying to buckle the bridle by touch. “He asked me to take his eyes if he falls. I told him to ask you first.”',ch:[
+          {id:'pledge',final:true,t:'“If he falls, they go to you.”',ok:X=>{X.f.promise='madara';return 'You close the buckle for him. “I heard you,” he says.';}},
+          {id:'later',t:'“Ask me when the boat comes back.”',ok:X=>'He puts the key to the case into your palm.'}
+        ]}]},
+      {id:'retreat',at:'*',t:'Withdraw to camp',place:'The high bank',i:'🛶',from:0,to:7,
+        why:X=>done(X)?'The crossing is over.':'',
+        stages:[{x:X=>X.f.heard&&!X.f.hit||X.f.down&&!X.f.hit?'Your warning or intervention holds. The patrol has a route back.':'If you pull back now, Izuna will die.',ch:[
+          {id:'leave',t:'Give the order to pull out',ok:X=>{if((X.f.heard||X.f.down)&&!X.f.hit)return saveHim(X);lost(X);return 'You let the rope go. One by one the other boats follow.';}}
+        ]}]},
+      {id:'council',at:'*',t:'Sit beside Izuna',place:'The first fire',i:'🔥',from:0,to:9,secret:true,
+        why:X=>!X.f.safe?'He has yet to reach the bank.':'',
+        stages:[{who:I,x:X=>child()?'Dad gives you the dry half of his blanket. “I heard you,” he says. “Now the clan wants to hear from me.”':'Izuna takes a stick and draws the river in the ashes. “Where should our sentries stand tomorrow?”',ch:[
+          {id:'peace',t:'“On the same bank. Together.”',who:H,why:X=>!X.f.strike&&(X.f.truce||X.bond(H)>=25||X.f.boats)?'':'Requires a truce, a shared ferry or Hashirama’s trust, and sparing Tobirama',ok:X=>{X.f.stance='peace';X.relate(H,10,'You offered a joint river patrol.');return 'He puts a single watch fire between two clan signs.';}},
+          {id:'alliance',t:'“Ask Madara to lead them.”',who:M,ok:X=>{X.f.stance='alliance';return 'He hands his brother the knotted rope. “I will take the first watch.”';}},
+          {id:'independent',t:'“Let the ferrymen choose.”',ok:X=>{X.f.stance='independent';return 'He calls the pilot over and gives him the stick.';}}
+        ]}]},
+      {id:'eyes',at:'*',t:'Decide the fate of Izuna’s eyes',place:'The silent tent',i:'👁️',from:0,to:9,secret:true,
+        why:X=>!X.f.fell||!X.f.witness?'The ferryman has yet to return.':'',
+        stages:[{x:'The medic closes the case. A black cord runs through the clasp. “Once I tie this, whose name do I write?”',ch:FordEyes.choices}]},
+      {id:'endford',at:'*',t:'Close the crossing',i:'🌊',place:'Daybreak',from:0,to:9,secret:true,
+        why:X=>done(X)?'':'The ferry is still out.',
+        stages:[{x:'The mist lifts. Your decisions here will stand.',ch:[
+          {id:'finish',t:'Return to camp',ok:X=>{X.f.closed=true;return 'You take down the signal kite.';}}
+        ]}]}
+    ],
+    resolve(X){
+      const f=X.f,saved=!!f.safe&&X.alive(I),text=[];
+      if(f.strike){X.die(T,'Fell on the marked stones at the ford.','player',S.name);if(X.up(H))X.relate(H,-55,'You killed his brother at the ford.');}
+      if(saved){
+        X.spare(I,'Escaped the Naka crossing.');X.relate(I,18,'You brought him home from the ford.');
+        text.push(f.sacrifice?'Izuna reaches the bank clutching the half of the rope you gave him. The boat has one empty seat.':child()?'By the time you get home the rice is cold. Dad eats every grain.':'Izuna steps onto the bank. The pilot counts again, then laughs.');
+      }else{
+        X.die(I,'Fell at the crossing of the Naka River.',T,'Tobirama Senju');
+        text.push(child()?'Your father’s bowl is still beside yours. You turn it upside down so nobody will fill it again.':'The pilot brings Izuna back wrapped in the sail. The sentry lowers the kite.');
+      }
+      record(X,saved);
+      if(!saved)text.push(...FordEyes.resolve(X));
+      if(f.strike)text.push(saved?'Hashirama’s brother has fallen. The Senju call their patrols home.':'Both clans have lost a brother. Two funeral columns leave by different roads.');
+      if(saved)text.push(fordDispatch());
+      return {id:f.sacrifice?'sacrifice':saved?(f.strike?'izuna':'safe'):(f.strike?'both':'fallen'),
+        title:f.sacrifice?'The empty seat':saved?'The ferry returns':f.strike?'Two funeral columns':'The last signal',text};
+    },
+
+  });
+})();
+
+// One calendar stop even for a saved life loaded on the eve of the crossing.
+function fordDispatch(){
+  return ({peace:'Izuna wants Senju and Uchiha patrols to train together.',
+    alliance:'Izuna backs his brother. He wants the patrol under Uchiha command.',
+    independent:'Izuna asks for a river guard that answers to neither clan.'})[S.ford?.stance]||'Izuna survived the crossing.';
+}
+function fordVote(madara){
+  const id='char_izuna_uchiha',f=S.ford;
+  if(!f?.saved||!WLEDGER.actorStatus(id).available)return null;
+  if(f.stance==='alliance')return madara?'m':null;
+  if(f.stance==='peace')return 'h';
+  return tcBond(id)>=60?'me':null;
+}
+(function(){
+ const I='char_izuna_uchiha',T='char_tobirama_senju';
+ const age=ageUp;
+ ageUp=function(){
+   if(S?.alive&&!modalOn&&curYear()===-3&&!CRISIS.active()&&CRISIS.plan()?.def.id==='ford'){
+     CRISIS.start('ford');if(!HEADLESS)render();return;
+   }
+   if(S?.crisis?.active?.id==='ford')return;
+   return age.apply(this,arguments);
+ };
+ window.ShinobiLife.ageUp=ageUp;
+ const news=erNewsYear;
+ erNewsYear=function(y){
+   if(!S)return news(y);
+   if(y===-3&&(S.crisis?.past?.ford||S.crisis?.active?.id==='ford'||CRISIS.plan()?.def.id==='ford'))return null;
+   if(y===-2){
+     if(S.ford?.resolved)return S.ford.saved&&canonAlive(I,y)?fordDispatch():null;
+     if(S.saved?.[I]!=null||WLEDGER.isDead(I,y)||WLEDGER.isDead(T,y))return null;
+   }
+   if(S.ford?.tobiramaDead){
+     if(y===11)return 'The clans lend their training yards to the first Academy classes.';
+     if(y===26)return 'The council meets to settle the succession without Tobirama.';
+     if(y===28)return 'The founding clans debate who will police the village.';
+     if(y===32)return null;
+   }
+   return news(y);
+ };
+ // Personal objectives exist only in the matching life. A saved crisis keeps progress by route ID.
+ function family(event,pair,title,opening,lines,choices,can){
+   const def=CRISIS.defs[event],intro=def.intro,resolve=def.resolve;
+   const belongs=X=>S.cc?.pair===pair&&(!can||can(X));
+   def.intro=function(X){return (belongs(X)?opening+'\n\n':'')+intro.call(this,X);};
+   def.routes.unshift({id:'home_'+pair,i:'🏮',t:title,at:'*',place:'Family story',from:0,to:Math.min(5,def.len),family:belongs,
+     stages:[{x:lines,ch:choices.map(([id,t,stat,delta,text,after,needs])=>({
+       id,t,why:needs?()=>CCHILD.is(needs)?'':'Requires an earlier family choice':undefined,
+       ok(X){X.add(stat,delta);X.pts(3);X.f.homeChoice={id,after,pair};return text;}
+     }))}]});
+   def.resolve=function(X){
+     const result=resolve.call(this,X),pick=X.f.homeChoice;
+     if(pick?.pair===pair){
+       WLEDGER.setFlag('family.'+pair+'.'+event,pick.id);
+       result.text.push(pick.after);
+     }
+     return result;
+   };
+ }
+ family('ford','madara','Find the red gate','The alarm reaches your house first. It is your uncle on the river, and your father’s men are waiting for an order.',
+   'Someone has left the old measuring stick across the latch. A wet banner hangs from each end.',[
+     ['pair','Hoist both banners, the way you and Yura used to','signal',60,'Every lookout sees two children tall. The warning races upriver.','The measuring stick has a new notch, level with the flood.','pair'],
+     ['gate','Open the yard to the stretcher teams','chance',15,'The bearers cut through your home and reach the bank before the next volley.','There are muddy footprints all the way to the hearth.']
+   ],X=>!X.f.safe&&!X.f.fell&&!X.f.left);
+ family('decoy','tobirama','Count your father in','The roster is in Dad’s precise hand. He has numbered every place except his own.',
+   'Someone has crossed out the last place in the boat. Even under the ink you know his handwriting.',[
+     ['map','Float the waxed map down to the scouts','lead',24,'The map unfolds on the water. Three lanterns turn downstream.','A waterline runs through the map. The last place in the boat has a number now.','map'],
+     ['rope','Pass the towrope from hand to hand','squad',14,'You make every person answer to their own name.','When you untie the rope, you count the knots again.']
+   ],X=>X.up(T));
+ family('decoy','hashirama_mito','Use the old family house','Your uncle has taken the delegation out. A key from the first street is still on the hook.',
+   'The shutter sticks. Your father built the frame before the road had a name.',[
+     ['key','Open the old riverside passage with your first key','lead',22,'The red string comes away in your hand. The door swings open.','Someone has tied a fresh string through the key.','key'],
+     ['window','Light a lamp in every upstairs window','squad',12,'One by one the returning scouts find the road.','The last window burns until dawn.']
+   ],X=>X.up(T));
+ family('massacre','fugaku_mikoto','Go in through the kitchen','The last house on the patrol map is yours. You know which floorboard to step over.',
+   'Two dinner bowls sit on the counter. Through the wall you hear the children next door holding their breath.',[
+     ['alley','Lead the children along your practice route','safe',23,'They move in pairs. Nobody needs to ask where the turn is.','A little hand has drawn the escape route in flour on the counter.','alleys'],
+     ['bowls','Set a place for each elder still willing to listen','wait',14,'One man takes off his sandals. The others have to wait.','There are more bowls to wash than there were at supper.']
+   ],X=>X.up('char_fugaku_uchiha')||X.up('char_mikoto_uchiha'));
+ family('cliff','fugaku_mikoto','Trace your brother’s route','Itachi’s sandals are gone. The back gate is resting on its latch.',
+   'A boy in a borrowed mask asks which way your brother went.',[
+     ['cover','Point him toward the empty training field','net',-14,'You wait until the mask is over the wall before following the wet prints.','The borrowed mask turns up in the training field.'],
+     ['call','Whistle the tune you use to call Itachi home','held',14,'A whistle comes back through the trees. The last note trembles.','By dawn you know exactly how far a whistle carries.']
+   ],X=>X.up('char_itachi_uchiha'));
+ family('pain','minato_kushina','Open the Fourth’s shelter','The first alarm is the same note you heard the night the fox broke free.',
+   'The old shelter has two doors. Someone has painted over the spiral, but you can feel it under your thumb.',[
+     ['west','Pull the west door open for the hospital carts','safe',16,'The smallest cart gets through with an inch to spare.','A strip of bandage still flutters from the west door.'],
+     ['east','Lead the search party away from the shelter','knows',-12,'You leave a trail to the empty eastern exit.','There are six sets of tracks at the east exit. None lead inside.']
+   ]);
+})();
+
+// Bring older campaign promises into the same battle without resolving it early.
+(function(){
+ const def=CRISIS.defs.ford,begin=def.begin,I='char_izuna_uchiha';
+ def.begin=function(X){
+   const f=S.en?.f||{},river=S.tw?.rv;
+   if(f['madara_falcon.warned']!=null||f['madara_falcon.nobody']!=null||river?.pact>0)
+     (S.ford??={}).warning=true;
+   begin.call(this,X);
+ };
+ function eligible(){
+   return S?.alive&&S.ford?.saved&&S.age>=6&&!S.crisis?.active&&WLEDGER.actorStatus(I).available&&
+     (S.cc?.pair==='izuna'||S.cc?.pair==='madara'||tcBond(I)>=40);
+ }
+ if(!HEADLESS){
+   const apply=mnApply;
+   mnApply=function(){
+     apply.apply(this,arguments);
+     if(tab!=='clan'||!eligible()||!$('main')||$('main').querySelector('[data-ford-lesson]'))return;
+     $('main').insertAdjacentHTML('afterbegin','<button class="btn" data-ford-lesson>Train with Izuna · '+esc(duBlock(I)?'Jutsu':'Crossed Flames')+'</button>');
+   };
+   document.addEventListener('click',e=>{
+     if(!e.target.closest?.('[data-ford-lesson]')||modalOn||!eligible())return;
+     const opts=[{text:'Ask for a lesson',fn:()=>tcMenu(I)}];
+     if(!duBlock(I))opts.unshift({text:'Practise Crossed Flames',fn:()=>duTrain(I)});
+     queueModal({title:'The river school',text:fordDispatch()+' “Come on. Show me where you’d put your feet.”',choices:opts.concat([{text:'Leave'}])});
+   });
+ }
 })();
 
 ENGINE.seal(); // all content is registered: check it together

@@ -21,7 +21,8 @@ E.BASE.md_earned=function(){var f=kin('f_father');return !!f&&f.rel>=70;};
 });
 E.hook('md_ford',function(){
  if(!ours()||!canonAlive(I)||WLEDGER.isDead(I)||lgSaved(I))return '';
- twIzunaSaved('family');return 'Izuna crosses upstream and survives the ambush.';
+ if(S.crisis?.past?.ford)return '';
+ (S.ford??={}).warning=true;return 'Your warning reaches the scouts. The ford will be watched in year −3.';
 });
 E.hook('md_return',function(){
  if(!ours()||!kin('f_father')||!canonAlive(M)||WLEDGER.isDead(M)||lgSaved(M))return '';
@@ -36,7 +37,7 @@ E.hook('md_school',function(){
 function ch(from,to,t,p,d,b){return {y:[from,to],a:[3,100],same:1,t:t,p:p,d:d,b:b};}
 C.couple('madara',{title:'Madara',icon:'🪭',village:'village_konoha',clan:'clan_uchiha',blood:{clan_uchiha:100},by:[-11,-9],chance:0,preVillage:true,
  blurb:'Before the village, there was a house with a red gate. Grow up with your younger sister Yura under the eyes of Madara and his brother Izuna. Who gets to decide what you inherit?',
- year:function(y){return 'Year '+y+' · age '+(-3-y)+' at the battle of the ford';},
+ year:function(y){return 'Year '+y+' · age '+(-3-y)+' at the ford · '+(1-y)+' at the valley';},
  father:{id:M,rel:62},mother:{id:null,rel:80},sibs:[],cast:{F:M,U:I,H:H},gifts:{willpower:6,ninjutsu:5},
  birth:function(){return '🪭 Madara cuts a notch in the red gatepost at the height of your head. The carpenter has to crouch to see it.';},
  thread:{i:'🪭',eps:[

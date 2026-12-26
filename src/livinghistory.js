@@ -78,7 +78,7 @@ function legacy(d,y){
 function discover(){
  if(!S||!S.alive||S.crisis?.active)return;
  const y=curYear();
- if(S.village===K&&rescued(I,y))turn('ford','Izuna survived the crossing.',I,'clan_uchiha','Sponsor a shared patrol school','Keep the river guard independent');
+ if(S.village===K&&rescued(I,y))turn('ford',fordDispatch(),I,'clan_uchiha','Sponsor a shared patrol school','Keep the river guard independent');
  if(S.village===K&&rescued(N,y))turn('fourth','The Fourth survived the attack.',N,'clan_namikaze','Open a public sealing class','Place the formula in the village archive');
  if(S.village===K&&accord())turn('lamps','The Uchiha accord holds.',null,'clan_uchiha','Fund a mixed police watch','Defend district autonomy');
  if(S.village===K&&S.ledger?.flags?.['family.madara.return'])turn('valley','The road back from the valley is open.',M,'clan_uchiha','Invite the rival clans to train','Strengthen the Uchiha guard');
@@ -118,6 +118,14 @@ function decide(key,side){
  }else{
    if(e.clan===S.clan)S.clanStanding=clamp((S.clanStanding||0)+6,0,100);
    if(w.forces)w.forces.chunin+=4;
+ }
+ if(key==='ford'&&S.ford?.saved&&alive(I)){
+   const stance=S.ford.stance,agree=joint?stance==='peace':stance==='independent';
+   const effect=agree?10:-3;
+   twBond(I,effect);
+   if(alive(M))twBond(M,joint?(agree?6:-4):6);
+   if(alive('char_hashirama_senju'))twBond('char_hashirama_senju',joint?8:-4);
+   print(agree?'Izuna signs his name below yours.':'Izuna folds up his own proposal and asks for a second vote.');
  }
  if(e.id&&alive(e.id))WLEDGER.relate(e.id,{trust:joint?5:2,friendship:3},e[side]);
  d.echo.push({key,y:curYear()+2});print(e[side]+'.');save();render();return true;

@@ -36,7 +36,11 @@ function vfElection(){var v=vfS(),cl=vfVilClans(),me=1,h=0,m=0,madara=canonAlive
   cl.forEach(function(c){var l=vfLean(c)+(hb>=60?-10:0),who;if(c==='clan_uchiha'&&madara&&S.clan!=='clan_uchiha'&&l<60)who='m';else if(c==='clan_senju'&&S.clan!=='clan_senju'&&l<80)who='h';else who=l>=30?'me':'h';
     if(who==='me')me++;else if(who==='m')m++;else h++;L.push([c,who]);});
   if(S.clan==='clan_senju'&&hb<60)h++;
-  v.el={me:me,h:h,m:m,v:L};var win=me>h&&me>m;
+  // A surviving Izuna can bring his river patrol to the founding vote.
+  var backing=fordVote(madara);
+  if(backing){if(backing==='me')me++;else if(backing==='m')m++;else h++;
+    log('Izuna brings the river patrol to the council. Its vote goes to '+({me:'you',m:'Madara',h:'Hashirama'})[backing]+'.','info');}
+  v.el={me:me,h:h,m:m,v:L,ford:backing};var win=me>h&&me>m;
   if(win){v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('First Hokage')<0)S.titles.push('First Hokage');promote('kage','The founding clans of Konoha elected you First Hokage ('+me+' votes to Hashirama’s '+h+(m?', Madara '+m:'')+').');
     try{S.npc.char_hashirama_senju=S.npc.char_hashirama_senju||{rel:0};S.npc.char_hashirama_senju.rel=clamp((S.npc.char_hashirama_senju.rel||0)+10,-100,100);}catch(e){}}
   else{v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Founder of Konoha')<0)S.titles.push('Founder of Konoha');S.rep=(S.rep||0)+10;log('🗳️ Konoha’s clans chose '+(m>h?'Madara Uchiha':'Hashirama Senju')+' as First Hokage ('+(m>h?m:h)+' votes, you '+me+'). You sit on the founding council.','info');}

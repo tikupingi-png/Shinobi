@@ -276,8 +276,10 @@ function mkuRoll(why,cause){
   if(!S||!S.mk)return null;
   if(S.mk.L||S.mk.R)return MKU_SETS[S.mk.set]||null;
   var f=typeof window!=='undefined'&&window.SL_FORCE_MKU;
-  var sid=mkuResolveSet(f)||pickA(MKU_SET_IDS);
+  var fordSide=FordEyes?.awakening();
+  var sid=fordSide?'izuna':mkuResolveSet(f)||pickA(MKU_SET_IDS);
   var singleSide=typeof window!=='undefined'&&window.SL_FORCE_MKU_SIDE; // 'L' or 'R' for single-socket transplant
+  if(fordSide)singleSide=fordSide==='both'?null:fordSide;
   var st=mkuSetSockets(sid,singleSide||'both');
   var abL=MKU_AB[st.L],abR=MKU_AB[st.R];
   if(why==='migrate'){
@@ -498,7 +500,7 @@ function mkuNames(ids){return ids.map(function(i){return MKU_AB[i]?MKU_AB[i].n:i
 function mkuCharLine(cid){
   var o=MKU_OWNERS[cid],sid=MKU_OWNER_SET[cid];
   if(!o)return '';
-  var ico=sid?mkuEyeIconHTML(sid,'ms-eye-mini',cid==='char_madara_uchiha',MKU_SETS[sid].name):'🩸';
+  var ico=sid?mkuEyeIconHTML(sid,'ms-eye-mini',cid==='char_madara_uchiha'&&FordEyes?.madaraEMS(),MKU_SETS[sid].name):'🩸';
   return '<div class="muted ms-char-line" style="font-size:12px">'+ico+' <span>Mangekyō: '+esc(mkuNames(o))+'</span></div>';
 }
 function mkuFamTag(f){

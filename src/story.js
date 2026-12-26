@@ -188,6 +188,7 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
+  if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){if(window.SL_DEBUG)throw x;}}}

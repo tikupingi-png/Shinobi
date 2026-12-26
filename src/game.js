@@ -1776,6 +1776,9 @@ if(typeof a3Last==='function')a3Last();
 /*__OUTCASTS__*/
 /*__HISTORYGUARD__*/
 /*__MOMENTS__*/
+/*__FORDEYES__*/
+/*__CRISIS-FORD__*/
+/*__FORD-HISTORY__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

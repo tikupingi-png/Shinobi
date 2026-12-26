@@ -9,6 +9,18 @@ function WALK(id,life,clans,villages,n,also){
   const seen=Object.assign({},also),ends={};
   const all=[];D.routes.forEach(r=>r.stages.forEach(s=>s.ch.forEach(c=>all.push(r.id+'/'+c.id))));
   assert.equal(new Set(all).size,all.length,'every choice of a route has its own name');
+  // Random clan lives cannot reach parent-specific choices. Play each as that child.
+  for(const r of D.routes.filter(r=>r.family)){
+    const pair=r.id.slice(5);
+    for(const c of r.stages[0].ch){
+      ev(`(()=>{const k=${JSON.stringify(pair)},p=CCHILD.PAIRS[k],by=p.by[0];
+        window.ShinobiLife.newLife({name:'Aki',sex:'f',cc:k,by,clan:p.clan,village:p.village});
+        S.age=${Y}-by;S.rank='jonin';S.level=65;stS();p4ensure(S);WLEDGER.ensure(S);
+        CCHILD.mark(${JSON.stringify(c.id==='alley'?'alleys':c.id)});})()`);
+      assert(C.start(id));assert(C.choose(r.id,c.id).ok,r.id+'/'+c.id);
+      seen[r.id+'/'+c.id]=1;
+    }
+  }
   const left=()=>all.filter(k=>!seen[k]);
   const ranks=['student','genin','chunin','jonin','anbu','kage'];
   for(let i=0;i<n*4&&(i<n||left().length);i++){

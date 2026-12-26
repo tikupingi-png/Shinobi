@@ -214,6 +214,7 @@ learn=function(id){
 };
 
 /* ---- Signature Senju Clan Actions: Tobirama Lab, Byakugō Charging, Konoha Hospital ---- */
+function sjLostNotes(){return !!S?.ford?.tobiramaDead;}
 function sjLabResearch(){
   if(!S||S.clan!=='clan_senju'||!S.alive)return false;
   var sj=sjS();
@@ -221,7 +222,10 @@ function sjLabResearch(){
   if(sj.labYr===S.age){log('🧪 You’ve already sat over Tobirama’s notes this year.','info');return false;}
   sj.labYr=S.age;
   sj.labCount++;
-  var invName=SJ_INVENTIONS[(sj.labCount-1)%SJ_INVENTIONS.length];
+  // The incomplete notebooks survive. Reconstruct the seal before advancing the original research.
+  var reconstruct=sjLostNotes()&&!sj.reconstructed&&sj.labCount<=2;
+  if(reconstruct){sj.reconstructed=true;sj.labCount--;}
+  var invName=reconstruct?'Reconstructed river seal':SJ_INVENTIONS[(sj.labCount-1)%SJ_INVENTIONS.length];
   if(sj.inventions.indexOf(invName)<0)sj.inventions.push(invName);
   S.stats.intelligence=clamp((S.stats.intelligence||20)+2,1,100);
   S.stats.ninjutsu=clamp((S.stats.ninjutsu||20)+2,1,100);
@@ -235,7 +239,7 @@ function sjLabResearch(){
     S.rep+=4;
     extra=' You uncovered Tobirama’s sealed forbidden jutsu notes.';
   }
-  log('🧪 Senju Clan Lab (#'+sj.labCount+'): You sat over Tobirama’s notes until you understood the '+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
+  log('🧪 Senju Clan Lab · '+(reconstruct?'Tobirama left a torn notebook at the ford. You reconstructed its missing diagram. ':sjLostNotes()?'Working from the recovered fragments, you developed the ':'You sat over Tobirama’s notes until you understood the ')+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
   save(); if(!HEADLESS)render();
   return true;
 }
@@ -552,7 +556,7 @@ function sjHTML(){
     '</div></div>';
   h+='<div class="card" style="margin-bottom:8px"><b>🏛️ Three Signature Paths</b>'+
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
-    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: Tobirama’s Notes</button>'+
+    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: '+(sjLostNotes()?'The unfinished notebook':'Tobirama’s Notes')+'</button>'+
     '<button class="chip actchip" data-sj="hosp"'+(S.age<16||!sjHasMedical(S)||(sj.hospitalChief&&sj.triageYr===S.age)?' disabled':'')+'>🏥 '+(sj.hospitalChief?'War-Front Triage':'Lead Konoha Hospital')+'</button>'+
     '<button class="chip actchip" data-sj="own">💡 Your own jutsu</button>'+
     (!sj.fate&&S.age>=16?'<button class="chip actchip" data-sj="fate">🏯 Decide Clan Fate</button>':'')+

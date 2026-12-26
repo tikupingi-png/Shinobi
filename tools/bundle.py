@@ -174,7 +174,7 @@ def write_index(js, meta):
     for name in (
         'beast-east', 'beast-west', 'nine-paths', 'legacy-notes', 'legendfamilies',
         'continuity', 'madara', 'battlecraft', 'campaign', 'frontiers',
-        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments',
+        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments', 'fordeyes', 'crisis-ford', 'ford-history',
     ):
         marker = '/*__' + name.upper() + '__*/'
         if game.count(marker) != 1 or game.index(marker) >= game.index('ENGINE.seal();'):

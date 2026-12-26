@@ -383,6 +383,7 @@ function p4pickMask(){
     S.anbu={rank:0,codename:cn,mask:m.id,missions:0,story:0};log('🎭 You joined the ANBU as “'+cn+'”.','good');p4refresh();}}]});
 }
 function p4seatTick(){
+  if(!S.pol)p4ensure(S);
   if(window.CRISIS&&(CRISIS.active()||CRISIS.plan()))return;   // v0.5.186: who leads is decided by the crisis; it calls this again when it ends
   var p=S.pol,y=curYear(),v=S.village;if(!v||v==='village_none')return;
   if(S.rank==='kage'){if(!p.seat||!p.seat.player)p.seat={id:'player',n:S.name,t:VILLAGES[v].kage,until:null,c:0,player:1};p.kage=S.name;whSync(S);return;}

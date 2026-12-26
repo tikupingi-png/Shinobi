@@ -5,3 +5,5 @@ Read [Quest and frozen-time design](docs/quest-standard.md) before changing stor
 When a system decision affects future work, update its short design note under docs/ and link it here in the same change. Record what the player should experience, which state owns it, the exceptions and a playable acceptance case. Label proposals clearly. Never treat a planning request as permission to ship a change.
 
 Edit source, rebuild the published game, and test the resulting page and fetched story packs. Preserve saved lives and prior choices.
+
+For legendary parents, birth dates and family-specific crisis routes, read [Legendary families and frozen time](docs/legendary-families.md).

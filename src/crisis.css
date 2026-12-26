@@ -32,7 +32,7 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 .cr-w img,.cr-w>i{flex:0 0 46px;width:46px;height:54px;border-radius:8px;object-fit:cover;object-position:top;display:grid;place-items:center;font-style:normal;background:var(--surface)}
 
 /* The skyline belongs to the event, even after reloading mid-battle. */
-html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h{
   position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
   color:#fff9ee;background:#202733;border-left:3px solid var(--light);
   text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
@@ -49,21 +49,33 @@ html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{
   --light:#ffb692;--sky:radial-gradient(ellipse at 75% 92%,#e9975d,#806253 24%,#37323a 52%,#231e25);
   --city:polygon(0 100%,0 45%,18% 63%,19% 54%,22% 64%,52% 82%,59% 71%,60% 84%,69% 83%,70% 65%,71% 67%,75% 81%,89% 62%,91% 47%,92% 61%,100% 44%,100% 100%);
 }
-html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h{background-image:linear-gradient(100deg,#101523ec,#1015239c 65%,#10152333),var(--sky)}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before,
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::after{
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h{background-image:linear-gradient(100deg,#101523ec,#1015239c 65%,#10152333),var(--sky)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h::before,
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
 }
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h::before{background:#10141eca;clip-path:var(--city)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h::before{background:#10141eca;clip-path:var(--city)}
 .cr[data-crisis="rain"] .cr-h::after{background-image:linear-gradient(104deg,transparent 47%,#cce8ff21 49%,transparent 51%),linear-gradient(104deg,transparent 48%,#addcff2a 49%,transparent 50%);background-size:49px 109px,81px 168px}
 .cr[data-crisis="pain"] .cr-h::after{background-image:radial-gradient(circle,#fff6cba8 .65px,transparent 1.6px),radial-gradient(circle,#ffddb987 .8px,transparent 2px);background-size:71px 79px,131px 43px}
-html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i{background:#ffffff58}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
-.cr:is([data-crisis="rain"],[data-crisis="pain"]) .cr-c i.on{background:#0008}
+html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-c i{background:#ffffff58}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
+.cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="ford"]) .cr-c i.on{background:#0008}
 @media (prefers-reduced-motion:no-preference){
  .cr[data-crisis="rain"] .cr-h::after{animation:crDownpour .85s linear infinite}
  .cr[data-crisis="pain"] .cr-h::after{animation:crAsh 10s linear infinite}
 }
 @keyframes crDownpour{to{background-position:-49px 218px,-81px 336px}}
 @keyframes crAsh{to{background-position:71px -79px,-131px -43px}}
+/* A low sun between the ridges. The reflection moves independently of the bank. */
+.cr[data-crisis="ford"]{
+ --light:#ffd294;
+ --sky:radial-gradient(circle at 84% 29%,#fff5cd 0 4%,#ffa862 4.5%,transparent 17%),linear-gradient(#553b50,#e98760 35%,#ffd1a1 53%,#59788a 54%,#163643);
+ --city:polygon(0 57%,0 0,14% 12%,24% 4%,42% 27%,53% 19%,56% 24%,60% 19%,69% 41%,76% 48%,82% 53%,90% 44%,94% 29%,100% 24%,100% 56%,88% 55%,80% 58%,65% 58%,60% 62%,44% 64%,60% 65%,77% 67%,78% 72%,63% 73%,38% 75%,28% 78%,52% 82%,60% 84%,0 100%);
+}
+.cr[data-crisis="ford"] .cr-h::after{
+ top:54%;background:repeating-linear-gradient(3deg,transparent 0 8px,#ffe7a94d 9px,transparent 11px 16px),linear-gradient(90deg,transparent 69%,#ffe4a864 84%,transparent 95%);
+ background-size:151px 48px,100% 100%;
+}
+@media (prefers-reduced-motion:no-preference){.cr[data-crisis="ford"] .cr-h::after{animation:crCurrent 10s linear infinite}}
+@keyframes crCurrent{to{background-position:151px 0,0 0}}

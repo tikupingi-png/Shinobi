@@ -18,6 +18,4 @@ Jiraiya can be rescued and his intelligence can reach home independently. His pu
 
 Play all ten chapters on a compatible timeline. Follow a costly alternate choice to its later effect. Test death, rescue, retreat, prevention, an existing save and a reload mid-event. Verify mobile navigation, artwork, choice visibility, and unique rewards. Check the actual built page for duplicate character cards or inaccessible chapters. Report which paths remain untested.
 
-## Planning only — Izuna's child
-
-The child starts in year −9 or −8 and is five or six at the ford in year −3. Trace the existing kite warning (lg_ford), battlefield age gate and later death checks for both birthdays. Proposed acceptance case: a child can alert an adult from camp before the battle, saving Izuna without adult combat eligibility. Confirm the result survives the later injury year, news, inheritance and reload. Keep a failed warning possible. Do not implement until the player requests it.
+See [Legendary families and frozen time](legendary-families.md) for age selection, shared crisis outcomes and family-specific decisions.

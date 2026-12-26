@@ -288,7 +288,7 @@
     if(cid&&CHAR[cid]&&Array.isArray(CHAR[cid].kg))kgs=kgs.concat(CHAR[cid].kg);
     if(obj&&Array.isArray(obj.kg))kgs=kgs.concat(obj.kg);
     var yr=curYear(),ag=cid&&CHAR[cid]?charAgeIn(CHAR[cid],yr):null;
-    var hasNatEMS=kgs.indexOf('kg_eternal_mangekyo_sharingan')>=0||cid==='char_madara_uchiha';
+    var hasNatEMS=cid==='char_madara_uchiha'?FordEyes?.madaraEMS():kgs.indexOf('kg_eternal_mangekyo_sharingan')>=0;
     var hasNatMS=kgs.indexOf('kg_mangekyo_sharingan')>=0||!!(obj&&obj.mk);
     if(cid&&typeof MKU_OWNER_SET!=='undefined'&&MKU_OWNER_SET[cid]&&(ag==null||ag>=17)){
       hasNatMS=true;

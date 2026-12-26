@@ -11,7 +11,7 @@ function register(id,o,eps){
   var bl={};bl[o.clan]=100;
   if(o.mother){o.cast.M=o.mother;if(o.mother!==M){bl[o.clan]=50;bl.clan_uzumaki=50;}}
   o.cast.F=o.father;
-  C.couple(id,{title:o.title,icon:o.icon,blurb:o.blurb,village:'village_konoha',clan:o.clan,blood:bl,by:o.by,chance:0,
+  C.couple(id,{title:o.title,icon:o.icon,blurb:o.blurb,village:'village_konoha',clan:o.clan,blood:bl,by:o.by,alternate:o.alternate,chance:0,
     preVillage:o.by[0]<0,year:o.year||function(y){return 'Year '+y+' · age '+(o.pivot-y)+' '+o.when;},
     father:{id:o.father,rel:o.rel},mother:{id:o.mother||null,rel:78},gifts:o.gifts,sibs:o.sibs||[],cast:o.cast,
     birth:function(){return o.icon+' '+o.birth;},thread:{i:o.icon,eps:eps}});
@@ -20,11 +20,15 @@ function intervene(id,reason){
   var f=C.fam(id);if(!f||!f.alive||WLEDGER.isDead(id)||!canonAlive(id))return 'The message came too late.';
   if(lgSaved(id))return f.name+' is already safe.';
   stSave(id);WLEDGER.recordEvent({type:'family',summary:reason,meta:{saved:id},dedupKey:'legend_'+id},{silent:true});
-  if(id===I){twS().izuna='saved';twRv().izs='family';twBond(MA,15);}
   return f.name+' will live beyond the year you feared.';
 }
 E.hook('lg_roots',function(){return intervene(H,'The field hospital receives a living cell sample in time to treat Hashirama.');});
-E.hook('lg_ford',function(){return intervene(I,'An advance warning brings Izuna home from the ford.');});
+E.hook('lg_ford',function(){
+ if(!C.here(I)||S.crisis?.past?.ford)return 'The warning comes too late.';
+ (S.ford??={}).warning=true;
+ return 'Izuna sends a scout ahead. Watch for his signal at the ford in year −3.';
+});
+E.BASE.lg_older=function(){return S.age>=9;};
 // Give the family a head start, but the live crisis still determines who returns.
 function aid(key,pair,fn){
  var def=CRISIS.defs[key],begin=def.begin;
@@ -40,7 +44,7 @@ aid('massacre','fugaku_mikoto',function(X){
  if(C.is('oath')){X.add('wait',-6);X.say('The clan takes your warning for a call to arms. A runner slips out early.');}
 });
 
-register('hashirama_mito',{title:'Hashirama and Mito',icon:'🌳',father:H,mother:'char_mito_uzumaki',rel:79,clan:'clan_senju',by:[-2,0],pivot:0,when:'when the village is founded',cast:{T:T},gifts:{stamina:6,chakra_reserve:7},
+register('hashirama_mito',{title:'Hashirama and Mito',icon:'🌳',father:H,mother:'char_mito_uzumaki',rel:79,clan:'clan_senju',by:[-2,0],year:y=>'Year '+y+' · age '+(-y)+' at the founding · '+(26-y)+' when Hashirama falls ill',cast:{T:T},gifts:{stamina:6,chakra_reserve:7},
  blurb:'Grow up in a village still learning to be a village. Your father can grow a forest. Your mother knows exactly what it costs him.',
  birth:'Hashirama grows a cradle from a branch. By morning the branch has grown through the roof. Mito keeps the branch.'},[
 chapter(1,5,'The house on the wrong street','A half-built lane','Your father has moved the front door again.',`
@@ -276,14 +280,20 @@ A little voice says, “You’re watching. I can’t do it if you’re watching.
 `)]);
 
 register('izuna',{title:'Izuna',icon:'🪶',father:I,rel:81,clan:'clan_uchiha',by:[-9,-8],pivot:-3,when:'at the battle of the ford',cast:{U:MA},gifts:{speed:5,perception:5},
- blurb:'Before the villages, your family runs messages by kite. Your uncle Madara never misses a signal. You have a few short years to learn them all.',
+ alternate:{by:[-19,-15],tl:{
+   char_izuna_uchiha:[-37,-3],char_madara_uchiha:[-40,1],char_tajima_uchiha:[-62,-6],
+   char_hashirama_senju:[-40,26],char_tobirama_senju:[-36,32],char_butsuma_senju:[-62,-6]
+ },blurb:'Alternate timeline · The brothers and their Senju rivals were born a decade earlier. You can take the field at the ford or help from camp.'},
+ year:y=>'Year '+y+' · age '+(-3-y)+' at the ford · '+(y<=-15?'Battlefield or camp':'Camp signals'),
+ blurb:'Original timeline · Before the villages, your family runs messages by kite. Your uncle Madara never misses a signal. You have a few short years to learn them all.',
  birth:'Your father inks a little fan on the tail of a kite. By nightfall every outpost knows you have arrived.'},[
 chapter(-6,-5,'A crow with string','The camp behind the cedars','Somebody has stolen the sky.',`
 # kite @F
 The sky has got caught up a tree. Dad is underneath it, tugging a string. “You asked for a crow,” he says. “This is a very good crow. It never needs feeding.”
 The paper bird has one blue wing and a pair of alarmingly familiar eyebrows.
 > “It looks like Uncle!” => Dad lies down in the grass and laughs until the string slips through his fingers. -> tail ; keep:crow ; bond:F+5
-> Climb onto his shoulders => You can see the river glinting between the tents. -> tail ; stat:perception+1
+> ?!lg_older| Climb onto his shoulders => You can see the river glinting between the tents. -> tail ; stat:perception+1
+> ?lg_older| Take the high branch and cut the line => From the crown you can see both banks of the river. -> tail ; stat:perception+1
 # tail
 Madara returns the string with three knots in it. “If the river rises, pull three times.”
 > Try it now => Your uncle turns round at once, halfway up the hill. -> end ; keep:three ; bond:U+4
@@ -296,19 +306,19 @@ Madara holds up two strips of cloth. One means rain. One means the ford is watch
 > Cut a notch in the dangerous one => “Which way round?” You cut both ends. -> cloth ; keep:notch ; stat:intelligence+1
 > Ask for a bell instead => He rummages through the tack and finds a tiny brass one. -> cloth ; keep:bell ; bond:U+3
 # cloth @F
-Your father has come to fetch you. He holds the strips behind his back and lets you choose a hand.
+[lg_older:Your watch is ending. Dad comes to take over.|Your father has come to fetch you.] He holds the strips behind his back and lets you choose a hand.
 > Show him the new signal => He makes the other lookouts learn it before bed. -> end ; keep:taught ; bond:F+5
 > Keep it between you and Uncle => You see a rare smile in the dying fire. -> end ; bond:U+6
 `),
 chapter(-4,-4,'Upstream','Home camp','There is a light under the water.',`
 # ford
-Your father’s patrol will leave at dawn. Under the ford, a square of paper shines blue each time the water parts. Your mother is boiling bandages. Nobody else looks up.
+Your father’s patrol will leave at dawn. Under the ford, a square of paper shines blue each time the water parts. [lg_older:Your squad is still asleep.|Your mother is boiling bandages.] Nobody else looks up.
 > ?taught&notch/taught&bell| Fly the warning from the cooking tent => The signal you showed Dad goes up over the pots. -> turn
 > ?three/feel| Pull the cord three times => [three:Your uncle turns round as he did that first day.|Your fingers find the knots.] He sees where you point. -> turn
 > Fetch the nearest sentry => He sees only the moon. By morning your father’s sandals are gone. -> late
 # turn
 The patrol waits. Dad kneels to show you what a transport mark looks like. It is the shape under the water.
-> Make him promise to take another road => He changes the crossing on every copy of the map. This time your warning gets there first. -> end ; keep:warning ; do:lg_ford ; bond:F+6
+> Make him promise to take another road => He scratches a second crossing on your map. “If I see that mark again, we turn.” -> end ; keep:warning ; do:lg_ford ; bond:F+6
 # late
 The kettle has boiled dry. A grown-up lifts you down from the fence.
 > Wait where he can see you => For the first time, your mother lets you sit up all night. -> end ; keep:watch ; trauma+3
@@ -336,7 +346,7 @@ One of them has a fishhook through a cuff. You have a pair of scissors.
 `),
 chapter(1,4,'The blank square','On the green','Someone has drawn a settlement on a blanket.',`
 # map
-The grown-ups are moving little houses made of bark around on the blanket. A space by the river is still empty.
+[lg_older:The patrol leaders ask you to lay out the roads.|The grown-ups are moving little houses made of bark around on the blanket.] A space by the river is still empty.
 [F:Your father puts one finger on the space. “Yours.”|Your mother passes you the piece Dad carved for you.]
 > Set a school between the two banks => The little houses all face the same way for a moment. -> bridge ; keep:school
 > Build a shelter beside the ford => [names:You know who to put there.|It has room for children from both sides.] -> bridge ; keep:shelter

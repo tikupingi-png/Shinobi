@@ -396,10 +396,10 @@ function twAlive(id){return !!TL[id]&&canonAlive(id,curYear())&&!(S.killed&&S.ki
 function twBond(id,d){try{if(typeof meetChar==='function')meetChar(id,'the Naka River');var n=npc(id);n.rel=clamp((n.rel||0)+d,-100,100);return n.rel;}catch(e){return 0;}}
 function twB(id){try{return (S.npc&&S.npc[id]&&S.npc[id].rel)||0;}catch(e){return 0;}}
 function twRvOK(){return twWS()&&twNatOf(twMine())==='fire'&&twAlive(TW_H)&&twAlive(TW_M);}
-function twRiverYear(){if(!S||!S.alive||!twWS())return;var rv=twRv(),y=curYear(),ha=twAgeOf(TW_H);if(rv.st<0||rv.end)return;
+function twRiverYear(){if(!S||!S.alive||!twWS())return;var rv=twRv(),y=curYear(),ha=twAgeOf(TW_H);if(rv.st<0||rv.end||y===-3||!twRvOK())return;
   if(rv.st===0){if(twRvOK()&&S.age>=8&&S.age<=10&&ha>=7&&ha<=12)twRvMeet();return;}
   if(rv.st===1||rv.st===2){if(!twRvOK()){rv.st=3;return;}if(ha>=12&&rv.n>=1)twRvAmbush();else twRvSecret();return;}
-  if(rv.st===3){if(S.age>=15&&R()<0.35)twRvReunion();if(twAlive(TW_IZ)&&!(S.saved&&S.saved[TW_IZ])&&rv.izy==null&&S.age>=16&&y>=-6&&y<0&&R()<0.5)twRvIzuna();
+  if(rv.st===3){if(S.age>=15&&R()<0.35)twRvReunion();
     if(y===-1&&S.age>=18)twRvEnding();}}
 function twRvMeet(){var rv=twRv(),me=S.clan==='clan_senju'?'Senju':S.clan==='clan_uchiha'?'Uchiha':twCN(twMine());
   queueModal({title:'🏞️ Stones on the Naka River',text:'At the Naka River two boys your age are skipping stones. One, with a bowl cut, keeps failing and sulks dramatically. The other, with wild black hair, gets his stone to the far bank on the first try.\n"I\u2019m Hashirama," says the first. "Just Hashirama." The other only says: "Madara."\nNeither gives a clan name. You understand why: you are '+me+'.',choices:[
@@ -424,12 +424,10 @@ function twRvReunion(){var rv=twRv();rv.re=(rv.re||0)+1;
    {text:'🤝 Carry a message of peace between them',fn:function(){rv.pact=(rv.pact||0)+1;twBond(TW_H,8);twBond(TW_M,8);twRvLog('🤝 You carried words of peace across the river (talk '+rv.pact+').');}},
    {text:'🛑 Hold back your blade today',fn:function(){twBond(TW_H,4);twBond(TW_M,4);twRvLog('🛑 You held back. Old friends noticed.');}},
    {text:'⚔️ Fight as hard as anyone',fn:function(){S.rep=(S.rep||0)+3;twBond(TW_H,-4);twBond(TW_M,-6);twD('kills');twRvLog('⚔️ You fought without holding back.');}}]});}
-function twRvIzuna(){var rv=twRv();rv.izy=curYear();
-  queueModal({title:'🗡️ Tobirama\u2019s blade',text:'In the thick of the battle Tobirama Senju\u2019s sword finds an opening on Izuna Uchiha. In the old story Izuna dies of this wound, and Madara never forgives the world. You are closer than anyone.',choices:[
-   {text:'🛡️ Throw yourself between them',fn:function(){var en=twCanonEn(TW_TB,'Tobirama Senju','A');(TW_API.fight||fight)({kind:'mission',rank:'A',title:'Save Izuna: stop Tobirama Senju',enemy:en,lethal:true,deathChance:0.05,deathCause:'Cut down shielding Izuna Uchiha',onEnd:function(r){if(r==='win')twIzunaSaved('shield');else twRvLog('Tobirama was too fast. Izuna fell.','bad');}});}},
-   {text:'🩹 Drag Izuna out and stop the bleeding',fn:function(){if(R()<0.45+Math.min(0.3,(S.level||1)/200))twIzunaSaved('heal');else twRvLog('🩹 You got Izuna off the field, but the wound was too deep.','bad');}},
-   {text:'Let it happen',fn:function(){twRvLog('You did not move. Madara\u2019s scream carried across the whole battlefield.','bad');}}]});}
-function twIzunaSaved(how){var rv=twRv();if(typeof stSave==='function')stSave(TW_IZ);twS().izuna='saved';rv.izs=how;twBond(TW_M,25);twBond(TW_IZ,30);twBond(TW_H,how==='shield'?5:8);twD('saves');
+function twIzunaSaved(how){
+  if(!twAlive(TW_IZ)||S.ford?.resolved||S.saved?.[TW_IZ]!=null)return;
+  if(curYear()<=-3){(S.ford??={}).pact=true;return;}
+  var rv=twRv();if(typeof stSave==='function')stSave(TW_IZ);twS().izuna='saved';rv.izs=how;twBond(TW_M,25);twBond(TW_IZ,30);twBond(TW_H,how==='shield'?5:8);twD('saves');
   if(typeof tlAdd==='function')tlAdd('🛡️ Saved Izuna Uchiha from Tobirama\u2019s blade.','good');twRvLog('🛡️ Izuna Uchiha lives. Madara owes you his brother, and the darkness that took him in the old story has one reason less.','good');}
 function twRvEnding(){var rv=twRv(),bh=twB(TW_H),bm=twB(TW_M),ch=[];rv.endY=curYear();
   if(bh>=50&&bm>=50&&twAlive(TW_H)&&twAlive(TW_M))ch.push({text:'🍃 Found the village together: a three-way pact',fn:function(){twRvEnd('pact');}});

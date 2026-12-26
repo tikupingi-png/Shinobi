@@ -11,7 +11,7 @@ var CCHILD=(function(){
   'use strict';
   var PAIRS={},ORDER=[],TL0={},pend=null;
   function couple(id,o){PAIRS[id]=Object.assign({id:id},o);ORDER.push(id);
-    Object.keys(o.tl||{}).forEach(function(c){if(TL[c])TL0[c]=TL[c].slice();});
+    Object.keys(Object.assign({},o.tl,o.alternate?.tl)).forEach(function(c){if(TL[c]&&!TL0[c])TL0[c]=TL[c].slice();});
     var w={};Object.keys(o.cast).forEach(function(k){w[k]='~cast';});
     EPISODE.T['cc_'+id]={id:'cc_'+id,kind:'cc',i:o.thread.i,w:w,eps:o.thread.eps,label:function(i){return 'Child of '+o.title+' · chapter '+(i+1)+' of '+o.thread.eps.length;}};}
   function on(){return !!(S&&S.cc&&PAIRS[S.cc.pair]);}
@@ -25,10 +25,17 @@ var CCHILD=(function(){
   function here(id){return on()&&WLEDGER.actorStatus(id,S).available&&canonAlive(id);}
 
   /* the years of the parents belong to the life that is loaded */
+  function older(p,y){return !!p?.alternate&&y>=p.alternate.by[0]&&y<=p.alternate.by[1];}
   function shift(s){
-    ORDER.forEach(function(p){var o=PAIRS[p],mine=s&&(s.cc&&s.cc.pair===p||s.ccT===p);
-      Object.keys(o.tl||{}).forEach(function(c){var t=mine?o.tl[c]:TL0[c];if(!t||!TL[c]||TL[c][0]===t[0])return;TL[c][0]=t[0];
-        try{var w=window.NPCSIM&&NPCSIM.who&&NPCSIM.who(c);if(w&&w.born!=null)w.born=t[0];}catch(e){}});});}
+    var p=PAIRS[s?.cc?.pair||s?.ccT],alt=s?.cc?older(p,s.cc.y??s.by):s?.ccAlt;
+    var dates=alt?p?.alternate?.tl:p?.tl;
+    Object.keys(TL0).forEach(function(c){
+      var t=dates?.[c]||TL0[c];
+      if(TL[c][0]===t[0])return;
+      TL[c][0]=t[0];
+      var w=window.NPCSIM?.who?.(c);if(w&&w.born!=null)w.born=t[0];
+    });
+  }
 
   /* one relationship, kept in two places: whatever changed one of them changes the other */
   function sync(){
@@ -58,7 +65,7 @@ var CCHILD=(function(){
     return L[0]||null;}
   var _nl=newLife;newLife=function(o){
     var p=fits(o);pend=p;if(!p){shift(null);return _nl.apply(this,arguments);}
-    o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
+    o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:older(p,o.by)?o.by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
     try{var r=_nl.call(this,o);if(p.sibs.some(function(b){return b.by<=S.by;})){sibling();sync();save();if(!HEADLESS)render();}return r;}finally{pend=null;}};
   var _mf=makeFamily;makeFamily=function(){
     if(!pend)return _mf.apply(this,arguments);
@@ -71,7 +78,7 @@ var CCHILD=(function(){
     S.cc.look=R()<0.5?'mother':'father';
     log(p.birth(S.cc.look),'good');if(window.WLEDGER)WLEDGER.setFlag('cc.'+p.id,true);};
   var _ft=fixTimeline;fixTimeline=function(s){shift(s);var r=_ft.apply(this,arguments);if(r&&r.cc){var k=S;S=r;try{sync();}finally{S=k;}}return r;};
-  var _ca=continueAs;continueAs=function(){var t=S&&(S.cc&&S.cc.pair||S.ccT),old=S,r=_ca.apply(this,arguments);if(t&&S&&S!==old){S.ccT=t;shift(S);save();}return r;};try{famAPI.continueAs=continueAs;}catch(e){}
+  var _ca=continueAs;continueAs=function(){var t=S&&(S.cc&&S.cc.pair||S.ccT),old=S,r=_ca.apply(this,arguments);if(t&&S&&S!==old){S.ccT=t;S.ccAlt=old.cc?older(PAIRS[t],old.cc.y??old.by):old.ccAlt;shift(S);save();}return r;};try{famAPI.continueAs=continueAs;}catch(e){}
 
   /* ---- the chapters ---- */
   function T(){return EPISODE.T[tid()];}
@@ -117,7 +124,19 @@ var CCHILD=(function(){
 
   /* the form for a new life */
   function options(){return ORDER.map(function(k){var p=PAIRS[k];return '<option value="'+k+'">'+esc(p.title)+'</option>';}).join('');}
-  function years(id){var p=PAIRS[id],h='';for(var y=p.by[0];y<=p.by[1];y++)h+='<option value="'+y+'">'+esc(p.year(y))+'</option>';return h;}
+  function years(id){
+    var p=PAIRS[id];
+    function range(by){
+      var h='';for(var y=by[0];y<=by[1];y++)h+='<option value="'+y+'">'+esc(p.year(y))+'</option>';
+      return h;
+    }
+    return p.alternate?'<optgroup label="Original · camp">'+range(p.by)+'</optgroup><optgroup label="Alternate · battlefield">'+range(p.alternate.by)+'</optgroup>':range(p.by);
+  }
+  function preview(p,y){
+    var alt=older(p,y),t=alt?p.alternate.tl:p.tl;
+    var ages=[p.father,p.mother].filter(x=>x.id).map(x=>CHAR[x.id].name+' ('+(y-(t?.[x.id]||TL0[x.id]||TL[x.id])[0])+')');
+    return [alt?p.alternate.blurb:p.blurb,'At birth · '+ages.join(' and '),p.year(y)].join('\n');
+  }
   var _oc=openCreate;openCreate=function(){
     var r=_oc.apply(this,arguments);if(HEADLESS)return r;var c=$('c-clan');if(!c||!c.insertAdjacentHTML)return r;
     var lab=c.previousElementSibling;if(!lab)return r;
@@ -125,12 +144,17 @@ var CCHILD=(function(){
     var rest=[],n=lab,go=$('c-go');while(n&&n!==go){rest.push(n);n=n.nextElementSibling;}rest=rest.filter(function(x){return x.id!=='c-info';}).concat($('c-info')||[]);
     var old=rest.map(function(x){return x.style.display;}),was=go.onclick;
     $('c-cc').onchange=function(){var v=$('c-cc').value,p=PAIRS[v];rest.forEach(function(x,i){x.style.display=p?'none':old[i];});$('c-cc-box').style.display=p?'block':'none';
-      if(p){$('c-cc-info').innerHTML='<b style="color:var(--text)">'+p.icon+' '+esc(p.title)+'</b><br>'+esc(p.blurb);$('c-cc-by').innerHTML=years(v);}};
+      if(p){
+        var field=$('c-cc-by');field.innerHTML=years(v);
+        field.onchange=function(){
+          $('c-cc-info').innerHTML='<b style="color:var(--text)">'+p.icon+' '+esc(p.title)+'</b><br>'+esc(preview(p,+field.value)).replace(/\n/g,'<br>');
+        };field.onchange();
+      }};
     go.onclick=function(){var v=$('c-cc').value,p=PAIRS[v];if(!p)return was.apply(this,arguments);
       var nm=($('c-name').value||'').trim()||'Nameless';$('create').style.display='none';tab='life';setTab();
       newLife({name:nm,sex:$('c-sex').value,cc:v,clan:p.clan,village:p.village,by:+$('c-cc-by').value});};
     return r;};
 
-  return {couple:couple,cast:cast,PAIRS:PAIRS,ORDER:ORDER,on:on,pair:pair,is:is,mark:mark,fam:fam,here:here,sync:sync,shift:shift,sibling:sibling,due:due,start:start,open:open,card:card,night:night,begin:begin,running:running,tid:function(){return on()?tid():null;},prog:prog,manual:manual};
+  return {preview:preview,years:years,couple:couple,cast:cast,PAIRS:PAIRS,ORDER:ORDER,on:on,pair:pair,is:is,mark:mark,fam:fam,here:here,sync:sync,shift:shift,sibling:sibling,due:due,start:start,open:open,card:card,night:night,begin:begin,running:running,tid:function(){return on()?tid():null;},prog:prog,manual:manual};
 })();
 window.CCHILD=CCHILD;
