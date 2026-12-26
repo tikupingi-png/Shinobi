@@ -1,0 +1,56 @@
+"""Render the published page in mobile Chromium, using a fresh temporary life."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import shutil,sys
+root=Path(__file__).resolve().parents[1]
+html=Path(sys.argv[1] if len(sys.argv)>1 else root/'index.html').read_text()
+hook="""window.inspectFate={kind:signatureKind,draw:signatureDraw,cast:signatureCast,
+play:MOMENTS.fate,update:f=>{f(S);save()},ids:()=>Object.keys(D.techs)};"""
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=shutil.which("chromium"))
+ p=b.new_page(viewport=dict(width=390,height=844),reduced_motion="no-preference")
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.route('**/*',lambda r:r.abort())
+ p.route('http://localhost:8080/',lambda r:r.fulfill(body=html.replace('ENGINE.seal();',hook+'ENGINE.seal();'),content_type='text/html'))
+ p.set_default_timeout(15000)
+ p.goto('http://localhost:8080/',wait_until='domcontentloaded')
+ assert not errors,errors
+ p.wait_for_selector('#shindai-opening')
+ p.wait_for_timeout(2720)
+ p.screenshot(path='/tmp/threads-title.png')
+ p.locator('#shindai-opening button').first.click(force=True) if p.locator('#shindai-opening').count() else None
+ p.evaluate("localStorage.setItem('shindai.intro','off')")
+ p.click('#c-go')
+ print(p.evaluate("""()=>{
+ const {kind,draw,ids}=inspectFate,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ cv.width=390;cv.height=844;
+ const bones=ids().filter(k=>k.startsWith('tq_kaguya_'));
+ if(bones.length!==18||bones.some(k=>!kind(k)||kind(k)==='roots'))throw Error('wrong Kaguya mapping');
+ if(!ids().some(k=>k.includes('wood')&&kind(k)==='roots'))throw Error('wood missing');
+ for(const id of bones)for(const t of [.18,.52,.86,1.42,1.85]){
+ ctx.save();draw(ctx,390,844,{signature:kind(id),id},t);ctx.restore();
+ }
+ return bones.length
+ }"""))
+ p.evaluate("inspectFate.cast('tq_kaguya_rib_guard')")
+ p.wait_for_timeout(710)
+ p.screenshot(path='/tmp/threads-guard.png')
+ p.locator('#eyefx').click(force=True)
+ p.wait_for_timeout(320)
+ for j in range(3,11):
+  p.evaluate("""j=>inspectFate.play(j,'The Hidden Leaf',j===10?['Age 0 · Akira','Age 9 · Genin','Age 27 · Kage']:null)""",j)
+  p.wait_for_timeout(1250)
+  p.locator('#shindai-moment').screenshot(path='/tmp/threads-%s.png'%j)
+  p.locator('#shindai-moment button').click()
+  assert not p.locator('#shindai-moment').count()
+ p.evaluate("inspectFate.update(s=>s.rank='kage')")
+ p.wait_for_selector('#shindai-moment')
+ p.locator('#shindai-moment button').click()
+ p.evaluate("inspectFate.update(s=>{})")
+ assert not p.locator('#shindai-moment').count()
+ p.evaluate("localStorage.setItem(EYEFX.KEY,'off');inspectFate.play(3,'test')")
+ assert not p.locator('#shindai-moment').count()
+ assert not errors,errors
+ print('Opening, bone casts, eight moments, Kage transition, skip, repeat save and disabled playback passed')
+ b.close()

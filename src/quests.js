@@ -1685,7 +1685,8 @@
       const info=active?'Continue':ready&&!reason?'Ready':followState(id)||(done===chapters.length?'Complete':!k?'Missed':'Locked');
       const bar={id,name,info,done,total:chapters.length,art:portraitMarkup(id)};
       if(Q_UI.character===key){
-        let h=back+characterBar(bar)+'<h3>'+esc(data.title)+'</h3>';
+        const side=['jiraiya_book','naruto_lanterns'].includes(en.id),main='canon-'+id.slice(5);
+        let h=back+characterBar(bar)+(side&&groups.has(main)?'<button class="q-btn" data-arc="'+esc(main)+'">View main story</button>':'')+'<h3>'+(side?'Side story · ':'')+esc(data.title)+'</h3>';
         chapters.forEach((d,i)=>{
           const played=state.d['story|'+en.id+'|'+d.id];
           const label=played!=null?'Completed · Year '+played:i<step?'Missed':i>step?'Complete the preceding chapter':active||ready&&!reason?'<button class="q-btn" data-story="'+esc(k)+'">'+(active?'Continue':'Play')+'</button>':esc(reason||'This chapter can appear as you age up.');

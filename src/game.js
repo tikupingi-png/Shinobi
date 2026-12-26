@@ -1779,6 +1779,7 @@ if(typeof a3Last==='function')a3Last();
 /*__FORDEYES__*/
 /*__CRISIS-FORD__*/
 /*__FORD-HISTORY__*/
+/*__FATE-EVENTS__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){
@@ -1801,7 +1802,7 @@ function installShindaiOpening(){
     if(!c||!box.showModal)return;
     var w,h,start=0,frame,timer,closed=false,sources=[],last=-1;
     box.id='shindai-opening';
-    box.setAttribute('aria-label','SHINDAI opening');
+    box.setAttribute('aria-label','SHINDAI — Threads of Fate opening');
     box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#030303;color:#fff4dc;touch-action:manipulation';
     cv.style.cssText='display:block;width:100%;height:100%';
     box.append(cv);
@@ -1930,6 +1931,22 @@ function installShindaiOpening(){
             c.fillRect(pt.x+Math.sin(k*7)*b*29,pt.y+Math.cos(k*7)*b*32,2,2);
           }
         }
+      }
+      if(t>2.05){
+        const p=cl((t-2.05)/.96),reach=344*(1-(1-p)**3);
+        c.globalAlpha=cl(p*4);c.lineWidth=1.45;
+        for(let side of [-1,1])for(let i=0;i<3;i++){
+          c.beginPath();c.strokeStyle=['#a76626','#fff0ad','#efb453'][i];
+          for(let x=0;x<=reach;x+=2){
+            const u=x/344;
+            c.lineTo(side*(344-x),89+Math.sin(15*u+2.094*i-3*t)*Math.sin(Math.PI*u)*(6+15*(1-p)));
+          }
+          c.stroke();
+        }
+        c.globalAlpha=cl((t-2.41)/.66);c.fillStyle=gold;c.textAlign='center';
+        c.font='27px Georgia, serif';c.letterSpacing='8px';
+        c.fillText('THREADS OF FATE',4,139+10*(1-c.globalAlpha),610);
+        c.translate(0,89);c.rotate(Math.PI/4);c.fillRect(-5,-5,10,10);
       }
       c.restore();box.style.opacity=cl((4.15-t)/.52);
       frame=requestAnimationFrame(draw);

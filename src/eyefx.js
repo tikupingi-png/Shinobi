@@ -349,6 +349,21 @@ function signatureKind(id){
   if(/rasen/.test(id)&&tech.r==='S')return 'spiral';
   if(/true_thousand_hands/.test(id))return 'grove';
   if(/reaper_death_seal|reaper_pact/.test(id))return 'reaper';
+  // Match authored actions across ranks before broad elemental fallbacks.
+  if(id.startsWith('tq_kaguya_')){
+    const move=id.slice('tq_kaguya_'.length);
+    return ({bone_blade:'ivoryBlade',knuckle_spike:'knuckles',rib_guard:'ribs',
+      willow_dance:'willow',larch_dance:'larch',camellia_dance:'camellia',
+      clematis_dance:'clematis',bone_forest:'marrow',seedling_fern_dance:'fern',
+      war_oath_finish:'fist',last_march:'reach'})[move]||'mandala';
+  }
+  if(/edo_tensei|sg_edo/.test(id))return 'summon';
+  if(/puppet|marionette/.test(id))return 'strings';
+  if(/chakra_chains|uzu_chain/.test(id))return 'chains';
+  if(/^tq_(uzumaki|shimura)_.*seal/.test(id)&&!/reverse_four/.test(id))return /barrier|cage/.test(id)?'ward':'seal';
+  if(id.startsWith('tq_yuki_'))return /mirror|blizzard/.test(id)?'mirror':/needle/.test(id)?'needle':/wall|prison/.test(id)?'ward':'ice';
+  if(id.startsWith('tq_crystal_'))return /dragon/.test(id)?'wyrm':/shuriken/.test(id)?'star':/mirror/.test(id)?'mirror':/needle/.test(id)?'needle':'facets';
+  if(id.startsWith('tq_sabaku_sand_'))return /shield|fortress|dome|skin/.test(id)?'ward':/needle/.test(id)?'volley':/sense/.test(id)?'mandala':'sand';
   if(tech.r!=='S')return '';
   // Match authored actions before loose words like "gate", "ash", or "ice".
   const action=[
@@ -395,7 +410,7 @@ function signatureKind(id){
     [/hive|insect|venom|butterfly|petals|feather|chomei|parliament/i,'wings'],
     [/hoshigaki|tsunami|waterfall|shark|tide|torr|sea |flood|wave|river|ocean|ripple|maelstrom|fleet|whirlpool|isobu|water release/i,'wave'],
     [/shukaku|\bsand|sabaku|desert|dune/i,'sand'],
-    [/wood|tree|bone|willow|forest|verdant/i,'roots'],
+    [/wood|tree|forest|verdant/i,'roots'],
     [/lightning|thunder|storm |lariat|yotsuki|swift|godspeed/i,'bolt'],
     [/inferno|blazing|scorch|lava|fire |magma|volcano|ember|explosion|ash |matatabi|songoku|jin kurama/i,'fire'],
     [/wind |cyclone|whirl|breeze|gale|tornado|rotation|fan |basho/i,'gale'],
@@ -424,7 +439,7 @@ function signatureDraw(c,W,H,o,t){
   Object.assign(hues,{summon:166,strings:353,diamond:290,reverse:354,portal:16,reaper:204,fan:173,staff:39,scythe:348,needle:192,star:225,fist:21,sabre:208,streak:47,inkwash:260,steam:189,reach:35,orbs:248,chime:41,detachment:176,ward:33,mirror:193,shark:192,fall:210,eruption:19,shade:267,fang:188,wyrm:202,petalfall:329,swarm:129,moon:357,confluence:53,magnet:40,orbit:195,tree:144});
   let seed=0;for(const letter of id)seed=(seed*31+letter.charCodeAt(0))>>>0;
   const phase=rand(seed%65536),dir=seed%2?1:-1;
-  const tone=/lava|songoku|explosion|fire_fire|earth_fire|jin_kurama/.test(id)?15:/matatabi|isobu|tsu_dominion/.test(id)?209:/shukaku|kokuo/.test(id)?39:/bijuu_rasengan/.test(id)?275:/saiken/.test(id)?98:/chinoike/.test(id)?353:/kamizuru/.test(id)?46:/iron_sand|nara/.test(id)?225:/shibuki|yuhi|kusa_|crystal/.test(id)?335:/hatake|chokuto/.test(id)?271:hues[k];
+  const tone=/^tq_kaguya_/.test(id)?348:/^tq_yuki_/.test(id)?191:/^tq_sabaku_sand_/.test(id)?38:/lava|songoku|explosion|fire_fire|earth_fire|jin_kurama/.test(id)?15:/matatabi|isobu|tsu_dominion/.test(id)?209:/shukaku|kokuo/.test(id)?39:/bijuu_rasengan/.test(id)?275:/saiken/.test(id)?98:/chinoike/.test(id)?353:/kamizuru/.test(id)?46:/iron_sand|nara/.test(id)?225:/shibuki|yuhi|kusa_|crystal/.test(id)?335:/hatake|chokuto/.test(id)?271:hues[k];
   const hue=(tone??(k==='beam'?226:201))+(k==='flash'?0:Math.round((phase-.5)*24));
   const color=(l,a=1)=>'hsla('+hue+',98%,'+l+'%,'+clip(a)+')';
   const flash=clip(1-Math.abs(t-1.28)*6),charge=ease(t/.86),release=ease((t-1.21)/.62);
@@ -883,6 +898,107 @@ function signatureDraw(c,W,H,o,t){
     }else return false;
     return true;
   }
+  // Hard enamel over a narrow, warm core. Cache the outlines across all spears in this frame.
+  function marrowCut(){
+    const shaft=new Path2D('M-28 17 Q-45 0 -19 -28 C-8 -110 -41 -177 0 -364 Q8 -300 21 -215 Q27 -169 14 -75 Q10 -34 26 -18 Q41 9 20 17 Q1 9 -28 17Z');
+    const ridge=new Path2D('M0 -357 Q-11 -180 -5 -89 Q1 -38 -14 -16 Q14 -31 8 -109 Q6 -236 0 -357');
+    function ivory(){
+      let g=c.createLinearGradient(-30,0,29,0);
+      ['#493447','#987379','#edd4b8','#ffffed','#eee3d7','#9e8593','#493447'].forEach((v,j)=>g.addColorStop(j/6,v));
+      return g;
+    }
+    function spike(x,y,a,w,h){
+      if(h<=.002)return;
+      pose(x,y,a,1,()=>{
+        c.scale(w,h);c.fillStyle=ivory();c.fill(shaft);c.strokeStyle='#fff4d8';c.lineWidth=1.6;c.stroke(shaft);
+        c.fillStyle='#88585f65';c.fill(ridge);
+        if(w>.46)path('M-19 -13Q-5 -20 -10 -99 M-12 -152Q-16 -224 -2 -313 M16 -174L11 -81 M-21 -4 Q-3 -16 21 1',null,'#fffada',2);
+      });
+    }
+    function cage(u){
+      glow(0,-35,365,'#ffb07955',.2);
+      for(let j=0;j<11;j++)pose(0,-244+j*43,0,.68+.23*sin(j*.32),()=>{
+        c.globalAlpha*=.78*ease(u-j*.078);
+        path('M-28 -27 Q0 -15 28 -27 L23 -7 Q60 -17 54 -4 L22 11 L30 23 Q0 35 -30 23 L-22 11 L-54 -4 Q-60 -17 -23 -7Z',ivory(),'#eec6a9',2);
+        path('M-15 -12L0 15L15 -12Q0 0 -15 -12','#65384688');
+      });
+      for(let j=0;j<5;j++)for(let side of [-1,1]){
+        const v=ease(u-j*.22),span=.74+.32*sin(j*.84);
+        pose(0,-221+j*87,0,1,()=>{
+          c.scale(side*span,.87);c.globalAlpha*=v;
+          path('M15 -8C116 -79 277 -34 290 50Q254 9 202 12 Q88 -10 17 18Z','#715663','#d8b8ac',2);
+          c.translate(100*(1-v),0);c.rotate((v-1)*.25);
+          const tip=31+8*(j-2)**2;
+          const rib='M235 -34 C371 5 300 119 '+tip+' '+(96-12*j)+' Q'+(tip+21)+' '+(60-12*j)+' 130 '+(57-11*j)+' C283 36 286 10 235 -34Z';
+          let g=c.createLinearGradient(0,-32,0,107-6*j);
+          ['#624250','#c6a9a0','#fff4dc','#ccb2aa','#856270'].forEach((v,i)=>g.addColorStop(i/4,v));
+          path(rib,g,'#f9eee2',2);
+          path('M258 -14 Q371 53 '+(tip+28)+' '+(75-12*j),null,'#fff9e6aa',2.5);
+        });
+      }
+    }
+    if(k==='ribs'){cage(2.4*t);return;}
+    if(k==='fern'||k==='marrow'){
+      const rows=k==='fern'?9:6;
+      for(let j=0;j<rows;j++){
+        const d=(j+1)/rows,n=31-j*2;
+        for(let i=0;i<n;i++){
+          let q=i+36*j,x=((i+rand(q))/n-.5)*960;
+          const u=ease((t-d*.84-rand(q+8)*.21)/.39);
+          c.save();c.globalAlpha*=.23+.77*d;
+          let h=k==='fern'?.44+d*.46:.71+d;
+          spike(x,-155+d*530+rand(q+4)*38,(rand(q+9)-.5)*(k==='fern'?.43:.88),.17+d*d*.93,(.6+rand(q+45)*.7)*u*h);
+          c.restore();
+        }
+      }
+      return;
+    }
+    if(k==='larch'||k==='knuckles'){
+      if(k==='larch'){
+        for(let j=0;j<3;j++)around(13-j*3,j*1.41+t*.09,i=>spike(0,-13,0,1-.16*j,(1.13-.29*j)*ease((t-.21*j-rand(i)*.27)/.49)));
+      }else for(let j=-1;j<=1;j++)spike(65*j,245-193*sweep,j*.18,.91,growth*(.7-.18*Math.abs(j)));
+      return;
+    }
+    if(k==='clematis'){
+      // Reorient each vertebra along the travelling bend in the whip.
+      for(let i=0;i<34;i++){
+        const v=i/33,b=v*8-t*5,dx=186*cos(b)*8;
+        pose(186*sin(b)-110+release*107,344-v*713,Math.atan2(dx,713),ease(t*2-v)*.87,()=>{
+          path('M-17 11L-42 -16L-13 -6L-7 -26L8 -26L13 -6L42 -16L17 11L0 19Z',ivory(),'#e8cdb5',1.6);
+          lens(0,0,7,9,'#744451');
+        });
+      }
+      pose(145,311-146*release,.23,1,()=>{
+        spike(0,0,0,3.8,1.37*sweep);
+        for(let i=0;i<10;i++){
+          const v=(i+t*7%1)/10,r=87*(1-v);
+          pose(0,-478*v*sweep,0,sweep,()=>coil(r,.24,'#86646a',5,-.35));
+        }
+      });return;
+    }
+    if(k==='willow'){c.save();c.globalAlpha*=.58;cage(2*t);c.restore();}
+    const n=k==='camellia'?5:k==='willow'?4:1;
+    for(let i=0;i<n;i++){
+      let u=clip((t-i*.244)/.76);
+      if(!u)continue;
+      c.save();
+      if(n===1)spike(-119+release*134,310-release*217,.38+.73*release,1.91,growth*1.72);
+      else{
+        const willow=k==='willow';
+        c.rotate(i*2.35);
+        c.globalAlpha*=Math.sin(PI*u);
+        if(willow){
+          c.rotate(-1.3+u*2.6);
+          path('M0 -318Q-335 -303 -325 93 Q-265 -249 0 -290Z','#fff2ddbb');
+          for(let j=-1;j<=1;j++)spike(j*48,147,j*.17,.73,1.14);
+        }else{
+          path('M-450 30Q-15 -25 449 -8Q-45 1 -450 30Z','#fffdfa');
+          spike(-643+u*942,0,PI/2-.06,.82,1.3);
+        }
+      }
+      c.restore();
+    }
+  }
   c.save();
   c.scale(.16+.84*growth,.16+.84*growth);
   // Vary the approach, tempo and follow-through even between weapon ranks.
@@ -890,7 +1006,18 @@ function signatureDraw(c,W,H,o,t){
   c.rotate(arc*(1-growth+release)+dir*.07*sin(t*(tier+1)+phase*tau));
   c.translate(arc*(1-growth)*380,arc*112*release);
   if(/wn_/.test(id))c.scale(.75+tier*.067,.75+tier*.067);
-  if(styleCut()||weaponCut()||spiritCut()){
+  if(['ivoryBlade','knuckles','ribs','willow','larch','clematis','camellia','marrow','fern'].includes(k)){
+    c.restore();marrowCut();
+  }else if(k==='facets'){
+    const shell=/prison|armour|six_red/.test(id),n=shell?6:/shard/.test(id)?1:13;
+    around(n,n===1?.4:spin*.46,i=>{
+      const r=shell?288-152*release:84+167*release;
+      c.translate(0,n===1?150:-r);c.scale(1,n===1?1.7:1);
+      path('M0 -234L63 -57L47 53L0 87L-47 53L-63 -57Z',color(33,.83),color(91),3);
+      path('M0 -231L-12 -37L-62 -57Z M-12 -37L46 53L0 86Z',color(83,.79));
+      filament('M0 -233L-12 -37L63 -57M-12 -37L0 86');
+    });c.restore();
+  }else if(styleCut()||weaponCut()||spiritCut()){
     c.restore();
   }else if(['lotus','mandala','eclipse','wings','ice','stone','roots','sand','wave','fire','gale','bolt','claw','impact','chains','volley','blade'].includes(k)){
     glow(0,0,350,color(68,.56),.23);
@@ -954,14 +1081,14 @@ function signatureDraw(c,W,H,o,t){
       }
     }else if(k==='ice'||k==='roots'){
 
-      let bone=/bone|kaguya/.test(id);
+
       for(let j=-6;j<=6;j++){
         c.save();let a=j*.185,h=(475-29*Math.abs(j)+rand(j+20)*115)*ease((t-.04*Math.abs(j))/.76);
         c.translate(0,270);c.rotate(a+sin(t*3+j)*.035);c.scale(k==='stone'?1.5:.94,h/490+.001);
         if(k==='roots'){
           ink('M-65 0 C135 -190 -126 -320 28 -546 C-24 -327 157 -241 51 0Z',.94);
           for(let l=0;l<8;l++){c.translate(6,0);path('M-29 0 C89 -246 -70 -322 0 -463',null,color(82,.62),2);}
-          if(!bone){c.translate(-30,-301);c.rotate(-.8);c.scale(.34,.82);petal();}
+          {c.translate(-30,-301);c.rotate(-.8);c.scale(.34,.82);petal();}
         }else{
           let tip=k==='ice'?-515:-373;
           ink('M-55 0 L-49 -332 L0 '+tip+' L53 -322 L57 0Z',.85);

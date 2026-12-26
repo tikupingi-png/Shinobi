@@ -7,3 +7,5 @@ When a system decision affects future work, update its short design note under d
 Edit source, rebuild the published game, and test the resulting page and fetched story packs. Preserve saved lives and prior choices.
 
 For legendary parents, birth dates and family-specific crisis routes, read [Legendary families and frozen time](docs/legendary-families.md).
+
+For animation mappings and event playback, read [Threads of Fate](docs/animation-rules.md).
