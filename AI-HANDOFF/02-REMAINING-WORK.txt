@@ -1,0 +1,16 @@
+Remaining roadmap — proposals, not a record of shipped work
+
+First continuation — founding era
+Read src/madara.js, charquests2.js (madara_falcon, One Falcon, Two Nests), legendfamilies.js, crisis-ford.js, fordeyes.js, ford-history.js, founding.js and livinghistory.js. Existing routes already let Madara return, Izuna survive and patrol policy influence the village. Connect those outcomes before writing anything new.
+Trace a life from the ford in Year -3 through founding and the valley in Year 1. Check both brothers alive, one dead, both dead, Tobirama dead, Madara returned, oath broken, and later deaths. Respect the owner of the eyes. Surviving Izuna should create a credible opportunity for reconciliation. Never force a betrayal or hand out automatic EMS to restore history. Preserve the normal timeline in untouched lives.
+Proposed expansion: develop Madara and Izuna into ten playable chapters each by keeping strong existing scenes and filling gaps. Make the valley a single shared frozen event if it is still missing. Allow negotiation, withdrawal and a combat route with two to four connected fights. Give the player different leverage as a child of either brother. Prevent a confrontation when its participants are gone or peace was already secured. Verify that official leadership, portraits, later reports, mentors and the next generation agree.
+
+Second continuation — legendary battles
+Audit existing Nine-Tails (62), massacre (70), Pain (79) and Fourth War routes. Keep current prevention, rescue and alternate outcomes. Test whether a full fighting route actually works with the player’s own jutsu and persists across saves. Replace weak objectives with tactical combat choices where appropriate. Quiet rescues can remain an alternative. Do not schedule a second version of a shared crisis.
+Test Jiraiya rescued versus lost, and Pain prevented versus active. The five-chapter Page One Is Always Bad is a side story. The main Jiraiya book has ten chapters. Keep both.
+
+Further ideas requiring scope confirmation
+Living families, earned reputation, post-canon generations, and more event animation were discussed. Some parts already exist. Audit before expanding. Rivalry cinematics were excluded. For any new cast read the actual technique and effects first. Bone attacks must never inherit tree growth through a keyword match.
+
+Cross-system regression risks
+Test ordinary shinobi versus canon legends, clan and age HP, sufficient chakra casts, missing eye sockets after reload, skill upgrades producing duplicate attacks, real capital defenders, deployment balance, peace talks before war resolution, annexation ownership plus map color and borders. These are historical concerns to reproduce, not a list of confirmed current bugs.

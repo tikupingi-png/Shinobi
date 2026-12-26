@@ -1,0 +1,14 @@
+Verified game snapshot — 31bc818e7f3504d1b54daa1f0c4d89b89a65385d
+https://github.com/tikupingi-png/Shinobi/commit/31bc818e7f3504d1b54daa1f0c4d89b89a65385d
+
+The Last Crossing (dbf08db)
+Year -3, Izuna child ages 5–6 or 12–16. Camp signals, older combat route, death and rescue, political preferences and eye ownership. Check src/crisis-ford.js, ford-history.js and fordeyes.js. Family objectives also exist for Madara, Tobirama, Hashirama and Mito, Fugaku and Mikoto, Minato and Kushina.
+
+Threads of Fate (796cd67) and icon (67a23f0)
+Gold opening, eight event cinematics, distinct bone casts and corrected action mapping. src/eyefx.js, moments.js, fate-events.js and game.js. Red moon portrait icons and manifest version 9. The older broad smoke-eyefx check previously reported missing ability pictures on the baseline. Recheck before claiming full animation coverage.
+
+The Uchiha Legacy (31bc818)
+Keep Shisui, Fugaku and Itachi books. The cliff in Year 69 and district in Year 70 are shared events. Follow the courier with the burnt sleeve to collect evidence or protect the witness. Refusal followed by a forged accusation leads to The split in the seal in Year 71. A witness and independent proof can clear Itachi. Exile remains possible.
+Sasuke’s Two Stones in the River spans Years 71–80. One character card with ten chapters, two histories. See quests/story-sasuke_uchiha.json and src/quests.js. Year 80 succession uses real combat, training, withdrawal and the clan seat. The final chapter reads the winner. The player must be Uchiha, at least age 16 and level 15, and out of exile to enter.
+src/uchiha-legacy.js derives family roles from Fugaku and Mikoto’s child's birth year. 56 eldest, 57 Itachi’s twin, 58–61 middle, 62 Sasuke’s twin, 63 youngest. Do not copy the parent’s sibling role to an heir.
+The release checks covered four Sasuke playthroughs, five sibling positions, hearing, tournament, cliff, massacre, family and Rain books. Mobile Chromium opened one ready 0/10 Sasuke card as his twin. The four live Uchiha packs and built page matched the tested files. This is not exhaustive coverage of every saved life.
