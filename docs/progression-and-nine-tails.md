@@ -23,3 +23,9 @@ The active crisis owns front assignments, wounds, alerts, pending combat and the
 These are adjustable implementation choices. S.growth stores cumulative XP and earned promotions by actor ID. Each 100 XP adds one level and three base power until the actor reaches their ceiling. Ordinary fighters have eight earned levels at most and NPCSIM caps them at level 44. Canon ceilings follow tier. Existing lives start recording from their next mission or year. Past missions have no reliable participant list.
 
 Chūnin and above redirect one squad per moment. First wounds reduce strength by a quarter and second wounds remove a squad from duty. A shelter rescue needs 60 power when delegated. Delaying requires a win with at least 65% defences. Use a compact choice panel inside the duel. From level 75, a direct win against Kurama leaves the beast wild without a host. Check the following year's news as well as the beast screen.
+
+## World roster
+
+Every persistent shinobi can develop before meeting the player. S.growth tracks generated cohorts across the five great villages and the player's home, named fighters, household and recurring contacts. Missing-nin train independently but cannot earn village promotions while away. Temporary opponents without permanent IDs have no saved career. Preserve established canon ranks until shared missions or rescue change that path. Earned Chūnin and Jōnin ranks feed real command vacancies and experienced commanders can enter succession ballots. Rank does not remove the ordinary fighter level cap.
+
+Play a year, inspect an unfamiliar village fighter, recruit them for missions and reload after a promotion. Check the same rank and one training credit for that year. Run tools/check-world-growth.js.

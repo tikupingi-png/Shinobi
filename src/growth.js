@@ -35,14 +35,20 @@ var Growth=window.Growth=(function(){
       seen[k]=true;
       var p=NPCSIM.who(k),age=p?y-p.born:CHAR[k]?charAgeIn(CHAR[k],y):x.age;
       if(!(age>=7&&age<=68)||!WLEDGER.actorStatus(k,S,y).available)return;
-      if(p&&(!NPCSIM.alive(k,y)||!NPCSIM.can(k,y).ok))return;
+      if(p){
+        var status=NPCSIM.can(k,y);
+        if(!NPCSIM.alive(k,y)||(!status.ok&&status.st!=='nin'&&status.st!=='exiled'))return;
+      }
       var talent=p?p.tal:0.5;
       var solo=age>=10&&(talent>=.8||(y+k.length)%3!==0);
       var xp=12+Math.round(10*(talent||.5))+(solo?18:0);
       earn(k,xp,y,false,solo);
     }
     D.chars.forEach(train);
+    NPCSIM.trainRoster(y,train);
     NPCSIM.near().forEach(train);
+    (S.kids||[]).forEach(train);
+    train(S.partner);
     (S.family||[]).forEach(train);
     if(S.team){train(S.team.sensei);(S.team.mates||[]).forEach(train);}
     (S.early&&S.early.school&&S.early.school.rows||[]).forEach(train);

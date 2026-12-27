@@ -153,7 +153,7 @@ var NPCSIM=(function(){
     else{k=career(P);r=y>=k.j?'jonin':y>=k.s?'spjonin':y>=k.c?'chunin':y>=k.g?'genin':'student';}
     if(P.sensei&&a>=22)r='jonin';if(P.mate&&IDX[r]<2&&P.from!=null&&y>=P.from)r='genin';
     d=delta(P.id);if(d&&d.rk&&y>=d.rk[1]&&IDX[d.rk[0]]>IDX[r])r=d.rk[0];
-    if(P.id==='char_itachi_uchiha'&&typeof Growth!=='undefined'&&Growth?.rank){
+    if(typeof Growth!=='undefined'&&Growth?.rank){
       var earned=Growth.rank(P.id,y);if(IDX[earned]>IDX[r])r=earned;
     }
     return r;}
@@ -221,8 +221,12 @@ var NPCSIM=(function(){
     Object.keys(OPEN).forEach(function(k){var o=OPEN[k];if(o[0]===post&&y>=o[1]&&y<=o[2]){var P=who('char_'+k);if(P&&P.village===v&&P.id!==S.canonId&&!agent(P))L.push(P);}});
     D.chars.forEach(function(c){if(c.village===v&&S.saved&&S.saved[c.id]!=null&&TL[c.id]&&y>TL[c.id][1]){var P=canonP(c),a=y-P.born;if(el?a>=60:a>=26&&a<=60&&P.tal>=0.7)L.push(P);}});              // people you saved go on living, and working
     if(!el)D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||c.id===S.canonId)return;var P=canonP(c);if(L.indexOf(P)<0&&IDX[rankOf(P,y)]>=(/med|intel/.test(post)?4:5)&&(post!=='med_head'||FITROLE.med_head.test(c.role||''))&&!agent(P)&&canonFree(P,post,y))L.push(P);});
-    if(v==='village_konoha'&&post==='anbu_cmdr'&&typeof Growth!=='undefined'&&Growth?.eligible?.('char_itachi_uchiha',post,y)){
-      var it=who('char_itachi_uchiha');if(it&&!agent(it)&&!L.includes(it))L.push(it);
+    if(post==='anbu_cmdr'&&typeof Growth!=='undefined'){
+      D.chars.forEach(function(c){
+        if(c.village!==v||!Growth.commandReady(c.id,y))return;
+        var p=who(c.id);
+        if(p&&!agent(p)&&!L.some(x=>x.id===p.id))L.push(p);
+      });
     }
     return L.filter(function(P){return !postOf(P,y)&&fit(P,y)&&eligible(P,post,y);}).map(function(P){var m=merit(P,y,post);if(P.canon&&!el)m+=30+(OPEN[P.id.slice(5)]&&OPEN[P.id.slice(5)][0]===post?40:0)+(FITROLE[post].test(CHAR[P.id].role||'')?12:0)-(P.tier==='S'?10:0);return [m,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
   /* people the council could really choose. kind 'kage': the strongest living jōnin of the village, best first */
@@ -230,12 +234,17 @@ var NPCSIM=(function(){
     o=o||{};var y=o.year!=null?o.year:curYear(),ex={},L=[];mem();(o.exclude||[]).forEach(function(x){if(x)ex[x]=1;});
     if(kind!=='kage')L=contenders(v,kind,y);
     else{
-      D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||y<TL[c.id][0]+20)return;var P=canonP(c),a=y-P.born;if(a<=68&&P.tal>=0.85)L.push(P);});
+      D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||y<TL[c.id][0]+20)return;var P=canonP(c),a=y-P.born;if(a<=68&&(P.tal>=0.85||Growth.veteran(P.id,y)))L.push(P);});
       L=L.concat(cast(v,y,27,60,0.84)).filter(function(P){return P.id!==S.canonId&&IDX[rankOf(P,y)]>=5&&!retired(P,y+3)&&!away(P,y)&&fit(P,y)&&eligible(P,kind,y);})
         .map(function(P){var p=postOf(P,y);return [lvOf(P,y)*0.6+(delta(P.id)&&delta(P.id).mr||0)*2+(p?9:0)+(P.canon?10:0)-Math.max(0,y-P.born-52)*0.8+dice(P.id,y,'seat')*16,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
     L=L.filter(function(P){return !ex[P.id]&&!ex[P.name];});if(o.count)L=L.slice(0,o.count);
     return L.map(function(P){return get(P.id,y);});}
   /* chūnin and jōnin of the cast who could still be asked to join a unit (the ANBU, a squad) */
+  function trainRoster(y,visit){
+    var villages=FIVE.slice();
+    if(S.village&&S.village!=='village_none'&&!villages.includes(S.village))villages.push(S.village);
+    villages.forEach(function(v){cast(v,y,7,68,0).forEach(visit);});
+  }
   function pool(v,o){
     o=o||{};var y=curYear(),ex=o.exclude||{};mem();
     return cast(v,y,o.min||18,o.max||38,o.talent!=null?o.talent:0.45).filter(function(P){return !ex[P.id]&&!ex[P.name]&&IDX[rankOf(P,y)]>=3&&P.dies>y+1&&P.ret>y+3&&!postOf(P,y)&&!agent(P)&&can(P.id,y).ok;}).map(function(P){return get(P.id,y);});}
@@ -280,7 +289,8 @@ var NPCSIM=(function(){
     if(P.peer)(P.peer.promotions||[]).forEach(function(x){add(x.year,'made '+RNAME[x.rank].toLowerCase()+' at '+(x.year-P.born));});
     else if(!P.sensei){
       var last=9999;[['j','jonin'],['s','spjonin'],['c','chunin'],['g','genin']].forEach(function(x){var yy=k[x[0]];if(yy<last&&!(k.free&&x[0]!=='g')){last=yy;if(P.mate&&x[0]==='g')yy=Math.min(yy,P.from);if(!(ws()&&yy<0))add(yy,(x[0]==='g'?'became a genin':'made '+RNAME[x[1]].toLowerCase())+' at '+(yy-P.born));}});}
-    if(id==='char_itachi_uchiha'&&typeof Growth!=='undefined')add(Growth?.read?.(id)?.joninYear,'earned the rank of Jōnin');
+    if(typeof Growth!=='undefined')add(Growth?.read?.(id)?.chuninYear,'earned the rank of Chūnin');
+    if(typeof Growth!=='undefined')add(Growth?.read?.(id)?.joninYear,'earned the rank of Jōnin');
     if(k.an){add(k.an[0],TXT.A[0]);if(k.an[1]<end)add(k.an[1],TXT.B[0]);}
     if(k.nin&&!k.free&&nin(P,k.nin[0])&&k.nin[0]>0)add(k.nin[0],'left the village and became a missing-nin');
     if(P.canon){CPOST.forEach(function(c){if('char_'+c[4]===P.id&&!(d.h||[]).some(function(h){return h[1]==='p';}))add(c[2],'became '+POSTS[c[1]]);});(kageTerms(P.village)||[]).forEach(function(t){if((t[3]?t[3]===P.id:String(CHAR[P.id].role).indexOf(t[0])>=0)&&!(window.P4&&P4.wh.diverged(P.village)&&S.wh.vil[P.village].since<=t[1]))add(t[1],'became '+t[0]);});
@@ -411,7 +421,7 @@ var NPCSIM=(function(){
     var au=ageUp;ageUp=function(){var a=S&&S.age,r=au.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{year();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
     var ca=continueAs;continueAs=function(){var o=S,keep=o&&o.sim?JSON.parse(JSON.stringify(o.sim)):null,r=ca.apply(this,arguments);if(r!==false&&S&&S!==o&&keep){S.sim=keep;try{save();}catch(e){}}return r;};try{famAPI.continueAs=continueAs;}catch(e){}}
 
-  return {get:get,list:list,year:year,history:history,who:who,can:can,ties:ties,candidates:candidates,pool:pool,holder:holder,post:holder,postName:postName,promote:promote,appoint:appoint,takeOver:takeOver,setLevel:setLevel,acting:acting,standing:standing,line:line,cardHTML:cardHTML,near:nearIds,
+  return {get:get,list:list,year:year,history:history,who:who,can:can,ties:ties,candidates:candidates,pool:pool,holder:holder,post:holder,postName:postName,promote:promote,appoint:appoint,takeOver:takeOver,setLevel:setLevel,acting:acting,standing:standing,line:line,cardHTML:cardHTML,near:nearIds,trainRoster:trainRoster,
     rank:function(id,y){var P=who(id);return P?rankOf(P,y==null?curYear():y):null;},rankName:function(r){return RNAME[r]||'';},alive:function(id,y){var P=who(id);return !!P&&alive(P,y);},note:function(id,code,arg){if(who(id)&&TXT[code])note(who(id).id,curYear(),code,arg);},ensure:mem,install:install,POSTS:POSTS,CAREER:CAREER,CPOST:CPOST};
 })();
 window.NPCSIM=NPCSIM;if(window.ShinobiLife)window.ShinobiLife.npcsim=NPCSIM;

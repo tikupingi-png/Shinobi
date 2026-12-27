@@ -264,10 +264,11 @@ function whSeatTick(y){ // diverged village: the holder leaves only by death or 
 // The ANBU can put forward its own qualified commander on an open ballot.
 // Consult the real shortlist so injuries, exile, death and the outgoing seat apply.
 function p4commandNominee(v,y,title,cands,names){
-  var id='char_itachi_uchiha';
-  if(v!=='village_konoha'||typeof Growth==='undefined'||!Growth?.eligible?.(id,'kage',y)||cands.some(c=>c.id===id))return;
-  var g=NPCSIM.candidates(v,'kage',{year:y,exclude:Object.keys(names)}).find(c=>c.id===id);
-  if(g)cands.push({id:id,n:g.name,t:title,v:0});
+  if(typeof Growth==='undefined')return;
+  var g=NPCSIM.candidates(v,'kage',{year:y,exclude:Object.keys(names)}).filter(c=>
+    !cands.some(a=>a.id===c.id)&& (c.id==='char_itachi_uchiha'?Growth.eligible(c.id,'kage',y):Growth.veteran(c.id,y)));
+  var nominee=g.find(c=>c.id==='char_itachi_uchiha')||g[0];
+  if(nominee)cands.push({id:nominee.id,n:nominee.name,t:title,v:0});
 }
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
