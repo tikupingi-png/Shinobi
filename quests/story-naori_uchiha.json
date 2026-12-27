@@ -1,0 +1,743 @@
+{
+  "book": [
+    {
+      "key": "canon-naori_uchiha",
+      "actorId": "char_naori_uchiha",
+      "name": "Naori Uchiha",
+      "title": "The Second Knot",
+      "minAge": 6,
+      "years": [
+        -14,
+        -13,
+        -12,
+        -11,
+        -9,
+        -8,
+        -7,
+        -5,
+        -3,
+        -1
+      ],
+      "ends": [
+        -12,
+        -12,
+        -11,
+        -11,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        0
+      ],
+      "chapters": [
+        [
+          "A hand above water",
+          "The rope ferry",
+          "A hand comes up through the slats."
+        ],
+        [
+          "Five holes",
+          "The wash stones",
+          "Naori turns a coat inside out."
+        ],
+        [
+          "The long pull",
+          "The cable drum",
+          "The cable kicks twice under your heel."
+        ],
+        [
+          "The same cut",
+          "The fish shed",
+          "Baru lays a broken spearhead on a board."
+        ],
+        [
+          "Kindling",
+          "The burnt landing",
+          "The fish shed has lost its roof."
+        ],
+        [
+          "Two measures",
+          "The barley mill",
+          "The mill wheel stops."
+        ],
+        [
+          "An inch of freeboard",
+          "The willow bend",
+          "Water comes over the side with each stroke."
+        ],
+        [
+          "Under the planks",
+          "The reed beds",
+          "A patrol is searching the bank for a deserter."
+        ],
+        [
+          "A dry crossing",
+          "The salt track",
+          "The first frost has split the gunwale."
+        ],
+        [
+          "The second knot",
+          "The lower ferry",
+          "The river is up to the doors of the mill."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "A hand comes up through the slats. Naori puts her bare foot on the brake. {bank} {kw} The hand slips to the wrist.",
+            "choices": [
+              {
+                "id": "rope",
+                "label": "Cut the towline.",
+                "passText": "The raft slews into the reeds. You get the man out. Half a coil goes downstream.",
+                "keep": [
+                  "rope"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "hook",
+                "label": "Put your belt through the hook and lean back.",
+                "passText": "The buckle folds. Naori pulls him over your shoulder. You go home holding up your trousers.",
+                "keep": [
+                  "hook"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "Naori turns a coat inside out. {it} There is a steel point still sewn into the hem. {first}",
+            "choices": [
+              {
+                "id": "point",
+                "label": "Pick it out with a fish spine.",
+                "passText": "There is a notch in the tang. You press it into a cake of soap before handing it back.",
+                "keep": [
+                  "point"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "coat",
+                "label": "Take the cloth uphill before the rain.",
+                "passText": "A woman dries it across her knees. She tells you where the women hide the little ones when the dogs come.",
+                "keep": [
+                  "coat"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "The cable kicks twice under your heel. {fathers} Naori shows you the signal for a load of wounded. Two short pulls. Across the water somebody answers with three.",
+            "choices": [
+              {
+                "id": "knots",
+                "label": "Tie a second knot where a hand can feel it in the dark.",
+                "passText": "Naori shuts her eyes and runs the line through her palm. “I can find that.”",
+                "keep": [
+                  "knots"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "bell",
+                "label": "Hang a cracked rice bowl under the drum.",
+                "passText": "A hard pull makes the bowl strike iron. You hear it from the far bank. So do the dogs.",
+                "keep": [
+                  "bell"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "Baru lays a broken spearhead on a board. {proof} Rai swears he saw it go into Naka. Outside, Naka is scraping mud off his sandals. Naori moves the spearhead a finger’s width. “If we have to do this again, look where it lies.”",
+            "choices": [
+              {
+                "id": "witness",
+                "label": "Put Rai behind the drying racks to watch.",
+                "passText": "You leave a gap between two fish. Rai can see the whole board through it.",
+                "keep": [
+                  "witness"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "mark",
+                "label": "Drive the point through the board.",
+                "passText": "It takes both of you to pull it free. A sliver of daylight comes through the hole.",
+                "keep": [
+                  "mark"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "The fish shed has lost its roof. {na} {nk} A boy is trapped beneath a beam. Each time you lift it he tries to crawl the wrong way.",
+            "choices": [
+              {
+                "id": "lever",
+                "label": "Use the pierced board as a lever.",
+                "passText": "The plank splits along the hole. The boy crawls into the light. You keep both halves.",
+                "keep": [
+                  "lever"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "mark"
+              },
+              {
+                "id": "guide",
+                "label": "Bring him out through Rai’s sight line.",
+                "passText": "He follows your fingers through the gap. The beam comes down on the empty rack.",
+                "keep": [
+                  "guide"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "witness"
+              },
+              {
+                "id": "carry",
+                "label": "Take the weight on your back.",
+                "passText": "His heel catches your ear on the way out. By morning you have a lump the size of a plum.",
+                "keep": [
+                  "carry"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "The mill wheel stops. {law} The boy from the shed is in the grain bin. Dust comes out around the lid each time he coughs.",
+            "choices": [
+              {
+                "id": "hide",
+                "label": "Open the sluice to cover the cough.",
+                "passText": "The wheel turns. He slips out white from head to foot. You send him to the ferry.",
+                "keep": [
+                  "hide"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "stand",
+                "label": "Give the guard your own name and stay for questioning.",
+                "passText": "You spend a night on the mill floor. At dawn the guard knows you by sight. The boy is gone.",
+                "keep": [
+                  "stand"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "Water comes over the side with each stroke. {grown} A mule kicks through the floor of the scow. The grain is already wet.",
+            "choices": [
+              {
+                "id": "mule",
+                "label": "Cut the harness and swim the mule ashore.",
+                "passText": "The mule bites you on the arm. It can still pull a cart.",
+                "keep": [
+                  "mule"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "grain",
+                "label": "Roll the grain into the shallows and beach the scow.",
+                "passText": "You lose the bottom layer. A woman spreads the rest on hot stones to sprout.",
+                "keep": [
+                  "grain"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "A patrol is searching the bank for a deserter. {signal} A small face comes up in the space between your boots. Behind it there are three more. {twice}",
+            "choices": [
+              {
+                "id": "cellar",
+                "label": "Use the women’s hiding place.",
+                "passText": "The four lie still beneath the winter radishes until the dogs pass.",
+                "keep": [
+                  "cellar"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "coat"
+              },
+              {
+                "id": "decoy",
+                "label": "Run upriver dragging your wet coat.",
+                "passText": "The dogs take your scent. By the time you lose them you are three miles from the boat.",
+                "keep": [
+                  "decoy"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "line",
+                "label": "Haul them along the marked rope under the jetty.",
+                "passText": "Each stops at the knot and waits for your hand. The patrol walks over your heads.",
+                "keep": [
+                  "line"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "knots"
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "The first frost has split the gunwale. {boy} An Uzumaki runner needs a way across with a box of dry seal paper.",
+            "choices": [
+              {
+                "id": "cart",
+                "label": "Put the box on the mule and take the ridge.",
+                "passText": "The runner marks the ridge with twists of red grass. A cart could make the journey.",
+                "keep": [
+                  "cart"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "mule"
+              },
+              {
+                "id": "oil",
+                "label": "Wrap the box in your oiled cape and wade.",
+                "passText": "You spend the evening drying your clothes. The runner leaves a roll of oiled silk under the seat.",
+                "keep": [
+                  "oil"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "bread",
+                "label": "Feed the boatwrights from the sprouted grain.",
+                "passText": "They work through supper. By moonrise a new strip of pine holds out the water.",
+                "keep": [
+                  "bread"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "grain"
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "The river is up to the doors of the mill. {treaty} {last} Six people are waiting on the roof. You have room for four. {cut}",
+            "choices": [
+              {
+                "id": "road",
+                "label": "Send the walkers over the marked ridge.",
+                "passText": "Two follow the red grass. You bring four across by water. At dusk all six are eating from the same pot.",
+                "keep": [
+                  "road"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "cart"
+              },
+              {
+                "id": "shuttle",
+                "label": "Rig a return line and make two runs.",
+                "passText": "You take the smallest first. The second trip costs the boat its floor. Six pairs of wet shoes stand by the stove.",
+                "keep": [
+                  "shuttle"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "line|bread|lever"
+              },
+              {
+                "id": "convoy",
+                "label": "Call both crews over and put the wounded aboard first.",
+                "passText": "The soldiers wait on the bank. By the time the last man boards, the six are ashore.",
+                "keep": [
+                  "convoy"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "pact"
+              },
+              {
+                "id": "raft",
+                "label": "Give up the ferry. Cut the deck free for a second raft.",
+                "passText": "Four ride in the hull. Two lie flat on the boards. Next morning you walk upriver to borrow a saw.",
+                "keep": [
+                  "raft"
+                ],
+                "bond": 0,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "",
+        "events": {},
+        "cast": {},
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "bank": [
+            [
+              "senju",
+              "Your sleeve has a Senju crest. She holds out the other end of the rope with a stick."
+            ],
+            [
+              "",
+              "She knows your crest. “Go round to their bank. They’ll shoot if I go twice.”"
+            ]
+          ],
+          "kw": [
+            [
+              "kawaramaDead",
+              "A short paddle lies under the seat. Somebody has cut Kawarama’s name out with a knife."
+            ],
+            [
+              "kawaramaHere",
+              "Kawarama has bound the split in his paddle with the blue thread used for stitches."
+            ],
+            [
+              "",
+              "A child’s paddle lies under the seat."
+            ]
+          ],
+          "it": [
+            [
+              "itamaDead",
+              "Itama died in the ambush. His mother has sent a strip of his coat to match against the scraps in the boat."
+            ],
+            [
+              "itamaHere",
+              "Itama sits on the step with a needle. He wants the holes in his coat left open till he can show his mother where the blades went."
+            ],
+            [
+              "",
+              "A coat has come down from the ambush. There are five holes in the back."
+            ]
+          ],
+          "fathers": [
+            [
+              "tajimaDead&butsumaDead",
+              "Both fathers are dead. The sentries still use their whistles."
+            ],
+            [
+              "tajimaDead",
+              "Tajima is dead. An Uchiha boy has his whistle."
+            ],
+            [
+              "butsumaDead",
+              "Butsuma is dead. His whistle hangs from a nail by the door."
+            ],
+            [
+              "butsumaHere&tajimaHere",
+              "Butsuma and Tajima both came back. Each has ordered his bank to cut the ferry loose at dusk."
+            ],
+            [
+              "",
+              "The sentries change at dusk."
+            ]
+          ],
+          "proof": [
+            [
+              "point",
+              "The notch fits the mark in your soap."
+            ],
+            [
+              "",
+              "You have seen a point like it in a coat."
+            ]
+          ],
+          "na": [
+            [
+              "naoriDead",
+              "Naori died in the fighting. Her aunt has taken her place at the brake."
+            ],
+            [
+              "naoriHere&present",
+              "Naori came back. She works the brake by feel."
+            ],
+            [
+              "",
+              "The brake has a fresh leather pad."
+            ]
+          ],
+          "nk": [
+            [
+              "nakaDead",
+              "Naka is dead. The men who followed him want the board for kindling."
+            ],
+            [
+              "nakaHere",
+              "Naka survived. His men are collecting the boards from the shed."
+            ],
+            [
+              "",
+              "Two men are stripping the shed for firewood."
+            ]
+          ],
+          "law": [
+            [
+              "ban",
+              "The clan has forbidden Izanagi. A guard wants the names of everyone who saw it used."
+            ],
+            [
+              "legal",
+              "Izanagi is still permitted. A guard offers two measures of barley for the names of witnesses."
+            ],
+            [
+              "",
+              "A guard is asking who saw the fight. He will give no reason."
+            ]
+          ],
+          "grown": [
+            [
+              "kawaramaHere&itamaHere",
+              "Kawarama has outgrown the awning. He opens a hot seam in the gravel to dry the ropes. Itama keeps the sparks off the sail with a turn of his wrist."
+            ],
+            [
+              "itamaHere",
+              "Itama has outgrown the coat. He turns the wind across the deck to keep the empty boat against the bank."
+            ],
+            [
+              "kawaramaHere",
+              "Kawarama’s knees hit the seat ahead of him now. He dries the ropes over a vent he opens in the gravel."
+            ],
+            [
+              "",
+              "The short paddle has worn through at the grip."
+            ]
+          ],
+          "signal": [
+            [
+              "knots",
+              "The second knot slides into your hand. Somebody on the cable is moving against the current."
+            ],
+            [
+              "",
+              "The rice bowl rings once. The dogs start downhill."
+            ]
+          ],
+          "boy": [
+            [
+              "hide",
+              "The mill boy is at the tiller. He recognises you and brings the boat in close."
+            ],
+            [
+              "",
+              "The guard from the mill recognises you. He counts every passenger twice."
+            ]
+          ],
+          "treaty": [
+            [
+              "pact",
+              "The pact held. A Senju boat and an Uzumaki boat lie side by side. The crews want the ferry for troops."
+            ],
+            [
+              "split",
+              "The talks failed. The Uzumaki took their boat away. A sentry has thrown the landing steps into the water."
+            ],
+            [
+              "",
+              "No word has come from the talks. The crews wait on opposite banks."
+            ]
+          ],
+          "last": [
+            [
+              "naoriDead",
+              "Her aunt has tied Naori’s old brake strap round the handle."
+            ],
+            [
+              "naoriHere&present",
+              "Naori tests the brake with her heel. “How many can you take?”"
+            ],
+            [
+              "",
+              "A bare heel has worn a hollow in the brake."
+            ]
+          ],
+          "first": [
+            [
+              "kawaramaDead",
+              "Kawarama never came back from the first ambush."
+            ],
+            [
+              "kawaramaHere",
+              "Kawarama survived the first ambush."
+            ],
+            [
+              "",
+              "Three winters separated the two ambushes."
+            ]
+          ],
+          "twice": [
+            [
+              "naoriHere&present",
+              "Naori puts your hand on the drum. “Same pull. Same place. What did you do last time?”"
+            ],
+            [
+              "",
+              "On the drum you find the groove Naori wore in the wood."
+            ]
+          ],
+          "cut": [
+            [
+              "rope",
+              "The towline you cut is still a splice short."
+            ],
+            [
+              "",
+              "You use your bent buckle to hold the brake."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -36301,6 +36301,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of founders)actorBooks[key]=['ws','found'];
   const SASUKE='canon-sasuke_uchiha';
   actorBooks[SASUKE]=['mass','naruto'];
+  const NAORI='canon-naori_uchiha';
+  actorBooks[NAORI]=['ws','found'];
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -36674,7 +36676,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined,
-      epilogue:b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:b.key===SASUKE||b.key===NAORI?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -36750,6 +36752,21 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       flag('playerWon',f['uchiha.head']==='player');
       flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
     }
+    if(d.arcId===NAORI){
+      const f=s.ledger?.flags||{};
+      flag('senju',s.clan==='clan_senju');
+      for(const [name,clan,year] of [['kawarama','senju',-18],['itama','senju',-15],['butsuma','senju',-15],['tajima','uchiha',-15],['naka','uchiha',-10],['naori','uchiha',-10]]){
+        if(y<=year)continue;
+        const key='char_'+name+'_'+clan;
+        const alive=f[name+'.alive']??f['ws.'+name+'_alive']??f[name+'.saved']??f['ws.'+name+'_saved'];
+        const lost=s.ledger?.deaths?.[key]||window.WLEDGER?.getDeath(key,s)||(!s.saved?.[key]&&TL[key]&&y>TL[key][1]&&alive!==true)||s.killed?.[key]!=null||s.ledger?.status?.[key]?.lost||alive===false;
+        flag(name+'Dead',lost);
+        flag(name+'Here',!lost&&(alive===true||s.saved?.[key]!=null)&&!s.ledger?.status?.[key]?.captured);
+      }
+      const ban=f['izanagi.banned']??f['ws.izanagi_banned'],pact=f['pact.success']??f['ws.pact_success'];
+      flag('ban',ban===true);flag('legal',ban===false);
+      flag('pact',pact===true);flag('split',pact===false);
+    }
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
       const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
@@ -36759,6 +36776,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
+    if(d.arcId===NAORI){
+      if(!['clan_senju','clan_uchiha'].includes(s.clan))return 'The two ferry crews take only Senju or Uchiha hands.';
+      if(curYear(s)>d.yearMax)return 'The ferry has moved on.';
+      return d.step<=4&&!x.has('present')?'Naori is unavailable.':'';
+    }
     if(d.friction){
       if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
       return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
@@ -36819,6 +36841,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
     }
+    if(d.arcId===NAORI&&(writtenState(d,s).has('naoriDead')||!writtenState(d,s).has('present')))return;
     if(d.arcId===SASUKE&&ok){
       const put=(key,value)=>window.WLEDGER.setFlag('uchiha.'+key,value,s);
       if(ch.training)put('support',Object.keys(mem).filter(k=>/^lesson[1-9]$/.test(k)).length);
@@ -59664,9 +59687,23 @@ var Growth=window.Growth=(function(){
     const b=host(k);
     if(b){if(r.beast!==b){r.beast=b;r.bond=0;}r.bond=Math.min(100,r.bond+5);}
   };
+  // The brothers own these moves. Never add them to the random jutsu pool.
+  function brother(k){
+    const vent=k==='char_kawarama_senju';
+    if(!vent&&k!=='char_itama_senju')return null;
+    const age=curYear()-TL[k][0];
+    if(age<6||!canonAlive(k,curYear())||WLEDGER.isDead(k,curYear()))return null;
+    const grown=age>=14,tid=vent?'senju_volcano':'senju_typhoon';
+    return {tid,id:'t:'+tid,el:vent?'earth':'wind',rank:grown?'B':'C',cost:grown?25:14,cd:3,cat:'off',
+      name:vent?'Volcano Release · Fissure Vent':'Typhoon Release · Turning Wall',
+      desc:vent?'Earth and Fire. A vent opens under the attacker and throws hot rock upward.':'Wind. A rotating front diverts strikes and drives the attacker back.',
+      fx:vent?[{k:'d',p:grown?94:51,s:'ninjutsu'},{k:'t',s:'stun',c:grown?.55:.32,t:1}]:
+        [{k:'d',p:grown?68:38,s:'ninjutsu'},{k:'s',v:grown?190:65,t:2},{k:'b',st:'speed',v:grown?36:18,t:2}]};
+  }
+  G.brother=brother;
   function path(k){
     const r=G.read(k),h=hash(k),c=clan(k),native=CHAR[k]?.techs||[];
-    const el=({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
+    const el=brother(k)?.el||({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
       native.map(i=>D.techs[i]?.el).find(e=>paths[e])||Object.keys(paths)[h%5];
     const moves=paths[el].slice(0,Math.min(3,Math.ceil(r.levels/2))).map(t=>'tq_lib_'+t);
     let gift='';
@@ -59691,6 +59728,7 @@ var Growth=window.Growth=(function(){
     return {...en,stats,statBias:bias,lv:Math.max(en.lv||1,NPCSIM.get(k)?.lv||1)};
   };
   G.equip=function(k,f){
+    const own=brother(k);if(own)f.moves.unshift(own);
     if(!G.read(k).levels)return;
     const p=path(k);
     for(const tid of p.moves){
@@ -59709,10 +59747,10 @@ var Growth=window.Growth=(function(){
     }
   };
   G.details=function(k){
-    const r=G.read(k);if(!r.xp)return '';
+    const r=G.read(k),own=brother(k);if(!r.xp&&!own)return '';
     const p=path(k),g=NPCSIM.get(k),a=NPCSIM.can(k),rank=g?.rank;
     const goal=g&&!g.alive?'Deceased':g&&!a.ok?a.why:rank==='genin'?'Earn Chūnin':rank==='chunin'||rank==='spjonin'?'Earn Jōnin':r.signature==null?'Develop a signature technique':'Master '+p.el+' release';
-    const rows=[(g?[g.rankName,g.title].filter(Boolean).join(' · '):'')+' · '+r.xp+' XP',
+    const rows=[own&&own.name,own&&own.desc,(g?[g.rankName,g.title].filter(Boolean).join(' · '):'')+' · '+r.xp+' XP',
       'Goal · '+goal,Object.entries(p.stats).map(([s,n])=>s.replace('_',' ')+' +'+n).join(' · '),
       ...p.moves.map(t=>D.techs[t].n+' · Lv '+p.mastery),
       p.gift&&p.gift+' · Year '+(r.msYear??r.awoke),p.signature&&p.signature+' · Year '+r.signature,

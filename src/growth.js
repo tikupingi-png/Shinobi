@@ -106,9 +106,23 @@ var Growth=window.Growth=(function(){
     const b=host(k);
     if(b){if(r.beast!==b){r.beast=b;r.bond=0;}r.bond=Math.min(100,r.bond+5);}
   };
+  // The brothers own these moves. Never add them to the random jutsu pool.
+  function brother(k){
+    const vent=k==='char_kawarama_senju';
+    if(!vent&&k!=='char_itama_senju')return null;
+    const age=curYear()-TL[k][0];
+    if(age<6||!canonAlive(k,curYear())||WLEDGER.isDead(k,curYear()))return null;
+    const grown=age>=14,tid=vent?'senju_volcano':'senju_typhoon';
+    return {tid,id:'t:'+tid,el:vent?'earth':'wind',rank:grown?'B':'C',cost:grown?25:14,cd:3,cat:'off',
+      name:vent?'Volcano Release · Fissure Vent':'Typhoon Release · Turning Wall',
+      desc:vent?'Earth and Fire. A vent opens under the attacker and throws hot rock upward.':'Wind. A rotating front diverts strikes and drives the attacker back.',
+      fx:vent?[{k:'d',p:grown?94:51,s:'ninjutsu'},{k:'t',s:'stun',c:grown?.55:.32,t:1}]:
+        [{k:'d',p:grown?68:38,s:'ninjutsu'},{k:'s',v:grown?190:65,t:2},{k:'b',st:'speed',v:grown?36:18,t:2}]};
+  }
+  G.brother=brother;
   function path(k){
     const r=G.read(k),h=hash(k),c=clan(k),native=CHAR[k]?.techs||[];
-    const el=({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
+    const el=brother(k)?.el||({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
       native.map(i=>D.techs[i]?.el).find(e=>paths[e])||Object.keys(paths)[h%5];
     const moves=paths[el].slice(0,Math.min(3,Math.ceil(r.levels/2))).map(t=>'tq_lib_'+t);
     let gift='';
@@ -133,6 +147,7 @@ var Growth=window.Growth=(function(){
     return {...en,stats,statBias:bias,lv:Math.max(en.lv||1,NPCSIM.get(k)?.lv||1)};
   };
   G.equip=function(k,f){
+    const own=brother(k);if(own)f.moves.unshift(own);
     if(!G.read(k).levels)return;
     const p=path(k);
     for(const tid of p.moves){
@@ -151,10 +166,10 @@ var Growth=window.Growth=(function(){
     }
   };
   G.details=function(k){
-    const r=G.read(k);if(!r.xp)return '';
+    const r=G.read(k),own=brother(k);if(!r.xp&&!own)return '';
     const p=path(k),g=NPCSIM.get(k),a=NPCSIM.can(k),rank=g?.rank;
     const goal=g&&!g.alive?'Deceased':g&&!a.ok?a.why:rank==='genin'?'Earn Chūnin':rank==='chunin'||rank==='spjonin'?'Earn Jōnin':r.signature==null?'Develop a signature technique':'Master '+p.el+' release';
-    const rows=[(g?[g.rankName,g.title].filter(Boolean).join(' · '):'')+' · '+r.xp+' XP',
+    const rows=[own&&own.name,own&&own.desc,(g?[g.rankName,g.title].filter(Boolean).join(' · '):'')+' · '+r.xp+' XP',
       'Goal · '+goal,Object.entries(p.stats).map(([s,n])=>s.replace('_',' ')+' +'+n).join(' · '),
       ...p.moves.map(t=>D.techs[t].n+' · Lv '+p.mastery),
       p.gift&&p.gift+' · Year '+(r.msYear??r.awoke),p.signature&&p.signature+' · Year '+r.signature,

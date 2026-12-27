@@ -21,3 +21,5 @@ Living families, earned reputation, post-canon generations, and more event anima
 
 Cross-system regression risks
 Test ordinary shinobi versus canon legends, clan and age HP, sufficient chakra casts, missing eye sockets after reload, skill upgrades producing duplicate attacks, real capital defenders, deployment balance, peace talks before war resolution, annexation ownership plus map color and borders. These are historical concerns to reproduce, not a list of confirmed current bugs.
+
+King integration — player clarified TWO separate ambushes, Kawarama −18 and Itama −15, civil war −10 and pact −2. Check docs/naori.md against the four final ledger writers. Run actual event-to-story checks once available. The current book tests use ledger fixtures.

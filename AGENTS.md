@@ -15,3 +15,5 @@ For the connected books, sibling dialogue and succession rules, read [The Uchiha
 For the founding books and Year 1 valley, see the last section of [Legendary families and frozen time](docs/legendary-families.md).
 
 For world-wide NPC progression, training and abilities and the Year 62 battle, read [Living Shinobi Progression and the Nine-Tails attack](docs/progression-and-nine-tails.md).
+
+For the two Senju ambushes, Naori’s character book and the brothers’ techniques, see [The Second Knot](docs/naori.md).

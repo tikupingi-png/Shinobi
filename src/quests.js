@@ -20,6 +20,8 @@
   for(const key of founders)actorBooks[key]=['ws','found'];
   const SASUKE='canon-sasuke_uchiha';
   actorBooks[SASUKE]=['mass','naruto'];
+  const NAORI='canon-naori_uchiha';
+  actorBooks[NAORI]=['ws','found'];
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -393,7 +395,7 @@
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined,
-      epilogue:b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:b.key===SASUKE||b.key===NAORI?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -469,6 +471,21 @@
       flag('playerWon',f['uchiha.head']==='player');
       flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
     }
+    if(d.arcId===NAORI){
+      const f=s.ledger?.flags||{};
+      flag('senju',s.clan==='clan_senju');
+      for(const [name,clan,year] of [['kawarama','senju',-18],['itama','senju',-15],['butsuma','senju',-15],['tajima','uchiha',-15],['naka','uchiha',-10],['naori','uchiha',-10]]){
+        if(y<=year)continue;
+        const key='char_'+name+'_'+clan;
+        const alive=f[name+'.alive']??f['ws.'+name+'_alive']??f[name+'.saved']??f['ws.'+name+'_saved'];
+        const lost=s.ledger?.deaths?.[key]||window.WLEDGER?.getDeath(key,s)||(!s.saved?.[key]&&TL[key]&&y>TL[key][1]&&alive!==true)||s.killed?.[key]!=null||s.ledger?.status?.[key]?.lost||alive===false;
+        flag(name+'Dead',lost);
+        flag(name+'Here',!lost&&(alive===true||s.saved?.[key]!=null)&&!s.ledger?.status?.[key]?.captured);
+      }
+      const ban=f['izanagi.banned']??f['ws.izanagi_banned'],pact=f['pact.success']??f['ws.pact_success'];
+      flag('ban',ban===true);flag('legal',ban===false);
+      flag('pact',pact===true);flag('split',pact===false);
+    }
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
       const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
@@ -478,6 +495,11 @@
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
+    if(d.arcId===NAORI){
+      if(!['clan_senju','clan_uchiha'].includes(s.clan))return 'The two ferry crews take only Senju or Uchiha hands.';
+      if(curYear(s)>d.yearMax)return 'The ferry has moved on.';
+      return d.step<=4&&!x.has('present')?'Naori is unavailable.':'';
+    }
     if(d.friction){
       if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
       return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
@@ -538,6 +560,7 @@
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
     }
+    if(d.arcId===NAORI&&(writtenState(d,s).has('naoriDead')||!writtenState(d,s).has('present')))return;
     if(d.arcId===SASUKE&&ok){
       const put=(key,value)=>window.WLEDGER.setFlag('uchiha.'+key,value,s);
       if(ch.training)put('support',Object.keys(mem).filter(k=>/^lesson[1-9]$/.test(k)).length);
