@@ -1,0 +1,1109 @@
+{
+  "book": [
+    {
+      "key": "canon-hashirama_senju",
+      "actorId": "char_hashirama_senju",
+      "name": "Hashirama Senju",
+      "title": "A Place Without Graves",
+      "minAge": 6,
+      "years": [
+        -14,
+        -13,
+        -11,
+        -9,
+        -7,
+        -5,
+        -3,
+        -1,
+        0,
+        2
+      ],
+      "ends": [
+        -12,
+        -11,
+        -9,
+        -7,
+        -5,
+        -3,
+        -1,
+        1,
+        2,
+        2
+      ],
+      "chapters": [
+        [
+          "A place for your feet",
+          "The old clay pit",
+          "A roof prop has sunk a handspan into the clay."
+        ],
+        [
+          "Stone skipping",
+          "The shallows",
+          "A flat stone lands in the mud between you and Hashirama."
+        ],
+        [
+          "Smoke at ground level",
+          "The vent shaft",
+          "Cooking smoke hangs low over the camp."
+        ],
+        [
+          "Who keeps the door",
+          "The night post",
+          "A boy with a fan stitched on his coat has come to fetch his sister."
+        ],
+        [
+          "Root pressure",
+          "The lower gallery",
+          "A clay wall starts to buckle."
+        ],
+        [
+          "The measure of a spear",
+          "The levy road",
+          "A captain lays a spear across two forks in the road."
+        ],
+        [
+          "An empty berth",
+          "The boat shed",
+          "Hashirama rolls a hull over on the grass."
+        ],
+        [
+          "The first call",
+          "The tide stairs",
+          "A warning gong sounds at the landing."
+        ],
+        [
+          "A door in the wall",
+          "The north cut",
+          "The first new palisade runs straight across the clay pit."
+        ],
+        [
+          "Room for one more",
+          "The clay school",
+          "A girl is trying to write her name with a piece of brick."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "A roof prop has sunk a handspan into the clay. Hashirama is underneath it, whittling a wedge. {meet} {load} “I want a room where the little ones can sleep through a raid.”",
+            "choices": [
+              {
+                "id": "tunnel",
+                "label": "Crawl in and mark the weak props.",
+                "passText": "You put a nick in every post that moves. By the time you come out he has sharpened the knife down to a stub.",
+                "keep": [
+                  "tunnel"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "kiln",
+                "label": "Break up the cold kiln for footings.",
+                "passText": "The bricks come out like bad teeth. He sinks one beneath each upright.",
+                "keep": [
+                  "kiln"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Father ducks through a low doorway. You can walk under it upright. {household} On the lintel a row of knife cuts stops just above your head. “See how fast they grew?”",
+              "choices": [
+                {
+                  "id": "height",
+                  "label": "Ask him to cut a mark for you.",
+                  "passText": "He slips the back of the blade through your hair. Your line goes beside theirs.",
+                  "keep": [
+                    "height"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "names",
+                  "label": "Ask who made the first cut.",
+                  "passText": "He names each child in order. There were Uchiha children here too.",
+                  "keep": [
+                    "names"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "A flat stone lands in the mud between you and Hashirama. A strip of cloth tied round it reads THREE COMING DOWN. {bank} A Senju patrol is already searching the reeds.",
+            "choices": [
+              {
+                "id": "hide",
+                "label": "Take the three in by the old shaft.",
+                "passText": "The last child pulls a reed through the hole behind her. From outside you see a patch of grass.",
+                "keep": [
+                  "hide"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "tunnel"
+              },
+              {
+                "id": "stones",
+                "label": "Skip a warning back upriver.",
+                "passText": "Your stone falls short. Hashirama tries. Four clean skips and the far bank empties.",
+                "keep": [
+                  "stones"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "open",
+                "label": "Stand in the water and call for a truce.",
+                "passText": "The patrol leader takes your name. He lets the three children cross in broad daylight.",
+                "keep": [
+                  "open"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Your stone skips twice. Father’s goes seven. A child across the river calls him a cheat. He looks at you and opens his palm. There is a little wooden lip under the stone.",
+              "choices": [
+                {
+                  "id": "show",
+                  "label": "Show the other child his trick.",
+                  "passText": "She comes over to inspect it. Father loses the next four throws.",
+                  "keep": [
+                    "show"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "race",
+                  "label": "Challenge her to cross on the stones instead.",
+                  "passText": "She is quick. You get wet to the waist and learn the shortest crossing.",
+                  "keep": [
+                    "race"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "Cooking smoke hangs low over the camp. {watch} {saw} Hashirama has a palm against the wall. “Somebody lit a fire below.”",
+            "choices": [
+              {
+                "id": "flue",
+                "label": "Guide a root up through the old chimney.",
+                "passText": "The root breaks the plug of clay. Three coughing children come up after the smoke. A live shoot stays in the vent.",
+                "keep": [
+                  "flue"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "wood"
+              },
+              {
+                "id": "cold",
+                "label": "Drop wet blankets down the shaft.",
+                "passText": "The fire goes out. For a week you eat cold millet with the children while the stove dries.",
+                "keep": [
+                  "cold"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "You wake with grit in your mouth. Smoke is coming through the vent of the old shelter. Father holds the door open while you count the children. A blanket on the floor moves.",
+              "choices": [
+                {
+                  "id": "puppy",
+                  "label": "Carry the bundle outside.",
+                  "passText": "A puppy sticks its wet nose into your ear. Father lets it sleep beside the door.",
+                  "keep": [
+                    "puppy"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "bell",
+                  "label": "Beat a pot until the neighbours come.",
+                  "passText": "A bucket line forms before the smoke gets thick. The pot never sounds quite right again.",
+                  "keep": [
+                    "bell"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "A boy with a fan stitched on his coat has come to fetch his sister. Hashirama asks for a guard on each side of the door. {debt} The boy will give up his knife only if the guard does too.",
+            "choices": [
+              {
+                "id": "pair",
+                "label": "Hang both blades from the same peg.",
+                "passText": "They take turns cutting pears with the smaller one. The boy leaves the peg in place for tomorrow.",
+                "keep": [
+                  "pair"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "escort",
+                "label": "Walk the pair home in the dark.",
+                "passText": "The road takes all night. You return with the name of a midwife who will cross either way.",
+                "keep": [
+                  "escort"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "At the shelter a boy is told to turn his fan crest inside out. Father kneels to mend the door catch. He is waiting to see what you do.",
+              "choices": [
+                {
+                  "id": "crest",
+                  "label": "Sit by him wearing your own crest.",
+                  "passText": "The cook sighs and pushes two bowls across the bench.",
+                  "keep": [
+                    "crest"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "plain",
+                  "label": "Fetch two plain work coats.",
+                  "passText": "You both get put on kitchen duty. You learn who has been going hungry.",
+                  "keep": [
+                    "plain"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "A clay wall starts to buckle. {return} Hashirama forces a row of timber ribs out of the floor. The nearest one pins a man’s boot. Behind the wall you hear running water.",
+            "choices": [
+              {
+                "id": "cut",
+                "label": "Cut the boot away before he loses the foot.",
+                "passText": "The man comes free. He is a well digger. He puts his ear to the clay and finds the spring.",
+                "keep": [
+                  "cut"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "channel",
+                "label": "Mark a channel for Hashirama to open.",
+                "passText": "His roots turn the water out into a ditch. You pull the man clear by the belt. The ditch fills to the brim.",
+                "keep": [
+                  "channel"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "wood"
+              }
+            ],
+            "child": {
+              "prompt": "Roots are pushing the floor up under the sleeping mats. Father hands you a little saw. “Find out what they want before you cut.”",
+              "choices": [
+                {
+                  "id": "dog",
+                  "label": "Let the puppy nose along the wall.",
+                  "passText": "It digs where the floor is damp. You find a cracked water pipe.",
+                  "keep": [
+                    "dog"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "puppy"
+                },
+                {
+                  "id": "pipe",
+                  "label": "Listen through a hollow reed.",
+                  "passText": "You can hear water knocking. Father stops the leak with a plug of green wood.",
+                  "keep": [
+                    "pipe"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "",
+                  "fx": "wood"
+                },
+                {
+                  "id": "dig",
+                  "label": "Lift the mats and dig a drain.",
+                  "passText": "A trickle finds the yard. You and Father spend the afternoon hanging up bedding.",
+                  "keep": [
+                    "dig"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "A captain lays a spear across two forks in the road. Anyone tall enough to reach it goes with him. {answer} Hashirama catches the shaft as a girl stretches up on her toes.",
+            "choices": [
+              {
+                "id": "lesson",
+                "label": "Offer the shelter crew as stretcher bearers behind the line.",
+                "passText": "He takes the offer. Hashirama spends the night teaching them to lift together.",
+                "keep": [
+                  "lesson"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "break",
+                "label": "Pull up the forks and take the girl home.",
+                "passText": "The captain puts your whole crew off rations. The girl’s family feeds you for a month.",
+                "keep": [
+                  "break"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Father finds a spear laid across the road at shoulder height. {oldmark} A recruiter has been measuring children again.",
+              "choices": [
+                {
+                  "id": "witness",
+                  "label": "Bring the children who saw him.",
+                  "passText": "Three tell the same story. Father takes them to the watch captain himself.",
+                  "keep": [
+                    "witness"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "practice",
+                  "label": "Make the recruiter carry a child-sized stretcher.",
+                  "passText": "His shins hit the crossbar at every step. By the gate he agrees to take adults instead.",
+                  "keep": [
+                    "practice"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "Hashirama rolls a hull over on the grass. There is room for six people if nobody brings a pack. {promise} The relief crew want to load spare weapons.",
+            "choices": [
+              {
+                "id": "medic",
+                "label": "Save a seat for the midwife.",
+                "passText": "She brings a bag of hooks and gut and a pair of dry socks for each rower.",
+                "keep": [
+                  "medic"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "escort"
+              },
+              {
+                "id": "tools",
+                "label": "Load axes, rope and dry kindling.",
+                "passText": "The tools go under the benches. Hashirama ties the first axe to the boat so it cannot be requisitioned.",
+                "keep": [
+                  "tools"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "rowers",
+                "label": "Take six strong rowers and travel light.",
+                "passText": "They cross before dark. On the way back they map a channel that stays deep at low tide.",
+                "keep": [
+                  "rowers"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "A hull lies upside down on the grass. Under it Father has hidden the things his first relief crew took to sea. {treaty} He asks you to fit a seventh passenger.",
+              "choices": [
+                {
+                  "id": "sling",
+                  "label": "Rig a sling between the thwarts.",
+                  "passText": "It holds your weight. The next boat can take a patient lying down.",
+                  "keep": [
+                    "sling"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "float",
+                  "label": "Tow the heavy gear on a raft.",
+                  "passText": "Father swims behind to test the lashings. He comes ashore with a fish inside his shirt.",
+                  "keep": [
+                    "float"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "A warning gong sounds at the landing. {treaty} {aid} Hashirama can send four people before the tide turns. The shelter roof is down to its last sound beam.",
+            "choices": [
+              {
+                "id": "crew",
+                "label": "Send the trained bearers and stay to mend the roof.",
+                "passText": "Four pairs of hands lift the first casualties off the sand before sundown. You sleep under a tarp.",
+                "keep": [
+                  "crew"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "lesson"
+              },
+              {
+                "id": "sail",
+                "label": "Go yourself with two carpenters and a scout.",
+                "passText": "A broken jetty takes you the whole tide to repair. Behind you the shelter moves into the kiln.",
+                "keep": [
+                  "sail"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "shore",
+                "label": "Brace the roof and open it to the boat families.",
+                "passText": "The new beams take root. Children fall asleep to the sound of people unloading in the yard.",
+                "keep": [
+                  "shore"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "wood"
+              }
+            ],
+            "child": {
+              "prompt": "A runner wants the shelter cleared for fighters. {treaty} Father is on the other side of a swollen stream. You have the key.",
+              "choices": [
+                {
+                  "id": "beds",
+                  "label": "Keep the beds for the wounded.",
+                  "passText": "You lose the dry floor to stretchers. The fighters take turns sleeping by the stove.",
+                  "keep": [
+                    "beds"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "annex",
+                  "label": "Open the old kiln as a second room.",
+                  "passText": "The fighters clear the rubble themselves. Father gets home in time to carry the last load.",
+                  "keep": [
+                    "annex"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "The first new palisade runs straight across the clay pit. Hashirama’s old shelter will be outside the gate. The mason points out how easily an enemy could enter by the watercourse.",
+            "choices": [
+              {
+                "id": "sluice",
+                "label": "Set a lifting gate across the ditch.",
+                "passText": "The wheel turns from either bank. A child can open it alone.",
+                "keep": [
+                  "sluice"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "channel"
+              },
+              {
+                "id": "passage",
+                "label": "Keep a narrow door for the families outside.",
+                "passText": "The mason makes you take the first month of night duty. He cuts the door to stretcher width.",
+                "keep": [
+                  "passage"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "inward",
+                "label": "Carry the bunks inside the walls.",
+                "passText": "It takes eight trips. You leave the old door standing in the field.",
+                "keep": [
+                  "inward"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "The watch has barred your childhood crossing. A little girl with a basket of dressings is stranded on the far side.",
+              "choices": [
+                {
+                  "id": "ford",
+                  "label": "Use the stepping stones from the race.",
+                  "passText": "You take her over one stone at a time. She shows you a second path back.",
+                  "keep": [
+                    "ford"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "race"
+                },
+                {
+                  "id": "lift",
+                  "label": "Use a pulley to bring the basket over.",
+                  "passText": "The bandages stay dry. Father lends you a bigger pulley for the next flood.",
+                  "keep": [
+                    "lift"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "talk",
+                  "label": "Bring the gatekeeper down to the bank.",
+                  "passText": "He makes an exception. You make him teach the next watch the same signal.",
+                  "keep": [
+                    "talk"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "A girl is trying to write her name with a piece of brick. {lastdoor} Hashirama takes the brick and writes his own badly enough to make her laugh. {lastfriend} “What do we teach them first?”",
+            "choices": [
+              {
+                "id": "school",
+                "label": "Teach the two-bank watch together.",
+                "passText": "The boy with the fan brings his sister. Two knives hang on the same peg. The children practise opening the door in the dark.",
+                "keep": [
+                  "school"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "pair"
+              },
+              {
+                "id": "clinic",
+                "label": "Teach them to carry a patient up the steps.",
+                "passText": "The smallest child calls the pace. The grown men on the handles have to slow down to match her.",
+                "keep": [
+                  "clinic"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "letters",
+                "label": "Give the girl the rest of the wall.",
+                "passText": "By supper every child in the room can read one name from across the river. Hashirama has to write his again.",
+                "keep": [
+                  "letters"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Father has finally given you the shelter key. The first knock comes before he leaves. A child from across the river has brought a spear and asks what it costs to sleep here.",
+              "choices": [
+                {
+                  "id": "key",
+                  "label": "Hand the child the key for the night.",
+                  "passText": "The spear stays outside. In the morning you find a new height mark on the jamb.",
+                  "keep": [
+                    "key"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "bench",
+                  "label": "Give the child a seat on the watch bench.",
+                  "passText": "You share the watch until dawn. Father brings three bowls and sits on the step.",
+                  "keep": [
+                    "bench"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "class",
+                  "label": "Call in your witnesses to teach the new arrival.",
+                  "passText": "They start with the rule about recruiters. Father leaves his own spear by the door.",
+                  "keep": [
+                    "class"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "witness"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "",
+        "events": {},
+        "cast": {},
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "treaty": [
+            [
+              "partial",
+              "The pact covers trade. No mainland crew is bound to answer a signal from the island."
+            ],
+            [
+              "pact",
+              "The spiral pact held. Both shores have sworn to send help."
+            ],
+            [
+              "split",
+              "The summit broke up without a guarantee. A boat can still cross if someone takes the oars."
+            ],
+            [
+              "",
+              "No one here will count on a full relief force."
+            ]
+          ],
+          "load": [
+            [
+              "kawAlive&itAlive",
+              "His two younger brothers have taken the good saw. Kawarama blames Itama. Itama has sawdust in his hair."
+            ],
+            [
+              "kawAlive",
+              "Kawarama is out looking for Itama’s small saw. Nobody has touched the boy’s tools since the ambush."
+            ],
+            [
+              "itAlive",
+              "Itama still puts out a second cup when he eats. Hashirama dries it and stacks it with Kawarama’s things."
+            ],
+            [
+              "",
+              "Two little pairs of sandals lie on a shelf above his head. He has been using the straps to mend his own."
+            ]
+          ],
+          "household": [
+            [
+              "kawAlive&itAlive",
+              "He points out the two lines where your uncles overtook each other."
+            ],
+            [
+              "kawAlive",
+              "He shows you the deep groove your uncle Kawarama cut with a stolen saw."
+            ],
+            [
+              "itAlive",
+              "Your uncle Itama once stood on his toes to beat the top mark."
+            ],
+            [
+              "",
+              "He rests a finger on the two lowest lines."
+            ]
+          ],
+          "meet": [
+            [
+              "sibling",
+              "Your brother makes room under the eaves."
+            ],
+            [
+              "uchiha",
+              "He turns the blade away when he sees your fan crest."
+            ],
+            [
+              "senju",
+              "He asks if anyone followed you from camp."
+            ],
+            [
+              "",
+              "A salt trader brought you in under a truce cloth."
+            ]
+          ],
+          "saw": [
+            [
+              "tunnel",
+              "The marks you cut into the prop run all the way under the ridge."
+            ],
+            [
+              "",
+              "You can find the shaft by the pile of clay teeth."
+            ]
+          ],
+          "bank": [
+            [
+              "madaraAlive",
+              "Madara waits on a rock upstream. His sword is lying on the bank where both of you can see it."
+            ],
+            [
+              "",
+              "Someone has laid an Uchiha scabbard on a rock as a sign of parley."
+            ]
+          ],
+          "watch": [
+            [
+              "butsumaDead&tajimaDead",
+              "Neither father lived to see where the children went."
+            ],
+            [
+              "butsumaDead",
+              "Butsuma’s watch horn has passed to another hand."
+            ],
+            [
+              "tajimaDead",
+              "Tajima’s old guard is working for rice."
+            ],
+            [
+              "",
+              "The two clans have changed the watch again."
+            ]
+          ],
+          "debt": [
+            [
+              "kawAlive&kawSpared",
+              "Kawarama will stand watch for one Uchiha. Only the one who let him go."
+            ],
+            [
+              "itAlive&itSpared",
+              "Itama wants to ask the Uchiha who spared him for a second night of truce."
+            ],
+            [
+              "",
+              "Nobody volunteers to take the first watch."
+            ]
+          ],
+          "return": [
+            [
+              "flue",
+              "The shoot in the chimney has split into two trunks."
+            ],
+            [
+              "",
+              "The black ring where the stove stood has gone green."
+            ]
+          ],
+          "answer": [
+            [
+              "open",
+              "The patrol leader remembers you from the shallows."
+            ],
+            [
+              "",
+              "One of the children recognises your voice from the river."
+            ]
+          ],
+          "oldmark": [
+            [
+              "height",
+              "You are above your old line on the door now."
+            ],
+            [
+              "",
+              "You could name every child tall enough to touch it."
+            ]
+          ],
+          "promise": [
+            [
+              "partner",
+              "“Mito made her choice,” he says. “You two can have my boat. Bring it back with the oarlocks this time.”"
+            ],
+            [
+              "mitoAlive",
+              "“Ask Mito what she needs on the shore. Send somebody who will wait for the answer.”"
+            ],
+            [
+              "",
+              "“Ask the island crews what they need. We can spare one boat.”"
+            ]
+          ],
+          "aid": [
+            [
+              "defense",
+              "He has kept a place on the crew for you, as promised on the coast."
+            ],
+            [
+              "",
+              "The first four names on his list are still blank."
+            ]
+          ],
+          "lastdoor": [
+            [
+              "inward",
+              "The empty doorframe stands out in the rain."
+            ],
+            [
+              "sluice",
+              "The wheel of the lifting gate is painted the colour of the clay."
+            ],
+            [
+              "",
+              "The night watch have worn the step hollow."
+            ]
+          ],
+          "lastfriend": [
+            [
+              "madaraAlive",
+              "He sets a second stone on the sill. “If Madara comes, I want him to see what we did with the place.”"
+            ],
+            [
+              "",
+              "He sets a second stone on the sill. There is a strip of cloth still tied round it."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

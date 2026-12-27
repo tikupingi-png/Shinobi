@@ -333,6 +333,30 @@
     if (cr && cr.past) for (var i = 0; i < cl.frozen.length; i++) if (cr.past[cl.frozen[i]]) return 'aftermath';
     return 'standalone';
   }
+  /* River clash wording: never name Butsuma or Tajima once either has died. Use the living clan leaders, or neutral river-border wording. */
+  function livingClanLeader(ids, s, y, era){
+    for (var i = 0; i < ids.length; i++) {
+      var cm = C[ids[i]];
+      if (cm && !cm.captain && cm.canonCharId && fits(cm, s, y, era)) return cm;
+    }
+    return null;
+  }
+  function riverClashWording(cl, s, y, era){
+    if (!cl || cl.id !== 'ws_valley_feud') return {title: cl.title, text: cl.text};
+    var senjuGone = isDead('char_butsuma_senju', s, y);
+    var uchihaGone = isDead('char_tajima_uchiha', s, y);
+    if (!senjuGone && !uchihaGone) return {title: cl.title, text: cl.text};
+    if (senjuGone && !uchihaGone) return {title: 'Tajima at the river', text: 'Tajima Uchiha brings his sons to the river. The Senju come down to the far bank.'};
+    if (!senjuGone && uchihaGone) return {title: 'Butsuma at the river', text: 'Butsuma Senju brings his sons to the river. The Uchiha come down to the far bank.'};
+    var senju = livingClanLeader(['ws_butsuma', 'ws_hashirama', 'ws_tobirama', 'ws_toka'], s, y, era);
+    var uchiha = livingClanLeader(['ws_tajima', 'ws_madara', 'ws_izuna', 'ws_hikaku'], s, y, era);
+    if (!senju || !uchiha) return {title: 'The river border', text: 'Senju and Uchiha forces meet at the same river again.'};
+    var shortName = function(nm){ return String(nm || '').replace(/ (Senju|Uchiha)$/, ''); };
+    return {
+      title: shortName(senju.name) + ' and ' + shortName(uchiha.name) + ' at the river',
+      text: senju.name + ' and ' + uchiha.name + ' bring their clans to the same river again.'
+    };
+  }
   function clashSides(cl, s){
     var L = [{side:cl.side, foes:cl.foes}]; if (cl.altSide) L.push({side:cl.altSide, foes:cl.altFoes});
     return L.filter(function(x){ return !(s && ownSide(s, x.side)); });
@@ -351,8 +375,9 @@
         if (!foe) { var fc = getFrontCommander(sd.side, {year:y, state:s}); if (fc) foe = C[fc.id]; }
         if (!foe) continue;
         var role = frozenRole(cl, s);
-        return {id:cl.id, title:cl.title, front:sd.side, year:y, era:era, role:role, frozen:cl.frozen.slice(), foe:view(foe, sd.side, y, era, skipped, s),
-          text:(role === 'vanguard' ? 'Before the day is decided: ' : role === 'aftermath' ? 'Afterward, on the same front: ' : '') + cl.text,
+        var words = riverClashWording(cl, s, y, era);
+        return {id:cl.id, title:words.title, front:sd.side, year:y, era:era, role:role, frozen:cl.frozen.slice(), foe:view(foe, sd.side, y, era, skipped, s),
+          text:(role === 'vanguard' ? 'Before the day is decided: ' : role === 'aftermath' ? 'Afterward, on the same front: ' : '') + words.text,
           rival: s ? getRivalMemory(foe.id, {year:y, state:s}) : null};
       }
     }

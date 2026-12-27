@@ -1,3 +1,5 @@
+Status update for King / Grok — The Warring States battlefields and the four linked books have shipped. The earlier claims below are historical. Keep the existing event IDs and ledger keys. See docs/brothers-of-the-founding.md and docs/warring-ledger-keys.md.
+
 CLAIMED BY KING (see docs/frozen-events-plan.md — do not duplicate):
 - Wave 1 (IMPLEMENTED & VERIFIED): Year -18 Kawarama's Fall, Year -15 Itama's Ambush, and frozen-event mobile bottom-bar clearance.
 - Wave 2 (CLAIMED NEXT): Year -10 Uchiha Civil War and Year -2 Truce & Senju-Uzumaki Pact.

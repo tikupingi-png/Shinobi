@@ -212,6 +212,27 @@ for (const id of Object.keys(WC.commanders)) { const c = WC.commanders[id]; nCmd
     ok(cl && cl.id === 'ws_valley_feud' && cl.front === 'clan_uchiha', 'Senju WS clash should face Uchiha: ' + JSON.stringify(cl && [cl.id, cl.front])); }
   { const s = { village: 'village_none', clan: 'clan_uchiha', by: -30, age: 18, crisis: { past: {} } }; const cl = WC.checkSetPieceClash({ year: -12, state: s });
     ok(cl && cl.front === 'clan_senju', 'Uchiha WS clash should face Senju'); }
+  // river clash wording must not claim a dead clan head brought his sons to the river
+  for (const clan of ['clan_senju', 'clan_uchiha', 'clan_hyuga']) {
+    const mk = deaths => { const s = { village: 'village_none', clan: clan, by: -30, age: 12, crisis: { past: {} }, warring: { earlyDeaths: {} } };
+      deaths.forEach(id => { s.warring.earlyDeaths[id] = -18; }); return s; };
+    const live = WC.checkSetPieceClash({ year: -18, state: mk([]) });
+    ok(live && live.id === 'ws_valley_feud' && live.title === 'Butsuma and Tajima at the river', 'living leaders keep river title (' + clan + '): ' + JSON.stringify(live && live.title));
+    const cases = [
+      [['char_butsuma_senju'], ['Butsuma']],
+      [['char_tajima_uchiha'], ['Tajima']],
+      [['char_butsuma_senju', 'char_tajima_uchiha'], ['Butsuma', 'Tajima']]
+    ];
+    for (const [deaths, names] of cases) {
+      const cl = WC.checkSetPieceClash({ year: -18, state: mk(deaths) });
+      ok(cl && cl.id === 'ws_valley_feud', 'river clash missing at -18 (' + clan + ', dead ' + deaths.join('+') + ')');
+      const blob = cl.title + ': ' + cl.text;
+      for (const n of names) ok(blob.indexOf(n) < 0, 'dead ' + n + ' named in river clash (' + clan + '): ' + blob);
+      ok(!/bring their sons/.test(blob) || names.length === 0, 'river clash claims sons brought by a dead leader: ' + blob);
+      if (deaths.length === 1 && deaths[0] === 'char_butsuma_senju') ok(/Tajima/.test(blob), 'living Tajima should still be named: ' + blob);
+      if (deaths.length === 1 && deaths[0] === 'char_tajima_uchiha') ok(/Butsuma/.test(blob), 'living Butsuma should still be named: ' + blob);
+    }
+  }
 }
 
 // 6. yearly tick in a real life: briefing once per war year, no crash across years, old-save safe

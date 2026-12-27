@@ -1799,6 +1799,8 @@ if(typeof a3Last==='function')a3Last();
 /*__SENJU-VFX__*/
 /*__TOBIRAMA-RUMOR__*/
 /*__KG-AWAKENINGS__*/
+/*__FOUNDING-FX__*/
+/*__FOUNDING-LINKS__*/
 /*__WAR-YEAR__*/
 /*__WAR-FRONTS__*/
 /*__WAR-ROLES__*/

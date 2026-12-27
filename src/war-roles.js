@@ -19,7 +19,7 @@
     ww1: { id:'ww1', n:'First Shinobi World War', s:16, e:21, fronts:['village_iwa','village_kumo','village_kiri','village_suna'] },
     ww2: { id:'ww2', n:'Second Shinobi World War', s:44, e:50, fronts:['village_iwa','village_suna','village_ame','village_kumo'] },
     ww3: { id:'ww3', n:'Third Shinobi World War', s:52, e:61, fronts:['village_iwa','village_kumo','village_kiri'] },
-    ww4: { id:'ww4', n:'Fourth Shinobi World War', s:79, e:80, fronts:['village_iwa','village_kumo','village_kiri','village_suna'] }
+    ww4: { id:'ww4', n:'Fourth Shinobi World War', s:79, e:79, allied:true, fronts:['allied_frontline','allied_ambush','allied_medical','allied_sensor','allied_commando'] }
   };
 
   var MEDIC_RX = /med|heal|mystical_palm|iryo|mending|antidote|salve|triage|wound_treating|field_dressing|squad_recovery|vital_recovery|creation_rebirth|strength_of_hundred|deer_tonic|deer_rite_medicine|forest_recovery|antidote_bloom/i;
@@ -56,30 +56,41 @@
   function wrActiveWars(s){
     s = s || S;
     if (!s || !s.alive) return [];
+    if (s.village === 'village_none') return [];
     var out = [];
     var seen = {};
+    var y = yearOf(s);
+    function canonEnded(id){
+      var rec = s.wars && s.wars[id];
+      if (rec && (rec.out === 'prevented' || rec.out === 'peace' || rec.out === 'victory' || (typeof rec.e === 'number' && y > rec.e))) return true;
+      if (id === 'ww4' && s.war4 && s.war4.resolved) return true;
+      return false;
+    }
     if (typeof wtWars === 'function' && s === S) {
       try {
         wtWars().forEach(function(q){
-          if (q && q.k && !seen[q.k]) { seen[q.k] = 1; out.push(q); }
+          if (!q || !q.k || seen[q.k]) return;
+          var cid = q.id || (q.kind === 'c' ? String(q.k).replace(/^c:/, '') : '');
+          if (q.kind === 'c' && cid && canonEnded(cid)) { seen[q.k] = 1; return; }
+          seen[q.k] = 1;
+          out.push(q);
         });
       } catch (e) {}
     }
-    var y = yearOf(s);
-    // Support canon World Wars 1–4 even if wtWars didn't include ww4 (year 79-80)
+    // Support canon World Wars 1–4 even if wtWars didn't include ww4 (year 79 only; the Fourth war ends that year)
     var cwIds = ['ww1', 'ww2', 'ww3', 'ww4'];
     for (var i = 0; i < cwIds.length; i++) {
       var id = cwIds[i], cw = CANON_WARS[id], key = 'c:' + id;
       if (seen[key]) continue;
-      if (s.wars && s.wars[id] && s.wars[id].out === 'prevented') continue;
+      if (canonEnded(id)) continue;
       var inRange = (y >= cw.s && y <= cw.e);
       if (!inRange && id !== 'ww4' && typeof SLWars !== 'undefined' && SLWars.at) {
         var at = SLWars.at(y);
         if (at && at.id === id) inRange = true;
       }
       if (inRange) {
-        var fr = cw.fronts.filter(function(v){ return v !== s.village; });
-        if (!fr.length) fr = ['village_iwa'];
+        var fr = cw.allied ? cw.fronts.slice() : cw.fronts.filter(function(v){ return v !== s.village; });
+        if (!fr.length) fr = cw.allied ? cw.fronts.slice() : ['village_iwa'];
         seen[key] = 1;
         out.push({ k: key, kind: 'c', id: id, n: cw.n, canon: true, fronts: fr });
       }
@@ -99,7 +110,16 @@
     return out;
   }
 
+  var ALLIED_DIVISION_LABELS = {
+    allied_frontline: 'Allied Front Line Division',
+    allied_ambush: 'Allied Ambush Division',
+    allied_medical: 'Allied Medical Division',
+    allied_sensor: 'Allied Sensor Division',
+    allied_commando: 'Allied Commando Division'
+  };
+
   function wrFrontLabel(war, v){
+    if (ALLIED_DIVISION_LABELS[v]) return ALLIED_DIVISION_LABELS[v];
     if (typeof wtFrontName === 'function' && war && war.w) {
       try { return wtFrontName(war, v); } catch (e) {}
     }
@@ -1011,7 +1031,7 @@
   }
 
   function wrSectionHTML(){
-    if (!S || !S.alive) return '';
+    if (!S || !S.alive || S.village === 'village_none' || (S.age != null && S.age < 10)) return '';
     var wars = wrActiveWars(S);
     if (!wars.length) return '';
     var w = wrEnsure(S);
@@ -1073,6 +1093,7 @@
         return h;
       }
     };
+    if (typeof WT !== 'undefined' && WT) WT.html = wtHTML;
   }
 
   if (typeof wtAct === 'function') {

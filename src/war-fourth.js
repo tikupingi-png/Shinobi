@@ -751,6 +751,28 @@ if(typeof ageUp==='function'){
     }
     return r;
   };
+  if(window.ShinobiLife && typeof ShinobiLife.ageUp==='function' && ShinobiLife.ageUp!==ageUp){
+    if(ShinobiLife.ageUp===_w4Age) ShinobiLife.ageUp=ageUp;
+    else {
+      var _w4SlAge=ShinobiLife.ageUp;
+      ShinobiLife.ageUp=function(){
+        var prevAge=S && S.age;
+        var r=_w4SlAge.apply(this, arguments);
+        try{
+          if(S && S.alive && S.age!==prevAge){
+            if(S.war4 && S.war4.active && !S.war4.resolved){
+              w4Resume();
+            }else if(w4Eligible(S)){
+              w4Start();
+            }
+          }
+        }catch(e){
+          if(window.SL_DEBUG)throw e;
+        }
+        return r;
+      };
+    }
+  }
 }
 
 /* Auto-resume an unfinished Fourth War campaign cleanly after reload (without touching legacy saves) */

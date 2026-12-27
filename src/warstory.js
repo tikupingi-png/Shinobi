@@ -47,6 +47,16 @@ function wyOpen(war){var t=wyS(),why=wyWhy(war),by=wyBy(war),y=curYear(),V=VILLA
   if(typeof tlAdd==='function')tlAdd('📜 '+wyThe(a)+' begins.','bad');log('📜 '+wyThe(a)+' begins. '+(why?'Why: '+why:''),'bad');
   var intro='';try{if(typeof wyCast==='function'){wyCast(war,a);intro=wyCastIntro(a);if(intro)a.ch[0].t+=' '+intro.replace(/\n+/g,' ').trim();}}catch(e){if(window.SL_DEBUG)throw e;}
   wyQ({title:'📜 '+a.n,tag:'War begins · '+y,text:open+(why?'\n\nWhy: '+why:'')+intro+'\n\n'+txt,choices:ch},true);return a;}
+/* Passive war notices (the yearly chapter, the war's end, news a child cannot act on) carry no Continue button.
+   They are handed to the modal queue with no choices, where Phase 1 (war-year.js) folds every passive war notice into the
+   War tab's 📖 War story card. Outside a village war, where nothing folds them, the note is written into that card here. */
+function wyNote(a,m){var before=modalQ.length,later=wyLater.length;wyQ(m);
+  var queued=modalQ.slice(before).indexOf(m)>=0||wyLater.slice(later).indexOf(m)>=0;if(!queued)return;
+  modalQ=modalQ.filter(function(x){return x!==m;});wyLater=wyLater.filter(function(x){return x!==m;});
+  a=typeof a==='string'?wyArc(a):a;if(!a)return;var txt=String(m.text||'').replace(/\s*\n+\s*/g,' ').trim(),ti=String(m.title||'').trim();
+  var line=ti+(txt?' — '+txt:'');a.ch=Array.isArray(a.ch)?a.ch:[];
+  if(!a.ch.some(function(x){return x.y===curYear()&&x.t===line;}))a.ch.push({y:curYear(),t:line,p1:1});if(a.ch.length>120)a.ch.splice(1,a.ch.length-120);
+  try{var t=wyS();t.p1=t.p1&&typeof t.p1==='object'?t.p1:{};t.p1.unread=curYear();}catch(e){}}
 var wySpy=null,wyDefer=false,wyLater=[];function wyQ(m,first){if(wySpy)wySpy(m);if(wyDefer&&!HEADLESS){wyLater.push(m);return;}if(first&&modalOn&&!HEADLESS){modalQ.unshift(m);return;}queueModal(m);}
 /* ----- what the fronts look like now ----- */
 function wySnap(war,a){a=a||wyArc(war.k);if(!a)return;war.fronts.forEach(function(v){if(a.fr.indexOf(v)<0)a.fr.push(v);a.snap[v]=Math.round(wtStr(war,v));});
@@ -84,7 +94,7 @@ function wyEnd(a){if(!S||!S.alive)return;var t=wyS();if(!t.a[a.k])return;delete 
   wyAdd(a,o[0]+' '+head);a.sum=txt;t.past.push(a);if(t.past.length>20)t.past.shift();
   if(typeof tlAdd==='function')tlAdd(o[0]+' '+N+' ends: '+o[1].toLowerCase()+'.'+(medal?' 🎖️ '+medal+'.':''),a.out==='victory'?'good':a.out==='defeat'?'bad':'info');
   log(o[0]+' '+head+(medal?' 🎖️ '+medal+'.':''),a.out==='victory'?'good':a.out==='defeat'?'bad':'info');
-  wyQ({title:o[0]+' '+o[1]+': '+a.n,tag:'War ends · '+a.e,text:txt,choices:[{text:'Continue'}]});}
+  wyNote(a,{title:o[0]+' '+o[1]+': '+a.n,tag:'War ends · '+a.e,text:txt});}
 /* ----- the yearly check: new wars open, ended wars close, ongoing wars get a line ----- */
 function wyCheck(yearly){if(!S||!S.alive||S.village==='village_none')return;var t=wyS(),wars=wtWars(),on={};
   wars.forEach(function(war){on[war.k]=1;var a=t.a[war.k];if(!a){if(t.done&&t.done[war.k])return;a=wyOpen(war);a.seen=curYear();return;}a.seen=curYear();wySnap(war,a);
@@ -164,16 +174,22 @@ var WY_BEATS=[
  {id:'first',w:function(a,war){var f=a.cast.foe;return !a.first&&wtCanAct()&&wyRk()>=2&&f.st!=='dead'&&f.st!=='spared'&&war.fronts.indexOf(f.v)>=0&&!wyKnown()[wyKey(f)]&&!wyKnows(f)?2:0;},go:function(war,a){wyFirst(war,a);}},
  {id:'raid',w:function(a,war){var f=a.cast.foe;return f.st!=='dead'&&f.st!=='spared'&&(f.rd||0)<2&&war.fronts.indexOf(f.v)>=0?2:0;},go:function(war,a){var f=a.cast.foe,c=a.cast.cm,n=ri(2,6);f.rd=(f.rd||0)+1;wtNudge(war,f.v,-3,f.n+'’s night raid');
    var txt=f.n+' hit '+(wyRk()<2?'the supply camp at the border':'your camp')+' at night. '+n+' shinobi of '+vname(S.village)+' died before the alarm was raised.';wyAdd(a,'🌙 '+f.n+' raided the camp at night. '+n+' dead.');
-   if(wyRk()<2||!wtCanAct()){if(c.st==='ok'&&R()<0.3){c.st='hurt';txt+=' '+c.n+' was among the wounded.';}wyQ({title:'🌙 Night raid',tag:a.n,text:txt,choices:[{text:'Continue'}]});return;}
+   if(wyRk()<2||!wtCanAct()){if(c.st==='ok'&&R()<0.3){c.st='hurt';txt+=' '+c.n+' was among the wounded.';}wyNote(a,{title:'🌙 Night raid',tag:a.n,text:txt});return;}
    wyQ({title:'🌙 Night raid',tag:a.n,text:txt+'\n\nYou see '+f.n+' slipping back toward the enemy line.',choices:[
      {text:'⚔️ Chase '+f.n+' (a deadly fight)',fn:function(){wyFight(war,a,'🌙 Chase '+f.n,f,f.t,function(res){if(res==='win'){if(!wyFoeDead(a)){f.st='hurt';wyAdd(a,'⚔️ You caught '+f.n+' and left a scar they will remember.');}}else{wyAdd(a,'⚔️ '+f.n+' got away from you.');if(c.st==='ok'&&R()<0.25)wyCmDie(a,'Killed covering your retreat.');}});}},
      {text:'🛡️ Stay and protect the wounded',fn:function(){S.rep=(S.rep||0)+1;if(c.st==='ok'||c.st==='hurt'){c.bond=clamp((c.bond||40)+10,0,100);c.st='ok';wyAdd(a,'🛡️ You stayed with the wounded. '+c.n+' will not forget it.');}else wyAdd(a,'🛡️ You stayed with the wounded and got them all to the medics.');}}]});}},
  {id:'stand',w:function(a){return a.cast.cmd.st==='ok'||a.cast.cmd.st==='hero'?2:0;},go:function(war,a){var c=a.cast.cmd,v=pickA(war.fronts);wtNudge(war,v,5,'Commander '+c.n+'’s stand');
-   if(R()<0.2){wyCmdDie(a,'Holding the '+wtFrontName(war,v)+' alone so the others could fall back.');wyQ({title:'🕯️ The commander’s last stand',tag:a.n,text:'Commander '+c.n+' held the '+wtFrontName(war,v)+' alone long enough for everyone else to get out. '+(wyRk()<2?'The village holds a funeral without a body.':'You were one of the ones who got out.'),choices:[{text:'Continue'}]});}
+   if(R()<0.2){wyCmdDie(a,'Holding the '+wtFrontName(war,v)+' alone so the others could fall back.');wyQ({title:'🕯️ The commander’s last stand',tag:a.n,text:'Commander '+c.n+' held the '+wtFrontName(war,v)+' alone long enough for everyone else to get out. '+(wyRk()<2?'The village holds a funeral without a body.':'You were one of the ones who got out.'),choices:[
+     {text:'🕯️ Stand at the funeral and remember '+wyHim(c),fn:function(){S.happiness=clamp((S.happiness||50)-3,0,100);wyAdd(a,'🕯️ You stood at the funeral for Commander '+c.n+'.');}},
+     {text:'⚔️ Swear to hold the line '+wyHe(c)+' held',fn:function(){S.rep=(S.rep||0)+2;S.trauma=clamp((S.trauma||0)+3,0,100);wyAdd(a,'⚔️ You swore to hold the line Commander '+c.n+' held.');}}]});}
    else{c.st='hero';wyAdd(a,'🦅 Commander '+c.n+' broke the enemy at the '+wtFrontName(war,v)+'. The whole army knows the name now.');log('🦅 Commander '+c.n+' broke the enemy at the '+wtFrontName(war,v)+'.','good');}}},
  {id:'save',w:function(a){return a.cast.cm.st==='ok'&&wyRk()>=2&&!a.cast.cm.sv?2:0;},go:function(war,a){var c=a.cast.cm;c.sv=1;c.bond=clamp((c.bond||40)+15,0,100);
-   if(R()<0.5){wyAdd(a,'🤝 '+c.n+' pulled you out of a collapsing trench. You owe '+wyHim(c)+' your life.');wyQ({title:'🤝 '+c.n,tag:a.n,text:'A wall of earth came down on your position. '+c.n+' dug you out with bare hands while kunai flew overhead.\n\n“You’d have done the same,” '+wyHe(c)+' says.',choices:[{text:'Continue'}]});}
-   else{S.rep=(S.rep||0)+1;wyAdd(a,'🤝 You carried '+c.n+' back across the line under fire.');wyQ({title:'🤝 '+c.n,tag:a.n,text:c.n+' was hit and went down in the open. You went back for '+wyHim(c)+' and carried '+wyHim(c)+' across the line under fire.',choices:[{text:'Continue'}]});}}},
+   if(R()<0.5){wyAdd(a,'🤝 '+c.n+' pulled you out of a collapsing trench. You owe '+wyHim(c)+' your life.');wyQ({title:'🤝 '+c.n,tag:a.n,text:'A wall of earth came down on your position. '+c.n+' dug you out with bare hands while kunai flew overhead.\n\n“You’d have done the same,” '+wyHe(c)+' says.',choices:[
+     {text:'🤝 Swear to repay '+wyHim(c),fn:function(){c.bond=clamp((c.bond||40)+10,0,100);wyAdd(a,'🤝 You swore to repay '+c.n+'.');}},
+     {text:'😶 Say nothing and go back to the line',fn:function(){S.happiness=clamp((S.happiness||50)-2,0,100);wyAdd(a,'😶 You said nothing to '+c.n+' and went back to the line.');}}]});}
+   else{S.rep=(S.rep||0)+1;wyAdd(a,'🤝 You carried '+c.n+' back across the line under fire.');wyQ({title:'🤝 '+c.n,tag:a.n,text:c.n+' was hit and went down in the open. You went back for '+wyHim(c)+' and carried '+wyHim(c)+' across the line under fire.',choices:[
+     {text:'🩹 Stay with '+wyHim(c)+' until the medic is done',fn:function(){c.bond=clamp((c.bond||40)+8,0,100);wyAdd(a,'🩹 You stayed with '+c.n+' until the medic was done.');}},
+     {text:'⚔️ Leave '+wyHim(c)+' with the medics and go back to the line',fn:function(){S.rep=(S.rep||0)+1;c.bond=clamp((c.bond||40)-3,0,100);wyAdd(a,'⚔️ You left '+c.n+' with the medics and went back to the line.');}}]});}}},
  {id:'capt',w:function(a){return !a.cast.cm.cp&&(a.cast.cm.st==='ok'||a.cast.cm.st==='hurt')?1:0;},go:function(war,a){var c=a.cast.cm,f=a.cast.foe;c.st='captured';c.cp=1;c.y=curYear();wyAdd(a,'⛓️ '+c.n+' was captured by '+vname(f.v)+'.');
    var ch=[];if(wtCanAct()&&wyRk()>=2)ch.push({text:'🗡️ Go in and rescue '+wyHim(c)+' (a deadly fight)',fn:function(){wyFight(war,a,'⛓️ Rescue '+c.n,null,wtRank(),function(res){if(res==='win'){c.st='ok';c.bond=clamp((c.bond||40)+20,0,100);S.rep=(S.rep||0)+3;wyAdd(a,'🗡️ You broke '+c.n+' out of the enemy camp.');log('🗡️ You rescued '+c.n+'.','good');}
        else if(R()<0.5)wyCmDie(a,'Killed in the enemy camp when the rescue failed.');else wyAdd(a,'⛓️ The rescue failed. '+c.n+' is still a prisoner.');});}});
@@ -186,7 +202,11 @@ var WY_BEATS=[
      {text:'🚪 Let '+wyHim(c)+' go and say nothing',fn:function(){c.st='home';c.y=curYear();wyAdd(a,'🚪 You let '+c.n+' slip away and covered for '+wyHim(c)+'.');}},
      {text:'📜 Report '+wyHim(c),fn:function(){c.st='jail';c.y=curYear();S.rep=(S.rep||0)+1;S.happiness=clamp((S.happiness||50)-5,0,100);wyAdd(a,'📜 You reported '+c.n+'. '+(c.sx==='f'?'She':'He')+' sits out the war in a cell.');}}]});}},
  {id:'kill',w:function(a,war){return war.fronts.indexOf(a.cast.foe.v)>=0&&a.cast.foe.st!=='dead'&&a.cast.foe.st!=='spared'&&a.cast.cm.st==='ok'&&curYear()-a.s>=2?0.8:0;},go:function(war,a){var f=a.cast.foe,c=a.cast.cm;wyCmDie(a,'Killed by '+f.n+'.');
-   wyQ({title:'🕯️ '+c.n,tag:a.n,text:f.n+' killed '+c.n+' on the '+wtFrontName(war,f.v)+'. '+(wyRk()<2?'The letters stop coming.':'You find '+wyHis(c)+' forehead protector in the mud.')+(wyRk()>=2?'\n\nThe next time you meet '+f.n+', it is personal.':''),choices:[{text:'Continue'}]});}},
+   wyQ({title:'🕯️ '+c.n,tag:a.n,text:f.n+' killed '+c.n+' on the '+wtFrontName(war,f.v)+'. '+(wyRk()<2?'The letters stop coming.':'You find '+wyHis(c)+' forehead protector in the mud.')+(wyRk()>=2?'\n\nThe next time you meet '+f.n+', it is personal.':''),choices:wyRk()<2?[
+     {text:'🕯️ Ask what happened to '+c.n,fn:function(){S.trauma=clamp((S.trauma||0)+2,0,100);wyAdd(a,'🕯️ You asked what happened to '+c.n+'.');}},
+     {text:'🚪 Say nothing and go to your room',fn:function(){S.happiness=clamp((S.happiness||50)-3,0,100);}}]:[
+     {text:'🕯️ Keep '+wyHis(c)+' forehead protector',fn:function(){S.trauma=clamp((S.trauma||0)+3,0,100);wyAdd(a,'🕯️ You kept '+c.n+'’s forehead protector.');}},
+     {text:'⚔️ Swear to make '+f.n+' pay for '+c.n,fn:function(){S.trauma=clamp((S.trauma||0)+2,0,100);S.rep=(S.rep||0)+1;wyAdd(a,'⚔️ You swore to make '+f.n+' pay for '+c.n+'.');}}]});}},
  {id:'cmdhurt',w:function(a){return a.cast.cmd.st==='ok'||a.cast.cmd.st==='hero'?1:0;},go:function(war,a){var c=a.cast.cmd;if(c.cid||R()<0.6){c.st='hurt';wyAdd(a,'🩹 Commander '+c.n+' was badly wounded and carried to the field hospital.');}else{c.st='captured';c.y=curYear();wyAdd(a,'⛓️ Commander '+c.n+' was captured. A younger Jōnin takes over.');}}},
  {id:'letter',w:function(a){return a.cast.cm.st==='ok'||a.cast.cm.st==='hurt'?1:0;},go:function(war,a){var c=a.cast.cm;if(c.st==='hurt')c.st='ok';wyAdd(a,'✉️ '+pickA([c.n+' got a letter from home and read it to the whole squad.',c.n+' carved a little wooden fox for you by the campfire.',c.n+' made you promise to drink together when it is over.',c.n+' is back on '+wyHis(c)+' feet.']));}}];
 function wyBeat(war,a){if(!a.cast)wyCast(war,a);var L=WY_BEATS.filter(function(b){return b.w(a,war)>0;});if(!L.length)return;var tot=0;L.forEach(function(b){tot+=b.w(a,war);});var x=R()*tot,b=L[L.length-1];
@@ -222,11 +242,17 @@ function wyFirst(war,a){var f=a.cast.foe,c=a.cast.cm,p=wySee(f),kid=S.age<18?', 
   wyQ({title:'🌫️ The line breaks',tag:a.n,text:'Shouting on your left, then nothing. '+f.n+' of '+vname(f.v)+' comes through the gap, and nobody near '+p.him+' stays standing.\n\n'+p.He+' does not know you. '+p.He+' does not even look at you. Behind you, the medics are still loading the wounded.',choices:[
     {text:'🛡️ Stand in the gap until the carts are gone',fn:function(){
       if(R()<clamp(0.35+(S.level||1)/120,0.35,0.85)){wyMeetFoe(f,'gap');S.rep=(S.rep||0)+3;addMerit(1);wyAdd(a,'🛡️ You held the gap against '+f.n+' until the wounded were out.');
-        wyQ({title:'🌫️ '+f.n,tag:a.n,text:'You do not win. You last eleven breaths, and that is enough for the last cart.\n\n'+f.n+' lowers '+p.his+' hands and looks at you for the first time.\n\n“What is your name'+kid+'?”\n\nThen a horn sounds, and '+p.he+' is gone.',choices:[{text:'Continue'}]});}
+        wyQ({title:'🌫️ '+f.n,tag:a.n,text:'You do not win. You last eleven breaths, and that is enough for the last cart.\n\n'+f.n+' lowers '+p.his+' hands and looks at you for the first time.\n\n“What is your name'+kid+'?”\n\nThen a horn sounds, and '+p.he+' is gone.',choices:[
+     {text:'🌫️ Remember '+p.his+' face and tell the scouts',fn:function(){S.rep=(S.rep||0)+1;wyAdd(a,'🌫️ You told the scouts what you saw of '+f.n+'.');}},
+     {text:'🩹 See to the wounded in the carts',fn:function(){S.happiness=clamp((S.happiness||50)+3,0,100);if(with_)c.bond=clamp((c.bond||40)+4,0,100);wyAdd(a,'🩹 You saw to the wounded from the carts.');}}]});}
       else{wyMeetFoe(f,'fell');injure('cracked ribs',1,ri(8,18));wyAdd(a,'🩹 '+f.n+' threw you aside like a door. The carts got away.');
-        wyQ({title:'🩹 You wake up in a tent',tag:a.n,text:'You remember one blow. The medic says the last cart got out while '+f.n+' was busy with you. “'+p.He+' stepped over you,” the medic says. “'+p.He+' thought you were dead.”',choices:[{text:'Continue'}]});}}},
+        wyQ({title:'🩹 You wake up in a tent',tag:a.n,text:'You remember one blow. The medic says the last cart got out while '+f.n+' was busy with you. “'+p.He+' stepped over you,” the medic says. “'+p.He+' thought you were dead.”',choices:[
+     {text:'🩹 Rest until the ribs set',fn:function(){S.health=clamp((S.health||50)+6,0,100);wyAdd(a,'🩹 You rested in the tent until your ribs set.');}},
+     {text:'🏃 Get up and ask who got out',fn:function(){S.health=clamp((S.health||50)-3,0,100);S.rep=(S.rep||0)+1;if(with_)c.bond=clamp((c.bond||40)+4,0,100);wyAdd(a,'🏃 You got up from the tent and asked who got out.');}}]});}}},
     {text:'🤝 Get '+(with_?c.n:'a wounded shinobi')+' out of there',fn:function(){wyMeetFoe(f,'carry');if(with_)c.bond=clamp((c.bond||40)+12,0,100);wyAdd(a,'🤝 You carried '+(with_?c.n:'a wounded shinobi')+' out past '+f.n+'.');
-      wyQ({title:'🤝 Don’t look back',tag:a.n,text:'You run with somebody else’s weight on your shoulders. You pass close enough to '+f.n+' to hear '+p.him+' breathe.\n\nThe blow never comes. When you turn around at the trees, '+p.he+' is still watching you.',choices:[{text:'Continue'}]});}},
+      wyQ({title:'🤝 Don’t look back',tag:a.n,text:'You run with somebody else’s weight on your shoulders. You pass close enough to '+f.n+' to hear '+p.him+' breathe.\n\nThe blow never comes. When you turn around at the trees, '+p.he+' is still watching you.',choices:[
+     {text:'🤝 Stay with the one you carried',fn:function(){if(with_)c.bond=clamp((c.bond||40)+6,0,100);S.happiness=clamp((S.happiness||50)+2,0,100);wyAdd(a,'🤝 You stayed with the one you carried.');}},
+     {text:'👀 Look back at '+f.n+' one more time',fn:function(){S.trauma=clamp((S.trauma||0)+2,0,100);wyAdd(a,'👀 You looked back at '+f.n+' one more time.');}}]});}},
     {text:'🏃 Fall back with the others',fn:function(){wyMeetFoe(f,'ran');wyAdd(a,'🏃 '+f.n+' broke the line. You fell back with the others.');}}]});}
 /* a stranger is never called by name: the challenge goes to the commander, or to anyone at all */
 function wyOther(war,a){var f=a.cast.foe,d=a.cast.cmd,p=wySee(f),up=d.st==='ok'||d.st==='hero',c=a.cast.cm,can=wyRk()>=4||wyRk()>=3&&wyGrudge(a);a.cduel=curYear();
@@ -285,7 +311,7 @@ function wyChapter(war,a){var y=curYear(),act=wyAct(war,a),mood=wyMood(war);a.cn
   var txt='Year '+y+'. Act '+WY_ROM[act]+'.\n\n'+fl+(past.length?'\n\nLast year:\n'+past.join('\n'):'');var cl=wyCastLine(a);if(cl)txt+='\n\n'+cl;txt+='\n\n'+home;
   if(act===3&&!a.a3){a.a3=y;txt+='\n\nEveryone can feel it: this is the year that decides the war.';}
   wyAdd(a,'📖 Chapter '+a.cn+': '+title+' (Act '+WY_ROM[act]+')');
-  wyQ({title:'📖 Chapter '+a.cn+': '+title,tag:a.n+' · Act '+WY_ROM[act],text:txt,choices:[{text:'Continue'}]});}
+  wyNote(a,{title:'📖 Chapter '+a.cn+': '+title,tag:a.n+' · Act '+WY_ROM[act],text:txt});}
 var _wyCY=wyCastYear;wyCastYear=function(war,a){try{wyChapter(war,a);}catch(e){if(window.SL_DEBUG)throw e;}return _wyCY.apply(this,arguments);};
 /* the War tab shows the act */
 var _wyChH=wyChHTML;wyChHTML=function(a,open){var h=_wyChH.apply(this,arguments);if(a.act)h=h.replace('</b> <span class="muted">since','</b> <span class="chip">Act '+WY_ROM[a.act]+'</span> <span class="muted">since');return h;};

@@ -90,7 +90,9 @@ function wtForceWin(war){var t=wtS();if(t.won[war.k])return;t.won[war.k]=curYear
   if(war.kind==='w'){war.fronts.slice().forEach(function(v){var fr=war.x.fronts[v];if(fr&&!fr.done)wdSurrender(war.x,v,'land');});wdLog('🏆 All 8 key enemy shinobi are dead. The enemy surrenders: the war is won.','good');}
   else{var m=wmEnsure(war.w);if(m)Object.keys(m.s).forEach(function(v){m.s[v]=100;});try{var rec=wRec(war.w);rec.e=curYear();rec.out='victory';}catch(e){}
     log('🏆 All 8 key enemy shinobi are dead. The enemy villages sue for peace: the '+war.n+' ends this year in victory for '+vname(S.village)+'.','good');}
-  wtQ({title:'🏆 The war is won',text:'You killed all 8 key shinobi of the enemy. Without them the enemy cannot fight on, and they surrender. '+vname(S.village)+' will remember your name.',choices:[{text:'Continue'}]});}
+  wtQ({title:'🏆 The war is won',text:'You killed all 8 key shinobi of the enemy. Without them the enemy cannot fight on, and they surrender. '+vname(S.village)+' will remember your name.',choices:[
+    {text:'🎖️ Stand with the survivors',fn:function(){S.rep=(S.rep||0)+2;S.happiness=clamp((S.happiness||50)+4,0,100);}},
+    {text:'🪦 Walk the memorial stone and read the names',fn:function(){S.trauma=clamp((S.trauma||0)+3,0,100);S.happiness=clamp((S.happiness||50)-2,0,100);}}]});}
 if(typeof ksKill==='function'&&!ksKill.wt){var wtK0=ksKill;ksKill=function(c,o){var r=wtK0.apply(this,arguments);try{var k=o&&o.en&&o.en.wtKey;if(k)wtKeyDown(k);}catch(e){if(window.SL_DEBUG)throw e;}return r;};ksKill.wt=1;}
 /* record the posting from the yearly front choices */
 if(typeof wfGo==='function'&&!wfGo.wt){var wtGo0=wfGo;wfGo=function(w,y,fv){try{if(w&&w.id)wtSetPost('c:'+w.id,fv);}catch(e){}return wtGo0.apply(this,arguments);};wfGo.wt=1;}
@@ -339,14 +341,18 @@ wtKeyDown=function(key){var p=String(key).split('|'),war=wtWar(p[0]);if(!war)ret
 function wtFinishFronts(w,m){
   var t=wtS(),k='c:'+w.id;if(t.won[k])return;
   t.won[k]=curYear();var rec=wRec(w);rec.e=curYear();rec.out='victory';S.rep+=10;
-  wtQ({title:'🏆 The war is won',text:'Every front has signed terms with '+vname(S.village)+'.',choices:[{text:'Continue'}]});
+  wtQ({title:'🏆 The war is won',text:'Every front has signed terms with '+vname(S.village)+'.',choices:[
+    {text:'🎖️ Stand with the survivors',fn:function(){S.rep=(S.rep||0)+2;S.happiness=clamp((S.happiness||50)+4,0,100);}},
+    {text:'🪦 Walk the memorial stone and read the names',fn:function(){S.trauma=clamp((S.trauma||0)+3,0,100);S.happiness=clamp((S.happiness||50)-2,0,100);}}]});
 }
 function wtFrontFall(war,v){var t=wtS(),k=war.k+'#'+v;if(t.won[k])return;t.won[k]=curYear();S.rep+=6;if(typeof addMerit==='function')addMerit(2);
   log('🏆 All 8 key shinobi of the '+wtFrontName(war,v)+' are dead. '+vname(v)+' surrenders on its front.','good');
   if(war.kind==='w'){var fr=war.x.fronts[v];if(fr&&!fr.done)wdSurrender(war.x,v,'land');}
   else{var m=wmEnsure(war.w);if(m){m.s[v]=100;wtDecideMine(war.w);var all=Object.keys(m.s).every(function(x){return m.fw&&m.fw[x];});
     if(all&&!t.won[war.k]){t.won[war.k]=curYear();try{var rec=wRec(war.w);rec.e=curYear();rec.out='victory';}catch(e){}S.rep+=10;log('🏆 Every front is won. The '+war.n+' ends this year in victory for '+vname(S.village)+'.','good');
-      wtQ({title:'🏆 The war is won',text:'Every enemy front has surrendered. '+vname(S.village)+' will remember your name.',choices:[{text:'Continue'}]});}}}}
+      wtQ({title:'🏆 The war is won',text:'Every enemy front has surrendered. '+vname(S.village)+' will remember your name.',choices:[
+    {text:'🎖️ Stand with the survivors',fn:function(){S.rep=(S.rep||0)+2;S.happiness=clamp((S.happiness||50)+4,0,100);}},
+    {text:'🪦 Walk the memorial stone and read the names',fn:function(){S.trauma=clamp((S.trauma||0)+3,0,100);S.happiness=clamp((S.happiness||50)-2,0,100);}}]});}}}}
 function wtKeysHTML(war){var t=wtS(),p=wtPost(),h='',fv=p&&p.war.k===war.k?p.v:war.fronts[0];if(!fv)return '';
   h+='<h3>🎯 Key enemy shinobi</h3><div class="muted" style="margin-bottom:6px">Every front has its own 8. Kill all 8 of a front and that village surrenders there (the victorious Kage sets terms). Win the hunt, then choose to kill them.</div>';
   h+='<div class="card">'+war.fronts.map(function(v){var n=wtKilled(war,v),won=t.won[war.k+'#'+v];return '<div'+(v===fv?' style="font-weight:700"':'')+'>'+((VILLAGES[v]||{}).e||'')+' '+esc(wtFrontName(war,v))+': '+(won?(n>=8?'all 8 dead, surrendered':'this front is over'):n+'/8 killed')+(v===fv?' ← shown below':'')+'</div>';}).join('')+'</div>';

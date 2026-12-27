@@ -180,9 +180,13 @@ function leverage(s,foe){s=ensure(s);var w=wpWarNow(s),avg=frontsAvg(s),b=prison
   return {total:Math.round(wpClamp(total,0,100)*10)/10,parts:parts,frontAvg:Math.round(avg),prisoners:b};}
 function demandOf(terms){var d=0;CATS.forEach(function(c){var o=TERMS[c][terms[c]];d+=o?o.d:0;});return d;}
 function normTerms(t){var o={};CATS.forEach(function(c){o[c]=t&&TERMS[c][t[c]]?t[c]:DEFAULT_TERMS[c];});return o;}
-function openTalks(opts){var s=ensure();if(!s)return null;opts=opts||{};var w=wpWarNow(s);s.warPeace.seq++;
+function openTalks(opts){var s=ensure();if(!s)return null;opts=opts||{};var w=wpWarNow(s);
   var foe=opts.foe||null;if(!foe&&s.wmap&&wpObj(s.wmap.s))foe=Object.keys(s.wmap.s)[0]||null;
-  var t={id:'talk'+s.warPeace.seq,warId:opts.warId!==undefined?opts.warId:(w?w.id:wpWarId(s)),foe:foe,year:wpYear(s),terms:normTerms(opts.terms),status:'open',rounds:0,counter:null,log:[]};
+  var wid=opts.warId!==undefined?opts.warId:(w?w.id:wpWarId(s));
+  var rec=wid&&s.wars&&s.wars[wid], yy=wpYear(s);
+  if(rec&&typeof rec==='object'&&(rec.out==='prevented'||((rec.out==='peace'||rec.out==='victory')&&(typeof rec.e!=='number'||rec.e<=yy))))return null;
+  s.warPeace.seq++;
+  var t={id:'talk'+s.warPeace.seq,warId:wid,foe:foe,year:yy,terms:normTerms(opts.terms),status:'open',rounds:0,counter:null,log:[]};
   s.warPeace.talks=t;return t;}
 function setTerm(cat,val){var s=ensure();if(!s||!s.warPeace.talks||s.warPeace.talks.status!=='open')return null;if(!TERMS[cat]||!TERMS[cat][val])return null;s.warPeace.talks.terms[cat]=val;return s.warPeace.talks;}
 function evaluate(terms,s){s=ensure(s);var t=s.warPeace.talks;terms=normTerms(terms||(t&&t.terms)||DEFAULT_TERMS);var lv=leverage(s,t&&t.foe),dem=demandOf(terms);
@@ -230,7 +234,11 @@ function sign(){var s=ensure();if(!s)return null;var t=s.warPeace.talks;if(!t||t
   var w=wpWarNow(s);if(w&&w.id===t.warId){try{if(!wpObj(s.wars))s.wars={};var b=w;var rec=s.wars[w.id];
       if(!wpObj(rec))rec=s.wars[w.id]={e:wpNum(w.ce,w.e),out:'canon',dy:-1,d:[],lines:{}};
       rec.e=y;rec.out='peace';rec.dy=y;if(!Array.isArray(rec.d))rec.d=[];if(!wpObj(rec.lines))rec.lines={};rec.d.push({y:y,k:'treaty'});
-      rec.lines[y]='🕊️ A treaty ends the '+w.n+': '+CATS.map(function(c){return TERMS[c][terms[c]].n.toLowerCase();}).join(', ')+'.';fx.endedWar=true;}catch(e){}}
+      rec.lines[y]='🕊️ A treaty ends the '+w.n+': '+CATS.map(function(c){return TERMS[c][terms[c]].n.toLowerCase();}).join(', ')+'.';fx.endedWar=true;
+      if(s.wmap&&typeof s.wmap==='object')s.wmap.done=1;
+      if(s.war&&s.war.on===w.n)s.war.on=null;
+      try{if(typeof wyCheck==='function')wyCheck(false);}catch(e2){}
+    }catch(e){}}
   t.status='signed';t.signedYear=y;
   var treaty={id:t.id,warId:t.warId,foe:foe,year:y,terms:terms,effects:{ryo:fx.ryo,standing:fx.standing,returned:fx.prisoners.returned.length,released:fx.prisoners.released.length,endedWar:fx.endedWar}};
   s.warPeace.treaties.push(treaty);s.warPeace.history.push({talk:t.id,year:y,result:'signed'});s.warPeace.talks=null;
@@ -249,7 +257,7 @@ function rogueAct(act,opts){var s=ensure();if(!s||!ROGUE_ACTS[act])return null;o
   var foeV=front,mine=s.village;
   if(act==='mercenary'){var side=opts.side||mine;var forUs=side===mine;shift(forUs?10:-10,'a rogue mercenary');bounty(45000);
     out.grudge=addGrudge({holder:forUs?foeV:mine,against:'rogue',kind:'rogue_mercenary',reason:'A rogue mercenary fought for '+wpVName(side)+' in the '+wpWarName(warId),heat:35});}
-  else if(act==='raid'){var tv=opts.target||foeV;shift(tv===mine?8:-8,'a rogue border raid');bounty(30000);
+  else if(act==='raid'){var tv=opts.target||foeV;shift(tv===mine?-8:8,'a rogue border raid');bounty(30000);
     out.grudge=addGrudge({holder:tv,against:'rogue',kind:'rogue_raid',reason:'A rogue raided '+wpVName(tv)+'’s border posts during the '+wpWarName(warId),heat:40});}
   else if(act==='sabotage'){var sv=opts.target||foeV;shift(sv===mine?-9:9,'rogue supply sabotage');bounty(38000);
     out.grudge=addGrudge({holder:sv,against:'rogue',kind:'rogue_sabotage',reason:'A rogue burned '+wpVName(sv)+'’s supply lines in the '+wpWarName(warId),heat:38});}

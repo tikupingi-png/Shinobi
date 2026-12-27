@@ -81,6 +81,7 @@
     var vow=a.vow?{front:'the front line',guard:'bring them home',revenge:'revenge',peace:'peace',rally:'rally the village',mercy:'no mercy'}[a.vow]||a.vow:'';
     var line='🕯️ Aftermath of year '+y+': '+(parts.length?'fronts: '+parts.join(', '):'the fronts are quiet')+'. '+(lost.length?'Lost this year: '+lost.slice(0,4).join(', ')+'.':'No one close to you fell this year.')+
       (dm>0?' Merit earned: +'+dm+'.':'')+(vow?' Your vow: '+vow+'.':'');
+    if(!Array.isArray(a.ch))a.ch=[];
     a.ch.push({y:y,t:line,p1:1});p.unread=y;}
   function sweep(){if(!villageWar())return;var src=[modalQ];try{if(typeof wyLater!=='undefined'&&Array.isArray(wyLater))src.push(wyLater);}catch(e){}
     src.forEach(function(Q){for(var i=Q.length-1;i>=0;i--){var m=Q[i];if(m&&passive(m)){Q.splice(i,1);fold(m);}}});

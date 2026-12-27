@@ -58,7 +58,7 @@ function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEn
   wtFight({kind:'mission',rank:o.rank||'B',title:o.title,enemy:en,lethal:o.lethal!==false,deathChance:o.deathChance||0.04,deathCause:o.deathCause||'Killed in battle',noKS:o.noKS,allies:o.us.map(function(a){return {cid:a.cid,id:a.id,n:a.n};}),
     onEnd:function(res){if(!S||!S.alive){return;}var r=tmResolve(o.us,o.them,res,foe);r.duel=res;
       log('⚔️ '+o.title+': '+(r.win?'your side wins':'your side loses')+(res==='win'&&!r.win?' even though you won your duel':res!=='win'&&r.win?' even though you lost your duel':'')+'.',r.win?'good':'bad');
-      if(!HEADLESS&&!o.noReport)wtQ({title:(r.win?'🏆 ':'💀 ')+o.title,html:tmReportHTML(o.us,o.them,r),choices:[{text:'Continue'}]});
+      if(!HEADLESS&&!o.noReport)wtQ({title:(r.win?'🏆 ':'💀 ')+o.title,html:tmReportHTML(o.us,o.them,r),choices:[{text:'🩹 Help carry the wounded off the field',fn:function(){S.rep=(S.rep||0)+1;S.happiness=clamp((S.happiness||50)+2,0,100);}},{text:'🏕️ Rest and count who came back',fn:function(){S.health=clamp((S.health||50)+4,0,100);}}]});
       try{if(o.onDone)o.onDone(r);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 function tmCapitalLead(v){
   var y=curYear(),seat=kageOf(v,y),leader=seat&&seat.c&&seat.c.id;

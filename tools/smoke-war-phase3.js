@@ -214,6 +214,12 @@ function startWarLife(opts) {
     P4.givePost('clan_head');
     assert(WR.isClanHead(S), 'Player is Clan Head for ' + cw.id);
     const fronts = WR.canonFronts(S);
+    if (cw.id === 'ww4') {
+      // Fourth War is the Allied Shinobi Forces: no enemy village fronts, but allied divisions may be offered
+      assert(!fronts.some(f => f.warId === 'ww4' && /^village_/.test(f.front)), 'ww4 must not emit inter-village canon fronts');
+      assert(!WR.activeWars(S).some(w => (w.id === 'ww4' || w.k === 'c:ww4') && (w.fronts || []).some(v => /^village_/.test(v))), 'ww4 active war must not carry village fronts');
+      assert(fronts.some(f => f.warId === 'ww4'), 'ww4 allied division front available');
+    }
     assert(fronts.some(f => f.warId === cw.id), 'Canon World War front available for ' + cw.id);
     const cf = fronts.find(f => f.warId === cw.id);
     WR.setFront(cf.warKey, cf.front, { intel: 50, supply: 50, morale: 50, strength: 50 }, S);
@@ -222,7 +228,13 @@ function startWarLife(opts) {
     const dup = WR.commitClan(cf.warKey, cf.front, 'vanguard', {}, S);
     assert(!dup.ok, 'Duplicate clan commitment in same year blocked');
   }
-  console.log('6. Clan Head canon World War front commitments (WW1-WW4): OK');
+  for (const y80 of [80]) {
+    const S = startWarLife({ name: 'Head_ww4_' + y80, clan: 'clan_hyuga', rank: 'jonin', age: 31, level: 40, year: y80 });
+    P4.givePost('clan_head');
+    assert(!WR.canonFronts(S).some(f => f.warId === 'ww4'), 'ww4 fronts must not appear in year ' + y80);
+    assert(!WR.activeWars(S).some(w => w.id === 'ww4' || w.k === 'c:ww4'), 'ww4 must not be active after year 79 (year ' + y80 + ')');
+  }
+  console.log('6. Clan Head canon World War front commitments (WW1-WW3; WW4 has no inter-village fronts, ends year 79): OK');
 }
 
 // 7. KAGE WAR COUNCIL: Intel, Supply, Morale, Strength materially shape outcomes
