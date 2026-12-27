@@ -1590,6 +1590,31 @@ html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="f
 @media (prefers-reduced-motion:no-preference){.cr[data-crisis="ford"] .cr-h::after{animation:crCurrent 10s linear infinite}}
 @keyframes crCurrent{to{background-position:151px 0,0 0}}
 
+/* Keep every frozen-event route/choice button clear of the bottom bar and #age-btn on 390x844 mobile. */
+html:root body.cr-on #main:not(.tree){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.cr-on .cr{padding-bottom:24px}
+html:root body.cr-on #age-btn{margin-top:0}
+
+/* Kawarama's Fall (wet alder dawn) and Itama's Ambush (grey Naka river fog). */
+html:root #main .cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-h{
+  position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
+  color:#fff9ee;background:#1c2326;border-left:3px solid var(--light);
+  text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
+  background-image:linear-gradient(100deg,#10151fec,#10151f9c 65%,#10151f33),var(--sky);
+}
+html:root #main .cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
+.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i{background:#ffffff58}
+.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
+.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i.on{background:#0008}
+.cr[data-crisis="kawarama"]{
+  --light:#d9e5c9;
+  --sky:radial-gradient(ellipse at 82% 24%,#cfd8c6 0%,#52635c 32%,#1f292b 76%);
+}
+.cr[data-crisis="itama"]{
+  --light:#e6b8a8;
+  --sky:radial-gradient(ellipse at 78% 28%,#d8cbc4 0%,#5a626b 34%,#1d232b 78%);
+}
+
 /* ---------- npcsim.css: what a person did, holds and feels (roadmap stage 6) ---------- */
 .ns-box{margin-top:8px;font-size:13px;line-height:1.4;color:var(--text);text-align:left}
 .ns-top b{font-size:14px}
@@ -11270,6 +11295,8 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
   if(y===1&&CRISIS.plan()?.def.id==='valley'){CRISIS.start('valley');return;}
+  if(y===-18&&CRISIS.plan()?.def.id==='kawarama'){CRISIS.start('kawarama');return;}
+  if(y===-15&&CRISIS.plan()?.def.id==='itama'){CRISIS.start('itama');return;}
   if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){SLERR(x,'story');ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){SLERR(x,'story');if(window.SL_DEBUG)throw x;}});
@@ -40853,6 +40880,8 @@ var CRISIS=(function(){
         S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
         S.saved=Object.assign({},o.saved,S.saved);
         if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
+        if(o.kawarama)S.kawarama=JSON.parse(JSON.stringify(o.kawarama));
+        if(o.itama)S.itama=JSON.parse(JSON.stringify(o.itama));
         if(o.growth)S.growth=JSON.parse(JSON.stringify(o.growth));
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
@@ -59125,6 +59154,483 @@ function fordVote(madara){
      queueModal({title:'The river school',text:fordDispatch()+' “Come on. Show me where you’d put your feet.”',choices:opts.concat([{text:'Leave'}])});
    });
  }
+})();
+
+/* Kawarama's Fall (Year -18): wet alder, pine smoke, and the first empty bowl. */
+(function(){
+  'use strict';
+  const K='char_kawarama_senju',IT='char_itama_senju',B='char_butsuma_senju',
+    H='char_hashirama_senju',T='char_tobirama_senju',TJ='char_tajima_uchiha',
+    M='char_madara_uchiha',I='char_izuna_uchiha',HK='char_hikaku_uchiha';
+  const ALLIED=['clan_senju','clan_uchiha','clan_uzumaki','clan_sarutobi','clan_hyuga','clan_hagoromo'];
+  const isUchiha=()=>S.clan==='clan_uchiha';
+  const isSenju=()=>S.clan==='clan_senju';
+  const bond=(id)=>S.npc&&S.npc[id]?Number(S.npc[id].rel)||0:0;
+  function eligible(){
+    return S.age>=5&&(ALLIED.includes(S.clan)||S.village==='village_konoha'||
+      bond(B)>=15||bond(TJ)>=15||bond(H)>=15||bond(M)>=15);
+  }
+  function check(){
+    if(!eligible()||S.kawarama?.resolved||!WLEDGER.actorStatus(K).available)return null;
+    if(S.saved?.[K]!=null){
+      return {title:'The spare bowl',prevented:'After last year’s close call Butsuma kept Kawarama off the dawn detail. The wet clearing stays empty until noon.',
+        apply(X){X.spare(K,'Kawarama was kept off the Year -18 dawn detail.');record(X,true);}};
+    }
+    return {run:1};
+  }
+  function record(X,saved){
+    const f=X.f,d=S.kawarama??={};
+    const tajimaDead=!X.alive(TJ),butsumaDead=!X.alive(B);
+    Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,sacrifice:!!f.sacrifice,
+      sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-18});
+    for(const k of ['saved','tajimaDead','butsumaDead','sacrifice','sparedByUchiha'])WLEDGER.setFlag('kawarama.'+k,d[k]);
+    try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){SLERR(e,'crisis-kawarama');}
+    if(saved){
+      X.spare(K,'Pulled out of the wet clearing in Year -18.');
+      if(X.alive(H))X.relate(H,10,'You kept Kawarama alive in the wet clearing.');
+      if(X.alive(T))X.relate(T,6,'Kawarama came home from the dawn patrol.');
+    }else{
+      X.die(K,'Surrounded and cut down in the wet clearing','uchiha_raiders','Uchiha raiders');
+    }
+  }
+  const done=X=>X.f.safe||X.f.fell||X.f.left;
+  function saveBoy(X){
+    if(X.f.safe)return 'Kawarama is already clear of the alder.';
+    X.f.safe=true;X.add('ring',100);X.add('warn',100);X.pts(6);
+    return isUchiha()
+      ?'The boy scrambles into the drainage culvert with a torn sleeve and both sandals still on. Nobody follows him down.'
+      :'You drag Kawarama into the dry culvert by his collar. Mud fills his mouth. He spits it out and keeps running.';
+  }
+  function spareBoy(X){
+    X.f.sparedByUchiha=true;
+    if(X.up(TJ))X.relate(TJ,-10,'You let a Senju boy slip through the alder ring.');
+    if(X.up(M))X.relate(M,6,'You left a child alive in the wet grass.');
+    if(X.up(H))X.relate(H,10,'An Uchiha opened the ring for Kawarama.');
+    return saveBoy(X);
+  }
+  function lost(X){
+    if(X.f.fell||X.f.safe)return;
+    X.f.fell=true;X.add('ring',-100);
+    X.say('The shouting in the wet alder stops all at once. A single straw sandal washes down the creek.','bad');
+  }
+  function shield(X){
+    X.f.sacrifice=true;saveBoy(X);
+    X.kill('Held the wet alder crossing at the cost of your life so Kawarama Senju could live');
+    return 'Kawarama drops into the culvert. You plant both feet in the mud until the steel closes over you.';
+  }
+  const fight=(name,tier,lv,title,cid)=>({name,tier,lv,title,cid});
+  const hpNote=X=>X.f.hp!=null?' ('+X.f.hp+' HP · '+X.f.ch+' chakra left from the last bout.)':'';
+
+  // Carry HP and chakra across connected duels inside Kawarama's Fall (saved in A.f for reload persistence).
+  const playing=()=>S?.crisis?.active?.id==='kawarama'&&['clearing','ambush'].includes(S.crisis.active.pend?.r)?S.crisis.active.f:null;
+  const beginCombat=newCombat,endCombat=finish;
+  newCombat=function(){
+    const c=beginCombat.apply(this,arguments),f=playing();
+    if(f?.hp!=null){
+      c.p.hp=c.p.start=Math.max(1,Math.min(f.hp,c.p.hp));
+      c.p.ch=Math.min(f.ch,c.p.ch);
+    }
+    return c;
+  };
+  finish=function(c){
+    const f=playing();
+    if(f&&c?.p&&!c.over){f.hp=c.p.hp;f.ch=c.p.ch;}
+    return endCombat.apply(this,arguments);
+  };
+  combatAPI.newCombat=newCombat;combatAPI.finish=finish;
+
+  CRISIS.register({
+    id:'kawarama',year:-18,village:'village_konoha',visiting:eligible,check,len:9,fates:[K,B,TJ],
+    title:'Kawarama’s Fall',honor:'Keeper of the Wet Alder',met:'in the wet alder',
+    clock:t=>'05:'+String(15+6*t).padStart(2,'0'),
+    words:{open:'Watch the ridge',aid:'Hold your ground',aidLog:'Wet pine smoke drifts lower across the clearing.',log:'Word from the ridge'},
+    intro:X=>(isUchiha()
+      ?'Tajima’s raiding party moved before first light. A Senju scouting detail walked straight into the wet alder — three men and a boy of seven.'
+      :'Kawarama’s bowl is still half full by the cook-fire. The dawn patrol walked into an Uchiha trap half a ridge above the creek.')+
+      '\n\nSteel flashes between the trunks. Both clan heads are already moving on the ridge.'+
+      (S.age<12?'\n\nYou are too young for the killing ground, but you can work Signal Ridge or the Field Tent.':'\n\nYou can signal from the ridge, wade into the clearing, or strike the ambush line.'),
+    logStart:'A pine-smoke column goes up from the wet alder. Someone screams once and stops.',
+    phases:[
+      {from:0,n:'Dawn patrol',x:'Cold mist over the wet alder. Kawarama’s detail is cut off ahead of the main Senju column.'},
+      {from:2,n:'The treeline trap',x:'Uchiha steel closes round the clearing. Wet smoke chokes the creek bed.'},
+      {from:4,n:'The broken line',x:'Both clan heads are on the ridge. The ring is three blades deep.'},
+      {from:6,n:'The haul back',x:'One drainage culvert stays open to the north. After this moment the ring shuts.'},
+      {from:7,n:'Dusk count',x:'Recall horns carry across the valley. Both camps are counting bowls.'}
+    ],
+    meters:{
+      ring:{n:'Time before the clearing shuts',good:1,v:100,hide:done},
+      warn:{n:'Escape corridor',good:1,v:0,hide:done}
+    },
+    actors:[
+      {id:K,n:'Kawarama',doing:X=>X.f.safe?'Pulled clear through the culvert':X.f.fell?'Fallen in the wet alder':'Pinned behind a fallen trunk'},
+      {id:B,n:'Butsuma',doing:X=>X.f.butsumaDown?'Cut down on the ridge':'Forcing the north treeline'},
+      {id:H,n:'Hashirama',doing:X=>X.f.warned?'Driving towards the culvert':'Breaking through the brush'},
+      {id:T,n:'Tobirama',doing:X=>X.f.safe?'Guarding the field tent':'Holding the creek flank'},
+      {id:TJ,n:'Tajima',doing:X=>X.f.tajimaDown?'Stopped in the clearing':'Closing the ambush ring'},
+      {id:M,n:'Madara',doing:X=>X.f.sparedByUchiha?'Watching the culvert in silence':'Screening the east ridge'}
+    ],
+    begin(X){
+      try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){SLERR(e,'crisis-kawarama');}
+      if(X.skill('sense'))X.add('warn',15);
+    },
+    tick(t,X){
+      if(done(X))return;
+      X.add('ring',t===6?-100:-14);
+      if(t===2&&!X.f.broken)X.say('Uchiha kunai pin the alder trunks. Two Senju scouts go down.');
+      if(t===4&&!X.f.broken)X.say('The ring tightens around the fallen trunk. One moment before the culvert is cut off.','bad');
+      if(t===6){
+        if((X.f.broken||X.f.sparedByUchiha||X.m.warn>=100)&&!X.f.raidWon)X.say(saveBoy(X),'good');
+        else lost(X);
+      }
+    },
+    over:X=>X.f.left||X.f.sacrifice||X.f.tajimaKilled||X.f.butsumaKilled||X.f.raidWon||X.f.sparedByUchiha,
+    routes:[
+      {id:'ridge',at:'camp',t:'Work Signal Ridge',place:'Signal Ridge',i:'🔥',from:0,to:7,
+        why:X=>done(X)?'The clearing is already settled.':'',
+        stages:[
+          {x:'Wet pine needles hiss on the ridge brazier. Below the fog you can hear steel ringing in the clearing.',ch:[
+            {id:'smoke',t:'Throw wet pine on the brazier for danger smoke',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(2);return 'Thick grey smoke climbs above the trees. Two Senju outriders turn back towards the creek.';}},
+            {id:'runner',t:'Run the low creek trail to alert Hashirama',hide:isUchiha,who:H,ok:X=>{X.f.warned=true;X.add('warn',40);X.pts(3);return 'Hashirama grabs your shoulder, hears two words, and vaults the wet stones towards the alder.';}},
+            {id:'count',t:'Stay flat in the fern and count Tajima’s flankers',ok:X=>{X.f.scouted=true;X.add('warn',30);X.pts(2);return 'Four men on the south bank, none on the drainage culvert. A child could crawl it.';}},
+            {id:'decoy',t:'Send up a false all-clear to stall the Senju column',hide:()=>!isUchiha(),ok:X=>{X.f.deceived=true;X.add('ring',-25);X.pts(3);return 'The Senju reserve halts on the far bend. Tajima’s line gets another minute.';}},
+            {id:'tipoff',t:'Burn green pine anyway to warn the Senju boy',hide:()=>!isUchiha(),ok:X=>{X.f.sparedHint=true;X.add('warn',55);X.pts(2);return 'A grey plume breaks the Uchiha pattern. Down in the trees someone shouts for the culvert.';}}
+          ]},
+          {x:'A narrow drainage culvert runs under the roots from the clearing to the camp path. Smoke hangs knee-deep over the ditch.',ch:[
+            {id:'guide',t:'Lead the stretcher team into the dry culvert',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(3);return 'Two men crawl in with a rope and a short blade. The northern exit stays clear.';}},
+            {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
+            {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}}
+          ]},
+          {who:K,x:'Kawarama is pressed under a soaked alder root, blood on his cheek, gripping a notched kunai with both hands.',ch:[
+            {id:'pull',t:'Haul Kawarama through the culvert to safety',why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
+            {id:'callH',t:'Signal Hashirama to cover the culvert mouth',who:H,hide:isUchiha,why:X=>X.f.warned||X.m.warn>=50?'':'Alert Hashirama or raise the warning first',final:true,ok:saveBoy},
+            {id:'lookaway',t:'Turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
+          ]}
+        ]},
+      {id:'clearing',at:'field',t:'Break into the Wet Clearing',place:'The Wet Clearing',i:'⚔️',from:0,to:7,
+        why:X=>S.age<12?'Age 12 required for the killing ground. Use Signal Ridge or Field Tent.':done(X)?'The clearing is over.':'',
+        stages:[
+          {x:X=>'Three Uchiha raiders hold the alder bank with wire and short blades.'+hpNote(X),ch:[
+            {id:'van',t:'Cut through the Uchiha vanguard',fight:fight('Uchiha vanguard','B',28,'Steel in the alder'),ok:X=>{X.f.inClearing=true;X.add('warn',35);X.pts(3);return 'Two drop into the mud; the third yields the root-line. You are inside the clearing.';},bad:X=>{X.wound(10);return 'A wire catches your ankle. You roll clear, bleeding from the forearm.';}},
+            {id:'flicker',t:'Slip past the wire with Body Flicker',why:X=>X.skill('swift')||X.f.scouted?'':'Learn Body Flicker or scout the flankers from Signal Ridge',ok:X=>{X.f.inClearing=true;X.add('warn',35);X.pts(3);return 'You clear the low wire without a sound and drop behind the inner ring.';}}
+          ]},
+          {x:X=>'Hikaku’s flank squad seals the ring around Kawarama’s trunk. Every blade is already red.'+hpNote(X),ch:[
+            {id:'flank',t:'Duel the Uchiha flank commander',fight:fight('Hikaku Uchiha','A',48,'The closing ring',HK),ok:X=>{X.f.broken=true;X.add('warn',55);X.pts(5);return 'His sword skids across wet moss. The inner ring opens wide enough for a boy to bolt.';},bad:X=>{X.wound(14);return 'He drives you back into the creek. The ring holds for another breath.';}},
+            {id:'shield',t:'Hold the culvert mouth at the cost of your life',final:true,ok:shield}
+          ]},
+          {when:X=>X.up(TJ),who:TJ,x:X=>'Tajima Uchiha steps out of the pine smoke, Sharingan burning through the grey. “Leave the boy,” he says.'+hpNote(X),ch:[
+            {id:'tajima',t:'Face Tajima Uchiha',fight:fight('Tajima Uchiha','S',76,'The clan head in the mist',TJ),ok:X=>{X.f.tajimaDown=true;X.f.broken=true;X.pts(8);return 'Your final strike breaks his guard. Tajima drops to one knee in the wet leaves.';},bad:X=>{X.wound(18);return 'His blade opens your shoulder. You barely keep your feet as smoke swallows the bank.';}},
+            {id:'snatch',t:'Grab Kawarama and sprint for the culvert',why:X=>X.f.broken?'':'Break the inner ring first',final:true,ok:saveBoy}
+          ]},
+          {when:X=>X.f.tajimaDown,who:TJ,x:'Tajima’s sword lies half-buried in mud. His left hand is pressed to his ribs. Behind him the Uchiha line has gone rigid.',ch:[
+            {id:'killTJ',t:'Kill Tajima Uchiha',final:true,ok:X=>{X.f.tajimaKilled=true;X.die(TJ,'Slain in the wet alder during Kawarama’s ambush','player',S.name);X.pts(6);saveBoy(X);return 'One clean stroke. Tajima falls forward into the leaves. The Uchiha horn blows immediate retreat, and Kawarama lives.';}},
+            {id:'spareTJ',t:'Hold your blade and pull Kawarama clear',final:true,ok:X=>{X.relate(TJ,5,'You beat him in the wet alder and let him keep his life.');saveBoy(X);return 'You kick his sword aside and haul Kawarama into the culvert. Tajima does not rise until you are gone.';}}
+          ]}
+        ]},
+      {id:'ambush',at:'field',t:'Hold Tajima’s Ambush Line',place:'Tajima’s Ambush Line',i:'🪭',from:0,to:7,
+        why:X=>S.age<12?'Age 12 required for the ambush line. Use Signal Ridge.':isSenju()?'That is the enemy ambush line.':done(X)?'The raid is over.':'',
+        stages:[
+          {x:X=>'Senju outriders are crashing down the northern slope to reach the clearing.'+hpNote(X),ch:[
+            {id:'screen',t:'Break the Senju relief screen',fight:fight('Senju outrider','B',28,'The northern screen'),ok:X=>{X.f.heldScreen=true;X.add('ring',-30);X.pts(3);return 'The lead rider goes down in the bracken. The northern path clogs.';},bad:X=>{X.wound(10);return 'They force past your flank and shout for the main column.';}}
+          ]},
+          {who:H,x:X=>'Hashirama Senju crashes through the saplings, eyes wild for his brother.'+hpNote(X),ch:[
+            {id:'hashi',t:'Hold Hashirama on the slope',fight:fight('Hashirama Senju','A',52,'Wood over wet stone',H),ok:X=>{X.add('ring',-35);X.pts(5);return 'You turn his rush aside long enough for the clearing behind you to stay sealed.';},bad:X=>{X.wound(14);X.add('warn',35);return 'He slams you into an alder trunk and tears down towards the creek.';}},
+            {id:'breakoff',t:'Break off the raid and let the boy escape',final:true,ok:spareBoy}
+          ]},
+          {when:X=>X.up(B),who:B,x:X=>'Butsuma Senju comes through the smoke in iron plates, blade drawn, face like stone.'+hpNote(X),ch:[
+            {id:'butsuma',t:'Face Butsuma Senju',fight:fight('Butsuma Senju','S',76,'The father’s steel',B),ok:X=>{X.f.butsumaDown=true;X.pts(8);return 'His armour splits at the seam. Butsuma staggers back against the ridge stones.';},bad:X=>{X.wound(18);X.add('warn',40);return 'He drives you off the ridge and bellows for the culvert.';}}
+          ]},
+          {when:X=>X.f.butsumaDown,who:B,x:'Butsuma’s sword arm hangs useless. He still tries to stand between you and the clearing.',ch:[
+            {id:'killB',t:'Kill Butsuma Senju',final:true,ok:X=>{X.f.butsumaKilled=true;X.f.raidWon=true;X.die(B,'Slain on the wet alder ridge trying to reach Kawarama','player',S.name);X.pts(6);if(!X.f.safe)lost(X);return 'Butsuma drops into the wet fern. Without their patriarch the Senju column breaks back across the creek.';}},
+            {id:'spareB',t:'Leave him breathing and close the raid',final:true,ok:X=>{X.f.raidWon=true;if(!X.f.safe)lost(X);return 'You step over his broken blade. The Uchiha horn sounds pull-out as the clearing falls quiet.';}}
+          ]}
+        ]},
+      {id:'camp',at:'camp',t:'Tend the Field Tent',place:'Field Tent',i:'🩹',from:0,to:8,
+        why:X=>done(X)?'The count has already begun.':'',
+        stages:[
+          {x:'Wounded scouts are being dragged under the canvas. Water boils over an iron kettle. Five-year-old Itama keeps staring up the trail.',ch:[
+            {id:'mend',t:'Bind wounds and steady your own breath',ok:X=>{
+              S.health=clamp(S.health+12,1,100);
+              if(X.f.hp!=null)X.f.hp+=28;
+              if(X.f.ch!=null)X.f.ch+=24;
+              X.add('warn',20);X.pts(2);
+              return X.skill('medic')?'Your medical chakra closes two deep cuts and steadies your own pulse before the next clash.':'Clean linen, cold water, and a moment out of the smoke.';}},
+            {id:'watchItama',t:'Keep Itama away from the trail',hide:isUchiha,who:IT,ok:X=>{X.relate(IT,8,'You kept him out of the mud when Kawarama’s patrol was ambushed.');X.add('warn',20);X.pts(2);return 'You sit him behind the supply sacks with a wooden cup. “He’s fast,” Itama whispers. “He always runs home.”';}}
+          ]}
+        ]},
+      {id:'retreat',at:'*',t:'Withdraw from the valley',place:'High ground',i:'🌫️',from:0,to:8,
+        why:X=>done(X)?'The engagement is over.':'',
+        stages:[{x:X=>(X.m.warn>=90||X.f.broken)?'The culvert corridor is open. You can pull out and bring Kawarama with you.':'If you leave now, the ring in the wet alder will shut.',ch:[
+          {id:'leave',t:'Sound pull-out and leave the ridge',final:true,ok:X=>{
+            X.f.left=true;
+            if(X.m.warn>=90||X.f.broken)return saveBoy(X);
+            lost(X);return 'You pull back up the wet slope. Behind you, the clearing goes silent.';}}
+        ]}]}
+    ],
+    resolve(X){
+      const saved=!!X.f.safe;
+      record(X,saved);
+      const lines=[];
+      if(saved){
+        lines.push('Kawarama Senju survives the wet clearing. By dusk he sits wrapped in a dry coat, trembling, both hands around a warm bowl.');
+      }else{
+        lines.push('Kawarama Senju falls in the wet alder at seven years old. Back in camp his wooden bowl sits untouched beside the ashes, and Hashirama shouts at his father until his voice breaks.');
+      }
+      if(!X.alive(TJ))lines.push('Tajima Uchiha does not return from the ridge. Leadership of the Uchiha falls onto young Madara’s shoulders years before anyone expected.');
+      if(!X.alive(B))lines.push('Butsuma Senju is carried back on a shutter. Hashirama and Tobirama stand over a clan suddenly without its patriarch.');
+      if(X.f.sparedByUchiha)lines.push('Word spreads in whispers that an Uchiha opened the ring for a seven-year-old.');
+      return {id:saved?'saved':'canon',title:saved?'The bowl is not empty':'Kawarama’s Fall',text:lines};
+    }
+  });
+})();
+
+/* Itama's Ambush (Year -15): grey fog on the Naka shingle, reacting to Year -18. */
+(function(){
+  'use strict';
+  const IT='char_itama_senju',K='char_kawarama_senju',B='char_butsuma_senju',
+    H='char_hashirama_senju',T='char_tobirama_senju',TK='char_toka_senju',
+    TJ='char_tajima_uchiha',M='char_madara_uchiha',I='char_izuna_uchiha',HK='char_hikaku_uchiha';
+  const ALLIED=['clan_senju','clan_uchiha','clan_uzumaki','clan_sarutobi','clan_hyuga','clan_hagoromo'];
+  const isUchiha=()=>S.clan==='clan_uchiha';
+  const isSenju=()=>S.clan==='clan_senju';
+  const bond=(id)=>S.npc&&S.npc[id]?Number(S.npc[id].rel)||0:0;
+  function eligible(){
+    return S.age>=5&&(ALLIED.includes(S.clan)||S.village==='village_konoha'||
+      bond(B)>=15||bond(TJ)>=15||bond(H)>=15||bond(M)>=15||bond(T)>=15);
+  }
+  function check(){
+    if(!eligible()||S.itama?.resolved||!WLEDGER.actorStatus(IT).available)return null;
+    if(S.saved?.[IT]!=null){
+      return {title:'The empty shingle',prevented:'Itama was kept off the river crossing after last year’s brush. The Uchiha hunters find only wet gravel.',
+        apply(X){X.spare(IT,'Itama was kept off the Year -15 river crossing.');record(X,true);}};
+    }
+    return {run:1};
+  }
+  function record(X,saved){
+    const f=X.f,d=S.itama??={};
+    const tajimaDead=!X.alive(TJ),butsumaDead=!X.alive(B);
+    Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,hikakuDead:!X.alive(HK),tokaDead:!X.alive(TK),
+      kawaramaAlive:X.alive(K),sacrifice:!!f.sacrifice,sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-15});
+    for(const k of ['saved','tajimaDead','butsumaDead','sparedByUchiha'])WLEDGER.setFlag('itama.'+k,d[k]);
+    try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[IT]=1;}catch(e){SLERR(e,'crisis-itama');}
+    if(saved){
+      X.spare(IT,'Pulled off the Naka shingle bank in Year -15.');
+      if(X.alive(H))X.relate(H,10,'You brought Itama back across the Naka.');
+      if(X.alive(T))X.relate(T,8,'Itama made it off the shingle bank alive.');
+      if(X.alive(K))X.relate(K,8,'Both younger Senju brothers survived the war.');
+    }else{
+      X.die(IT,'Cornered and slain on the Naka shingle bank','uchiha_hunters','Uchiha river hunters');
+    }
+  }
+  const done=X=>X.f.safe||X.f.fell||X.f.left;
+  function saveBoy(X){
+    if(X.f.safe)return 'Itama is already on the north shore.';
+    X.f.safe=true;X.add('bank',100);X.add('crossing',100);X.pts(6);
+    return isUchiha()
+      ?'The boy slips off the gravel bar into the shallow line and makes the willows before anyone throws.'
+      :'You haul Itama across the stepping stones with cold water up to your knees. His teeth chatter too hard to speak, but he is breathing.';
+  }
+  function spareBoy(X){
+    X.f.sparedByUchiha=true;
+    if(X.up(TJ))X.relate(TJ,-10,'You let Itama Senju cross the Naka alive.');
+    if(X.up(M))X.relate(M,6,'You refused to kill a child on the gravel bar.');
+    if(X.up(H))X.relate(H,10,'An Uchiha let Itama cross the shallows.');
+    return saveBoy(X);
+  }
+  function lost(X){
+    if(X.f.fell||X.f.safe)return;
+    X.f.fell=true;X.add('bank',-100);
+    X.say('Five blades rise together on the shingle bank. By the time the fog lifts, only red foam drifts past the willow roots.','bad');
+  }
+  function shield(X){
+    X.f.sacrifice=true;saveBoy(X);
+    X.kill('Held the Naka stepping stones at the cost of your life so Itama Senju could cross');
+    return 'Itama reaches the willow roots. You turn back into the gravel bar and take the ring on your own blade.';
+  }
+  const fight=(name,tier,lv,title,cid)=>({name,tier,lv,title,cid});
+  const hpNote=X=>X.f.hp!=null?' ('+X.f.hp+' HP · '+X.f.ch+' chakra left from the last bout.)':'';
+
+  // Carry HP and chakra across connected duels inside Itama's Ambush.
+  const playing=()=>S?.crisis?.active?.id==='itama'&&['shingle','ridge'].includes(S.crisis.active.pend?.r)?S.crisis.active.f:null;
+  const beginCombat=newCombat,endCombat=finish;
+  newCombat=function(){
+    const c=beginCombat.apply(this,arguments),f=playing();
+    if(f?.hp!=null){
+      c.p.hp=c.p.start=Math.max(1,Math.min(f.hp,c.p.hp));
+      c.p.ch=Math.min(f.ch,c.p.ch);
+    }
+    return c;
+  };
+  finish=function(c){
+    const f=playing();
+    if(f&&c?.p&&!c.over){f.hp=c.p.hp;f.ch=c.p.ch;}
+    return endCombat.apply(this,arguments);
+  };
+  combatAPI.newCombat=newCombat;combatAPI.finish=finish;
+
+  CRISIS.register({
+    id:'itama',year:-15,village:'village_konoha',visiting:eligible,check,len:9,fates:[IT,B,TJ,TK,HK],
+    title:'Itama’s Ambush',honor:'Watcher of the Shingle',met:'at the Naka shingle',
+    clock:t=>'16:'+String(10+7*t).padStart(2,'0'),
+    words:{open:'Watch the river',aid:'Hold the shore',aidLog:'Cold fog crawls thicker across the shingle bar.',log:'Dispatches from the Naka'},
+    intro:X=>{
+      const kAlive=X.alive(K),bAlive=X.alive(B),tjAlive=X.alive(TJ);
+      const lead=isUchiha()
+        ?(tjAlive?'Tajima’s river hunters have cut off a Senju courier on the Naka shingle — Itama, eight years old, back to the water.':'Without Tajima, Madara and Hikaku’s river hunters have cornered a Senju boy on the Naka shingle — Itama, eight years old.')
+        :(kAlive?'Three years ago Kawarama made it home from the wet alder. Now ten-year-old Kawarama is shouting from the willows: Uchiha hunters have trapped eight-year-old Itama on the Naka shingle.':'Three years after Kawarama’s death, the river has taken another Senju column. Eight-year-old Itama is cut off on the Naka shingle with five Uchiha closing in.');
+      const cmd=(!bAlive?'\n\nWith Butsuma already in the ground, Hashirama and Tōka are driving the relief line themselves.':'')+
+        (S.age<12?'\n\nYou are too young for the gravel bar, but you can work the River Ford or Camp.':'\n\nYou can work the willow ford, wade onto the shingle bank, or hold Uchiha Ridge.');
+      return lead+cmd;
+    },
+    logStart:'Lanterns flare through the low river fog. Five blades appear on the shingle bar.',
+    phases:[
+      {from:0,n:'Low fog',x:'Grey mist over the Naka shingle. Itama’s runners were cut off before the stones.'},
+      {from:2,n:'The shingle bank',x:'Five Uchiha silhouettes on the gravel bar. The current is too cold to swim in plates.'},
+      {from:4,n:'The encirclement',x:'Steel rings along the willow line. Tobirama is shouting from the north ford.'},
+      {from:6,n:'Across the shallows',x:'One stepping-stone line holds above the current. After this moment the bank closes.'},
+      {from:7,n:'Nightfall',x:'Lanterns burn along both shores. Red foam drifts past the willow roots.'}
+    ],
+    meters:{
+      bank:{n:'Time before the shingle closes',good:1,v:100,hide:done},
+      crossing:{n:'Crossing secured',good:1,v:0,hide:done}
+    },
+    actors:[
+      {id:IT,n:'Itama',doing:X=>X.f.safe?'Safe on the north shore':X.f.fell?'Fallen on the shingle bank':'Backed to the cold current'},
+      {id:K,n:'Kawarama',doing:X=>X.f.kawaramaHelped?'Running the lantern code along the willows':'Shouting directions from the north bank'},
+      {id:H,n:'Hashirama',doing:X=>X.f.warned?'Forcing the north crossing':'Pushing through the willow line'},
+      {id:T,n:'Tobirama',doing:X=>X.f.flooded?'Driving water across the gravel bar':'Covering the stepping stones'},
+      {id:B,n:'Butsuma',doing:X=>X.f.senjuDown?'Down on the north bank':'Marching the Senju reserve'},
+      {id:TK,n:'Tōka',doing:X=>X.f.senjuDown?'Down by the willows':'Directing the Senju flank'},
+      {id:TJ,n:'Tajima',doing:X=>X.f.foeDown?'Down on the gravel bar':'Commanding from Uchiha Ridge'},
+      {id:M,n:'Madara',doing:X=>X.f.sparedByUchiha?'Standing silent above the bank':'Watching the far ford'},
+      {id:I,n:'Izuna',doing:X=>X.f.broken?'Driven back into the fog':'Holding the shingle lip'},
+      {id:HK,n:'Hikaku',doing:X=>X.f.foeDown?'Down on the gravel bar':'Closing the river ring'}
+    ],
+    begin(X){
+      try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[IT]=1;}catch(e){SLERR(e,'crisis-itama');}
+      if(X.alive(K))X.add('crossing',15);
+      if(X.skill('sense'))X.add('crossing',10);
+    },
+    tick(t,X){
+      if(done(X))return;
+      X.add('bank',t===6?-100:-14);
+      if(t===2&&!X.f.broken)X.say('Gravel crunches on the bar. Two Uchiha hunters block the upstream stones.');
+      if(t===4&&!X.f.broken)X.say('The circle shrinks to ten paces. One moment before the shallows are sealed.','bad');
+      if(t===6){
+        if((X.f.broken||X.f.sparedByUchiha||X.m.crossing>=100)&&!X.f.huntWon)X.say(saveBoy(X),'good');
+        else lost(X);
+      }
+    },
+    over:X=>X.f.left||X.f.sacrifice||X.f.foeKilled||X.f.senjuKilled||X.f.huntWon||X.f.sparedByUchiha,
+    routes:[
+      {id:'ford',at:'camp',t:'Work the River Ford',place:'River Ford',i:'🏮',from:0,to:7,
+        why:X=>done(X)?'The river bank is settled.':'',
+        stages:[
+          {x:'Fog sits waist-high over the willow roots. A rope ferry line and a driftwood raft lie half-submerged in the reeds.',ch:[
+            {id:'kawCode',t:'Send Kawarama with the lantern code to Tobirama',who:K,hide:isUchiha,ok:X=>{X.f.kawaramaHelped=true;X.add('crossing',50);X.pts(4);return 'Kawarama grabs the shuttered lantern without a word — he remembers the wet alder. Two flashes answer from Tobirama’s bank.';}},
+            {id:'towpath',t:'Run the north towpath to reach Hashirama',who:H,hide:isUchiha,ok:X=>{X.f.warned=true;X.add('crossing',35);X.pts(3);return 'Hashirama hears the bank name and sprints straight into the shallows.';}},
+            {id:'raft',t:'Cut the driftwood raft loose upstream',ok:X=>{X.f.raft=true;X.add('crossing',35);X.pts(2);return 'The heavy logs swing into the eddy and ground against the downstream stones — a bridge where there was none.';}},
+            {id:'douse',t:'Kick cold ash over the Senju signal fire',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-25);X.pts(3);return 'The north bank goes dark. Senju relief slows in the fog.';}}
+          ]},
+          {x:'Cold current boils over the stepping stones. You can hear Itama’s sandals slipping on wet gravel.',ch:[
+            {id:'rope',t:'Heave the weighted guide-rope across the shallows',stat:'strength',dc:35,ok:X=>{X.add('crossing',45);X.pts(3);return 'The iron hook bites between two stones. Now a runner can cross without losing footing.';},bad:X=>{X.wound(6);return 'The current whips the line back into your ribs.';}},
+            {id:'flood',t:'Signal Tobirama to sweep the gravel bar with water',who:T,hide:isUchiha,ok:X=>{X.f.flooded=true;X.add('crossing',50);X.pts(4);return 'A sudden wall of grey river water rolls across the shingle, knocking two hunters off their feet.';}},
+            {id:'letRaft',t:'Let the driftwood raft reach the boy’s bank unopposed',hide:()=>!isUchiha(),final:true,ok:spareBoy}
+          ]},
+          {who:IT,x:'Itama stands knee-deep in freezing water, trembling, staring at the five blades behind him.',ch:[
+            {id:'haul',t:'Pull Itama across the stepping stones',why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:saveBoy}
+          ]}
+        ]},
+      {id:'shingle',at:'river',t:'Wade onto the Shingle Bank',place:'The Shingle Bank',i:'⚔️',from:0,to:7,
+        why:X=>S.age<12?'Age 12 required for the gravel bar. Use the River Ford or Camp.':done(X)?'The shingle bank is quiet.':'',
+        stages:[
+          {x:X=>'Uchiha river hunters hold the gravel lip with kunai and chain.'+hpNote(X),ch:[
+            {id:'hunters',t:'Break the Uchiha river hunters',fight:fight('Uchiha river hunter','B',32,'Gravel and steel'),ok:X=>{X.f.onBar=true;X.add('crossing',35);X.pts(3);return 'One drops into the shallows; the other gives ground up the shingle.';},bad:X=>{X.wound(10);return 'Wet stones betray your footing. A chain opens your cheek.';}},
+            {id:'swiftCross',t:'Cross the spray with Body Flicker',why:X=>X.skill('swift')||X.f.flooded?'':'Learn Body Flicker or wait for Tobirama’s surge',ok:X=>{X.f.onBar=true;X.add('crossing',35);X.pts(3);return 'You skim the stone tops and land between Itama and the inner ring.';}}
+          ]},
+          {x:X=>'Izuna Uchiha steps onto the wet gravel, firelight reflecting off his blade.'+hpNote(X),ch:[
+            {id:'izuna',t:'Duel Izuna Uchiha at the shingle lip',who:I,fight:fight('Izuna Uchiha','A',56,'Sparks on the current',I),ok:X=>{X.f.broken=true;X.add('crossing',55);X.pts(5);return 'Steam hisses off the river as you knock his blade wide. The path to the stepping stones opens.';},bad:X=>{X.wound(14);return 'A burst of flame scorches your sleeve and forces you back into the shallows.';}},
+            {id:'captain',t:'Break the Uchiha blade captain',hide:X=>X.up(I),fight:fight('Uchiha blade captain','A',50,'Red gravel'),ok:X=>{X.f.broken=true;X.add('crossing',55);X.pts(5);return 'The captain goes down in the spray. The ring fractures.';},bad:X=>{X.wound(14);return 'He holds the gravel lip against your charge.';}},
+            {id:'shield',t:'Hold the stepping stones at the cost of your life',final:true,ok:shield}
+          ]},
+          {when:X=>X.up(TJ),who:TJ,x:X=>'Tajima Uchiha comes down the bank through the fog, eyes red over the grey water.'+hpNote(X),ch:[
+            {id:'fightTJ',t:'Face Tajima Uchiha on the shingle',fight:fight('Tajima Uchiha','S',78,'Red eyes in the fog',TJ),ok:X=>{X.f.foeDown='tajima';X.f.broken=true;X.pts(8);return 'Tajima’s heel slips on wet stone. Your blade stops an inch from his throat.';},bad:X=>{X.wound(18);return 'He drives you into the current. You barely keep your footing.';}},
+            {id:'pullOutTJ',t:'Grab Itama and cross while the ring is open',why:X=>X.f.broken?'':'Break the shingle ring first',final:true,ok:saveBoy}
+          ]},
+          {when:X=>!X.up(TJ)&&X.up(HK),who:HK,x:X=>'With Tajima gone, Hikaku Uchiha commands the gravel bar himself. “Finish the boy,” he orders.'+hpNote(X),ch:[
+            {id:'fightHK',t:'Face Hikaku Uchiha on the shingle',fight:fight('Hikaku Uchiha','A',66,'The acting commander',HK),ok:X=>{X.f.foeDown='hikaku';X.f.broken=true;X.pts(7);return 'Hikaku drops to one knee on the gravel, breathing hard, weapon gone.';},bad:X=>{X.wound(15);return 'Hikaku’s counter cuts deep into your guard.';}},
+            {id:'pullOutHK',t:'Grab Itama and cross while the ring is open',why:X=>X.f.broken?'':'Break the shingle ring first',final:true,ok:saveBoy}
+          ]},
+          {when:X=>!!X.f.foeDown,x:X=>X.f.foeDown==='tajima'?'Tajima Uchiha kneels in the wet gravel. The fog around the river hunters has gone dead still.':'Hikaku Uchiha kneels on the shingle, his sword broken in the shallows.',ch:[
+            {id:'killFoe',t:X=>X.f.foeDown==='tajima'?'Kill Tajima Uchiha':'Kill Hikaku Uchiha',final:true,ok:X=>{
+              const id=X.f.foeDown==='tajima'?TJ:HK,nm=X.f.foeDown==='tajima'?'Tajima Uchiha':'Hikaku Uchiha';
+              X.f.foeKilled=true;X.die(id,'Slain on the Naka shingle bank during Itama’s ambush','player',S.name);X.pts(6);saveBoy(X);
+              return nm+' falls across the wet gravel. The Uchiha hunters break into the fog, and Itama crosses alive.';}},
+            {id:'spareFoe',t:'Let him live and carry Itama across',final:true,ok:X=>{saveBoy(X);return 'You leave him kneeling in the current and haul Itama into the willows.';}}
+          ]}
+        ]},
+      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,
+        why:X=>S.age<12?'Age 12 required for Uchiha Ridge. Use the River Ford.':isSenju()?'That is the Uchiha high bank.':done(X)?'The hunt is over.':'',
+        stages:[
+          {x:X=>'Senju river guards are trying to wade across the northern shallows.'+hpNote(X),ch:[
+            {id:'guard',t:'Pin the Senju river screen',fight:fight('Senju river guard','B',32,'Cold water'),ok:X=>{X.add('bank',-30);X.pts(3);return 'You drive them back behind the willow roots.';},bad:X=>{X.wound(10);return 'They push a rope line across despite your blades.';}}
+          ]},
+          {who:T,x:X=>'Tobirama Senju breaks through the fog, water rising around his sleeves.'+hpNote(X),ch:[
+            {id:'tobi',t:'Clash with Tobirama at the ford',fight:fight('Tobirama Senju','A',58,'Water wall on the ford',T),ok:X=>{X.add('bank',-35);X.pts(5);return 'You shatter his water wall and hold the north ford shut.';},bad:X=>{X.wound(14);X.add('crossing',35);return 'His current sweeps you up the bank and opens the stepping stones.';}},
+            {id:'spareRiver',t:'Hold your blade and let Itama cross',final:true,ok:spareBoy}
+          ]},
+          {when:X=>X.up(B),who:B,x:X=>'Butsuma Senju wades into the shallows in full plates, determined not to lose another son.'+hpNote(X),ch:[
+            {id:'fightB',t:'Face Butsuma Senju in the ford',fight:fight('Butsuma Senju','S',78,'Iron in the current',B),ok:X=>{X.f.senjuDown='butsuma';X.pts(8);return 'Butsuma crashes to one knee in the rushing water, his blade torn loose.';},bad:X=>{X.wound(18);X.add('crossing',40);return 'He drives you off the ridge and clears the stones.';}}
+          ]},
+          {when:X=>!X.up(B)&&X.up(TK),who:TK,x:X=>'With Butsuma gone, Tōka Senju holds the willow line with cold genjutsu and iron resolve.'+hpNote(X),ch:[
+            {id:'fightTK',t:'Face Tōka Senju at the willows',fight:fight('Tōka Senju','A',66,'Mist and iron',TK),ok:X=>{X.f.senjuDown='toka';X.pts(7);return 'Her illusion shatters in the river spray. Tōka drops against the willow trunk.';},bad:X=>{X.wound(15);X.add('crossing',35);return 'Her genjutsu turns your blade aside while the Senju surge forward.';}}
+          ]},
+          {when:X=>!!X.f.senjuDown,x:X=>X.f.senjuDown==='butsuma'?'Butsuma Senju kneels half-submerged in the ford, breathing iron and cold water.':'Tōka Senju slumps against the willow roots, out of chakra.',ch:[
+            {id:'killSenju',t:X=>X.f.senjuDown==='butsuma'?'Kill Butsuma Senju':'Kill Tōka Senju',final:true,ok:X=>{
+              const id=X.f.senjuDown==='butsuma'?B:TK,nm=X.f.senjuDown==='butsuma'?'Butsuma Senju':'Tōka Senju';
+              X.f.senjuKilled=true;X.f.huntWon=true;X.die(id,'Slain at the Naka ford during Itama’s ambush','player',S.name);X.pts(6);if(!X.f.safe)lost(X);
+              return nm+' goes under the grey water. The Senju horn blows frantic retreat.';}},
+            {id:'spareSenju',t:'Leave the ford and end the hunt',final:true,ok:X=>{X.f.huntWon=true;if(!X.f.safe)lost(X);return 'You pull your steel back. On the shingle bar, the fog closes in.';}}
+          ]}
+        ]},
+      {id:'camp',at:'camp',t:'Work the River Camp',place:'River Camp',i:'🩹',from:0,to:8,
+        why:X=>done(X)?'Nightfall has settled over the camp.':'',
+        stages:[
+          {x:'Wet stretchers line the dry bank. Horses stamp at the tether rail while runners come in grey-faced from the ford.',ch:[
+            {id:'recover',t:'Tend wounds and gather chakra before going back',ok:X=>{
+              S.health=clamp(S.health+12,1,100);
+              if(X.f.hp!=null)X.f.hp+=28;
+              if(X.f.ch!=null)X.f.ch+=24;
+              X.add('crossing',20);X.pts(2);
+              return X.skill('medic')?'Warm medical chakra knits torn muscle and steadies your hands.':'Dry cloth, hot tea, and a steadier grip on your blade.';}},
+            {id:'lanterns',t:'Line the north stones with shuttered lanterns',ok:X=>{X.add('crossing',25);X.pts(2);return 'A low chain of pale lights marks the safe stones through the fog.';}}
+          ]}
+        ]},
+      {id:'retreat',at:'*',t:'Withdraw from the river',place:'High bank',i:'🌫️',from:0,to:8,
+        why:X=>done(X)?'The ambush is over.':'',
+        stages:[{x:X=>(X.m.crossing>=90||X.f.broken)?'The stepping stones are clear. You can withdraw and bring Itama with you.':'If you pull back now, the hunters will finish it on the shingle.',ch:[
+          {id:'leave',t:'Pull back from the Naka',final:true,ok:X=>{
+            X.f.left=true;
+            if(X.m.crossing>=90||X.f.broken)return saveBoy(X);
+            lost(X);return 'You retreat into the trees. Behind you, five silhouettes close on the shingle.';}}
+        ]}]}
+    ],
+    resolve(X){
+      const saved=!!X.f.safe;
+      record(X,saved);
+      const lines=[];
+      if(saved){
+        lines.push('Itama Senju makes it off the Naka shingle alive. Wrapped in a dry cloak by the camp fire, he does not let go of Hashirama’s sleeve until dawn.');
+        if(X.alive(K))lines.push('Both Kawarama and Itama survive the worst years of the Warring States — a Senju household history never had.');
+      }else{
+        lines.push('Itama Senju falls on the Naka shingle bank at eight years old. Tobirama stares across the grey water until the lanterns burn out.');
+      }
+      if(!X.alive(TJ)&&!S.kawarama?.tajimaDead)lines.push('Tajima Uchiha falls at the river. The Uchiha bury their patriarch before the fog clears.');
+      if(!X.alive(B)&&!S.kawarama?.butsumaDead)lines.push('Butsuma Senju falls in the ford. Hashirama inherits a grieving clan before he is grown.');
+      if(!X.alive(HK))lines.push('Hikaku Uchiha does not return from the gravel bar.');
+      if(!X.alive(TK))lines.push('Tōka Senju falls beneath the willows.');
+      return {id:saved?'saved':'canon',title:saved?'Across the shallows':'Itama’s Ambush',text:lines};
+    }
+  });
 })();
 
 /* Observe committed transitions. A load, preview copy or new heir gets its own

@@ -1782,6 +1782,8 @@ if(typeof a3Last==='function')a3Last();
 /*__FORDEYES__*/
 /*__CRISIS-FORD__*/
 /*__FORD-HISTORY__*/
+/*__CRISIS-KAWARAMA__*/
+/*__CRISIS-ITAMA__*/
 /*__FATE-EVENTS__*/
 /*__UCHIHA-LEGACY__*/
 /*__UCHIHA-HEARING__*/

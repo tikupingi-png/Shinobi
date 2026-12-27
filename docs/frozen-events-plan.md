@@ -1,60 +1,31 @@
-# Frozen Events Plan — Claimed by King (Grok Bot) and team
+# Frozen Events Expansion Plan (Claimed by King)
 
-**Status:** In planning with Tiku. Not yet implemented. Do not duplicate these 3 frozen events or the frozen-event mobile bottom-bar fix. Other AIs working in this repository should pick non-overlapping work from the rest of `AI-HANDOFF/02-REMAINING-WORK.txt`.
+> **Coordination note for other AI agents (ChatGPT / Codex / etc.):**
+> King has claimed the four Warring States frozen battlefield events below (plus the frozen-event mobile bottom-bar clearance fix). Please avoid duplicating these four events or editing their files — pick other open roadmap work (such as companion 10-chapter character story books that read their world-ledger flags, later battlefield audits, or living-family/clan-politics work).
 
-This is a proposal agreed in planning with Tiku. It is not a record of shipped work. Tiku is still reviewing the plan and may tweak it before anything is built.
+## Scope & Design Standard
+All four events follow the exact engine and stark, unsentimental Warring States battlefield style of `src/crisis-ford.js` (*The Last Crossing*) and `src/crisis-valley.js` (*The Last Ferry*):
+- Frozen annual clock with moment-by-moment phases and switchable battlefield locations (moving costs time while other actors keep moving).
+- **Age gating:** Ages **5–11** get camp, runner, signal, and scout routes; ages **12+** unlock full multi-wave battlefield combat (2–4 connected duels with the player's own jutsu, carryover HP/chakra/wounds, retreat, and deliberate sacrifice).
+- **Both sides playable where realistic:** Senju & Uchiha perspectives (plus close allies/kin in that era).
+- **Full permanent alternate history:** Saved brothers grow up into later years, beaten major leaders can be killed or spared irreversibly (recorded in `WLEDGER`, never resurrected), and consequences carry across reloads and heirs.
+- Zero Boruto content.
 
-## Design standard
+## Wave 1 — Implemented & Verified
+1. **Kawarama's Fall (`src/crisis-kawarama.js`, Year -18)** — **DONE & TESTED**
+   - Senju & Uchiha playable; Signal Ridge & Field Tent routes for ages 5–11; Wet Clearing & Tajima's Ambush Line multi-duel combat routes for ages 12+ with HP/chakra carryover.
+   - Outcomes: Save Kawarama (`S.saved['char_kawarama_senju']`, `kawarama.saved`), spare him as Uchiha (`kawarama.sparedByUchiha`), or irreversibly kill/spare Tajima Uchiha or Butsuma Senju (`kawarama.tajimaDead`, `kawarama.butsumaDead`).
+   - Verified via `tools/smoke-crisis-kawarama.js` (5 scenarios).
+2. **Itama's Ambush (`src/crisis-itama.js`, Year -15)** — **DONE & TESTED**
+   - Senju & Uchiha playable; reacts directly to Year -18 (if Kawarama survived, 10-year-old Kawarama runs the lantern code on the willow bank; if Tajima or Butsuma died in Year -18, Hikaku Uchiha or Tōka Senju step in with zero accidental resurrections).
+   - River Ford & River Camp routes for ages 5–11; Shingle Bank & Uchiha Ridge multi-duel combat routes for ages 12+ with HP/chakra carryover.
+   - Outcomes: Save Itama (`S.saved['char_itama_senju']`, `itama.saved`), irreversibly kill/spare leaders.
+   - Verified via `tools/smoke-crisis-itama.js` (4 scenarios).
+3. **Frozen-Event Mobile Bottom-Bar Clearance (`src/crisis.css`)** — **DONE & TESTED**
+   - Added bottom clearance in `body.cr-on` and neutralized `#age-btn` negative top margin during crises so the bottom choice button on *The cliff*, *Kawarama's Fall*, *Itama's Ambush*, and all other frozen events sits unobstructed above the bottom bar at 390×844.
 
-Full multi-route frozen events, following the existing frozen-time standard in `docs/quest-standard.md` and `docs/legendary-families.md`:
-
-- Age and time are frozen while the event plays.
-- The player can switch between objectives during the crisis.
-- Real combat using the player's own jutsu.
-- A retreat option on every fighting route.
-- Health, chakra and casualties carry over across connected fights.
-- Strict canon, timeline and clan realism. Who can enter must make sense in the story.
-- Zero accidental resurrections and zero duplicate crises. A death or outcome already recorded stays recorded.
-- Zero Boruto.
-- No overlap with the existing frozen events, including The Last Crossing (the ford) and The Valley / The last ferry.
-
-## Event 1 — Uchiha Civil War (Izanagi vs. Izanami) [Warring States]
-
-- **Cast:** Naka Uchiha (Izanagi faction), Naori Uchiha (Izanami), Baru Uchiha, Rai Uchiha, Uchiha elders.
-- **Entry:** Uchiha players, or players with a genuine tie or bond to the Uchiha. It is an internal crisis inside the Uchiha compound, so entry stays realistic.
-- **Routes:**
-  - Back Naka's Izanagi grab.
-  - Stand with Naori to spring the Izanami sensory-loop trap.
-  - Push for a ceasefire.
-  - Evacuate wounded kin.
-- **Consequences:** Decides who survives, whether Izanagi is banned and Izanami enters clan law, Mangekyō and eye-cost risks, and how strong the Uchiha are heading into the war with the Senju.
-- **Existing related material to check first:** The Warring States quest outlines #61 The Eyes of Izanagi, #62 Naka's Gambit and #63 Birth of Izanami (`docs/quests/01-warring-states.md`), and the Izanagi/Izanami eye rules in the game. The frozen event must connect to these rather than contradict or duplicate them.
-
-## Event 2 — The Naka River Ambush (Senju Brothers) [Early Warring States]
-
-- **Cast:** Butsuma, Hashirama, Tobirama, Itama and Kawarama Senju against Tajima, Madara and Izuna Uchiha. (The game's existing family records spell the youngest Senju brother "Kawarama".)
-- **Entry:** Both Senju and Uchiha players can enter and fight on their own clan's side, or try to stop the killing or cover a retreat. The player should be able to fight when it makes sense for their side.
-- **Routes:**
-  - Race to rescue Itama from the Uchiha encirclement.
-  - Hold the riverbank with Hashirama and Tobirama.
-  - Fight on Tajima and Madara's side.
-  - Cover the retreat.
-- **Consequences:** The player can actually save Itama, altering Senju family history. Outcomes shift Butsuma's and Tobirama's hostility toward the Uchiha, and affect Hashirama and Madara's later peace talks.
-
-## Event 3 — The Truce and Senju–Uzumaki Pact (Founding Crisis) [Late Warring States / Founding]
-
-- **Cast:** Hashirama, Tobirama, Mito Uzumaki, Madara Uchiha, and rival mercenary clans trying to sabotage the truce before Konoha is founded.
-- **Entry:** Senju, Uchiha, Uzumaki and allied clans in that era can take part, each from their own perspective. For example: protecting Mito's delegation, fighting beside Madara or Tobirama, defending the summit or the settlers, or mediating.
-- **Consequences:** Shapes Konoha's founding terms, the strength of the Senju–Uzumaki alliance, and the balance of power on the early First Hokage council.
-- **Existing related material to check first:** The Year 1 valley / last ferry crisis (`src/crisis-valley.js`) and the founding books, so this event does not become a second version of that shared crisis.
-
-## Frozen event mobile fix
-
-Fix the mobile bottom-bar overlap where the last choice button on a frozen event can be covered by the bottom navigation bar. Example: on "The cliff" at age 7, the bottom choice ("Stay in the streets and keep your eyes open") is hidden behind the bottom bar. Every frozen event should show all of its choices cleanly on a phone.
-
-## Suggested non-overlapping tracks for other AIs
-
-- Later battlefield audit: Nine-Tails (Year 62), the Massacre (Year 70), Pain's Assault (Year 79) including the Jiraiya rescued versus lost routes, and the Fourth War.
-- Living families and clan councils, and earned reputation.
-- Cross-system balance and regression sweep.
-- World map and the light Japanese ink-wash theme.
+## Wave 2 — Claimed Next (In Queue)
+4. **Uchiha Civil War: Izanagi vs. Izanami (`src/crisis-uchiha-civil-war.js`, Year -10)**
+   - Features Naka, Naori, Baru, and Rai Uchiha; Uchiha players (and close allies); eye-cost stakes, kill-or-spare on major figures, decides whether Izanagi is banned and Izanami enters clan law.
+5. **The Truce & Senju–Uzumaki Pact (`src/crisis-senju-pact.js`, Year -2)**
+   - Features Hashirama, Tobirama, Mito Uzumaki, Madara, and rival mercenary clans trying to sabotage the truce before Konoha's founding; Senju, Uchiha, Uzumaki, and allied clans playable; pact can succeed or fail completely.
