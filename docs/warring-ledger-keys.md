@@ -127,3 +127,29 @@ Written via `WLEDGER.setFlag(key, val)`; read via `S.ledger.flags[key]`.
 - `S.kawarama`, `S.itama`, `S.civilwar`, `S.pact`, and `S.warring` hold the full structured records (including `rescuers`, `sparedByUchiha`, `peacePath`, `type`, `uzushioDefenseGuaranteed`, `hashiramaMitoMarriage`, `mitoPlayerPartner`).
 - `continueAs` and `WARRING_HISTORY.handoffToHeir` carry all four event records, `S.warring`, permanent deaths, and Warring States year continuity across generations.
 - Romance state with Mito is stored on `S.partner` (`charId: 'char_mito_uzumaki'`, `status: 'dating' | 'engaged' | 'married'`, `alive: true`). The Pact event never overwrites or breaks `S.partner`, and automatically routes full success through the **Military & Defense Pact** (`pact.type = 'military_defense'`, `pact.hashiramaMitoMarriage = false`, `pact.uzushioDefenseGuaranteed = true`) whenever the player is with Mito or chooses the military treaty.
+
+---
+
+## 5. Year -14 — The Riverbank Standoff (`src/crisis-riverbank.js`)
+
+Dynamic survivor-aware standoff on the Naka River reacting to Kawarama (Year -18), Itama (Year -15), permanent deaths, and player family choices.
+
+| Ledger Key | Type | Values / Semantics |
+| --- | --- | --- |
+| `riverbank.resolved` | boolean | `true` once the Year -14 standoff finishes |
+| `riverbank.year` | number | `-14` |
+| `riverbank.outcome` | string | `'canon_break'` \| `'reluctant_retreat'` \| `'fragile_truce'` |
+| `riverbank.bondState` | string | `'broken'` (canon break) \| `'strained'` (reluctant retreat) \| `'secret_truce'` (fragile truce) |
+| `riverbank.madaraSharingan` | boolean | `true` when Madara awakens his Sharingan on the Naka bank |
+| `riverbank.scale` | string | Exact bank count, e.g. `'3v3'` (canon), `'4v4'` (one brother alive), `'5v5'` (both Kawarama & Itama alive) |
+| `riverbank.kawaramaPresent` | boolean | `true` when Kawarama survived Year -18 and appeared on the north bank (Volcano Release) |
+| `riverbank.itamaPresent` | boolean | `true` when Itama survived Year -15 and appeared on the north bank (Typhoon Release) |
+| `riverbank.itamaPeaceAttempt` | boolean | `true` when Itama's peace path influenced the riverbank outcome |
+| `riverbank.uchihaReinforcements` | string[] | Actor IDs of extra Uchiha kin (`char_hikaku_uchiha`, `char_naka_uchiha`, `char_naori_uchiha`) who stepped out to match numbers |
+| `riverbank.familyBrought` | boolean | `true` when the player brought living family members down to the riverbank |
+| `riverbank.familySheltered` | boolean | `true` when the player kept living family members sheltered on the high ridge |
+| `riverbank.butsumaDead` / `riverbank.tajimaDead` / `riverbank.hikakuDead` / `riverbank.tokaDead` / `riverbank.nakaDead` / `riverbank.naoriDead` | boolean | Permanent death flags for major commanders present at the Naka |
+| `butsuma.alive` / `tajima.alive` / `hikaku.alive` / `toka.alive` / `naka.alive` / `naori.alive` | boolean | Shared actor-level survival flags updated alongside `WLEDGER` permanent deaths |
+| `warring.riverbank.outcome` / `warring.riverbank.scale` | string | Normalized mirrors of `riverbank.outcome` and `riverbank.scale` |
+
+- `S.riverbank` stores the full structured record and is carried to heirs by `WARRING_HISTORY.handoffToHeir`, along with all `riverbank.*` ledger flags.

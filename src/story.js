@@ -191,6 +191,7 @@ function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
   if(y===1&&CRISIS.plan()?.def.id==='valley'){CRISIS.start('valley');return;}
   if(y===-18&&CRISIS.plan()?.def.id==='kawarama'){CRISIS.start('kawarama');return;}
   if(y===-15&&CRISIS.plan()?.def.id==='itama'){CRISIS.start('itama');return;}
+  if(y===-14&&CRISIS.plan()?.def.id==='riverbank'){CRISIS.start('riverbank');return;}
   if(y===-10&&CRISIS.plan()?.def.id==='civilwar'){CRISIS.start('civilwar');return;}
   if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
   if(y===-2&&CRISIS.plan()?.def.id==='pact'){CRISIS.start('pact');return;}

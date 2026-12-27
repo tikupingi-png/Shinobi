@@ -1351,6 +1351,10 @@
     });
 
     // Carry the parent's fallout ledger itself (dedupe maps, generation) when the heir has none yet.
+    if (p.riverbank && typeof p.riverbank === 'object') {
+      h.riverbank = Object.assign({}, JSON.parse(JSON.stringify(p.riverbank)), h.riverbank ? JSON.parse(JSON.stringify(h.riverbank)) : {});
+    }
+
     if (p.warring && typeof p.warring === 'object') {
       const parentW = JSON.parse(JSON.stringify(p.warring));
       Object.keys(parentW).forEach(function (k) {
@@ -1395,7 +1399,7 @@
       h.ledger = h.ledger || {};
       h.ledger.flags = h.ledger.flags || {};
       Object.keys(p.ledger.flags).forEach(function (k) {
-        if (k.indexOf('warring.') === 0 || k.indexOf('family.') === 0) {
+        if (k.indexOf('warring.') === 0 || k.indexOf('family.') === 0 || k.indexOf('riverbank.') === 0) {
           h.ledger.flags[k] = p.ledger.flags[k];
         }
       });
