@@ -13,3 +13,5 @@ For animation mappings and event playback, read [Threads of Fate](docs/animation
 For the connected books, sibling dialogue and succession rules, read [The Uchiha Legacy](docs/uchiha-legacy.md).
 
 For the founding books and Year 1 valley, see the last section of [Legendary families and frozen time](docs/legendary-families.md).
+
+For the planned progression and Year 62 battle, read [Living Shinobi Progression and the Nine-Tails attack](docs/progression-and-nine-tails.md).
