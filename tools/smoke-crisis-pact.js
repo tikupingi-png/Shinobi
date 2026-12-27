@@ -373,8 +373,10 @@ test('6. Zero resurrection when Hashirama, Tobirama, Madara, and Mito are pre-ki
   go('ambush', 'ridge_wave2_duel', 'win');
   go('ambush', 'spare_rival');
   go('mediate', 'invoke_ford', 'win');
-  go('mediate', 'terms_equal');
+  go('mediate', 'terms_military');
   finishCrisis();
+  assert.equal(S.pact.type, 'military_defense', 'Dead principals must use military_defense pact type');
+  assert.equal(S.pact.hashiramaMitoMarriage, false, 'Dead principals must not record Hashirama-Mito marriage');
 
   // Verify ALL 4 remain permanently dead in WLEDGER (zero resurrection!)
   for (const id of [H, T, M, MI]) {
@@ -437,6 +439,62 @@ test('8. Zero Boruto terms in crisis-pact.js', () => {
   const borutoRe = /\b(boruto|sarada|mitsuki|kawaki|jigen|isshiki|momoshiki|kinshiki|kara|eida|daemon|amado|himawari|shikadai|inojin|chocho|metal\s+lee|sumire|kashin\s+koji|baryon|shinju)\b/i;
   const match = pactSrc.match(borutoRe);
   assert.equal(match, null, 'Found forbidden Boruto term: ' + (match && match[0]));
+});
+
+// 9. Codex coordination: Military & Defense Pact achieves full pact without Hashirama marrying Mito
+test('9. Military & Defense Pact achieves full pact_succeeded without marriage', () => {
+  const S = newLifeAtYearMinus3({ clan: 'clan_senju', ageAtMinus2: 20 });
+  triggerPact();
+  go('landing', 'wave1_fight', 'win');
+  go('landing', 'wave2_fight', 'win');
+  go('landing', 'wave3_warlord', 'win');
+  go('landing', 'spare_warlord');
+  go('mediate', 'present_proof');
+  go('mediate', 'terms_military');
+  go('endpact', 'finish');
+  assert.equal(S.pact.outcome, 'pact_succeeded');
+  assert.equal(S.pact.type, 'military_defense');
+  assert.equal(S.pact.uzushioDefenseGuaranteed, true);
+  assert.equal(S.pact.hashiramaMitoMarriage, false);
+  assert.equal(S.pact.mitoStrength, 100);
+  assert.equal(S.ledger.flags['pact.success'], true);
+  assert.equal(S.ledger.flags['ws.pact_success'], true);
+  assert.equal(S.ledger.flags['pact.type'], 'military_defense');
+  assert.equal(S.ledger.flags['pact.uzushioDefenseGuaranteed'], true);
+  assert.equal(S.ledger.flags['pact.hashiramaMitoMarriage'], false);
+  assert.equal(S.ledger.flags['mito.rescuerId'], 'player');
+  assert.equal(S.ledger.flags['hashirama.alive'], true);
+  assert.equal(S.ledger.flags['mito.alive'], true);
+});
+
+// 10. Codex coordination: Player dating/married to Mito — Hashirama accepts as loyal friend, no forced marriage
+test('10. Player dating/married to Mito preserves partner, hides marriage option, and Hashirama stays loyal friend', () => {
+  const S = newLifeAtYearMinus3({ clan: 'clan_senju', ageAtMinus2: 20 });
+  S.partner = { charId: MI, name: 'Mito Uzumaki', alive: true, status: 'married', rel: 92 };
+  triggerPact();
+  go('landing', 'wave1_fight', 'win');
+  go('landing', 'wave2_fight', 'win');
+  go('landing', 'wave3_warlord', 'win');
+  go('landing', 'spare_warlord');
+  go('mediate', 'present_proof');
+  const medChoices = C.choices('mediate').map(c => c.id);
+  assert(!medChoices.includes('terms_equal'), 'Marriage Alliance must be hidden when player is with Mito');
+  assert(medChoices.includes('terms_military'), 'Military & Defense Pact must be offered when player is with Mito');
+  go('mediate', 'terms_military');
+  go('endpact', 'finish');
+  assert.equal(S.partner.charId, MI, 'Player partner Mito must remain intact');
+  assert.equal(S.partner.status, 'married', 'Player marriage to Mito must not be overwritten');
+  assert.equal(S.pact.outcome, 'pact_succeeded');
+  assert.equal(S.pact.type, 'military_defense');
+  assert.equal(S.pact.hashiramaMitoMarriage, false);
+  assert.equal(S.pact.uzushioDefenseGuaranteed, true);
+  assert.equal(S.pact.mitoPlayerPartner, true);
+  assert.equal(S.pact.hashiramaLoyalFriend, true);
+  assert.equal(S.ledger.flags['mito.playerPartner'], true);
+  assert.equal(S.ledger.flags['hashirama.loyalFriend'], true);
+  assert.equal(S.ledger.flags['pact.hashiramaMitoMarriage'], false);
+  const rec = C.past('pact');
+  assert(rec && rec.text.join(' ').includes('loyal friend'), 'Resolve text notes Hashirama remains a loyal friend');
 });
 
 console.log('\nALL ' + passed + ' SMOKE CHECKS PASSED (0 errors, 0 Boruto).');

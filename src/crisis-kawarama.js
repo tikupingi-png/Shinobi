@@ -16,20 +16,31 @@
     if(!eligible()||S.kawarama?.resolved||!WLEDGER.actorStatus(K).available)return null;
     if(S.saved?.[K]!=null){
       return {title:'The spare bowl',prevented:'After last year’s close call Butsuma kept Kawarama off the dawn detail. The wet clearing stays empty until noon.',
-        apply(X){X.spare(K,'Kawarama was kept off the Year -18 dawn detail.');record(X,true);}};
+        apply(X){X.f.rescuerId=B;X.f.rescuerName='Butsuma Senju';X.f.rescuerClan='clan_senju';X.spare(K,'Kawarama was kept off the Year -18 dawn detail.');record(X,true);}};
     }
     return {run:1};
   }
   function record(X,saved){
     const f=X.f,d=S.kawarama??={};
     const tajimaDead=!X.alive(TJ),butsumaDead=!X.alive(B);
-    Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,sacrifice:!!f.sacrifice,
-      sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-18});
-    for(const k of ['saved','tajimaDead','butsumaDead','sacrifice','sparedByUchiha'])WLEDGER.setFlag('kawarama.'+k,d[k]);
+    const sparedByUchiha=!!(saved&&(f.sparedByUchiha||isUchiha()));
+    const rescuerId=saved?(f.rescuerId||'player'):null;
+    const rescuerName=saved?(f.rescuerName||S.name||null):null;
+    const rescuerClan=saved?(f.rescuerClan||S.clan||null):null;
+    Object.assign(d,{saved:!!saved,alive:!!saved,tajimaDead,butsumaDead,sacrifice:!!f.sacrifice,
+      sparedByUchiha,rescuerId,rescuerName,rescuerClan,release:'senju_volcano',resolved:true,year:-18});
+    for(const k of ['saved','alive','tajimaDead','butsumaDead','sacrifice','sparedByUchiha','rescuerId','rescuerName','rescuerClan']){
+      WLEDGER.setFlag('kawarama.'+k,d[k]);
+    }
     WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){}
     if(saved){
       X.spare(K,'Pulled out of the wet clearing in Year -18.');
+      if(sparedByUchiha){
+        X.relate(K,8,'You are the only Uchiha Kawarama owes a breath to, even while he distrusts your clan.');
+      }else{
+        X.relate(K,8,'You pulled Kawarama out of the wet clearing.');
+      }
       if(X.alive(H))X.relate(H,10,'You kept Kawarama alive in the wet clearing.');
       if(X.alive(T))X.relate(T,6,'Kawarama came home from the dawn patrol.');
     }else{
@@ -39,10 +50,13 @@
   const done=X=>X.f.safe||X.f.fell||X.f.left;
   function saveBoy(X){
     if(X.f.safe)return 'Kawarama is already clear of the alder.';
-    X.f.safe=true;X.add('ring',100);X.add('warn',100);X.pts(6);
+    X.f.safe=true;
+    X.f.rescuerId='player';X.f.rescuerName=S.name||null;X.f.rescuerClan=S.clan||null;
+    if(isUchiha())X.f.sparedByUchiha=true;
+    X.add('ring',100);X.add('warn',100);X.pts(6);
     return isUchiha()
-      ?'The boy scrambles into the drainage culvert with a torn sleeve and both sandals still on. Nobody follows him down.'
-      :'You drag Kawarama into the dry culvert by his collar. Mud fills his mouth. He spits it out and keeps running.';
+      ?'A sudden hiss of Volcano Release cracks the wet mud beneath a raider’s heel as Kawarama scrambles into the drainage culvert. He looks back once — memorizing your face before vanishing into the reeds.'
+      :'A raw spark of Volcano Release splits the wet mud behind your boots as you drag Kawarama into the dry culvert by his collar. He spits mud and keeps running.';
   }
   function spareBoy(X){
     X.f.sparedByUchiha=true;
@@ -223,7 +237,7 @@
       }
       if(!X.alive(TJ))lines.push('Tajima Uchiha does not return from the ridge. Leadership of the Uchiha falls onto young Madara’s shoulders years before anyone expected.');
       if(!X.alive(B))lines.push('Butsuma Senju is carried back on a shutter. Hashirama and Tobirama stand over a clan suddenly without its patriarch.');
-      if(X.f.sparedByUchiha)lines.push('Word spreads in whispers that an Uchiha opened the ring for a seven-year-old.');
+      if(saved&&(X.f.sparedByUchiha||isUchiha()))lines.push('Kawarama still distrusts the Uchiha clan, but he remembers '+(S.name||'you')+' by name — the one Uchiha who opened the ring for a seven-year-old.');
       return {id:saved?'saved':'canon',title:saved?'The bowl is not empty':'Kawarama’s Fall',text:lines};
     }
   });

@@ -549,5 +549,36 @@ test('Family routes attach when civilwar/pact register after warring-history loa
 });
 
 
+test('Codex coordination: Uchiha rescuer, Itama peacePath, elemental releases, Military & Defense Pact + player-Mito', () => {
+  const st = freshState({
+    clan: 'clan_uchiha',
+    name: 'Renji Uchiha',
+    year: -18,
+    cc: { pair: 'madara' },
+    partner: { charId: 'char_mito_uzumaki', name: 'Mito Uzumaki', alive: true, status: 'dating', rel: 85 },
+  });
+  WH.recordKawarama({ saved: true, year: -18, sparedByUchiha: true, rescuerId: 'player', rescuerName: 'Renji Uchiha', rescuerClan: 'clan_uchiha' }, st);
+  WH.recordItama({ saved: true, year: -15, sparedByUchiha: true, peacePath: true, rescuerId: 'player', rescuerName: 'Renji Uchiha', rescuerClan: 'clan_uchiha' }, st);
+  WH.recordPact({ outcome: 'pact_succeeded', year: -2, type: 'military_defense', mitoPlayerPartner: true }, st);
+
+  const kawNews = WH.warringNewsYear(-10, null, st);
+  assert.ok(kawNews && /Volcano Release/.test(kawNews) && /Renji Uchiha/.test(kawNews), 'Kawarama -10 news mentions Volcano Release & Uchiha rescuer');
+
+  const itaNews = WH.warringNewsYear(-7, null, st);
+  assert.ok(itaNews && /Typhoon Release/.test(itaNews) && /peace with the Uchiha/.test(itaNews), 'Itama -7 news mentions Typhoon Release & Uchiha peace path');
+
+  const pactNews = WH.warringNewsYear(-1, null, st);
+  assert.ok(pactNews && /Military & Defense Pact/.test(pactNews) && /independence/.test(pactNews), 'Pact -1 news reflects Military & Defense Pact');
+
+  const weights = WH.councilWeights(st, 0);
+  assert.ok(weights.reasons.some(r => /Itama Senju pursued peace/.test(r)), 'councilWeights includes Itama peacePath bonus');
+  assert.ok(weights.reasons.some(r => /Military & Defense Pact/.test(r)), 'councilWeights includes Military & Defense Pact reason');
+  assert.ok(weights.uzumaki >= 15, 'Military & Defense Pact grants full Uzumaki alliance strength');
+
+  const rx = WH.getFamilyReactions(st, 0);
+  assert.ok(rx.some(r => r.speaker === 'char_kawarama_senju' && /only Uchiha I owe a breath to/.test(r.text)), 'Kawarama family reaction remembers Uchiha rescuer');
+  assert.ok(rx.some(r => r.speaker === 'char_hashirama_senju' && /my friend/.test(r.text)), 'Hashirama accepts player-Mito as loyal friend');
+});
+
 console.log('\nSUMMARY: ' + passed + ' passed, ' + failed + ' failed (0 blocked next-gen hits)');
 if (failed > 0) process.exit(1);

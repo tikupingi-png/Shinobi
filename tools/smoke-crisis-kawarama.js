@@ -123,4 +123,26 @@ function startLife(g,clan,by,level){
   const ridgeChoices=C.choices('ridge').map(c=>c.id);
   assert(!ridgeChoices.includes('count')&&ridgeChoices.includes('decoy'),'Uchiha ridge has Uchiha options');
 }
-console.log('smoke-crisis-kawarama: ALL 6 SCENARIOS PASS');
+// 7. Codex coordination: Uchiha rescuer identity, kawarama.alive, Volcano Release reference
+{
+  const {ctx:g}=boot();
+  startLife(g,'clan_uchiha',-26,50);
+  const C=g.CRISIS,W=g.WLEDGER,S=g.ShinobiLife.state();
+  assert.equal(C.choose('ridge','tipoff').ok,true);
+  assert.equal(C.choose('ridge','bridge').ok,true);
+  assert.equal(C.choose('ridge','lookaway').ok,true);
+  let guard=0;while(C.active()&&guard++<20)C.wait();
+  assert.equal(S.kawarama.saved,true,'Uchiha spare saves Kawarama');
+  assert.equal(S.kawarama.alive,true,'kawarama.alive set true');
+  assert.equal(S.kawarama.sparedByUchiha,true,'sparedByUchiha set true');
+  assert.equal(S.kawarama.rescuerId,'player','rescuerId recorded as player');
+  assert.equal(S.kawarama.rescuerName,S.name,'rescuerName matches player name');
+  assert.equal(S.kawarama.rescuerClan,'clan_uchiha','rescuerClan recorded as clan_uchiha');
+  assert.equal(S.ledger.flags['kawarama.alive'],true,'WLEDGER kawarama.alive true');
+  assert.equal(S.ledger.flags['kawarama.rescuerId'],'player','WLEDGER kawarama.rescuerId');
+  assert.equal(S.ledger.flags['kawarama.rescuerName'],S.name,'WLEDGER kawarama.rescuerName');
+  assert.equal(S.ledger.flags['kawarama.rescuerClan'],'clan_uchiha','WLEDGER kawarama.rescuerClan');
+  const rec=C.past('kawarama');
+  assert(rec&&rec.text.join(' ').includes(S.name),'Resolve text notes Kawarama remembers the specific Uchiha by name');
+}
+console.log('smoke-crisis-kawarama: ALL 7 SCENARIOS PASS');

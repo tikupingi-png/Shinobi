@@ -259,6 +259,15 @@
       WLEDGER.setFlag('civilwar.eyeCost',!!summary.eyeCost);
       WLEDGER.setFlag('civilwar.sacrifice',summary.sacrifice||false);
       WLEDGER.setFlag('civilwar.retreated',!!summary.retreated);
+      if(summary.rescuers&&typeof summary.rescuers==='object'){
+        var rKeys=[['naori',NAORI],['naka',NAKA],['baru',BARU],['rai',RAI]];
+        for(var ri=0;ri<rKeys.length;ri++){
+          var rk=rKeys[ri][0],rid=rKeys[ri][1],rec=summary.rescuers[rid]||null;
+          WLEDGER.setFlag(rk+'.rescuerId',rec?rec.id:null);
+          WLEDGER.setFlag(rk+'.rescuerName',rec?rec.name:null);
+          WLEDGER.setFlag(rk+'.rescuerClan',rec?rec.clan:null);
+        }
+      }
     }
     if(S.history&&typeof S.history==='object'){
       S.history.civilwar=Object.assign({},summary);
@@ -689,6 +698,13 @@
         var raiAlive=X.alive(RAI);
         var naoriBlinded=naoriAlive&&(izanagiBanned||f.sparedActors[NAORI]==='exiled_blind');
 
+        var rescuers={};
+        var pRec={id:'player',name:S.name||null,clan:S.clan||null};
+        if(naoriAlive&&(f.naoriDecided==='spared'||f.side==='naori'||f.shieldedNaori||f.loopAnchored))rescuers[NAORI]=Object.assign({},pRec);
+        if(nakaAlive&&(f.nakaDecided==='spared'||f.side==='naka'))rescuers[NAKA]=Object.assign({},pRec);
+        if(baruAlive&&f.baruDecided==='spared')rescuers[BARU]=Object.assign({},pRec);
+        if(raiAlive&&f.raiDecided==='spared')rescuers[RAI]=Object.assign({},pRec);
+
         var summary={
           outcome:outcome,
           route:f.child?'child':(f.retreated?'retreat':(f.sacrifice==='life'?'sacrifice':(f.side||'compound'))),
@@ -703,6 +719,7 @@
           retreated:!!f.retreated,
           spared:Object.assign({},f.sparedActors),
           killed:Object.assign({},f.killedActors),
+          rescuers:rescuers,
           carry:Object.assign({},ensureCarry(f))
         };
         recordOutcome(X,summary);

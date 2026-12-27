@@ -140,4 +140,34 @@ function startAtYear(g,clan,by,targetYear,level){
   const fordChoices=C.choices('ford').map(c=>c.id);
   assert(!fordChoices.includes('raft')&&fordChoices.includes('douse'),'Uchiha ford has Uchiha options');
 }
-console.log('smoke-crisis-itama: ALL 5 SCENARIOS PASS');
+// 6. Codex coordination: Kawarama remembers Uchiha rescuer, Itama peacePath, rescuer identity & Typhoon Release
+{
+  const {ctx:g}=boot();
+  startAtYear(g,'clan_uchiha',-26,-15,50);
+  const C=g.CRISIS,W=g.WLEDGER,S=g.ShinobiLife.state();
+  // Simulate Year -18 Uchiha spare of Kawarama (saved in -18 so Kawarama is alive in -15)
+  S.saved=S.saved||{};S.saved['char_kawarama_senju']=-18;
+  if(S.killed)delete S.killed['char_kawarama_senju'];
+  if(S.ledger&&S.ledger.deaths)delete S.ledger.deaths['char_kawarama_senju'];
+  S.kawarama={saved:true,alive:true,sparedByUchiha:true,rescuerId:'player',rescuerName:S.name,rescuerClan:'clan_uchiha',resolved:true,year:-18};
+  W.setFlag('kawarama.saved',true);W.setFlag('kawarama.alive',true);W.setFlag('kawarama.sparedByUchiha',true);
+  W.setFlag('kawarama.rescuerId','player');W.setFlag('kawarama.rescuerName',S.name);
+  const introText=C.defs.itama.intro(C.ctx());
+  assert(introText.includes('only Uchiha I owe a breath to'),'Kawarama remembers the specific Uchiha rescuer while distrusting the clan');
+  assert.equal(C.choose('ford','douse').ok,true);
+  assert.equal(C.choose('ford','letRaft').ok,true);
+  let guard=0;while(C.active()&&guard++<20)C.wait();
+  assert.equal(S.itama.saved,true,'Uchiha spare saves Itama');
+  assert.equal(S.itama.alive,true,'itama.alive true');
+  assert.equal(S.itama.sparedByUchiha,true,'itama.sparedByUchiha true');
+  assert.equal(S.itama.peacePath,true,'itama.peacePath true after Uchiha mercy');
+  assert.equal(S.itama.rescuerId,'player','itama.rescuerId recorded');
+  assert.equal(S.itama.rescuerName,S.name,'itama.rescuerName recorded');
+  assert.equal(S.itama.rescuerClan,'clan_uchiha','itama.rescuerClan recorded');
+  assert.equal(S.ledger.flags['itama.alive'],true,'WLEDGER itama.alive');
+  assert.equal(S.ledger.flags['itama.peacePath'],true,'WLEDGER itama.peacePath');
+  assert.equal(S.ledger.flags['itama.rescuerId'],'player','WLEDGER itama.rescuerId');
+  const rec=C.past('itama');
+  assert(rec&&rec.text.join(' ').includes('peace with the Uchiha'),'Resolve text reflects Itama peace path');
+}
+console.log('smoke-crisis-itama: ALL 6 SCENARIOS PASS');

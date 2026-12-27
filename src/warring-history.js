@@ -91,6 +91,18 @@
     return state || (typeof S !== 'undefined' ? S : root.S) || null;
   }
 
+  function isPlayerWithMito(state) {
+    const st = getState(state);
+    if (!st) return false;
+    if (st.partner && st.partner.alive !== false && st.partner.charId === ACTORS.MIT) {
+      const sv = st.partner.status || 'married';
+      if (sv === 'dating' || sv === 'engaged' || sv === 'married') return true;
+    }
+    const n = st.npc && st.npc[ACTORS.MIT];
+    if (n && (n.st === 'partner' || n.st === 'spouse' || n.st === 'dating' || n.st === 'married')) return true;
+    return getLedgerFlag(st, 'mito.playerPartner') === true;
+  }
+
   function getYear(state, y) {
     if (y != null) return y;
     if (typeof curYear === 'function') return curYear();
@@ -294,15 +306,31 @@
     if (!st || !w) return null;
     const yr = opts && opts.year != null ? opts.year : -18;
     const saved = !!(opts && opts.saved);
+    const prevK = st.kawarama && typeof st.kawarama === 'object' ? st.kawarama : {};
+    const sparedByUchiha = opts && opts.sparedByUchiha != null ? !!opts.sparedByUchiha : !!prevK.sparedByUchiha;
+    const rescuerId = saved ? ((opts && opts.rescuerId) || prevK.rescuerId || 'player') : null;
+    const rescuerName = saved ? ((opts && opts.rescuerName) || prevK.rescuerName || st.name || null) : null;
+    const rescuerClan = saved ? ((opts && opts.rescuerClan) || prevK.rescuerClan || st.clan || null) : null;
     const rec = {
       resolved: true,
       year: yr,
       saved,
+      alive: saved,
+      sparedByUchiha,
+      rescuerId,
+      rescuerName,
+      rescuerClan,
+      release: 'senju_volcano',
       role: (opts && opts.role) || (saved ? 'rescuer' : 'witness'),
       stance: (opts && opts.stance) || (saved ? 'shield' : 'canon'),
     };
     w.kawarama = rec;
     st.kawarama = Object.assign({}, st.kawarama && typeof st.kawarama === 'object' ? st.kawarama : {}, rec);
+    setLedgerFlag('kawarama.alive', saved, st);
+    setLedgerFlag('kawarama.sparedByUchiha', rec.sparedByUchiha, st);
+    setLedgerFlag('kawarama.rescuerId', rec.rescuerId, st);
+    setLedgerFlag('kawarama.rescuerName', rec.rescuerName, st);
+    setLedgerFlag('kawarama.rescuerClan', rec.rescuerClan, st);
     if (saved) {
       st.saved = st.saved || {};
       st.saved[ACTORS.KAW] = yr;
@@ -327,15 +355,34 @@
     if (!st || !w) return null;
     const yr = opts && opts.year != null ? opts.year : -15;
     const saved = !!(opts && opts.saved);
+    const prevI = st.itama && typeof st.itama === 'object' ? st.itama : {};
+    const sparedByUchiha = opts && opts.sparedByUchiha != null ? !!opts.sparedByUchiha : !!prevI.sparedByUchiha;
+    const peacePath = saved && (opts && opts.peacePath != null ? !!opts.peacePath : !!(prevI.peacePath || sparedByUchiha));
+    const rescuerId = saved ? ((opts && opts.rescuerId) || prevI.rescuerId || 'player') : null;
+    const rescuerName = saved ? ((opts && opts.rescuerName) || prevI.rescuerName || st.name || null) : null;
+    const rescuerClan = saved ? ((opts && opts.rescuerClan) || prevI.rescuerClan || st.clan || null) : null;
     const rec = {
       resolved: true,
       year: yr,
       saved,
+      alive: saved,
+      sparedByUchiha,
+      peacePath,
+      rescuerId,
+      rescuerName,
+      rescuerClan,
+      release: 'senju_typhoon',
       role: (opts && opts.role) || (saved ? 'rescuer' : 'witness'),
       stance: (opts && opts.stance) || (saved ? 'medic' : 'canon'),
     };
     w.itama = rec;
     st.itama = Object.assign({}, st.itama && typeof st.itama === 'object' ? st.itama : {}, rec);
+    setLedgerFlag('itama.alive', saved, st);
+    setLedgerFlag('itama.sparedByUchiha', rec.sparedByUchiha, st);
+    setLedgerFlag('itama.peacePath', rec.peacePath, st);
+    setLedgerFlag('itama.rescuerId', rec.rescuerId, st);
+    setLedgerFlag('itama.rescuerName', rec.rescuerName, st);
+    setLedgerFlag('itama.rescuerClan', rec.rescuerClan, st);
     if (saved) {
       st.saved = st.saved || {};
       st.saved[ACTORS.ITA] = yr;
@@ -395,22 +442,39 @@
     const yr = opts && opts.year != null ? opts.year : -2;
     const givenOutcome = (opts && opts.outcome) || 'full'; // both enum sets accepted
     const outcome = normalizePactOutcome(givenOutcome) || 'full'; // 'full' | 'failed' | 'partial'
+    const prevPact = st.pact && typeof st.pact === 'object' ? st.pact : null;
+    const mitoPartner = opts && opts.mitoPlayerPartner != null ? !!opts.mitoPlayerPartner : (prevPact && prevPact.mitoPlayerPartner != null ? !!prevPact.mitoPlayerPartner : isPlayerWithMito(st));
+    const givenType = (opts && opts.type) || (prevPact && prevPact.type) || getLedgerFlag(st, 'pact.type') || null;
+    const pactType = outcome === 'failed'
+      ? 'failed'
+      : outcome === 'partial'
+        ? 'partial'
+        : (givenType === 'military_defense' || mitoPartner || !isActorAlive(ACTORS.HAS, st, yr) || !isActorAlive(ACTORS.MIT, st, yr) ? 'military_defense' : 'marriage');
+    const uzushioDefenseGuaranteed = outcome === 'full';
+    const hashiramaMitoMarriage = outcome === 'full' && pactType === 'marriage' && !mitoPartner;
     const rec = {
       resolved: true,
       year: yr,
       outcome,
+      type: pactType,
+      uzushioDefenseGuaranteed,
+      hashiramaMitoMarriage,
+      mitoPlayerPartner: mitoPartner,
       strength: outcome === 'full' ? 100 : outcome === 'partial' ? 50 : 0,
       succeeded: outcome === 'full',
       failed: outcome === 'failed',
     };
     w.pact = rec;
     // Merge: keep every crisis-owned field and the crisis outcome vocabulary already stored.
-    const prevPact = st.pact && typeof st.pact === 'object' ? st.pact : null;
     const mergedPact = Object.assign({}, prevPact || {}, rec);
     if (prevPact && prevPact.outcome != null && normalizePactOutcome(prevPact.outcome)) mergedPact.outcome = prevPact.outcome;
     st.pact = mergedPact;
     setLedgerFlag('warring.pact.outcome', outcome, st);
     setLedgerFlag('warring.pact.strength', rec.strength, st);
+    setLedgerFlag('pact.type', pactType, st);
+    setLedgerFlag('pact.uzushioDefenseGuaranteed', uzushioDefenseGuaranteed, st);
+    setLedgerFlag('pact.hashiramaMitoMarriage', hashiramaMitoMarriage, st);
+    setLedgerFlag('mito.playerPartner', mitoPartner, st);
     if (opts && Array.isArray(opts.earlyDeaths)) {
       opts.earlyDeaths.forEach(function (d) {
         recordEarlyDeath(d.id || d, d.year != null ? d.year : yr, d.cause, st);
@@ -505,7 +569,9 @@
         if (y === -10) {
           return {
             id: 'kaw_saved_-10',
-            text: 'Kawarama Senju leads a Senju river picket. Men who watched him carried off the gravel now take his orders.',
+            text: kaw.sparedByUchiha && kaw.rescuerName
+              ? 'Kawarama Senju holds the river picket with Volcano Release · Fissure Vent. He still distrusts the Uchiha clan, yet he keeps one quiet exception for ' + kaw.rescuerName + '.'
+              : 'Kawarama Senju leads a Senju river picket, cracking the gravel with Volcano Release · Fissure Vent. Men who watched him carried off the bank now take his orders.',
           };
         }
         if (y === 0 && !(ita && ita.saved && itaAlive)) {
@@ -548,7 +614,9 @@
         if (y === -7) {
           return {
             id: 'ita_saved_-7',
-            text: 'Itama Senju takes charge of the Senju medic tents along the Naka. Wounded boys are brought to his table first.',
+            text: ita.peacePath
+              ? 'Itama Senju turns back raiders with Typhoon Release · Turning Wall and opens quiet truces along the Naka, arguing that peace with the Uchiha can outlast the war.'
+              : 'Itama Senju guards the Senju medic tents along the Naka with Typhoon Release · Turning Wall. Wounded boys are brought to his table first.',
           };
         }
         if (y === 0) {
@@ -664,6 +732,25 @@
     if (pact && pact.resolved) {
       if (pact.outcome === 'full') {
         if (y === -1) {
+          const isMilitary = pact.type === 'military_defense' || pact.hashiramaMitoMarriage === false || getLedgerFlag(st, 'pact.type') === 'military_defense';
+          if (isMilitary) {
+            if (ashAlive && mitAlive) {
+              return {
+                id: 'pact_full_-1',
+                text: 'Ashina and Mito Uzumaki stamp the red spiral onto the Senju–Uzumaki Military & Defense Pact, guaranteeing Uzushio’s independence and mutual defense without a marriage match.',
+              };
+            }
+            if (mitAlive) {
+              return {
+                id: 'pact_full_-1',
+                text: 'Mito Uzumaki stamps the red spiral onto the Senju–Uzumaki Military & Defense Pact, guaranteeing Uzushio’s independence and mutual defense.',
+              };
+            }
+            return {
+              id: 'pact_full_-1',
+              text: 'Uzushio’s envoys stamp the red spiral onto the Military & Defense Pact, guaranteeing Uzushio’s independence and mutual defense.',
+            };
+          }
           if (ashAlive && mitAlive) {
             return {
               id: 'pact_full_-1',
@@ -798,6 +885,10 @@
         weights.peaceTalks += 8;
         weights.konohaFounding += 5;
         weights.reasons.push('Itama Senju survived the encirclement');
+        if (ita.peacePath || getLedgerFlag(st, 'itama.peacePath') === true) {
+          weights.peaceTalks += 5;
+          weights.reasons.push('Itama Senju pursued peace with the Uchiha');
+        }
       } else if (!ita.saved) {
         weights.senju -= 3;
         weights.peaceTalks -= 6;
@@ -855,11 +946,14 @@
     // Senju-Uzumaki Pact
     if (pact && pact.resolved) {
       if (pact.outcome === 'full') {
+        const isMil = pact.type === 'military_defense' || getLedgerFlag(st, 'pact.type') === 'military_defense';
         weights.uzumaki += 15;
         weights.senju += 6;
         weights.konohaFounding += 14;
         weights.peaceTalks += 4;
-        weights.reasons.push('Senju–Uzumaki Pact sealed at full strength');
+        weights.reasons.push(isMil
+          ? 'Senju–Uzumaki Military & Defense Pact guaranteed Uzushio’s independence'
+          : 'Senju–Uzumaki Pact sealed at full strength');
       } else if (pact.outcome === 'failed') {
         weights.uzumaki -= 15;
         weights.senju -= 5;
@@ -1030,6 +1124,10 @@
       reactions.push({ speaker, event, text: line });
     }
 
+    if (isUchihaKin && kaw && kaw.resolved && kaw.saved && kaw.sparedByUchiha) {
+      pushIfAlive(ACTORS.KAW, 'kawarama', 'Kawarama keeps his hand near his hilt around the Uchiha compound, then nods once to ' + (kaw.rescuerName || 'you') + '. “You are the only Uchiha I owe a breath to.”');
+    }
+
     if (isSenjuKin && kaw && kaw.resolved) {
       if (kaw.saved) {
         pushIfAlive(ACTORS.HAS, 'kawarama', 'Hashirama sets a second bowl beside his brother. “He gets to grow old enough to argue with me.”');
@@ -1048,7 +1146,9 @@
         pushIfAlive(ACTORS.HAS, 'itama', 'Hashirama rests a mud-stained hand on Itama’s shoulder and lets out a long breath.');
         pushIfAlive(ACTORS.TOB, 'itama', 'Tobirama hands Itama a dry cloak. “Stay behind the spear line until your hands stop shaking.”');
         if (yr >= 0) {
-          pushIfAlive(ACTORS.ITA, 'itama', 'Itama rolls clean linen in the Konoha tent. “No boy goes down to the reeds without an escort.”');
+          pushIfAlive(ACTORS.ITA, 'itama', ita.peacePath
+            ? 'Itama rolls clean linen beside an Uchiha medic in the Konoha tent. “We can keep the peace we chose on the shingle.”'
+            : 'Itama rolls clean linen in the Konoha tent. “No boy goes down to the reeds without an escort.”');
         }
       } else {
         pushIfAlive(ACTORS.TOB, 'itama', 'Tobirama lays four kunai on the mat and leaves the smallest one unsharpened.');
@@ -1072,7 +1172,9 @@
       if (pact.outcome === 'full') {
         pushIfAlive(ACTORS.MIT, 'pact', 'Mito sets the sealing brush down beside the treaty. “Our gates share the same ink now.”');
         pushIfAlive(ACTORS.ASH, 'pact', 'Ashina nods at the stacked chests. “Keep your word and the spiral holds.”');
-        pushIfAlive(ACTORS.HAS, 'pact', 'Hashirama folds the treaty twice. “With Uzushio beside us, this wall will stand.”');
+        pushIfAlive(ACTORS.HAS, 'pact', isPlayerWithMito(st)
+          ? 'Hashirama claps your shoulder with an easy laugh beside the treaty. “You and Mito belong together, my friend — and our defense pact with Uzushio stands just as strong.”'
+          : 'Hashirama folds the treaty twice. “With Uzushio beside us, this wall will stand.”');
       } else if (pact.outcome === 'failed') {
         pushIfAlive(ACTORS.HAS, 'pact', 'Hashirama leaves the dried treaty on the veranda. “We build without their wards, then.”');
         pushIfAlive(ACTORS.TOB, 'pact', 'Tobirama marks two extra watch posts on the map. “Plain timber and sharper sentries.”');
@@ -1108,8 +1210,10 @@
     const kaw = getEventRecord(st, 'kawarama');
     if (kaw && kaw.resolved) {
       if (kaw.saved) {
-        add('mem_kaw_saved', 'kawarama', kaw.year, 'clan_senju',
-          'Your parent pulled Kawarama Senju off the gravel bar. You grew up seeing an uncle with a rib scar check the north gate.');
+        add('mem_kaw_saved', 'kawarama', kaw.year, kaw.sparedByUchiha ? 'clan_uchiha' : 'clan_senju',
+          kaw.sparedByUchiha
+            ? 'Kawarama Senju never stopped distrusting the Uchiha clan, yet he remembered ' + (kaw.rescuerName || 'your parent') + ' by name as the one Uchiha he owed a breath to.'
+            : 'Your parent pulled Kawarama Senju off the gravel bar. You grew up seeing his Volcano Release scorch-marks along the north training ridge.');
       } else {
         add('mem_kaw_canon', 'kawarama', kaw.year, 'clan_senju',
           'Your parent kept a small wooden sword under the eaves for the Senju boy who never came back from the gravel bar.');
@@ -1120,7 +1224,9 @@
     if (ita && ita.resolved) {
       if (ita.saved) {
         add('mem_ita_saved', 'itama', ita.year, 'clan_senju',
-          'Your parent broke the reed-line encirclement for Itama Senju. The Konoha medic tents still use the bandage knot he taught them.');
+          ita.peacePath
+            ? 'Your parent spared the Naka shingle for Itama Senju. He carried Typhoon Release onto the defense wall and worked for peace with the Uchiha for the rest of his life.'
+            : 'Your parent broke the reed-line encirclement for Itama Senju. The Konoha medic tents still use the bandage knot he taught them.');
       } else {
         add('mem_ita_canon', 'itama', ita.year, 'clan_senju',
           'Your parent never let a child walk the Naka riverbank alone after Itama Senju fell.');
@@ -1183,8 +1289,11 @@
     const pact = getEventRecord(st, 'pact');
     if (pact && pact.resolved) {
       if (pact.outcome === 'full') {
+        const isMil = pact.type === 'military_defense' || getLedgerFlag(st, 'pact.type') === 'military_defense';
         add('mem_pact_full', 'pact', pact.year, 'clan_uzumaki',
-          'Your parent watched the Uzumaki ink chests come off the ferry. The red spiral chalked on Konoha’s gate is older than you.');
+          isMil
+            ? 'Your parent helped seal the Senju–Uzumaki Military & Defense Pact, guaranteeing Uzushio’s independence and mutual defense by treaty of arms.'
+            : 'Your parent watched the Uzumaki ink chests come off the ferry. The red spiral chalked on Konoha’s gate is older than you.');
       } else if (pact.outcome === 'failed') {
         add('mem_pact_failed', 'pact', pact.year, 'clan_senju',
           'Your parent remembered the wet treaty paper drying on the Senju veranda while the Uzushio ferry turned back.');

@@ -81,6 +81,22 @@
     return {id:null,name:'the Uzushio seal-keeper',full:'the Uzushio seal-keeper',proxy:true};
   }
 
+  function playerWithMito(){
+    const s=st();
+    if(!s)return false;
+    if(s.partner&&s.partner.alive!==false&&s.partner.charId===MI){
+      const stv=s.partner.status||'married';
+      if(stv==='dating'||stv==='engaged'||stv==='married')return true;
+    }
+    const n=s.npc&&s.npc[MI];
+    if(n&&(n.st==='partner'||n.st==='spouse'||n.st==='dating'||n.st==='married'))return true;
+    if(s.ledger&&s.ledger.flags&&s.ledger.flags['mito.playerPartner']===true)return true;
+    return false;
+  }
+  function canHashiramaMarryMito(X){
+    return present(X,H)&&present(X,MI)&&!playerWithMito();
+  }
+
   function ashinaLead(X){
     if(present(X,A))return {id:A,name:'Ashina',full:'Ashina Uzumaki',proxy:false};
     if(present(X,MI))return {id:MI,name:'Mito',full:'Mito Uzumaki',proxy:true};
@@ -196,16 +212,45 @@
 
   function record(X,outcome){
     const f=X.f;
+    const mitoPartner=playerWithMito();
+    const canMarry=canHashiramaMarryMito(X);
+    let pactType='failed';
+    if(outcome==='pact_succeeded'){
+      if(f.pactType==='military_defense'||!canMarry)pactType='military_defense';
+      else pactType='marriage';
+    }else if(outcome==='pact_weakened'){
+      pactType='partial';
+    }
+    const uzushioDefenseGuaranteed=outcome==='pact_succeeded';
+    const hashiramaMitoMarriage=outcome==='pact_succeeded'&&pactType==='marriage'&&canMarry;
+    const hashiramaLoyalFriend=mitoPartner&&present(X,H)&&outcome!=='pact_failed';
+
     const konohaFounding=outcome==='pact_succeeded'?'strong':outcome==='pact_weakened'?'fragile':'fractured';
-    const mitoAlliance=outcome==='pact_succeeded'?'blood_oath':outcome==='pact_weakened'?'strained':'broken';
+    const mitoAlliance=outcome==='pact_succeeded'
+      ?(pactType==='military_defense'?'military_defense':'blood_oath')
+      :outcome==='pact_weakened'?'strained':'broken';
     const mitoStrength=outcome==='pact_succeeded'?100:outcome==='pact_weakened'?50:0;
     const councilPower=outcome==='pact_succeeded'?'balanced':outcome==='pact_weakened'?'contested':'splintered';
+
+    const rescuers={};
+    const pRec={id:'player',name:st()?.name||null,clan:st()?.clan||null};
+    if(f.mitoSafe&&present(X,MI))rescuers[MI]=Object.assign({},pRec);
+    if(Array.isArray(f.sparedLeaders)){
+      for(const sid of f.sparedLeaders){
+        if(sid&&sid.indexOf('char_')===0&&present(X,sid))rescuers[sid]=Object.assign({},pRec);
+      }
+    }
 
     const d=(st().pact??={});
     Object.assign(d,{
       resolved:true,
       year:X.year,
       outcome,
+      type:pactType,
+      uzushioDefenseGuaranteed,
+      hashiramaMitoMarriage,
+      mitoPlayerPartner:mitoPartner,
+      hashiramaLoyalFriend,
       konohaFounding,
       mitoAlliance,
       mitoStrength,
@@ -214,6 +259,7 @@
       rivalFate:f.rivalFate||null,
       killedLeaders:Array.isArray(f.killedLeaders)?f.killedLeaders.slice():[],
       sparedLeaders:Array.isArray(f.sparedLeaders)?f.sparedLeaders.slice():[],
+      rescuers,
       flank:f.flank||null,
       settlersSaved:!!f.settlersSaved,
       sacrifice:!!f.sacrifice,
@@ -229,12 +275,26 @@
       const pactSuccess=outcome==='pact_succeeded'||outcome==='pact_weakened';
       WLEDGER.setFlag('pact.success',pactSuccess);
       WLEDGER.setFlag('ws.pact_success',pactSuccess);
+      WLEDGER.setFlag('pact.type',pactType);
+      WLEDGER.setFlag('pact.uzushioDefenseGuaranteed',uzushioDefenseGuaranteed);
+      WLEDGER.setFlag('pact.hashiramaMitoMarriage',hashiramaMitoMarriage);
+      WLEDGER.setFlag('mito.playerPartner',mitoPartner);
+      WLEDGER.setFlag('hashirama.loyalFriend',hashiramaLoyalFriend);
       WLEDGER.setFlag('pact.konohaFounding',konohaFounding);
       WLEDGER.setFlag('pact.mitoAlliance',mitoAlliance);
       WLEDGER.setFlag('pact.mitoStrength',mitoStrength);
       WLEDGER.setFlag('pact.councilPower',councilPower);
       WLEDGER.setFlag('pact.warlordFate',d.warlordFate);
       WLEDGER.setFlag('pact.rivalFate',d.rivalFate);
+      WLEDGER.setFlag('hashirama.alive',present(X,H));
+      WLEDGER.setFlag('tobirama.alive',present(X,T));
+      WLEDGER.setFlag('madara.alive',present(X,M));
+      WLEDGER.setFlag('mito.alive',present(X,MI));
+      WLEDGER.setFlag('ashina.alive',present(X,A));
+      const mRes=rescuers[MI]||null;
+      WLEDGER.setFlag('mito.rescuerId',mRes?mRes.id:null);
+      WLEDGER.setFlag('mito.rescuerName',mRes?mRes.name:null);
+      WLEDGER.setFlag('mito.rescuerClan',mRes?mRes.clan:null);
     }
 
     if(typeof st()?.ws==='object'&&st()?.ws&&st()?.ws.rel){
@@ -736,11 +796,28 @@
             ]
           },
           {
-            x:X=>mitoLead(X).full+' sets the spiral brush beside the parchment. “Uzushio will bind its blood and seals to this peace — tell us what shape the coming village will wear.”',
+            x:X=>mitoLead(X).full+' sets the spiral brush beside the parchment. '+(playerWithMito()
+              ?'She glances at you with quiet steadiness while '+senjuLead(X).name+' gives you an easy, ungrudging nod. “Uzushio will bind its seals to this peace by treaty of arms and independence — no marriage match needed.”'
+              :'“Uzushio will bind its seals to this peace — by marriage alliance or by a formal military treaty guaranteeing Uzushio’s independence and defense.”'),
             ch:[
               {
-                id:'terms_equal',t:'Seal the full three-way pact: equal council seats and Uzushio blood-oath',
-                ok:X=>{X.f.terms='equal';X.f.mediated=true;X.add('truce',24);X.add('uzushio',22);X.add('ambush',-10);X.pts(6);
+                id:'terms_military',t:'Seal the Military & Defense Pact: guarantee Uzushio’s independence and mutual defense',
+                ok:X=>{X.f.terms='military_defense';X.f.pactType='military_defense';X.f.mediated=true;X.add('truce',24);X.add('uzushio',22);X.add('ambush',-10);X.pts(6);
+                  if(playerWithMito()){
+                    if(present(X,H))X.relate(H,12,'Hashirama accepted your bond with Mito without bitterness and sealed the military pact as your loyal friend.');
+                    if(present(X,MI))X.relate(MI,14,'You secured Uzushio’s independence and defense while honoring your bond together.');
+                    if(present(X,M))X.relate(M,8,'You defended the Uchiha seat at the table.');
+                    return 'Hashirama clasps your shoulder with a warm, ungrudging grin — “She chose well, my friend. Steel and seals bind two nations better than any arranged match.” Three seals press into warm red wax, guaranteeing Uzushio’s independence and mutual defense.';
+                  }
+                  if(present(X,H))X.relate(H,10,'You brokered the Senju–Uzumaki military and defense pact.');
+                  if(present(X,MI))X.relate(MI,12,'You guaranteed Uzushio’s independence and mutual defense.');
+                  if(present(X,M))X.relate(M,8,'You defended the Uchiha seat at the table.');
+                  return 'Three seals press into warm red wax: wood, fan, and spiral. The formal military pact guarantees Uzushio’s independence and mutual defense without requiring a marriage match.';}
+              },
+              {
+                id:'terms_equal',t:'Seal the Marriage Alliance: equal council seats and Hashirama–Mito blood-oath',
+                hide:X=>!canHashiramaMarryMito(X),
+                ok:X=>{X.f.terms='equal';X.f.pactType='marriage';X.f.mediated=true;X.add('truce',24);X.add('uzushio',22);X.add('ambush',-10);X.pts(6);
                   if(present(X,H))X.relate(H,10,'You brokered the equal three-way truce.');
                   if(present(X,MI))X.relate(MI,12,'You honored Uzushio’s blood-oath.');
                   if(present(X,M))X.relate(M,8,'You defended the Uchiha seat at the table.');
@@ -912,6 +989,12 @@
         );
       }
 
+      if(outcome==='pact_succeeded'&&d.type==='military_defense'){
+        text.push('The Senju–Uzumaki Military & Defense Pact guarantees Uzushio’s independence and mutual defense by treaty of arms — no marriage match required.');
+      }
+      if(d.mitoPlayerPartner&&present(X,H)&&outcome!=='pact_failed'){
+        text.push('Hashirama accepts your relationship with Mito without a trace of bitterness, clasping your forearm as a loyal friend as the treaty dries.');
+      }
       if(d.warlordFate==='killed')text.push('Kurogane of the Hagoromo lies dead on the gravel; his hired warband dissolves.');
       else if(d.warlordFate==='spared')text.push('Kurogane is led away in Uzushio chains, his employers’ names written into the summit record.');
 

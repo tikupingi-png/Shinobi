@@ -38,3 +38,6 @@ All four events follow the exact engine and stark, unsentimental Warring States 
 6. **Warring States Alternate-History Fallout & Continuity (`src/warring-history.js`, `src/crisis.js`, `src/family.js`, `src/wars.js`)** — **DONE & TESTED**
    - Calendar hooks, deduplicated alternate-history headlines, strict dead-actor suppression, Founding council weights, family objectives, and multi-generation heir handoff preserving `S.civilwar`, `S.pact`, `S.warring`, and negative Warring States years across `continueAs`.
    - Verified via `tools/smoke-warring-history.js` (18/18 checks).
+
+## Shared World-Ledger Contract (Codex Character Books)
+See [`docs/warring-ledger-keys.md`](warring-ledger-keys.md) for the complete reference of every `WLEDGER` flag, `S.*` state field, character ID, elemental release (`senju_volcano` / `senju_typhoon`), permanent death flag, rescuer record, and Military & Defense Pact / Mito romance contract shared with Codex’s Hashirama, Mito, Kawarama, and Itama character books.
