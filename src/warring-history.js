@@ -1013,7 +1013,11 @@
       pair: 'butsuma',
       clans: ['clan_senju'],
       title: 'Carry the wooden sword',
-      opening: 'The runner drops his sandals at your gate. Your youngest brother is pinned on the gravel bar.',
+      opening: 'The runner drops his sandals at your gate. Your youngest brother is pinned in the wet alder.',
+      openingFor: function (st) {
+        const sibling = st && st.cc && st.cc.pair === 'butsuma';
+        return 'The runner drops his sandals at your gate. ' + (sibling ? 'Your youngest brother' : 'Kawarama') + ' is pinned in the wet alder.';
+      },
       lines: 'A practice blade lies half in the mud beside a torn Senju sleeve. Two Uchiha scouts are wading across the shallows.',
       choices: [
         ['haul', 'Wade into the current and drag Kawarama clear', 'safe', 24, 'Cold water fills your boots. You lock an arm under his ribs and pull him behind the boulders.', 'A cedar splint dries beside the Senju hearth.'],
@@ -1031,7 +1035,8 @@
       opening: 'Someone brings back a wet ribbon from the Naka reeds. Itama’s patrol never answered the horn.',
       lines: 'Five enemy cloaks form a loose ring around the gravel bend. Smoke drifts low over the water.',
       choices: [
-        ['mud', 'Cut through the knee-deep river mud to break the ring', 'safe', 26, 'The mud slows you, not your blade. The outer scout drops his spear and gives ground.', 'Your sandals stay caked with Naka clay for a week.'],
+        ['mud', 'Cut through the knee-deep river mud to break the ring', 'safe', 26, 'The mud slows you, not your blade. The outer scout drops his spear and gives ground.', 'Your sandals stay caked with Naka clay for a week.',
+          ['Crawl through the reeds and call Itama toward the bank', 'You stay low in the reeds and wave him through. The outer scout turns toward the smoke instead.']],
         ['brush', 'Light wet brush upwind to blind the encirclement', 'lead', 20, 'Thick gray smoke rolls across the bank. Itama ducks under the reeds and reaches your shoulder.', 'The smell of wet cedar stays in your cloak all winter.'],
       ],
       can: function (X, st, y) {
@@ -1062,7 +1067,8 @@
       lines: 'Twelve cedar chests of sealing ink slide toward the wet planks as the barge lists.',
       choices: [
         ['lash', 'Lash the treaty chests to the center piling', 'safe', 22, 'Hemp rope burns your palms, but every chest holds upright above the wash.', 'Red seal ink stains the pier planks until spring.'],
-        ['planks', 'Meet the saboteurs on the narrow gangway', 'lead', 18, 'Two mercenaries lose their footing on the wet boards and drop into the tide.', 'A broken mercenary blade is nailed above the ferry shed.'],
+        ['planks', 'Meet the saboteurs on the narrow gangway', 'lead', 18, 'Two mercenaries lose their footing on the wet boards and drop into the tide.', 'A broken mercenary blade is nailed above the ferry shed.',
+          ['Warn the barge crew from behind the piling', 'You shout from cover. The crew pulls the mooring line in before the saboteurs reach the gangway.']],
       ],
       can: function (X, st, y) {
         return isActorAlive(ACTORS.HAS, st, y) || isActorAlive(ACTORS.MIT, st, y);
@@ -1092,7 +1098,7 @@
         pair: obj.pair,
         clans: obj.clans.slice(),
         title: obj.title,
-        opening: obj.opening,
+        opening: obj.openingFor ? obj.openingFor(st) : obj.opening,
         lines: obj.lines,
         choices: obj.choices.map(function (c) {
           return { id: c[0], text: c[1], stat: c[2], shift: c[3], result: c[4], after: c[5] };
@@ -1417,7 +1423,9 @@
         return (pairMatch || clanMatch) && (!obj.can || obj.can(X, st, getYear(st)));
       };
       def.intro = function (X) {
-        const prefix = belongs(X) ? obj.opening + '\n\n' : '';
+        const stNow = getState();
+        const opening = obj.openingFor ? obj.openingFor(stNow) : obj.opening;
+        const prefix = belongs(X) ? opening + '\n\n' : '';
         return prefix + (typeof origIntro === 'function' ? origIntro.call(this, X) : '');
       };
       def.routes.unshift({
@@ -1432,15 +1440,17 @@
         stages: [{
           x: obj.lines,
           ch: obj.choices.map(function (c) {
-            const id = c[0], t = c[1], stat = c[2], shift = c[3], text = c[4], after = c[5];
+            const id = c[0], stat = c[2], shift = c[3], after = c[5];
+            const childAlt = c[6] || null;
+            const childNow = function () { const st = getState(); return !!st && Number(st.age) < 12; };
             return {
               id,
-              t,
+              t: childAlt ? function () { return childNow() ? childAlt[0] : c[1]; } : c[1],
               ok: function (X) {
                 if (X && typeof X.add === 'function') X.add(stat, shift);
                 if (X && typeof X.pts === 'function') X.pts(3);
                 if (X && X.f) X.f.homeChoice = { id, after, pair: obj.pair };
-                return text;
+                return childAlt && childNow() ? childAlt[1] : c[4];
               },
             };
           }),

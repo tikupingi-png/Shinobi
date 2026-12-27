@@ -81,6 +81,11 @@
     return {id:null,name:'the Uzushio seal-keeper',full:'the Uzushio seal-keeper',proxy:true};
   }
 
+  function capStart(name){
+    name=String(name||'');
+    return name?name.charAt(0).toUpperCase()+name.slice(1):name;
+  }
+
   function playerWithMito(){
     const s=st();
     if(!s)return false;
@@ -352,7 +357,7 @@
     intro(X){
       const sl=senjuLead(X),ml=madaraLead(X),ul=mitoLead(X);
       return 'Red-willow stakes mark the neutral landing where the river widens. Three banners hang damp in the mist: Senju wood, Uchiha fan, and the red spiral of Uzushio.'+
-        '\n\n'+ul.full+' steps down the gangplank with a lacquered seal-chest. '+sl.full+' waits by the pavilion table; '+ml.full+' watches from the cedar ridge with steel half-drawn.'+
+        '\n\n'+capStart(ul.full)+' steps down the gangplank with a lacquered seal-chest. '+capStart(sl.full)+' waits by the pavilion table; '+ml.full+' watches from the cedar ridge with steel half-drawn.'+
         '\n\nDownstream, wet mud slides off a cut mooring rope. Hired warbands from the river borderlands have slipped into the reeds to drown the truce before the wax cools.'+
         absentNotice(X)+
         ((st()?.age||0)<12
@@ -526,7 +531,7 @@
             ]
           },
           {
-            x:X=>'Arrows rattle off the pavilion eaves. '+mitoLead(X).full+' and '+senjuLead(X).full+' stand over the half-signed parchment.',
+            x:X=>'Arrows rattle off the pavilion eaves. '+capStart(mitoLead(X).full)+' and '+senjuLead(X).full+' stand over the half-signed parchment.',
             ch:[
               {
                 id:'deliver_both',t:'Lay the scroll flat between the Senju and Uchiha seals',
@@ -553,7 +558,7 @@
         why:adultGate,
         stages:[
           {
-            x:X=>'Wave 1: River-country saboteurs rush the gangplank with oil jars and hooked blades. '+mitoLead(X).full+' stands in front of the seal-chest, red ink already glowing on the planks.'+wearNote(X),
+            x:X=>'Wave 1: River-country saboteurs rush the gangplank with oil jars and hooked blades. '+capStart(mitoLead(X).full)+' stands in front of the seal-chest, red ink already glowing on the planks.'+wearNote(X),
             ch:[
               {
                 id:'wave1_fight',t:'Break the saboteur vanguard on the pier',
@@ -796,7 +801,7 @@
             ]
           },
           {
-            x:X=>mitoLead(X).full+' sets the spiral brush beside the parchment. '+(playerWithMito()
+            x:X=>capStart(mitoLead(X).full)+' sets the spiral brush beside the parchment. '+(playerWithMito()
               ?'She glances at you with quiet steadiness while '+senjuLead(X).name+' gives you an easy, ungrudging nod. “Uzushio will bind its seals to this peace by treaty of arms and independence — no marriage match needed.”'
               :'“Uzushio will bind its seals to this peace — by marriage alliance or by a formal military treaty guaranteeing Uzushio’s independence and defense.”'),
             ch:[
@@ -964,7 +969,7 @@
         if(present(X,M))X.spare(M,'Kept the Uchiha banner at the Year -2 truce.');
         text.push(
           'Before dusk, red wax cools over three emblems at the willow landing. '+
-          ul.full+' clasps forearms with '+sl.full+', binding Uzushio’s seals to the coming village while '+
+          capStart(ul.full)+' clasps forearms with '+sl.full+', binding Uzushio’s seals to the coming village while '+
           ml.full+' sheaths steel on the ridge.'
         );
         text.push(
@@ -972,7 +977,7 @@
         );
       }else if(outcome==='pact_weakened'){
         text.push(
-          'The truce holds by a frayed thread. '+ul.full+' and '+al.full+
+          'The truce holds by a frayed thread. '+capStart(ul.full)+' and '+al.full+
           ' depart with scorched crates and grim faces; '+sl.full+' and '+ml.full+
           ' sign the parchment without meeting each other’s eyes.'
         );
@@ -981,7 +986,7 @@
         );
       }else{
         text.push(
-          'The summit collapses in blood and river smoke. '+ul.full+
+          'The summit collapses in blood and river smoke. '+capStart(ul.full)+
           ' orders the mooring lines cut before the wax can be pressed, and the red spiral vanishes into the mist downstream.'
         );
         text.push(

@@ -78,6 +78,30 @@
     return 'Itama reaches the willow roots. You turn back into the gravel bar and take the ring on your own blade.';
   }
   const fight=(name,tier,lv,title,cid)=>({name,tier,lv,title,cid});
+  // Dead-leader guards: remember who was alive when the ambush began.
+  let PHASES=null;
+  function snapStart(X){
+    if(X.f.aliveAtStart)return;
+    X.f.aliveAtStart={};
+    [IT,K,B,H,T,TK,TJ,M,I,HK].forEach(id=>{X.f.aliveAtStart[id]=X.alive(id);});
+  }
+  const diedHere=(X,id)=>!X.alive(id)&&(!X.f.aliveAtStart||X.f.aliveAtStart[id]!==false);
+  function refreshPhases(X){
+    if(!PHASES)return;
+    PHASES[2].x='Steel rings along the willow line. '+(X.alive(T)?'Tobirama is shouting from the north ford.':'The Senju relief is shouting from the north ford.');
+  }
+  function reliefLeaders(X){
+    const names=[X.alive(H)?'Hashirama':null,X.alive(T)?'Tobirama':null,X.alive(TK)?'Tōka':null].filter(Boolean).slice(0,2);
+    if(names.length===2)return names[0]+' and '+names[1]+' are driving the relief line themselves.';
+    if(names.length===1)return names[0]+' is driving the relief line.';
+    return 'the Senju captains are driving the relief line.';
+  }
+  function huntersLead(X){
+    const names=[X.alive(M)?'Madara':null,X.alive(HK)?'Hikaku':null].filter(Boolean);
+    if(names.length===2)return 'Madara and Hikaku’s river hunters';
+    if(names.length===1)return names[0]+'’s river hunters';
+    return 'the Uchiha river hunters';
+  }
   const hpNote=X=>X.f.hp!=null?' ('+X.f.hp+' HP · '+X.f.ch+' chakra left from the last bout.)':'';
 
   // Carry HP and chakra across connected duels inside Itama's Ambush.
@@ -108,15 +132,15 @@
       const lf=S?.ledger?.flags||{};
       const kawSparedByMe=kAlive&&(S.kawarama?.sparedByUchiha||lf['kawarama.sparedByUchiha'])&&(S.kawarama?.rescuerId==='player'||lf['kawarama.rescuerId']==='player');
       const lead=isUchiha()
-        ?((tjAlive?'Tajima’s river hunters have cut off a Senju courier on the Naka shingle — Itama, eight years old, back to the water.':'Without Tajima, Madara and Hikaku’s river hunters have cornered a Senju boy on the Naka shingle — Itama, eight years old.')
+        ?((tjAlive?'Tajima’s river hunters have cut off a Senju courier on the Naka shingle — Itama, eight years old, back to the water.':'Without Tajima, '+huntersLead(X)+' have cornered a Senju boy on the Naka shingle — Itama, eight years old.')
           +(kawSparedByMe?' Across the fog, ten-year-old Kawarama spots your face and shouts above the current: “'+(S.name||'You')+' — you are the only Uchiha I owe a breath to! Keep the rest of your clan off my brother!”':''))
         :(kAlive?'Three years ago Kawarama made it home from the wet alder. Now ten-year-old Kawarama is shouting from the willows — earth and fire rumbling under his heels as Uchiha hunters trap eight-year-old Itama on the Naka shingle.':'Three years after Kawarama’s death, the river has taken another Senju column. Eight-year-old Itama is cut off on the Naka shingle with five Uchiha closing in.');
-      const cmd=(!bAlive?'\n\nWith Butsuma already in the ground, Hashirama and Tōka are driving the relief line themselves.':'')+
+      const cmd=(!bAlive?'\n\nWith Butsuma already in the ground, '+reliefLeaders(X):'')+
         (S.age<12?'\n\nYou are too young for the gravel bar, but you can work the River Ford or Camp.':isUchiha()?'\n\nYou can work the river ford, hold Uchiha Ridge against the Senju relief, or tend the river camp.':'\n\nYou can work the willow ford, wade onto the shingle bank, or tend the river camp.');
       return lead+cmd;
     },
     logStart:'Lanterns flare through the low river fog. Five blades appear on the shingle bar.',
-    phases:[
+    phases:PHASES=[
       {from:0,n:'Low fog',x:'Grey mist over the Naka shingle. Itama’s runners were cut off before the stones.'},
       {from:2,n:'The shingle bank',x:'Five Uchiha silhouettes on the gravel bar. The current is too cold to swim in plates.'},
       {from:4,n:'The encirclement',x:'Steel rings along the willow line. Tobirama is shouting from the north ford.'},
@@ -140,11 +164,13 @@
       {id:HK,n:'Hikaku',doing:X=>X.f.foeDown?'Down on the gravel bar':'Closing the river ring'}
     ],
     begin(X){
+      snapStart(X);refreshPhases(X);
       try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[IT]=1;}catch(e){}
       if(X.alive(K))X.add('crossing',15);
       if(X.skill('sense'))X.add('crossing',10);
     },
     tick(t,X){
+      refreshPhases(X);
       if(done(X))return;
       X.add('bank',t===6?-100:-14);
       if(t===2&&!X.f.broken)X.say('Gravel crunches on the bar. Two Uchiha hunters block the upstream stones.');
@@ -184,9 +210,9 @@
         stages:[
           {x:X=>'Uchiha river hunters hold the gravel lip with kunai and chain.'+hpNote(X),ch:[
             {id:'hunters',t:'Break the Uchiha river hunters',fight:fight('Uchiha river hunter','B',32,'Gravel and steel'),ok:X=>{X.f.onBar=true;X.add('crossing',35);X.pts(3);return 'One drops into the shallows; the other gives ground up the shingle.';},bad:X=>{X.wound(10);return 'Wet stones betray your footing. A chain opens your cheek.';}},
-            {id:'swiftCross',t:'Cross the spray with Body Flicker',why:X=>X.skill('swift')||X.f.flooded?'':'Learn Body Flicker or wait for Tobirama’s surge',ok:X=>{X.f.onBar=true;X.add('crossing',35);X.pts(3);return 'You skim the stone tops and land between Itama and the inner ring.';}}
+            {id:'swiftCross',t:'Cross the spray with Body Flicker',why:X=>X.skill('swift')||X.f.flooded?'':'Learn Body Flicker or wait for '+(X.alive(T)?'Tobirama’s surge':'the river surge'),ok:X=>{X.f.onBar=true;X.add('crossing',35);X.pts(3);return 'You skim the stone tops and land between Itama and the inner ring.';}}
           ]},
-          {x:X=>'Izuna Uchiha steps onto the wet gravel, firelight reflecting off his blade.'+hpNote(X),ch:[
+          {x:X=>(X.up(I)?'Izuna Uchiha steps onto the wet gravel, firelight reflecting off his blade.':'An Uchiha blade captain steps onto the wet gravel, firelight reflecting off his blade.')+hpNote(X),ch:[
             {id:'izuna',t:'Duel Izuna Uchiha at the shingle lip',who:I,fight:fight('Izuna Uchiha','A',56,'Sparks on the current',I),ok:X=>{X.f.broken=true;X.add('crossing',55);X.pts(5);return 'Steam hisses off the river as you knock his blade wide. The path to the stepping stones opens.';},bad:X=>{X.wound(14);return 'A burst of flame scorches your sleeve and forces you back into the shallows.';}},
             {id:'captain',t:'Break the Uchiha blade captain',hide:X=>X.up(I),fight:fight('Uchiha blade captain','A',50,'Red gravel'),ok:X=>{X.f.broken=true;X.add('crossing',55);X.pts(5);return 'The captain goes down in the spray. The ring fractures.';},bad:X=>{X.wound(14);return 'He holds the gravel lip against your charge.';}},
             {id:'shield',t:'Hold the stepping stones at the cost of your life',final:true,ok:shield}
@@ -207,14 +233,15 @@
             {id:'spareFoe',t:'Let him live and carry Itama across',final:true,ok:X=>{X.f.sparedFoe=true;saveBoy(X);return 'You leave him kneeling in the current and haul Itama into the willows. Watching you withhold the killing stroke, Itama remembers that mercy can cross the Naka.';}}
           ]}
         ]},
-      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,family:()=>!isSenju(),
+      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,family:()=>isUchiha(),
         why:X=>S.age<12?'Age 12 required for Uchiha Ridge. Use the River Ford.':isSenju()?'That is the Uchiha high bank.':done(X)?'The hunt is over.':'',
         stages:[
           {x:X=>'Senju river guards are trying to wade across the northern shallows.'+hpNote(X),ch:[
             {id:'guard',t:'Pin the Senju river screen',fight:fight('Senju river guard','B',32,'Cold water'),ok:X=>{X.add('bank',-30);X.pts(3);return 'You drive them back behind the willow roots.';},bad:X=>{X.wound(10);return 'They push a rope line across despite your blades.';}}
           ]},
-          {who:T,x:X=>'Tobirama Senju breaks through the fog, water rising around his sleeves.'+hpNote(X),ch:[
-            {id:'tobi',t:'Clash with Tobirama at the ford',fight:fight('Tobirama Senju','A',58,'Water wall on the ford',T),ok:X=>{X.add('bank',-35);X.pts(5);return 'You shatter his water wall and hold the north ford shut.';},bad:X=>{X.wound(14);X.add('crossing',35);return 'His current sweeps you up the bank and opens the stepping stones.';}},
+          {who:X=>X.up(T)?T:null,x:X=>(X.up(T)?'Tobirama Senju breaks through the fog, water rising around his sleeves.':'A Senju river captain breaks through the fog, water rising around his sleeves.')+hpNote(X),ch:[
+            {id:'tobi',t:'Clash with Tobirama at the ford',hide:X=>!X.up(T),fight:fight('Tobirama Senju','A',58,'Water wall on the ford',T),ok:X=>{X.add('bank',-35);X.pts(5);return 'You shatter his water wall and hold the north ford shut.';},bad:X=>{X.wound(14);X.add('crossing',35);return 'His current sweeps you up the bank and opens the stepping stones.';}},
+            {id:'riverCaptain',t:'Clash with the Senju river captain at the ford',hide:X=>X.up(T),fight:fight('Senju river captain','A',52,'Water on the ford'),ok:X=>{X.add('bank',-35);X.pts(5);return 'You shatter his water wall and hold the north ford shut.';},bad:X=>{X.wound(14);X.add('crossing',35);return 'His current sweeps you up the bank and opens the stepping stones.';}},
             {id:'spareRiver',t:'Hold your blade and let Itama cross',final:true,ok:spareBoy}
           ]},
           {when:X=>X.up(B),who:B,x:X=>'Butsuma Senju wades into the shallows in full plates, determined not to lose another son.'+hpNote(X),ch:[
@@ -259,16 +286,16 @@
       record(X,saved);
       const lines=[];
       if(saved){
-        lines.push('Itama Senju makes it off the Naka shingle alive. Wrapped in a dry cloak by the camp fire, he does not let go of Hashirama’s sleeve until dawn.');
+        lines.push('Itama Senju makes it off the Naka shingle alive. Wrapped in a dry cloak by the camp fire, '+(X.alive(H)?'he does not let go of Hashirama’s sleeve until dawn.':'he does not let go of the dry cloak until dawn.'));
         if(S.itama?.peacePath)lines.push('Having seen restraint on the shingle, Itama begins to believe a lasting peace with the Uchiha is possible.');
         if(X.alive(K))lines.push('Both Kawarama and Itama survive the worst years of the Warring States — a Senju household history never had.');
       }else{
-        lines.push('Itama Senju falls on the Naka shingle bank at eight years old. Tobirama stares across the grey water until the lanterns burn out.');
+        lines.push('Itama Senju falls on the Naka shingle bank at eight years old.'+(X.alive(T)?' Tobirama stares across the grey water until the lanterns burn out.':' The north bank keeps its lanterns burning until dawn.'));
       }
-      if(!X.alive(TJ)&&!S.kawarama?.tajimaDead)lines.push('Tajima Uchiha falls at the river. The Uchiha bury their patriarch before the fog clears.');
-      if(!X.alive(B)&&!S.kawarama?.butsumaDead)lines.push('Butsuma Senju falls in the ford. Hashirama inherits a grieving clan before he is grown.');
-      if(!X.alive(HK))lines.push('Hikaku Uchiha does not return from the gravel bar.');
-      if(!X.alive(TK))lines.push('Tōka Senju falls beneath the willows.');
+      if(diedHere(X,TJ))lines.push('Tajima Uchiha falls at the river. The Uchiha bury their patriarch before the fog clears.');
+      if(diedHere(X,B))lines.push('Butsuma Senju falls in the ford. '+(X.alive(H)?'Hashirama inherits a grieving clan before he is grown.':X.alive(T)?'Tobirama inherits a grieving clan before he is grown.':'The Senju elders inherit a grieving clan.'));
+      if(diedHere(X,HK))lines.push('Hikaku Uchiha does not return from the gravel bar.');
+      if(diedHere(X,TK))lines.push('Tōka Senju falls beneath the willows.');
       return {id:saved?'saved':'canon',title:saved?'Across the shallows':'Itama’s Ambush',text:lines};
     }
   });

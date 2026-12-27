@@ -379,7 +379,9 @@ test('Runtime hooks (ageUp, erNewsYear dead-actor filter, continueAs, CRISIS fam
 
   // Family route was attached to CRISIS.defs.kawarama
   assert.strictEqual(sandbox.CRISIS.defs.kawarama.routes[0].id, 'home_butsuma');
-  assert.ok(sandbox.CRISIS.defs.kawarama.intro({}).includes('gravel bar'));
+  assert.ok(sandbox.CRISIS.defs.kawarama.intro({}).includes('wet alder'));
+  assert.ok(sandbox.CRISIS.defs.kawarama.intro({}).includes('Your youngest brother'));
+  assert.ok(!sandbox.CRISIS.defs.kawarama.intro({}).includes('gravel bar'));
 
   // Early death of Butsuma suppresses base erNewsYear mentioning Butsuma at -11
   sandbox.WARRING_HISTORY.recordEarlyDeath('char_butsuma_senju', -16, 'Fell early', sandbox.S);

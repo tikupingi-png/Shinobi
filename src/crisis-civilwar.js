@@ -155,6 +155,13 @@
     return c;
   }
 
+  /* Real combat already recorded this wave in the finish hook; do not apply the fixed drop twice. */
+  function waveCarry(X,hpDrop,chDrop,woundAdd){
+    var c=ensureCarry(X.f);
+    if(c.fromCombat){c.fromCombat=false;return c;}
+    return applyWaveCarry(X,hpDrop,chDrop,woundAdd);
+  }
+
   function installCombatCarryHooks(){
     if(typeof window==='undefined'||window.__CIVILWAR_COMBAT_HOOKED)return;
     if(typeof newCombat!=='function'||typeof finish!=='function')return;
@@ -182,6 +189,8 @@
     finish=function(c,res){
       var out=origFinish.apply(this,arguments);
       var a=(typeof CRISIS!=='undefined'&&CRISIS.active)?CRISIS.active():null;
+      var pend=a&&a.pend;
+      var waveFight=!!(pend&&pend.r&&pend.c);
       if(c&&c._civilwar&&a&&a.id==='civilwar'&&c.p){
         var carry=ensureCarry(a.f);
         carry.hpPct=Math.max(0.12,Math.min(1,c.p.hp/Math.max(1,c.p.maxhp)));
@@ -192,6 +201,7 @@
         carry.lastMaxCh=c.p.maxch;
         carry.wounds=(carry.wounds||0)+(res==='win'?Math.max(1,Math.round((1-carry.hpPct)*3)):2);
         carry.wave=(carry.wave||0)+1;
+        if(waveFight)carry.fromCombat=true;
         carry.movesSeen=(c.p.moves||[]).map(function(m){return m.id||m.tid||m.name;});
         if(typeof save==='function')save();
       }
@@ -234,6 +244,37 @@
   /* ---- Helpers ---- */
   var done=function(X){return !!(X.f.settled||X.f.left||X.f.sacrifice==='life');};
   var isChild=function(){return Number(S.age)<12;};
+  var isUchiha=function(){return S.clan==='clan_uchiha';};
+  var kinWord=function(){return isUchiha()?'cousin':'child';};
+  var PHASES=null;
+  function snapStart(X){
+    if(X.f.aliveAtStart)return;
+    X.f.aliveAtStart={};
+    [NAORI,NAKA,BARU,RAI,MADARA,IZUNA].forEach(function(id){X.f.aliveAtStart[id]=X.alive(id);});
+  }
+  function wasHere(X,id){
+    return !X.f.aliveAtStart||X.f.aliveAtStart[id]!==false;
+  }
+  function refreshPhases(X){
+    if(!PHASES)return;
+    var na=X.alive(NAORI), nk=X.alive(NAKA);
+    if(na&&nk)PHASES[2].x='Naori is laying three marks in the ash. Naka is pushing through the inner hall.';
+    else if(na)PHASES[2].x='Naori is laying three marks in the ash. The Izanagi column is pushing through the inner hall.';
+    else if(nk)PHASES[2].x='The shrine elders are barricading the inner hall. Naka is pushing through toward the tablet.';
+    else PHASES[2].x='The shrine elders are barricading the inner hall against the Izanagi column.';
+  }
+  function introLeaders(){
+    function live(id){var st=WLEDGER.actorStatus(id).state;return st!=='dead'&&st!=='unborn';}
+    var rai=live(RAI), baru=live(BARU), naka=live(NAKA), naori=live(NAORI);
+    var a=rai?'Rai’s men hold the cedar gate. ':(baru||naka)?'The Izanagi column holds the cedar gate. ':'The cedar gate stands open. ';
+    var b=baru?'Baru’s men are driving the elders back through the smoke. ':naka?'Naka’s men are driving the elders back through the smoke. ':'The elders are holding the shrine steps through the smoke. ';
+    var c;
+    if(naka&&naori)c='Naka is wiping blood from his cheek with a dry sleeve, and Naori is standing barefoot beside the stones, counting each step they repeat.';
+    else if(naka)c='Naka is wiping blood from his cheek with a dry sleeve, and the shrine elders are counting each step the zealots repeat.';
+    else if(naori)c='The Izanagi column is pressing the shrine steps, and Naori is standing barefoot beside the stones, counting each step they repeat.';
+    else c='The shrine elders are standing beside the stones, counting each step the zealots repeat.';
+    return a+b+c;
+  }
   var fight=function(name,tier,lv,title,cid,adj){return {name:name,tier:tier,lv:lv,title:title,cid:cid||null,adj:adj||0};};
 
   function bookFlag(k){
@@ -332,12 +373,12 @@
           'A broken spearhead lies in the mud outside the fish shed.';
         return hook+
           ' Two Uchiha patrols met at the Naka Shrine before supper, and neither side accepted the first death.\n\n'+
-          'Rai’s men hold the cedar gate. Baru’s men are driving the elders back through the smoke. Naka is wiping blood from his cheek with a dry sleeve, and Naori is standing barefoot beside the stones, counting each step they repeat.'+
+          introLeaders()+
           (isChild()?'\n\nYou are too small for the courtyard blades. The shrine cellar and the narrow alleys are still open.':
             '\n\nOnce you step into the courtyard, your wounds and chakra carry from one wave to the next.');
       },
       logStart:'The fish shed roof goes up in sparks. Two Uchiha banners face each other across the Naka Shrine.',
-      phases:[
+      phases:PHASES=[
         {from:0,n:'First blink',x:'Rai and Baru’s men have locked the compound gates. Nobody is calling it a coup yet.'},
         {from:2,n:'The cedar courtyard',x:'Izanagi has been spent twice since dusk. The elders are barricading the shrine.'},
         {from:5,n:'The broken spearhead',x:'Naori is laying three marks in the ash. Naka is pushing through the inner hall.'},
@@ -355,6 +396,8 @@
       ],
       begin:function(X){
         registerChars();
+        snapStart(X);
+        refreshPhases(X);
         X.f.sparedActors={};
         X.f.killedActors={};
         X.f.child=isChild();
@@ -362,16 +405,18 @@
         if(bookFlag('mark')||bookFlag('witness')){
           X.f.naoriHook=true;
           X.add('order',10);
-          X.say('You remember the spearhead Naori shifted a finger’s width at the fish shed. She is using the same mark tonight.','good');
+          if(X.alive(NAORI))X.say('You remember the spearhead Naori shifted a finger’s width at the fish shed. She is using the same mark tonight.','good');
+          else X.say('You remember the spearhead that shifted a finger’s width at the fish shed. The same mark is cut into the ash tonight.','good');
         }
         if(!X.alive(RAI)){X.f.raiDecided='predead';X.say('Rai Uchiha is already in the ground. Baru commands his men without opposition.');}
-        if(!X.alive(BARU)){X.f.baruDecided='predead';X.say('Baru Uchiha is already gone. Naka leads the Izanagi column alone.');}
+        if(!X.alive(BARU)){X.f.baruDecided='predead';X.say(X.alive(NAKA)?'Baru Uchiha is already gone. Naka leads the Izanagi column alone.':'Baru Uchiha is already gone. The Izanagi column marches without him.');}
       },
       tick:function(t,X){
+        refreshPhases(X);
         if(done(X))return;
         if(t===2)X.say('A shout from the cedar gate. Somebody dies, and a heartbeat later stands up with one eye milky white.','bad');
         if(t===4){X.add('hubris',8);X.say('The roof of the fish shed caves in. Elders drag the sealing chests toward the cellar.');}
-        if(t===6)X.say('Naori’s voice cuts across the stones: “Look where the point lies. You stepped there already.”');
+        if(t===6)X.say(X.alive(NAORI)?'Naori’s voice cuts across the stones: “Look where the point lies. You stepped there already.”':'A shrine elder’s voice cuts across the stones: “Look where the point lies. You stepped there already.”');
         if(t===8&&!X.f.settled){X.add('hubris',10);X.say('One moment left before the shrine doors give way.','bad');}
       },
       over:function(X){return !!(X.f.left||X.f.closed||X.f.sacrifice==='life');},
@@ -389,7 +434,7 @@
                   bad:function(X){X.f.kinSheltered=true;X.wound(5);X.pts(2);return 'Splinters tear your palm, but the shaft jams tight before the latch lifts.';}},
                 {id:'ash_chute',t:'Lead the children through the ash-chute behind the hearth',stat:'speed',dc:20,
                   ok:function(X){X.f.kinSheltered=true;X.add('order',16);X.pts(3);return 'Black soot from knee to chin, not a single cough. Every child reaches the cedar ditch.';},
-                  bad:function(X){X.f.kinSheltered=true;X.wound(6);X.pts(2);return 'Your elbow scrapes raw on the flue brick, but you pull the last cousin clear.';}}
+                  bad:function(X){X.f.kinSheltered=true;X.wound(6);X.pts(2);return 'Your elbow scrapes raw on the flue brick, but you pull the last '+kinWord()+' clear.';}}
               ]
             },
             {
@@ -402,10 +447,13 @@
               ]
             },
             {
-              who:NAORI,
-              x:'Through a split in the cellar boards you see Naori step barefoot into the ash. A spearhead drops beside Naka’s sandal — and drops again in the exact same notch. Her left eye turns grey as river fog.',
+              who:function(X){return X.alive(NAORI)?NAORI:null;},
+              x:function(X){
+                if(X.alive(NAORI))return 'Through a split in the cellar boards you see Naori step barefoot into the ash. A spearhead drops beside '+(X.alive(NAKA)?'Naka’s sandal':'a zealot’s sandal')+' — and drops again in the exact same notch. Her left eye turns grey as river fog.';
+                return 'Through a split in the cellar boards you see a shrine elder step into the ash. A spearhead drops beside '+(X.alive(NAKA)?'Naka’s sandal':'a zealot’s sandal')+' — and drops again in the exact same notch. The marks in the ash repeat.';
+              },
               ch:[
-                {id:'memorise_loop',t:'Memorise the three beats she set in the ash',
+                {id:'memorise_loop',t:function(X){return X.alive(NAORI)?'Memorise the three beats she set in the ash':'Memorise the three beats set in the ash';},
                   ok:function(X){X.f.witnessedIzanami=true;X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',25);X.pts(4);X.relate(NAORI,12,'You watched her set Izanami from the cellar.');return 'Spearhead, mud on the heel, breath in the smoke. Naka swings a fourth time at the same empty air.';}},
                 {id:'ring_bell',t:'Strike the cellar bell twice to summon the neutral elders',
                   ok:function(X){X.f.eldersRallied=true;X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',28);X.pts(4);X.relate(NAORI,10,'Your bell brought the elders before Naka’s men could break the circle.');return 'Two flat strokes carry under the smoke. Six elders step into the doorway with drawn blades, and the zealots halt.';}}
@@ -431,12 +479,12 @@
               ]
             },
             {
-              x:'A cousin lies half-conscious beside a split board from the shed. Two men with bleeding Sharingan step out of the smoke twenty paces off.',
+              x:function(){return (isUchiha()?'A cousin':'An Uchiha child')+' lies half-conscious beside a split board from the shed. Two men with bleeding Sharingan step out of the smoke twenty paces off.';},
               ch:[
-                {id:'pull_culvert',t:'Drag your cousin into the drainage culvert and stay still',
+                {id:'pull_culvert',t:function(){return isUchiha()?'Drag your cousin into the drainage culvert and stay still':'Drag the wounded child into the drainage culvert and stay still';},
                   ok:function(X){X.f.kinSaved=true;X.wound(4);X.pts(3);return 'Cold water up to your ribs. The boots stop above the grate, then move toward the shrine.';}},
                 {id:'kick_bowl',t:'Kick a tin rice-bowl down the cobbles to draw their eyes away',stat:'speed',dc:24,
-                  ok:function(X){X.f.kinSaved=true;X.pts(3);return 'The tin rings twice against the wall. Both men wheel toward the noise while you pull your cousin clear.';},
+                  ok:function(X){X.f.kinSaved=true;X.pts(3);return 'The tin rings twice against the wall. Both men wheel toward the noise while you pull '+(isUchiha()?'your cousin':'the wounded child')+' clear.';},
                   bad:function(X){X.f.kinSaved=true;X.wound(7);X.pts(2);return 'A kunai chips the stone beside your ear, but the smoke hides you both.';}}
               ]
             },
@@ -464,11 +512,11 @@
               x:'Rai Uchiha stands across the cedar gate, a snapped spear beside his boot. One Sharingan already carries a faint grey rim. “Step aside. I paid for this command in my own blood.”',
               ch:[
                 {id:'wave1_rai',t:'Fight Rai Uchiha for the gate',fight:fight('Rai Uchiha','A',52,'Wave 1 · The Conqueror at the Gate',RAI),
-                  ok:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.22,0.25,1);X.add('order',18);X.pts(5);return 'You take his sword at the guard and drive him to one knee in the ash. He blinks — nothing rewrites.';},
-                  bad:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.38,0.32,2);X.add('order',8);X.pts(2);return 'His fire catches your shoulder before Naori’s kunai pins his sleeve to the post. You are bleeding, and the courtyard is still ahead.';}},
+                  ok:function(X){X.f.side='reform';X.f.raiBeaten=true;waveCarry(X,0.22,0.25,1);X.add('order',18);X.pts(5);return 'You take his sword at the guard and drive him to one knee in the ash. He blinks — nothing rewrites.';},
+                  bad:function(X){X.f.side='reform';X.f.raiBeaten=true;waveCarry(X,0.38,0.32,2);X.add('order',8);X.pts(2);return 'His fire catches your shoulder before Naori’s kunai pins his sleeve to the post. You are bleeding, and the courtyard is still ahead.';}},
                 {id:'wave1_trap',t:'Force him onto the same bloodied flagstone twice to break his rhythm',stat:'perception',dc:42,
-                  ok:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.14,0.20,1);X.add('order',20);X.pts(4);return 'He lunges where he expects an opening and meets the flat of your steel. His blade skids across the stones.';},
-                  bad:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.32,0.28,2);X.add('order',8);X.pts(2);return 'His knee takes you in the ribs before you wrench his wrist down. You hold the gate, short of breath.';}}
+                  ok:function(X){X.f.side='reform';X.f.raiBeaten=true;waveCarry(X,0.14,0.20,1);X.add('order',20);X.pts(4);return 'He lunges where he expects an opening and meets the flat of your steel. His blade skids across the stones.';},
+                  bad:function(X){X.f.side='reform';X.f.raiBeaten=true;waveCarry(X,0.32,0.28,2);X.add('order',8);X.pts(2);return 'His knee takes you in the ribs before you wrench his wrist down. You hold the gate, short of breath.';}}
               ]
             },
             /* Kill-or-Spare: Rai Uchiha */
@@ -490,11 +538,11 @@
               x:function(X){var c=ensureCarry(X.f);return 'Wave 2 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\nBaru Uchiha waits by the council well with four blades at his back. “Rai was loud. I am patient. Let us see how many times you can kill me before your chakra runs dry.”';},
               ch:[
                 {id:'wave2_baru',t:'Fight Baru Uchiha by the well',fight:fight('Baru Uchiha','A',60,'Wave 2 · Baru’s Usurper Guard',BARU),
-                  ok:function(X){X.f.side='reform';X.f.baruBeaten=true;applyWaveCarry(X,0.24,0.26,1);X.add('order',20);X.pts(6);return 'Baru spends an Izanagi on your first thrust and reappears behind the well — right where you already set your foot. His knee gives out.';},
-                  bad:function(X){X.f.side='reform';X.f.baruBeaten=true;applyWaveCarry(X,0.36,0.30,2);X.add('order',10);X.pts(3);return 'His fire singes your ribs before your counter-strike opens his forearm. Baru staggers back, one eye already grey.';}},
+                  ok:function(X){X.f.side='reform';X.f.baruBeaten=true;waveCarry(X,0.24,0.26,1);X.add('order',20);X.pts(6);return 'Baru spends an Izanagi on your first thrust and reappears behind the well — right where you already set your foot. His knee gives out.';},
+                  bad:function(X){X.f.side='reform';X.f.baruBeaten=true;waveCarry(X,0.36,0.30,2);X.add('order',10);X.pts(3);return 'His fire singes your ribs before your counter-strike opens his forearm. Baru staggers back, one eye already grey.';}},
                 {id:'wave2_anchor',t:'Hold the doorway while Naori marks Beat A and Beat B in the ash',stat:'genjutsu',dc:46,
-                  ok:function(X){X.f.side='reform';X.f.baruBeaten=true;X.f.loopAnchored=true;applyWaveCarry(X,0.16,0.24,1);X.add('order',24);X.pts(5);return 'Spearhead on stone, blood on the well-lip. Baru’s guard falters inside the repeat and you strip his sword.';},
-                  bad:function(X){X.f.side='reform';X.f.baruBeaten=true;applyWaveCarry(X,0.30,0.28,2);X.add('order',10);X.pts(2);return 'A blade catches your cheek, but the second mark lands and Baru’s men break.';}}
+                  ok:function(X){X.f.side='reform';X.f.baruBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.16,0.24,1);X.add('order',24);X.pts(5);return 'Spearhead on stone, blood on the well-lip. Baru’s guard falters inside the repeat and you strip his sword.';},
+                  bad:function(X){X.f.side='reform';X.f.baruBeaten=true;waveCarry(X,0.30,0.28,2);X.add('order',10);X.pts(2);return 'A blade catches your cheek, but the second mark lands and Baru’s men break.';}}
               ]
             },
             /* Kill-or-Spare: Baru Uchiha */
@@ -512,12 +560,15 @@
             /* Wave 3: Naka Uchiha */
             {
               when:function(X){return !X.f.nakaBeaten;},
-              who:NAKA,
-              x:function(X){var c=ensureCarry(X.f);return 'Wave 3 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\nNaka Uchiha stands on the Naka Shrine steps, laughing through blood. Naori’s left eye is already bleeding. “One more blink, Naori. I don’t lose.”';},
+              who:function(X){return X.up(NAKA)?NAKA:null;},
+              x:function(X){var c=ensureCarry(X.f);return 'Wave 3 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\n'+(X.up(NAKA)?'Naka Uchiha stands on the Naka Shrine steps, laughing through blood. '+(X.alive(NAORI)?'Naori’s left eye is already bleeding. ':'')+'“One more blink'+(X.alive(NAORI)?', Naori':'')+'. I don’t lose.”':'An Izanagi captain stands on the Naka Shrine steps, laughing through blood.'+(X.alive(NAORI)?' Naori’s left eye is already bleeding.':''));},
               ch:[
-                {id:'wave3_naka',t:'Fight Naka Uchiha on the shrine steps',fight:fight('Naka Uchiha','S',68,'Wave 3 · Naka’s Endless Wager',NAKA),
-                  ok:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;applyWaveCarry(X,0.22,0.24,1);X.add('order',28);X.pts(8);return 'You force Naka onto the third mark — the broken spearhead, the mud on his sandal, the drop of sweat from his brow. Naori closes her left eye, and the loop locks shut.';},
-                  bad:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;applyWaveCarry(X,0.34,0.30,2);X.add('order',16);X.pts(4);return 'Naka’s fireball throws you against the tablet, ribs cracking — yet your stance buys Naori the half-second she needs to seal the third beat.';}},
+                {id:'wave3_naka',t:'Fight Naka Uchiha on the shrine steps',hide:function(X){return !X.up(NAKA);},fight:fight('Naka Uchiha','S',68,'Wave 3 · Naka’s Endless Wager',NAKA),
+                  ok:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.22,0.24,1);X.add('order',28);X.pts(8);return 'You force Naka onto the third mark — the broken spearhead, the mud on his sandal, the drop of sweat from his brow. Naori closes her left eye, and the loop locks shut.';},
+                  bad:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.34,0.30,2);X.add('order',16);X.pts(4);return 'Naka’s fireball throws you against the tablet, ribs cracking — yet your stance buys Naori the half-second she needs to seal the third beat.';}},
+                {id:'wave3_captain',t:'Fight the Izanagi captain on the shrine steps',hide:function(X){return X.up(NAKA);},fight:fight('Izanagi captain','A',58,'Wave 3 · The Shrine Steps'),
+                  ok:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.22,0.24,1);X.add('order',28);X.pts(8);return 'You force the captain onto the third mark — the broken spearhead, the mud on his sandal, the drop of sweat from his brow. The loop locks shut.';},
+                  bad:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.34,0.30,2);X.add('order',16);X.pts(4);return 'The captain’s fireball throws you against the tablet, ribs cracking — yet your stance buys the half-second needed to seal the third beat.';}},
                 {id:'wave3_eye_sac',t:'Burn your own eye to anchor Beat C of Izanami yourself',excl:'eye_choice',
                   ok:function(X){payEyeCost(X,'Anchored Izanami against Naka Uchiha');X.f.nakaBeaten=true;X.f.loopAnchored=true;X.f.sacrifice='eye';X.add('order',35);X.pts(9);X.relate(NAORI,22,'You paid the ocular price beside her at the Naka Shrine.');return 'Heat floods the socket, then cold darkness. One world vanishes from that side of your face — and Naka freezes mid-stride, caught inside the loop.';}}
               ]
@@ -545,26 +596,29 @@
             /* Wave 1 */
             {
               when:function(X){return !X.f.eldersBroken;},
-              who:NAKA,
-              x:'Naka’s sleeve is soaked to the elbow. “The elders want to lock our strongest weapon in a stone box while the Senju sharpen their spears. Break their barricade — or take Rai’s gate first.”',
+              who:function(X){return X.up(NAKA)?NAKA:null;},
+              x:function(X){return X.up(NAKA)?'Naka’s sleeve is soaked to the elbow. “The elders want to lock our strongest weapon in a stone box while the Senju sharpen their spears. Break their barricade — or take Rai’s gate first.”':'An Izanagi captain’s sleeve is soaked to the elbow. “The elders want to lock our strongest weapon in a stone box while the Senju sharpen their spears. Break their barricade — or take the gate first.”';},
               ch:[
                 {id:'iz_wave1_elders',t:'Smash the elders’ shrine barricade',fight:fight('Uchiha Elder Captain','A',50,'Wave 1 · The Shrine Barricade'),
-                  ok:function(X){X.f.side='izanagi';X.f.eldersBroken=true;applyWaveCarry(X,0.20,0.24,1);X.add('hubris',22);X.pts(5);return 'The cedar doors splinter inward. Three elders drop their staves and back into the smoke.';},
-                  bad:function(X){X.f.side='izanagi';X.f.eldersBroken=true;applyWaveCarry(X,0.34,0.30,2);X.add('hubris',12);X.pts(2);return 'An elder’s sealing tag burns across your arm before Naka’s fire blows the hinges off.';}},
-                {id:'iz_wave1_rai',t:'Cut down Rai Uchiha’s rival claim at the gate',fight:fight('Rai Uchiha','A',52,'Wave 1 · Rai’s Claim',RAI),
-                  ok:function(X){X.f.side='izanagi';X.f.eldersBroken=true;X.f.raiBeaten=true;applyWaveCarry(X,0.22,0.25,1);X.add('hubris',24);X.pts(5);return 'Rai’s blade snaps near the hilt. His men drop their banners and fall in behind Naka.';},
-                  bad:function(X){X.f.side='izanagi';X.f.eldersBroken=true;X.f.raiBeaten=true;applyWaveCarry(X,0.36,0.30,2);X.add('hubris',14);X.pts(2);return 'Rai leaves a deep cut across your ribs before Baru’s men drag him down.';}}
+                  ok:function(X){X.f.side='izanagi';X.f.eldersBroken=true;waveCarry(X,0.20,0.24,1);X.add('hubris',22);X.pts(5);return 'The cedar doors splinter inward. Three elders drop their staves and back into the smoke.';},
+                  bad:function(X){X.f.side='izanagi';X.f.eldersBroken=true;waveCarry(X,0.34,0.30,2);X.add('hubris',12);X.pts(2);return 'An elder’s sealing tag burns across your arm before Naka’s fire blows the hinges off.';}},
+                {id:'iz_wave1_rai',t:'Cut down Rai Uchiha’s rival claim at the gate',hide:function(X){return !X.up(RAI);},fight:fight('Rai Uchiha','A',52,'Wave 1 · Rai’s Claim',RAI),
+                  ok:function(X){X.f.side='izanagi';X.f.eldersBroken=true;X.f.raiBeaten=true;waveCarry(X,0.22,0.25,1);X.add('hubris',24);X.pts(5);return 'Rai’s blade snaps near the hilt. His men drop their banners and fall in behind Naka.';},
+                  bad:function(X){X.f.side='izanagi';X.f.eldersBroken=true;X.f.raiBeaten=true;waveCarry(X,0.36,0.30,2);X.add('hubris',14);X.pts(2);return 'Rai leaves a deep cut across your ribs before Baru’s men drag him down.';}}
               ]
             },
             /* Wave 2: Naori Uchiha */
             {
               when:function(X){return !X.f.naoriBeaten;},
-              who:NAORI,
-              x:function(X){var c=ensureCarry(X.f);return 'Wave 2 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\nNaori Uchiha blocks the inner tablet alone. A broken spearhead lies between your boots. “If you take one more step, you will take it forever.”';},
+              who:function(X){return X.up(NAORI)?NAORI:null;},
+              x:function(X){var c=ensureCarry(X.f);return 'Wave 2 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\n'+(X.up(NAORI)?'Naori Uchiha blocks the inner tablet alone.':'A shrine elder blocks the inner tablet alone.')+' A broken spearhead lies between your boots. “If you take one more step, you will take it forever.”';},
               ch:[
-                {id:'iz_wave2_naori',t:'Fight Naori Uchiha before her loop closes',fight:fight('Naori Uchiha','S',66,'Wave 2 · The Maker of Izanami',NAORI),
-                  ok:function(X){X.f.naoriBeaten=true;applyWaveCarry(X,0.24,0.26,1);X.add('hubris',28);X.pts(7);return 'You shatter the spearhead and kick the ash away before she can tie the third beat. Naori drops to one knee, clutching her eye.';},
-                  bad:function(X){X.f.naoriBeaten=true;applyWaveCarry(X,0.38,0.32,2);X.add('hubris',16);X.pts(3);return 'Her blade opens your collarbone, and for a dizzy second the smoke repeats — then Naka’s kunai breaks her concentration.';}},
+                {id:'iz_wave2_naori',t:'Fight Naori Uchiha before her loop closes',hide:function(X){return !X.up(NAORI);},fight:fight('Naori Uchiha','S',66,'Wave 2 · The Maker of Izanami',NAORI),
+                  ok:function(X){X.f.naoriBeaten=true;waveCarry(X,0.24,0.26,1);X.add('hubris',28);X.pts(7);return 'You shatter the spearhead and kick the ash away before she can tie the third beat. Naori drops to one knee, clutching her eye.';},
+                  bad:function(X){X.f.naoriBeaten=true;waveCarry(X,0.38,0.32,2);X.add('hubris',16);X.pts(3);return 'Her blade opens your collarbone, and for a dizzy second the smoke repeats — then Naka’s kunai breaks her concentration.';}},
+                {id:'iz_wave2_elder',t:'Fight the shrine elder before the loop closes',hide:function(X){return X.up(NAORI);},fight:fight('Uchiha shrine elder','A',56,'Wave 2 · The Inner Tablet'),
+                  ok:function(X){X.f.naoriBeaten=true;waveCarry(X,0.24,0.26,1);X.add('hubris',28);X.pts(7);return 'You shatter the spearhead and kick the ash away before the elder can tie the third beat. The elder drops to one knee.';},
+                  bad:function(X){X.f.naoriBeaten=true;waveCarry(X,0.38,0.32,2);X.add('hubris',16);X.pts(3);return 'The elder’s blade opens your collarbone, and for a dizzy second the smoke repeats — then the loop breaks.';}},
                 {id:'iz_wave2_eye_iz',t:'Spend an eye on Izanagi to walk straight through her trap',excl:'eye_choice',
                   ok:function(X){payEyeCost(X,'Rewrote Naori Uchiha’s Izanami trap');X.f.naoriBeaten=true;X.f.sacrifice='eye';X.add('hubris',35);X.pts(8);return 'Her kunai goes through your chest — and then it did not. One side of your vision goes black forever as you seize her wrist from behind.';}}
               ]
@@ -573,7 +627,7 @@
             {
               when:function(X){return X.f.naoriBeaten&&!X.f.naoriDecided&&X.alive(NAORI);},
               who:NAORI,
-              x:'Naori sits in the soot with blood drying under her eye. Naka holds out a bare blade. “If she lives with her sight, she will finish that jutsu in secret.”',
+              x:function(X){return 'Naori sits in the soot with blood drying under her eye. '+(X.alive(NAKA)?'Naka holds out a bare blade. ':'An Izanagi captain holds out a bare blade. ')+'“If she lives with her sight, she will finish that jutsu in secret.”';},
               ch:[
                 {id:'kill_naori',t:'Kill Naori Uchiha on the shrine floor',excl:'fate_naori',final:true,
                   ok:function(X){X.f.naoriDecided='killed';X.f.killedActors[NAORI]=true;X.die(NAORI,'Killed in the Naka Shrine defending the Izanagi ban.','player',S.name);X.relate(NAKA,18,'You removed the only counter to Izanagi.');X.f.outcome='izanagi_victory';X.f.settled=true;return 'Her fingers loosen on the leather brake strap. Izanami dies on the stone beside her.';}},
@@ -592,12 +646,15 @@
             {
               x:'Both factions are bleeding the clan white while the Senju watch from across the Naka River. You can cut straight for the warlords’ necks.',
               ch:[
-                {id:'purge_baru',t:'Cut through Baru Uchiha’s flank',fight:fight('Baru Uchiha','A',60,'Purge Wave 1 · Baru Uchiha',BARU),
-                  ok:function(X){X.f.side='purge';X.f.baruBeaten=true;applyWaveCarry(X,0.24,0.25,1);X.add('order',15);X.pts(5);return 'You scatter Baru’s guard and pin him to the well-stone.';},
-                  bad:function(X){X.f.side='purge';X.f.baruBeaten=true;applyWaveCarry(X,0.36,0.30,2);X.pts(2);return 'You take two cuts breaking his line, but his men retreat into the alleys.';}},
-                {id:'purge_naka',t:'Strike straight at Naka Uchiha’s command post',fight:fight('Naka Uchiha','S',68,'Purge Wave 1 · Naka Uchiha',NAKA),
-                  ok:function(X){X.f.side='purge';X.f.nakaBeaten=true;applyWaveCarry(X,0.26,0.28,1);X.add('order',18);X.pts(6);return 'You drive Naka off the shrine steps before he can rally the courtyard.';},
-                  bad:function(X){X.f.side='purge';X.f.nakaBeaten=true;applyWaveCarry(X,0.38,0.32,2);X.pts(2);return 'His fire tears your sleeve, yet both columns pull back from the smoke.';}}
+                {id:'purge_baru',t:'Cut through Baru Uchiha’s flank',hide:function(X){return !X.up(BARU);},fight:fight('Baru Uchiha','A',60,'Purge Wave 1 · Baru Uchiha',BARU),
+                  ok:function(X){X.f.side='purge';X.f.baruBeaten=true;waveCarry(X,0.24,0.25,1);X.add('order',15);X.pts(5);return 'You scatter Baru’s guard and pin him to the well-stone.';},
+                  bad:function(X){X.f.side='purge';X.f.baruBeaten=true;waveCarry(X,0.36,0.30,2);X.pts(2);return 'You take two cuts breaking his line, but his men retreat into the alleys.';}},
+                {id:'purge_naka',t:'Strike straight at Naka Uchiha’s command post',hide:function(X){return !X.up(NAKA);},fight:fight('Naka Uchiha','S',68,'Purge Wave 1 · Naka Uchiha',NAKA),
+                  ok:function(X){X.f.side='purge';X.f.nakaBeaten=true;waveCarry(X,0.26,0.28,1);X.add('order',18);X.pts(6);return 'You drive Naka off the shrine steps before he can rally the courtyard.';},
+                  bad:function(X){X.f.side='purge';X.f.nakaBeaten=true;waveCarry(X,0.38,0.32,2);X.pts(2);return 'His fire tears your sleeve, yet both columns pull back from the smoke.';}},
+                {id:'purge_captain',t:'Strike straight at the Izanagi command post',hide:function(X){return X.up(BARU)||X.up(NAKA);},fight:fight('Izanagi captain','A',56,'Purge Wave 1 · The Command Post'),
+                  ok:function(X){X.f.side='purge';X.f.nakaBeaten=true;X.f.baruBeaten=true;waveCarry(X,0.26,0.28,1);X.add('order',18);X.pts(6);return 'You drive the captain off the shrine steps before the courtyard can rally.';},
+                  bad:function(X){X.f.side='purge';X.f.nakaBeaten=true;X.f.baruBeaten=true;waveCarry(X,0.38,0.32,2);X.pts(2);return 'His fire tears your sleeve, yet both columns pull back from the smoke.';}}
               ]
             },
             {
@@ -736,12 +793,12 @@
         if(izanagiBanned){
           text.push('The Uchiha elders outlaw Izanagi as kinjutsu and seal Izanami in the Naka Shrine as its counter.');
           if(naoriAlive)text.push('Naori returns to the river ferry with one eye gone dark, working the brake by feel.');
-          else text.push('Naori fell in the shrine; her decree outlives her.');
+          else text.push(wasHere(X,NAORI)?'Naori fell in the shrine; her decree outlives her.':'Naori was already gone; her decree outlives her.');
           if(nakaAlive)text.push('Naka lives — quiet, emptied of his old wager.');
-          else text.push('Naka Uchiha did not leave the shrine steps alive.');
+          else text.push(wasHere(X,NAKA)?'Naka Uchiha did not leave the shrine steps alive.':'Naka Uchiha was already gone before this night.');
         }else if(outcome==='izanagi_victory'){
           text.push('The Izanagi faction breaks the shrine elders. Reality-rewriting ocular power remains permitted, and the compound fractures into jealous warlords.');
-          if(!naoriAlive)text.push('Naori Uchiha died on the shrine floor; Izanami is lost before it can be written down.');
+          if(!naoriAlive)text.push(wasHere(X,NAORI)?'Naori Uchiha died on the shrine floor; Izanami is lost before it can be written down.':'Naori was already gone; Izanami is lost before it can be written down.');
           else text.push('Naori is driven out to the river, blind and watched by guards offering barley for the names of witnesses.');
         }else{
           text.push('An armed, joyless armistice settles over the ash. Neither faction rules the shrine, and Izanagi lingers in secret.');
