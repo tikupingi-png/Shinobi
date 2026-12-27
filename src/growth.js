@@ -112,12 +112,12 @@ var Growth=window.Growth=(function(){
     if(!vent&&k!=='char_itama_senju')return null;
     const age=curYear()-TL[k][0];
     if(age<6||!canonAlive(k,curYear())||WLEDGER.isDead(k,curYear()))return null;
-    const grown=age>=14,tid=vent?'senju_volcano':'senju_typhoon';
-    return {tid,id:'t:'+tid,el:vent?'earth':'wind',rank:grown?'B':'C',cost:grown?25:14,cd:3,cat:'off',
+    const grown=age>=14,master=age>=16&&G.read(k).levels>=6,tid=vent?'senju_volcano':'senju_typhoon';
+    return {tid,id:'t:'+tid,el:vent?'earth':'wind',rank:master?'S':grown?'B':'C',cost:master?42:grown?25:14,cd:3,cat:'off',
       name:vent?'Volcano Release · Fissure Vent':'Typhoon Release · Turning Wall',
       desc:vent?'Earth and Fire. A vent opens under the attacker and throws hot rock upward.':'Wind. A rotating front diverts strikes and drives the attacker back.',
-      fx:vent?[{k:'d',p:grown?94:51,s:'ninjutsu'},{k:'t',s:'stun',c:grown?.55:.32,t:1}]:
-        [{k:'d',p:grown?68:38,s:'ninjutsu'},{k:'s',v:grown?190:65,t:2},{k:'b',st:'speed',v:grown?36:18,t:2}]};
+      fx:vent?[{k:'d',p:master?135:grown?94:51,s:'ninjutsu'},{k:'t',s:'stun',c:grown?.55:.32,t:1}]:
+        [{k:'d',p:master?98:grown?68:38,s:'ninjutsu'},{k:'s',v:master?300:grown?190:65,t:2},{k:'b',st:'speed',v:grown?36:18,t:2}]};
   }
   G.brother=brother;
   function path(k){

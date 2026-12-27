@@ -1,0 +1,835 @@
+{
+  "book": [
+    {
+      "key": "canon-itama_senju",
+      "actorId": "char_itama_senju",
+      "name": "Itama Senju",
+      "title": "Where the Wind Turns",
+      "minAge": 5,
+      "years": [
+        -16,
+        -14,
+        -13,
+        -12,
+        -11,
+        -9,
+        -7,
+        -5,
+        -3,
+        0
+      ],
+      "ends": [
+        -16,
+        -13,
+        -12,
+        -11,
+        -10,
+        -7,
+        -6,
+        -4,
+        -1,
+        1
+      ],
+      "chapters": [
+        [
+          "A mouthful of river",
+          "The fish ladder",
+          "Itama wants to cross the gravel bar before the light changes."
+        ],
+        [
+          "Five pairs of feet",
+          "The Naka shingle",
+          "The crossing looks different in daylight."
+        ],
+        [
+          "The price of bait",
+          "The net racks",
+          "Two hungry camps fish the same bend."
+        ],
+        [
+          "Against the current",
+          "The flooded steps",
+          "A boat is pinned broadside against the weir."
+        ],
+        [
+          "The first offer",
+          "A broken weir",
+          "Itama asks for one hour without arrows."
+        ],
+        [
+          "After the fighting inland",
+          "The fish smokehouse",
+          "Uchiha families arrive divided against each other."
+        ],
+        [
+          "Turning Wall",
+          "The high towpath",
+          "A volley comes in low across the water."
+        ],
+        [
+          "The landing fee",
+          "The toll post",
+          "Somebody is being paid to keep the river closed."
+        ],
+        [
+          "An empty stool",
+          "The lower landing",
+          "Itama risks his place with the Senju to speak for both crews."
+        ],
+        [
+          "Where the wind turns",
+          "The two banks",
+          "Decide whose word will keep the crossing open."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "Itama is knee-deep in the Naka. {fish} {basket} Farther out the shingle shelves so sharply that a boy his height would go under in one step. The first bank of fog is coming in.",
+            "choices": [
+              {
+                "id": "eddy",
+                "label": "Follow the fish up the ladder behind the stones.",
+                "passText": "There is a pocket of still water under the willow roots. You can get to it on hands and knees without crossing the open bar.",
+                "keep": [
+                  "eddy"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "whistle",
+                "label": "Cut a warning whistle from a reed.",
+                "passText": "Two falling notes mean get down. Itama practises till a fisherman on the other bank drops his pole and lies flat.",
+                "keep": [
+                  "whistle"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "{ring} {sound}\n\nOn the far bank a boy with a bandaged knee is gathering the fishing lines. Itama winds in a hook with a little brass swivel on it. “His, I think.”",
+            "choices": [
+              {
+                "id": "swivel",
+                "label": "Tie the hook to a float and send it back.",
+                "passText": "The boy works the swivel loose with his teeth. He threads half a persimmon onto the line. “Sumi,” he calls, pointing to himself.",
+                "keep": [
+                  "swivel"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "ford",
+                "label": "Take Itama over in the empty punt.",
+                "passText": "The boy keeps a knife drawn until Itama sets the hook on a stone. On the way back Itama tells you the boy’s name. Sumi.",
+                "keep": [
+                  "ford"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "{father} {other} Itama shows you an Uchiha fishing net with three clean cuts in it. On your bank a cook has a fresh length of cord round his waist.",
+            "choices": [
+              {
+                "id": "mend",
+                "label": "Make the cook sit down and mend every cut.",
+                "passText": "The cook can splice a line in the dark. By morning the net has a new edge. He asks for first pick of the eels.",
+                "keep": [
+                  "mend"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "share",
+                "label": "Help Itama stretch one net across the whole bend.",
+                "passText": "Each camp has an end to pull. The first haul lands on the Uchiha side. You eat boiled greens until the next tide.",
+                "keep": [
+                  "share"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "{wind} A boatload of children is caught crosswise in the spill. Itama takes a breath. The reeds bend toward him, then out. The boat grinds another inch down the weir.",
+            "choices": [
+              {
+                "id": "wall",
+                "label": "Have him turn the gust across the bow.",
+                "passText": "Spray rises in a ring. For a second there is dry wood under your hand. You catch the bow and walk it round. Itama coughs up river water.",
+                "keep": [
+                  "wall"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "typhoon"
+              },
+              {
+                "id": "roots",
+                "label": "Lead the children out through the still pocket.",
+                "passText": "You go first, one hand on the willow. Itama keeps the current off their backs until the last pair of feet finds bottom.",
+                "keep": [
+                  "roots"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "eddy",
+                "fx": "typhoon"
+              },
+              {
+                "id": "rope",
+                "label": "Throw the net over the gunwale and pull.",
+                "passText": "A rope peels the skin off your palm. Six little hands close round it on the other side. The boat comes free.",
+                "keep": [
+                  "rope"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "{sumi} {head} A wounded man has been lying in the sedge between the banks since yesterday. Itama wants the Uchiha to hold their fire while he brings the man in. Sumi asks which crest the man wears.",
+            "choices": [
+              {
+                "id": "turn",
+                "label": "“Your people can go first. Bring one of ours back with yours.”",
+                "passText": "Sumi sets the pail upside down. While it stays that way even the sentries let the litter through. The wounded man wears no crest.",
+                "keep": [
+                  "turn"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "blind",
+                "label": "Hide the crest and take a healer from each bank.",
+                "passText": "The healers work back to back under an oiled sheet. One asks the other for a needle. They keep working after the hour is up.",
+                "keep": [
+                  "blind"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "Two Uchiha groups turn up at opposite doors. Each insists the other give up its weapons first. {rites} {rite} Itama slides the bolt on the smokehouse from inside. {why}",
+            "choices": [
+              {
+                "id": "tent",
+                "label": "Move the healers into the smokehouse.",
+                "passText": "You open a side door just wide enough for a litter. By nightfall the only people armed inside are the women cutting bandages.",
+                "keep": [
+                  "tent"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "blind"
+              },
+              {
+                "id": "empty",
+                "label": "Set your own blade outside and open both doors.",
+                "passText": "For a long minute there is only the sound of fish oil dripping into the fire. Then a knife lands beside yours. You leave yours there until morning.",
+                "keep": [
+                  "empty"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "boats",
+                "label": "Use separate boats and sit between them at the tow bar.",
+                "passText": "The boats scrape all the way across. The families arrive dry and still unwilling to speak.",
+                "keep": [
+                  "boats"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "surety",
+                "label": "Invoke the ban on Izanagi. Offer a guard from each side.",
+                "passText": "The guards swap places at the doors. Neither can see the other. Itama takes the bolt off and lays it across their knees.",
+                "keep": [
+                  "surety"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "ban"
+              },
+              {
+                "id": "pairs",
+                "label": "Keep the two watches in sight of each other.",
+                "passText": "“What if he uses Izanagi?” Itama pulls the shutters down so the men on the boats can see in too. Nobody sleeps.",
+                "keep": [
+                  "pairs"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "legal"
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "Itama is carrying an offer to exchange prisoners. A shaft goes through his sleeve and sticks in the rail. {storm} The next flight is already in the air.",
+            "choices": [
+              {
+                "id": "cover",
+                "label": "Stand back to back. Turn the wind out toward the arrows.",
+                "passText": "Typhoon Release catches the shafts and scatters them into the willows. One carries a twist of red silk from a Senju bow.",
+                "keep": [
+                  "cover"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "typhoon"
+              },
+              {
+                "id": "signal",
+                "label": "Sound the two falling notes.",
+                "passText": "The nearest archers drop flat by habit. Itama turns their second flight into the river. You hear a Senju officer curse the whistle.",
+                "keep": [
+                  "signal"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "whistle",
+                "fx": "typhoon"
+              },
+              {
+                "id": "drift",
+                "label": "Cut loose and drift under the overhang.",
+                "passText": "The shots follow you along the cliff. From below you can see a Senju archer paying an Uchiha guide.",
+                "keep": [
+                  "drift"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "{traitor} {loss} A prisoner reaches over the gunwale with a wedding ring in his hand.",
+            "choices": [
+              {
+                "id": "witness",
+                "label": "Take the ring to the prisoner’s wife and bring her back.",
+                "passText": "She comes with the whole wedding party. Under that many eyes the collectors walk away. The witnesses offer to sit on the landing every market day.",
+                "keep": [
+                  "witness"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "dummy",
+                "label": "Run an empty boat with a purse in the bow.",
+                "passText": "The collectors follow it to the old mill. By the time they cut the purse open, both sets of prisoners are eating at home. They know your face now.",
+                "keep": [
+                  "dummy"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "{cost} {seat} The Senju want a man of their own at the landing. The Uchiha demand the same. Itama asks you to bring a third stool.",
+            "choices": [
+              {
+                "id": "third",
+                "label": "Put Sumi between the two guards.",
+                "passText": "He knows what the river takes out of a bad knee. His first demand is a ramp. By noon the guards have agreed who will cut the posts.",
+                "keep": [
+                  "third"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "rotate",
+                "label": "Leave it for whoever came across last.",
+                "passText": "A washerwoman sits down, wrings out her hem and asks why the boat stops running at dusk. They have no good answer.",
+                "keep": [
+                  "rotate"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "{terms} {cross}\n\nItama tests the wind with a wet finger. An Uchiha boat has grounded within hailing distance. “Somebody has to go over there first.”",
+            "choices": [
+              {
+                "id": "envoy",
+                "label": "Take the oars. Let Itama go as the Senju envoy.",
+                "passText": "He asks for the loan of the Uchiha boats and offers the next three Senju crossings in return. At dusk he is still over there, helping drive the last ramp post.",
+                "keep": [
+                  "envoy"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "third",
+                "fx": "brothers"
+              },
+              {
+                "id": "night",
+                "label": "Light the night crossing with the washerwomen.",
+                "passText": "Itama brings the first boat in by lantern light. From then on the two crews meet every evening to trim the wicks.",
+                "keep": [
+                  "night"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "rotate",
+                "fx": "brothers"
+              },
+              {
+                "id": "ferry",
+                "label": "Ask both guards for a season of safe passage.",
+                "passText": "They agree to one month. Itama takes the first night watch himself. On the thirtieth morning you find him waiting on the other bank to ask for another.",
+                "keep": [
+                  "ferry"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "ridge",
+                "label": "Lead the porters down the mason’s half of the pass.",
+                "passText": "There is room to turn a litter at the join. By dusk the wounded have all crossed on dry feet. Itama brings the last man’s boots.",
+                "keep": [
+                  "ridge"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "sharedRoad"
+              }
+            ]
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "",
+        "events": {},
+        "cast": {},
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "fish": [
+            [
+              "sibling",
+              "Your brother is using the lining of your winter coat for a net."
+            ],
+            [
+              "uchiha",
+              "He holds a silver fish out to you by the tail. “Do they bite on your side?”"
+            ],
+            [
+              "senju",
+              "He wants you to show him how the Senju scouts cross without leaving prints."
+            ],
+            [
+              "",
+              "He reckons the people on your bank get all the big fish."
+            ]
+          ],
+          "basket": [
+            [
+              "kawAlive",
+              "He has promised the biggest one to Kawarama."
+            ],
+            [
+              "kawDead",
+              "He still brings Kawarama’s basket down to the water."
+            ],
+            [
+              "",
+              "His basket has a hole in the bottom."
+            ]
+          ],
+          "ring": [
+            [
+              "itKept",
+              "They kept him off the crossing. He counts the hunters’ footprints in the silt and puts his own foot inside each one."
+            ],
+            [
+              "itMe&itSpared",
+              "He looks at the fan on your sleeve. “I could see the seam on your glove. That’s how close you were when you let me go.”"
+            ],
+            [
+              "itSpared",
+              "He says one Uchiha left a gap in the ring. He can still measure it with his hands."
+            ],
+            [
+              "",
+              "He has drawn five men in the gravel. He nudges the last man into place with his big toe."
+            ]
+          ],
+          "sound": [
+            [
+              "eddy",
+              "He takes you straight to the still pool under the willow."
+            ],
+            [
+              "",
+              "He has kept the whistle. It takes him three tries to make the lower note."
+            ]
+          ],
+          "father": [
+            [
+              "butsumaDead",
+              "Butsuma’s men have put a spear across the path to the landing."
+            ],
+            [
+              "",
+              "The Senju sentry has a fresh order. Nobody crosses with food."
+            ]
+          ],
+          "other": [
+            [
+              "swivel",
+              "Half a persimmon comes drifting in. This one has a grub in it."
+            ],
+            [
+              "",
+              "Sumi has brought the empty punt back. He is older than either of you took him for."
+            ]
+          ],
+          "wind": [
+            [
+              "kawAlive",
+              "Kawarama has sent a sack of hot pebbles to warm Itama’s hands. He puts them inside the sleeves of a boy with blue lips."
+            ],
+            [
+              "kawDead",
+              "Itama has sewn Kawarama’s basket straps into a sling. He can carry a smaller child with both hands free."
+            ],
+            [
+              "",
+              "He puts his coat round a boy with blue lips."
+            ]
+          ],
+          "sumi": [
+            [
+              "share",
+              "The signal for a full net brings Sumi to the bank with a gutting knife and a pail."
+            ],
+            [
+              "",
+              "Sumi is eating the last of the eels. He has saved the heads for the cook."
+            ]
+          ],
+          "head": [
+            [
+              "tajimaDead",
+              "Since Tajima died the guards change their passwords twice a night."
+            ],
+            [
+              "",
+              "The Uchiha guards have changed the password again."
+            ]
+          ],
+          "why": [
+            [
+              "itMe&itSpared",
+              "Itama points at you. “Ask what it cost to let me go. Then ask who paid.”"
+            ],
+            [
+              "itSpared",
+              "“I was inside that ring once,” he says. “There was room for a man to step aside.”"
+            ],
+            [
+              "",
+              "“How many can you carry?” Itama asks. The two guards give different answers."
+            ]
+          ],
+          "rite": [
+            [
+              "turn",
+              "Someone has set the pail upright. The ceasefire is over."
+            ],
+            [
+              "",
+              "One of the healers wants to close the river tent. Someone has put a reed dart through the sheet."
+            ]
+          ],
+          "storm": [
+            [
+              "wall|roots",
+              "He has learned to hold the ring of wind low enough to turn a volley without capsizing a boat."
+            ],
+            [
+              "",
+              "He has been practising with an empty boat weighted with stones. Three wrecks lie along the bank."
+            ]
+          ],
+          "traitor": [
+            [
+              "drift",
+              "The archer and the guide have both come to collect ransom money."
+            ],
+            [
+              "signal",
+              "You know the officer by his voice. He wants a fee for every prisoner who steps ashore."
+            ],
+            [
+              "",
+              "The man who binds his arrows with red silk has come for a share of the ransom."
+            ]
+          ],
+          "loss": [
+            [
+              "kawAlive",
+              "Kawarama wants to take the man away for questioning. Itama insists the prisoners cross first."
+            ],
+            [
+              "kawDead",
+              "Itama starts to count the empty places in the boat. “Once we left a place for my brother all the way home.”"
+            ],
+            [
+              "",
+              "Itama wants the prisoners across before anyone draws a blade."
+            ]
+          ],
+          "cost": [
+            [
+              "witness",
+              "There are twelve stools along the landing. Every one is occupied."
+            ],
+            [
+              "",
+              "The collectors have put a price on your head. The puntman makes you lie under the boards."
+            ]
+          ],
+          "seat": [
+            [
+              "surety",
+              "The two guards arrive carrying the smokehouse bolt between them."
+            ],
+            [
+              "pairs",
+              "A row of men stand on the gunwales for a better look."
+            ],
+            [
+              "tent",
+              "The healers have offered the smokehouse for talks."
+            ],
+            [
+              "boats",
+              "The two boat crews still refuse to land on the same side."
+            ],
+            [
+              "",
+              "The knives outside the smokehouse have gone brown in the rain."
+            ]
+          ],
+          "terms": [
+            [
+              "partial",
+              "The pact covers trade. No mainland crew is bound to answer a signal from the island."
+            ],
+            [
+              "pact",
+              "A company bound for Uzushio needs the river. Their captain wants every boat."
+            ],
+            [
+              "split",
+              "With the pact broken, coastal families have been turned back from the upper ferry."
+            ],
+            [
+              "",
+              "Coastal families and a column of soldiers are waiting for the same boats."
+            ]
+          ],
+          "cross": [
+            [
+              "kawAlive",
+              "Kawarama offers to watch the ridge while Itama talks. He will still have nothing to do with the Uchiha guard."
+            ],
+            [
+              "kawDead",
+              "Itama sets the old basket on the step for passengers to leave their blades in."
+            ],
+            [
+              "",
+              "Itama has a pail of sand ready to douse the torches."
+            ]
+          ],
+          "rites": [
+            [
+              "naoriDead&nakaDead",
+              "They have laid out two coats on the salt bench. Naori’s is still wet. Naka’s has a hole big enough for a fist."
+            ],
+            [
+              "naoriDead",
+              "The woman at the east door has come for Naori’s things."
+            ],
+            [
+              "nakaDead",
+              "Naka’s brother wants his body back before the ground freezes."
+            ],
+            [
+              "naoriHere&nakaHere",
+              "Naori and Naka both came through the fighting. Their people still eat at separate fires."
+            ],
+            [
+              "naoriHere",
+              "A woman from Naori’s watch asks leave to bring in a stretcher."
+            ],
+            [
+              "nakaHere",
+              "The man at the west door wears Naka’s cord round his wrist."
+            ],
+            [
+              "",
+              "The one at the west door is bleeding through his sock."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

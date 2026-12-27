@@ -1,0 +1,1194 @@
+{
+  "book": [
+    {
+      "key": "canon-mito_uzumaki",
+      "actorId": "char_mito_uzumaki",
+      "name": "Mito Uzumaki",
+      "title": "The Red Thread",
+      "minAge": 6,
+      "years": [
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -4,
+        -3,
+        -1,
+        0,
+        2
+      ],
+      "ends": [
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -2,
+        -1,
+        1,
+        2,
+        2
+      ],
+      "chapters": [
+        [
+          "The slack end",
+          "The net loft",
+          "The alarm cord has parted inside the wall."
+        ],
+        [
+          "A channel in foam",
+          "The outer reef",
+          "A boatload of mainland guards waits for permission to land."
+        ],
+        [
+          "One turn of ink",
+          "The salt store",
+          "The door to the salt store closes around a raider’s arm."
+        ],
+        [
+          "Who holds the key",
+          "The harbour chain",
+          "A mainland captain wants a permanent key to the harbour chain."
+        ],
+        [
+          "A minute of quiet",
+          "The bell walk",
+          "A test alarm must reach the far boats without warning the raiders."
+        ],
+        [
+          "The cost of a crossing",
+          "The winter quay",
+          "The mainland has offered weapons."
+        ],
+        [
+          "Six names",
+          "The departure shed",
+          "The delegation leaves for the river at dawn."
+        ],
+        [
+          "The first answer",
+          "The west post",
+          "Three reef fires go out in succession."
+        ],
+        [
+          "The second crew",
+          "The rope yard",
+          "Six mainland volunteers arrive with fresh sandals and no sea legs."
+        ],
+        [
+          "The red thread",
+          "The harbour mouth",
+          "A fishing boat hits the reef in a cross sea."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "The alarm cord has parted inside the wall. {r1} Mito shows you one red fibre among the brown. “Our bell rang inland. On the island they heard nothing.”",
+            "choices": [
+              {
+                "id": "splice",
+                "label": "Splice a red thread into each length.",
+                "passText": "She pulls the line taut. The red twists show exactly where the tension dies.",
+                "keep": [
+                  "splice"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "bell",
+                "label": "Climb outside and ring the bronze by hand.",
+                "passText": "A net boat turns at once. Its pilot knows which reef swallows the sound.",
+                "keep": [
+                  "bell"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Mother shows you how to mend a hole in a net. You are six knots in when you find a piece of scarlet cord. She stops your fingers. “That one rings a bell at home.”",
+              "choices": [
+                {
+                  "id": "red",
+                  "label": "Follow the cord under the floor.",
+                  "passText": "You come up between two chests with a handful of red fluff. Mice have been at it.",
+                  "keep": [
+                    "red"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "song",
+                  "label": "Ask her to teach you the alarm.",
+                  "passText": "Two slow pulls, a rest, three quick. She makes you sing it while you wash the bowls.",
+                  "keep": [
+                    "song"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "A boatload of mainland guards waits for permission to land. {r2} The pilot refuses to show them the deep channel. One of the men has a fever.",
+            "choices": [
+              {
+                "id": "pilot",
+                "label": "Take the sick man off in a skiff.",
+                "passText": "He spends the night under Mito’s spare cloak. The pilot scratches a safe course on your oar.",
+                "keep": [
+                  "pilot"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "buoy",
+                "label": "Float a sealed marker through the breakers.",
+                "passText": "Mito paints a spiral in the cork. It shines until the sick man is ashore, then goes dark.",
+                "keep": [
+                  "buoy"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "seal"
+              }
+            ],
+            "child": {
+              "prompt": "Mother draws two shores in spilled flour. A bean is a wounded sailor. She gives you a spoon for a boat and turns the kitchen table into a storm by shaking it.",
+              "choices": [
+                {
+                  "id": "chart",
+                  "label": "Trace the shallows in flour.",
+                  "passText": "She shows you the safe channel. You scratch it inside the spoon.",
+                  "keep": [
+                    "chart"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "boat",
+                  "label": "Carry the bean in your sleeve.",
+                  "passText": "She laughs into her hand. You spend the afternoon sewing slings into life vests.",
+                  "keep": [
+                    "boat"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "The door to the salt store closes around a raider’s arm. {r3} He says he was hired to find the alarm cable. The rising tide is coming through the floor.",
+            "choices": [
+              {
+                "id": "release",
+                "label": "Break the outer stroke and take him alive.",
+                "passText": "The door loosens. He shows you where the second cutter waits. Mito binds his wrists with packing cord.",
+                "keep": [
+                  "release"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "trace",
+                "label": "Follow the cut along the cable while Mito frees him.",
+                "passText": "You reach a copper wedge driven into the wall. It still smells of hot pitch.",
+                "keep": [
+                  "trace"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "seal"
+              }
+            ],
+            "child": {
+              "prompt": "A jar of pickled plums has sealed itself to the shelf. Mother has gone out for a brush. The red line around the lid is creeping toward a sleeping cat.",
+              "choices": [
+                {
+                  "id": "reverse",
+                  "label": "Run a damp finger back along the stroke.",
+                  "passText": "The line unwinds. Mother makes you show her twice before she lets you eat a plum.",
+                  "keep": [
+                    "reverse"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "",
+                  "fx": "seal"
+                },
+                {
+                  "id": "cat",
+                  "label": "Carry the cat out and shut the kitchen.",
+                  "passText": "The shelf buckles. The cat keeps all its whiskers. Mother gives you the spare key.",
+                  "keep": [
+                    "cat"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "A mainland captain wants a permanent key to the harbour chain. {r4} Mito sets down the iron. “If we let the boats in, we decide when they leave.”",
+            "choices": [
+              {
+                "id": "tide",
+                "label": "Give him a seal good for one tide.",
+                "passText": "At dusk his key turns to pulp in his hand. Mito keeps the chain.",
+                "keep": [
+                  "tide"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "seal"
+              },
+              {
+                "id": "escort",
+                "label": "Offer island pilots for every crossing.",
+                "passText": "The captain has to ask a sixteen-year-old pilot for leave to move his flagship. He learns her name.",
+                "keep": [
+                  "escort"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Mother has laid two keys on the mat. One opens the family chest. The other drops the harbour chain. A visitor carrying a mainland seal asks for both.",
+              "choices": [
+                {
+                  "id": "summon",
+                  "label": "Bring the island watch to the door.",
+                  "passText": "The visitor accepts an escort. Mother leaves you in charge of the chest.",
+                  "keep": [
+                    "summon"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "test",
+                  "label": "Ask him to name the harbour master.",
+                  "passText": "He gives you the name of a ship. Mother has to step outside to laugh.",
+                  "keep": [
+                    "test"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "A test alarm must reach the far boats without warning the raiders. {sound} {r5}",
+            "choices": [
+              {
+                "id": "mirror",
+                "label": "Relay three flashes with the polished striker.",
+                "passText": "Every boat answers except the one in the fog. That crew needs a signal they can feel.",
+                "keep": [
+                  "mirror"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "pulse",
+                "label": "Send the alarm along a wet mooring.",
+                "passText": "Mito sets her seal against the rope. A cook on the far boat drops his ladle and grabs the line.",
+                "keep": [
+                  "pulse"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "seal"
+              }
+            ],
+            "child": {
+              "prompt": "A warning comes through the loft while Mother is at the harbour. The housekeeper says it is the wind. The cord jumps a second time.",
+              "choices": [
+                {
+                  "id": "count",
+                  "label": "Sing the pattern under your breath.",
+                  "passText": "You catch the missing beat. The west signal post has gone quiet.",
+                  "keep": [
+                    "count"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "song"
+                },
+                {
+                  "id": "mend",
+                  "label": "Check the mouse run.",
+                  "passText": "The new splice is holding. You find the fault one post farther on.",
+                  "keep": [
+                    "mend"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "red"
+                },
+                {
+                  "id": "roof",
+                  "label": "Climb to the roof and look west.",
+                  "passText": "A lantern is circling. You send the housekeeper to the west post.",
+                  "keep": [
+                    "roof"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "The mainland has offered weapons. Mito wants people who can pull an oar in winter. {r6} A crew training for the run has just capsized.",
+            "choices": [
+              {
+                "id": "tow",
+                "label": "Tow them through the pilot’s channel.",
+                "passText": "You land them coughing on the shingle. The pilot agrees to teach a mainland crew.",
+                "keep": [
+                  "tow"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "pilot"
+              },
+              {
+                "id": "heat",
+                "label": "Strip the stove out of the guardhouse.",
+                "passText": "You get a fire going under the lee of the wall. The watch spends a cold night but all six rowers recover.",
+                "keep": [
+                  "heat"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "drill",
+                "label": "Get a second crew to turn the hull.",
+                "passText": "It takes three attempts. A bruised rower points out where to fit handholds for the next capsize.",
+                "keep": [
+                  "drill"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "A sailor from the west post has lost two fingers to the cold. Mother asks you to tie a rescue knot with one hand in your belt.",
+              "choices": [
+                {
+                  "id": "loop",
+                  "label": "Sew a loop the size of a forearm.",
+                  "passText": "The sailor slides his arm through to the elbow. He can haul himself upright.",
+                  "keep": [
+                    "loop"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "grip",
+                  "label": "Cut notches in the rail.",
+                  "passText": "He gets a grip with three fingers. The next boat leaves with matching rails.",
+                  "keep": [
+                    "grip"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "The delegation leaves for the river at dawn. {r7} Mito wants the future village to send fighters on an island distress call. Uzushio would command the defence of its own shore.",
+            "choices": [
+              {
+                "id": "defense",
+                "label": "Pledge a joint relief crew under island command.",
+                "passText": "You take the first berth. Mito calls in the rowers. Each has to hear the terms before taking a place.",
+                "keep": [
+                  "defense"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "island",
+                "label": "Offer boats and supplies while keeping the watch entirely local.",
+                "passText": "She marks six empty places on the bench. “Then we train our own six.”",
+                "keep": [
+                  "island"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Mother has kept the bench where the relief crew first sat. {treaty} A mainland instructor wants the island children to salute his flag before boarding.",
+              "choices": [
+                {
+                  "id": "isle",
+                  "label": "Ask the island pilot to lead the drill.",
+                  "passText": "She puts the instructor on the longest oar. He learns to follow her count.",
+                  "keep": [
+                    "isle"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "two",
+                  "label": "Have both crews practise a rescue in pairs.",
+                  "passText": "The smaller children haul the instructor out twice. He forgets about the flag.",
+                  "keep": [
+                    "two"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "Three reef fires go out in succession. {treaty} {crew} {r8} Someone is moving a boat across the mouth of the harbour in the dark.",
+            "choices": [
+              {
+                "id": "key",
+                "label": "Close the temporary seal behind the intruder.",
+                "passText": "The tide key dissolves. You catch the cutter between two chains without closing the channel to fishing boats.",
+                "keep": [
+                  "key"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "tide",
+                "fx": "seal"
+              },
+              {
+                "id": "crew",
+                "label": "Take the relief crew round the stern.",
+                "passText": "Island orders carry over the water. Your crew catches the tow rope and turns the cutter broadside.",
+                "keep": [
+                  "crew"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "guarantee&defense"
+              },
+              {
+                "id": "locals",
+                "label": "Send the pilot under the chain in a punt.",
+                "passText": "She cuts the tow rope. The cutter grounds on the reef. The punt comes back in two pieces.",
+                "keep": [
+                  "locals"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "shoal",
+                "label": "Light the old channel markers and leave the deep cut dark.",
+                "passText": "The helmsman steers between the lamps. His keel buries itself in sand. Mito sends two swimmers out for the crew.",
+                "keep": [
+                  "shoal"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "channel",
+                "label": "Take the low-water cut Hashirama’s rowers found.",
+                "passText": "The pilot counts six strokes in the dark. Your bow nudges the cutter’s stern. You hear a knife on rope and the tow goes slack.",
+                "keep": [
+                  "channel"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "deepCut"
+              }
+            ],
+            "child": {
+              "prompt": "Three reef fires go out. This time there is no instructor. A child is caught between a hull and the quay, one arm free.",
+              "choices": [
+                {
+                  "id": "looped",
+                  "label": "Throw the wide rescue loop.",
+                  "passText": "It slips up to the elbow as you intended. The child comes clear on the first pull.",
+                  "keep": [
+                    "looped"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "loop"
+                },
+                {
+                  "id": "tackle",
+                  "label": "Swing the unloading tackle out over the water.",
+                  "passText": "Mother locks the chain as you lift. The child lands in a basket of squid.",
+                  "keep": [
+                    "tackle"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "",
+                  "fx": "seal"
+                },
+                {
+                  "id": "fender",
+                  "label": "Drop a rope fender between the hull and the stones.",
+                  "passText": "It takes the next blow. You have room to get both hands under the child’s arms.",
+                  "keep": [
+                    "fender"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "grip"
+                }
+              ]
+            }
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "Six mainland volunteers arrive with fresh sandals and no sea legs. {r9} The island council will allow them to stay until the first storm.",
+            "choices": [
+              {
+                "id": "home",
+                "label": "Take the dawn watch together at the island house.",
+                "passText": "Mito clears the loft for the crew. At dawn you wake to six pairs of feet trying to find the ladder.",
+                "keep": [
+                  "home"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "partner|dating|married"
+              },
+              {
+                "id": "islandBase",
+                "label": "Train them on island boats with local captains.",
+                "passText": "Four get sick. By the end of the month all six can steer by the sound of the reef.",
+                "keep": [
+                  "islandBase"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "relay",
+                "label": "Keep them on the mainland to practise the outward run.",
+                "passText": "They learn to leave in the dark. The island crew learns to open the channel in time.",
+                "keep": [
+                  "relay"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Two of the trainees who helped you at the quay have asked to join the watch. One lives across the sea. The harbour master has only one bunk.",
+              "choices": [
+                {
+                  "id": "share",
+                  "label": "Divide the watch into two shifts.",
+                  "passText": "The bunk is always warm. Nobody likes changing the sheets at midnight.",
+                  "keep": [
+                    "share"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "build",
+                  "label": "Ask the trainees to sling a berth beneath the stairs.",
+                  "passText": "Mother tests it with a sack of stones. The knots hold.",
+                  "keep": [
+                    "build"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                }
+              ]
+            }
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "A fishing boat hits the reef in a cross sea. {fleet} {r10} The watch captain looks to Mito for the order. The harbour key hangs from an island belt.",
+            "choices": [
+              {
+                "id": "joint",
+                "label": "Ring for the joint defence crew.",
+                "passText": "The island captain gives the count. Six mainland fighters pull a broken boat home. Mito waits until the last wet foot touches stone before she shuts the gate.",
+                "keep": [
+                  "joint"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "guarantee&defense"
+              },
+              {
+                "id": "rope",
+                "label": "Send the pulse through the moorings.",
+                "passText": "The alarm travels under the wind. Every fishing crew in the harbour feels it. They bring the boat in between them.",
+                "keep": [
+                  "rope"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "pulse",
+                "fx": "seal"
+              },
+              {
+                "id": "watch",
+                "label": "Let the island watch make the rescue.",
+                "passText": "The local pilot brings in the survivors. The volunteers carry them up the steps. Mito leaves the key with the pilot and comes down to help.",
+                "keep": [
+                  "watch"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "slip",
+                "label": "Cut the moorings of the empty barges to clear a way in.",
+                "passText": "The barges wash up on the mud flats. The pilot gets close enough to lift the injured across by hand. At low tide you and Mito go out with shovels.",
+                "keep": [
+                  "slip"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ],
+            "child": {
+              "prompt": "Mother takes her hands off the alarm cord. {treaty} The west post reports a wreck in the channel you learned at the kitchen table. You are the oldest trainee in the loft.",
+              "choices": [
+                {
+                  "id": "lead",
+                  "label": "Take the pilot’s seat with your chart.",
+                  "passText": "Your spoon is still in the kitchen. By dawn the course you scratched into it has brought nine people home.",
+                  "keep": [
+                    "lead"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "chart"
+                },
+                {
+                  "id": "signal",
+                  "label": "Stay at the bell and guide both crews in.",
+                  "passText": "When the last boat answers, Mother unwinds the red thread from your fingers. The marks stay until morning.",
+                  "keep": [
+                    "signal"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": ""
+                },
+                {
+                  "id": "relief",
+                  "label": "Call the joint watch and take the rescue boat.",
+                  "passText": "Two crews answer the same bell. Mother keeps the channel open under an island seal until you are back.",
+                  "keep": [
+                    "relief"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "guarantee",
+                  "fx": "seal"
+                },
+                {
+                  "id": "launch",
+                  "label": "Take the shallow boat along the inside of the reef.",
+                  "passText": "You put the bow where the keel of a larger boat would catch. Mother counts the wet heads coming up the steps. All nine.",
+                  "keep": [
+                    "launch"
+                  ],
+                  "bond": 2,
+                  "rewards": {
+                    "qc": 1,
+                    "xp": 24
+                  },
+                  "if": "boat"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "",
+        "events": {},
+        "cast": {},
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "treaty": [
+            [
+              "partial",
+              "The pact covers trade. No mainland crew is bound to answer a signal from the island."
+            ],
+            [
+              "pact",
+              "The spiral pact held. Both shores have sworn to send help."
+            ],
+            [
+              "split",
+              "The summit broke up without a guarantee. A boat can still cross if someone takes the oars."
+            ],
+            [
+              "",
+              "No one here will count on a full relief force."
+            ]
+          ],
+          "r1": [
+            [
+              "kin",
+              "Mito takes the dry side of the bench. “Family privilege,” she says."
+            ],
+            [
+              "married",
+              "Your wife puts your cold feet on top of hers under the bench."
+            ],
+            [
+              "partner|dating",
+              "Mito has saved you a place behind the nets where you can talk alone."
+            ],
+            [
+              "",
+              "Mito makes you sit on the upturned bucket where she can see your hands."
+            ]
+          ],
+          "r2": [
+            [
+              "kin",
+              "She asks which of your cousins you would trust with a pilot’s life."
+            ],
+            [
+              "married",
+              "Behind the sail she asks which shore the two of you would run to first."
+            ],
+            [
+              "partner|dating",
+              "She takes your hand behind the sail. “If I leave on that boat, will you come?”"
+            ],
+            [
+              "",
+              "She offers you the tiller. “Choose your crossing.”"
+            ]
+          ],
+          "r3": [
+            [
+              "kin",
+              "Mito lets you use the family brush. The handle still has teeth marks in it."
+            ],
+            [
+              "married",
+              "Your wife leaves the seal open for you. Even at home she usually shuts it."
+            ],
+            [
+              "partner|dating",
+              "Mito asks you to stay after the others go. She wants to try something she has only practised on herself."
+            ],
+            [
+              "",
+              "Mito turns the seal so you can see exactly what she is trusting you with."
+            ]
+          ],
+          "r4": [
+            [
+              "kin",
+              "She reminds you who taught the harbour guard to read a seal. Your family trained half the watch."
+            ],
+            [
+              "married",
+              "She leans against you in the doorway. “They think a wedding gives them a harbour.”"
+            ],
+            [
+              "partner|dating",
+              "Alone by the drying racks she asks whether you could live under island law."
+            ],
+            [
+              "",
+              "She asks you to meet the captain without her. “See what he asks for when I’m gone.”"
+            ]
+          ],
+          "r5": [
+            [
+              "kin",
+              "She warns you that nobody at the family table will forgive a false alarm."
+            ],
+            [
+              "married",
+              "She folds your wedding sash under her sore wrist and passes you the end of the line."
+            ],
+            [
+              "partner|dating",
+              "She rests her chin on your shoulder. The two of you have one minute before the watch returns."
+            ],
+            [
+              "",
+              "She hands you the striker. “I need one honest count.”"
+            ]
+          ],
+          "sound": [
+            [
+              "splice",
+              "Your red thread goes slack at the third post."
+            ],
+            [
+              "",
+              "The pilot points out the patch of dead water behind the reef."
+            ]
+          ],
+          "r6": [
+            [
+              "kin",
+              "Mito has sent the younger relatives inside. For once you can talk without an audience."
+            ],
+            [
+              "married",
+              "Your wife draws the shutters. “Tell me what you would give up to come back here every winter.”"
+            ],
+            [
+              "partner|dating",
+              "Mito has brought two bowls to the seawall. She asks where you imagine growing old."
+            ],
+            [
+              "",
+              "Mito offers you a bowl of broth. “What would make your people come when we ring?”"
+            ]
+          ],
+          "r7": [
+            [
+              "kin",
+              "She puts your family seal back in its box. “Nobody gets to bargain with a daughter.”"
+            ],
+            [
+              "married",
+              "“I married you,” Mito says when the door shuts. “Who married the six people who have to sail in a storm?”"
+            ],
+            [
+              "partner|dating",
+              "She closes the door. “You can love me and still tell me the truth about how many fighters will come.”"
+            ],
+            [
+              "",
+              "She pushes the marriage offer aside. “What do they send us in a storm?”"
+            ]
+          ],
+          "r8": [
+            [
+              "kin",
+              "She calls you by the family nickname you thought she had forgotten."
+            ],
+            [
+              "married",
+              "Your wife has kept the other half of your breakfast warm. You have time for two bites."
+            ],
+            [
+              "partner|dating",
+              "Mito meets you under the steps. “Our walk will have to wait.”"
+            ],
+            [
+              "",
+              "She sends the first mate to fetch you by name."
+            ]
+          ],
+          "crew": [
+            [
+              "defense&!guarantee",
+              "There is no relief crew on the bench. Mito hands you the spare oar."
+            ],
+            [
+              "defense",
+              "Your name is still first on the bench."
+            ],
+            [
+              "",
+              "The island crew you supplied is already aboard."
+            ]
+          ],
+          "r9": [
+            [
+              "kin",
+              "Mito asks which branch of the family can spare a roof for the recruits."
+            ],
+            [
+              "married",
+              "You and your wife have to choose where to spend the first winter watch together."
+            ],
+            [
+              "partner|dating",
+              "Mito wants a season together. “I’m tired of saying goodbye on wet steps.”"
+            ],
+            [
+              "",
+              "Mito asks where you would teach the second crew."
+            ]
+          ],
+          "r10": [
+            [
+              "kin",
+              "Mito leaves the family brush with you. The handle has a new strip of binding."
+            ],
+            [
+              "married",
+              "Your wife lays a fresh piece of thread across your palm. “Shall we take the late watch?”"
+            ],
+            [
+              "partner|dating",
+              "Mito has set out two cups at the window. She waits for you before she lifts the latch."
+            ],
+            [
+              "",
+              "Mito offers you the first pull. The island watch waits at the other end."
+            ]
+          ],
+          "fleet": [
+            [
+              "channel",
+              "The pilot knows the low-water cut now. She is already pulling her boots off."
+            ],
+            [
+              "!guarantee",
+              "A broken mast comes ashore below the gate. There is no time to wait for volunteers."
+            ],
+            [
+              "home|islandBase",
+              "The mainland crew sleep within earshot of the bell."
+            ],
+            [
+              "",
+              "The relief boat waits on the far shore."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

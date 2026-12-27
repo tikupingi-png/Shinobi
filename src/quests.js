@@ -22,6 +22,10 @@
   actorBooks[SASUKE]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
   actorBooks[NAORI]=['ws','found'];
+  const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
+  for(const key of familyBooks)actorBooks[key]=['ws','found'];
+  const familyBook=d=>familyBooks.includes(d?.arcId);
+  const familyChild=(d,s)=>s?.cc?.pair==='hashirama_mito'&&familyBooks.slice(0,2).includes(d?.arcId);
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -395,7 +399,7 @@
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined,
-      epilogue:b.key===SASUKE||b.key===NAORI?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:familyBooks.includes(b.key)||b.key===SASUKE||b.key===NAORI?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -471,7 +475,7 @@
       flag('playerWon',f['uchiha.head']==='player');
       flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
     }
-    if(d.arcId===NAORI){
+    if(d.arcId===NAORI||familyBook(d)){
       const f=s.ledger?.flags||{};
       flag('senju',s.clan==='clan_senju');
       for(const [name,clan,year] of [['kawarama','senju',-18],['itama','senju',-15],['butsuma','senju',-15],['tajima','uchiha',-15],['naka','uchiha',-10],['naori','uchiha',-10]]){
@@ -486,6 +490,32 @@
       flag('ban',ban===true);flag('legal',ban===false);
       flag('pact',pact===true);flag('split',pact===false);
     }
+    if(familyBook(d)){
+      const f=s.ledger?.flags||{},m='char_mito_uzumaki';
+      const relative=k=>s.family?.some(a=>a.charId===k)||familyChild(d,s)&&[m,'char_hashirama_senju'].includes(k);
+      const love=other?.charId===m&&other.alive!==false&&!relative(m)&&available(m);
+      flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
+      flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
+      flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');
+      flag('deepCut',f['story.canon-hashirama_senju.rowers']);
+      flag('sharedRoad',f['story.canon-kawarama_senju.two']);
+      flag('emptyBlade',f['story.canon-itama_senju.empty']);
+      flag('defense',f['story.canon-mito_uzumaki.defense']);
+      flag('guarantee',f['pact.uzushioDefenseGuaranteed']===true);
+      flag('partial',f['pact.type']==='partial'||f['pact.outcome']==='pact_weakened');
+      for(const [key,k] of [['hash','char_hashirama_senju'],['mito',m],['madara','char_madara_uchiha']])flag(key+'Alive',available(k));
+      for(const [key,k] of [['butsuma','char_butsuma_senju'],['tajima','char_tajima_uchiha']])
+        flag(key+'Dead',dead(k)||f[key+'.alive']===false||f['itama.'+key+'Dead']||f['kawarama.'+key+'Dead']);
+      for(const [short,k,t] of [['kaw','kawarama',-18],['it','itama',-15]]){
+        const person='char_'+k+'_senju';
+        flag(short+'Alive',available(person)&&f[k+'.alive']!==false&&(y<=t||f[k+'.saved']||s.saved?.[person]!=null));
+        flag(short+'Dead',dead(person)||y>t&&(f[k+'.saved']===false||f[k+'.alive']===false));
+        flag(short+'Spared',f[k+'.sparedByUchiha']);
+        flag(short+'Me',f[k+'.sparedByUchiha']&&f[k+'.rescuerId']==='player'&&
+          f[k+'.rescuerClan']==='clan_uchiha'&&s.gen===1&&f[k+'.rescuerName']===s.name);
+        flag(short+'Kept',past(k)?.end==='prevented');
+      }
+    }
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
       const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
@@ -495,6 +525,13 @@
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
+    if(familyBook(d)){
+      if(x.has('fallen')||s.ledger?.flags?.[d.storyActor.split('_')[1]+'.alive']===false)return d.storyName+' has died. This story ends here.';
+      if(!x.has('present'))return d.storyName+' is unavailable.';
+      if(curYear(s)>d.yearMax)return 'The moment has passed.';
+      if(d.step===1&&!familyChild(d,s)&&!x.has('kin|partner|met')&&!['clan_senju','clan_uchiha','clan_uzumaki'].includes(s.clan))return 'Meet '+d.storyName+' first.';
+      return '';
+    }
     if(d.arcId===NAORI){
       if(!['clan_senju','clan_uchiha'].includes(s.clan))return 'The two ferry crews take only Senju or Uchiha hands.';
       if(curYear(s)>d.yearMax)return 'The ferry has moved on.';
@@ -541,6 +578,7 @@
       const kin=scene.family&&typeof uchihaLine==='function'?uchihaLine(scene.family,s):'';
       base={...base,...scene,prompt:[scene.prompt,kin].filter(Boolean).join('\n\n')};
     }
+    if(familyChild(d,s)&&base.child)base={...base,...base.child};
     if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
     const shut=F()?.doors(d,s,x,base.id)||[];
@@ -602,6 +640,15 @@
     const rows=data.quests||[];
     if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==key+'-'+(i+1)))return {quests:[]};
     data={...data,quests:rows.map(normalizeQuestDef)};
+    // Cached packs survive a change of life. Derive dates from the current family.
+    if(familyBooks.slice(0,2).includes(key))for(const d of data.quests){
+      const {yearMin,yearMax,minAge}=d;
+      Object.defineProperties(d,{
+        yearMin:{enumerable:true,get:()=>familyChild(d,S)?S.by+5+d.step:yearMin},
+        yearMax:{enumerable:true,get:()=>familyChild(d,S)?Math.min(15,S.by+7+d.step):yearMax},
+        minAge:{enumerable:true,get:()=>familyChild(d,S)?6:minAge}
+      });
+    }
     return data;
   }
   function loadAllForCurrentEra(s){
@@ -1252,7 +1299,12 @@
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
-    if(def.written){F()?.spoke(def,s,ch,scene);rememberWritten(def,s,ch,passed);}
+    if(def.written){F()?.spoke(def,s,ch,scene);rememberWritten(def,s,ch,passed);
+      if(passed&&ch.fx&&familyBook(def)&&s===S&&!HEADLESS){
+        const age=questCharacterAge(def.storyActor,curYear(s));
+        setTimeout(()=>{if(s===S)window.FoundingFX?.play(ch.fx,age);},0);
+      }
+    }
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
@@ -1379,7 +1431,7 @@
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
-      if((def.arcId===SASUKE||rainBooks.includes(def.arcId))&&actorInfo(def.storyActor,s).dead){
+      if((def.arcId===SASUKE||rainBooks.includes(def.arcId)||familyBook(def))&&actorInfo(def.storyActor,s).dead){
         delete q.active[id];
         const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
         q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};

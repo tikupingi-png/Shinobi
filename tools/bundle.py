@@ -174,7 +174,7 @@ def write_index(js, meta):
     for name in (
         'beast-east', 'beast-west', 'nine-paths', 'legacy-notes', 'legendfamilies',
         'continuity', 'madara', 'battlecraft', 'campaign', 'frontiers',
-        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments', 'fordeyes', 'crisis-ford', 'ford-history', 'crisis-kawarama', 'crisis-itama', 'crisis-riverbank', 'crisis-civilwar', 'crisis-pact', 'warring-history', 'fate-events', 'uchiha-legacy', 'uchiha-hearing', 'uchiha-cup', 'crisis-valley', 'growth', 'growth-career', 'nine-defense', 'nine-combat', 'senju-vfx', 'tobirama-rumor', 'kg-awakenings',
+        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments', 'fordeyes', 'crisis-ford', 'ford-history', 'crisis-kawarama', 'crisis-itama', 'crisis-riverbank', 'crisis-civilwar', 'crisis-pact', 'warring-history', 'fate-events', 'uchiha-legacy', 'uchiha-hearing', 'uchiha-cup', 'crisis-valley', 'growth', 'growth-career', 'nine-defense', 'nine-combat', 'senju-vfx', 'tobirama-rumor', 'kg-awakenings', 'founding-fx', 'founding-links',
     ):
         marker = '/*__' + name.upper() + '__*/'
         if game.count(marker) != 1 or game.index(marker) >= game.index('ENGINE.seal();'):

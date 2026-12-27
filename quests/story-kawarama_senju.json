@@ -1,0 +1,743 @@
+{
+  "book": [
+    {
+      "key": "canon-kawarama_senju",
+      "actorId": "char_kawarama_senju",
+      "name": "Kawarama Senju",
+      "title": "The Mountain Beneath Us",
+      "minAge": 5,
+      "years": [
+        -19,
+        -17,
+        -14,
+        -13,
+        -11,
+        -9,
+        -7,
+        -5,
+        -3,
+        0
+      ],
+      "ends": [
+        -19,
+        -16,
+        -13,
+        -12,
+        -9,
+        -7,
+        -6,
+        -4,
+        -1,
+        1
+      ],
+      "chapters": [
+        [
+          "A roof of roots",
+          "The alder ditch",
+          "Find out which way the water runs under the patrol road."
+        ],
+        [
+          "Green brick",
+          "The climbing kiln",
+          "Kawarama needs a kiln that can be emptied in a hurry."
+        ],
+        [
+          "One place at the bench",
+          "The potter’s shed",
+          "A patrol wants a child who knows the mountain."
+        ],
+        [
+          "The first vent",
+          "The stone yard",
+          "Find the heat beneath a fallen slab."
+        ],
+        [
+          "The width of a spear",
+          "The stone gate",
+          "Three Uchiha ask for the same passage one person was given."
+        ],
+        [
+          "A draught through stone",
+          "The kiln road",
+          "A stolen signal brings raiders to the kiln."
+        ],
+        [
+          "Stone in the rice",
+          "The open hearth",
+          "A witness knows who sold the warning horn."
+        ],
+        [
+          "The old firing bed",
+          "The quarry face",
+          "Kawarama is old enough to lead the men who recruited him."
+        ],
+        [
+          "Who holds the pass",
+          "The ridge cut",
+          "The quarry road could carry an army."
+        ],
+        [
+          "The mountain beneath us",
+          "The finished pass",
+          "Choose who takes the first watch on the open road."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "A lump of clay sails over the ditch. “Did it go all the way through?” Kawarama is six. He has been digging since breakfast. {mud}\n\nThere is a stone drain under the road. On the ridge a charcoal burner is smoking out a nest of wasps.",
+            "choices": [
+              {
+                "id": "culvert",
+                "label": "Crawl in after the clay.",
+                "passText": "You go in on your elbows and come out inside the alder ring. A full pack would stick. Kawarama makes you go back for the clay.",
+                "keep": [
+                  "culvert"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "soot",
+                "label": "Climb up to see where the smoke settles.",
+                "passText": "The smoke fills the ring before it crosses the road. From below you can see the burner’s feet long before you see his face. Kawarama tries it twice.",
+                "keep": [
+                  "soot"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "The potter pays in broken bowls. Kawarama eats his rice out of the largest piece. {ring}\n\nHe is building a little kiln out of the rejects. {work} “I want to know when the bottom gets hot. Without putting my hand in.”",
+            "choices": [
+              {
+                "id": "bell",
+                "label": "String clay beads across the vent.",
+                "passText": "When the draught turns they strike together. He falls asleep on the bench holding the cord.",
+                "keep": [
+                  "bell"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "tile",
+                "label": "Put a strip of copper under a thin tile.",
+                "passText": "The copper curls and lifts the tile. The potter gives him a whole bowl for the trick.",
+                "keep": [
+                  "tile"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "{rest}\n\n{father} The apprentice hides under the wheel. Kawarama puts a foot on the treadle and starts it turning. “How long can you keep them out there?”",
+            "choices": [
+              {
+                "id": "apprentice",
+                "label": "Take the runner’s load yourself.",
+                "passText": "You shoulder the salt. When you get back, the apprentice has scratched a map of the quarry in the bench for you.",
+                "keep": [
+                  "apprentice"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "guide",
+                "label": "Offer to mark the trail from below.",
+                "passText": "You hang white potsherds from the lower branches. The runner stays at his wheel. By dark both armies can read your path.",
+                "keep": [
+                  "guide"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "A slab has slid off the cart across a quarryman’s leg. You can fit two fingers under it. Kawarama packs damp clay along the crack and presses down with both palms. {vent}\n\n“Give it somewhere to go.”",
+            "choices": [
+              {
+                "id": "chimney",
+                "label": "Bore a chimney through the soft side.",
+                "passText": "Earth splits. A mouthful of red gravel spits clear of the cart. The slab lifts long enough to pull him out. The quarrymen call it Volcano Release.",
+                "keep": [
+                  "chimney"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "volcano"
+              },
+              {
+                "id": "scar",
+                "label": "Break the edge with a sledge.",
+                "passText": "The crack runs to the axle. Hot rock knocks the wheel off and takes the weight with it. For a month the boy comes back to trace the split.",
+                "keep": [
+                  "scar"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "volcano"
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "An Uchiha family is cutting across the quarry to reach a healer. Three of the adults are carrying swords. Kawarama blocks the gap between the carts. {debt}",
+            "choices": [
+              {
+                "id": "sheath",
+                "label": "Carry the three swords across yourself.",
+                "passText": "He ties the scabbards together with his sash. The eldest woman takes it away to mend the tear where the hilts caught.",
+                "keep": [
+                  "sheath"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "watch",
+                "label": "Stay in their place until the healer sends word.",
+                "passText": "He brings you a blanket at midnight. “I’d have kept you here till morning,” he says. The messenger arrives at noon.",
+                "keep": [
+                  "watch"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "repay",
+                "label": "Ask him to spend the debt on their passage.",
+                "passText": "He lets each one through under his own hand. At the last he nods to you. “Even.” The eldest woman asks to borrow his sash for a sling.",
+                "keep": [
+                  "repay"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "kawMe&kawSpared"
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "A horn sounds the all-clear. A second horn answers from inside the burning storehouse. {sign} Kawarama lays two fingers on the road. The horses are almost level with you.",
+            "choices": [
+              {
+                "id": "flue",
+                "label": "Open the flue behind the riders.",
+                "passText": "A blast of cinders sends the rear horses back downhill. You lift the bar on the storehouse and six men stumble through.",
+                "keep": [
+                  "flue"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "apprentice",
+                "fx": "volcano"
+              },
+              {
+                "id": "wall",
+                "label": "Split the road beneath the empty lead cart.",
+                "passText": "The cart tips sideways across the track. The riders break off. The winter stock burns while you drag the kiln hands out.",
+                "keep": [
+                  "wall"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "volcano"
+              },
+              {
+                "id": "sally",
+                "label": "Pull down the white markers and turn the pursuit into the scree.",
+                "passText": "The front pair slide past the bend. Kawarama takes the horn from a saddle and sounds the recall himself.",
+                "keep": [
+                  "sally"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "guide"
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "{answer}\n\nA Senju man sold the horn for grain. His daughter sits beside Kawarama, picking stones from the rice. The patrol has asked her to show them where he sleeps.",
+            "choices": [
+              {
+                "id": "trial",
+                "label": "Walk her father in by the front gate.",
+                "passText": "He hands his knife to his daughter. Kawarama steps between him and the first fist. By supper the guards know who bought the horn.",
+                "keep": [
+                  "trial"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "track",
+                "label": "Follow the buyer’s mule before the trail dries.",
+                "passText": "You find a horn in the packsaddle. The seller has gone by morning. His daughter takes his place at the kiln.",
+                "keep": [
+                  "track"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "The ridge is coming down in flakes. Two crews are still below. {lesson} Kawarama has a commander’s cord round his wrist. The knot is so new it sticks out straight.\n\n“Which crew gets the warning first?”",
+            "choices": [
+              {
+                "id": "relay",
+                "label": "Sound the captured horn for both.",
+                "passText": "The men know its pitch. Both teams drop their tools at once. The rockfall takes a season’s iron.",
+                "keep": [
+                  "relay"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "track"
+              },
+              {
+                "id": "breach",
+                "label": "Open a second exit through the firing bed.",
+                "passText": "Three vents open in a row. He turns the last one away from the men with a twist of his heel. They walk out through ankle-deep ash.",
+                "keep": [
+                  "breach"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "volcano"
+              },
+              {
+                "id": "tunnel",
+                "label": "Send the lower crew through the old chimney.",
+                "passText": "They file out black to the elbows. He is still holding the roof up when you come back for him.",
+                "keep": [
+                  "tunnel"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "chimney"
+              },
+              {
+                "id": "axles",
+                "label": "Knock the wheels off the heavy carts. Slide the beds out over the hole.",
+                "passText": "The axles break cleanly at the grooves. Both crews scramble over the planks while the stone gives way beneath them.",
+                "keep": [
+                  "axles"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "scar"
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "{road} {rule}\n\nKawarama can make the new cut narrow enough for one traveller or wide enough for a marching column. An Uchiha mason waits with a plumb line.",
+            "choices": [
+              {
+                "id": "two",
+                "label": "Give the mason half the span to cut.",
+                "passText": "The blades meet in the middle a finger apart. The stonecutters spend a cold night rubbing the join smooth.",
+                "keep": [
+                  "two"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "narrow",
+                "label": "Keep the cut narrow and lay a removable footway beside it.",
+                "passText": "Kawarama makes you carry the pins. “If I have them, I’ll pull them the first time I see a fan.”",
+                "keep": [
+                  "narrow"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "unarmed",
+                "label": "Mark a place to leave blades, as you did at the smokehouse.",
+                "passText": "Kawarama drives the first hook in himself. “I trust the man who leaves his blade. The next one can wait his turn.”",
+                "keep": [
+                  "unarmed"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "emptyBlade"
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "{coast} {last} Kawarama has been offered command of the pass. On the table beside the cord is the potter’s chipped half bowl. “I’ve spent half my life watching the wrong end of this road.”",
+            "choices": [
+              {
+                "id": "joint",
+                "label": "Put the Uchiha mason on the first watch beside him.",
+                "passText": "They spend the morning arguing over the join. The first convoy passes without a single blade leaving its sheath.",
+                "keep": [
+                  "joint"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "two"
+              },
+              {
+                "id": "warden",
+                "label": "Walk the ridge with him until the last cart is clear.",
+                "passText": "He takes command. He still searches every sword case, including yours. The first children he sends down the road are bound for the kiln as paid hands.",
+                "keep": [
+                  "warden"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "",
+                "fx": "brothers"
+              },
+              {
+                "id": "kiln",
+                "label": "Give the cord back. Help him reopen the climbing kiln.",
+                "passText": "The first firing yields forty drainpipes. At the bottom of the stack is a bowl with a place for your thumb.",
+                "keep": [
+                  "kiln"
+                ],
+                "bond": 2,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "",
+        "events": {},
+        "cast": {},
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "mud": [
+            [
+              "sibling",
+              "Your brother has taken your good spoon to dig with."
+            ],
+            [
+              "uchiha",
+              "He spots the fan on your sleeve and drops flat. Half his head is still showing."
+            ],
+            [
+              "senju",
+              "He wants a Senju witness. The boys at camp keep calling him a liar."
+            ],
+            [
+              "",
+              "He wants a witness from outside the clan."
+            ]
+          ],
+          "ring": [
+            [
+              "kawKept",
+              "They kept him off the dawn detail. He keeps asking the scouts what they saw down in the alder."
+            ],
+            [
+              "kawMe&kawSpared",
+              "He studies your hand. “That one. You moved the blade with that hand.” He shows you how far you let him through."
+            ],
+            [
+              "kawSpared",
+              "He can draw the wrist guard of the Uchiha who let him through, down to a missing stud."
+            ],
+            [
+              "",
+              "Kawarama has come home. He still spits whenever he smells wet alder."
+            ]
+          ],
+          "work": [
+            [
+              "culvert",
+              "He shapes a drain a finger wider than the one under the road."
+            ],
+            [
+              "",
+              "He puts the chimney on the low side so he can see feet through the smoke."
+            ]
+          ],
+          "rest": [
+            [
+              "itAlive",
+              "Itama got through the ambush on the Naka. Kawarama makes him a bowl with a thumb rest. He has made six and broken five."
+            ],
+            [
+              "itDead",
+              "The bowl meant for Itama has stood on the shelf since his death. When a stranger reaches for it Kawarama takes him by the wrist."
+            ],
+            [
+              "",
+              "The bowls come off the wheel two at a time. Kawarama sets the better one aside for Itama."
+            ]
+          ],
+          "father": [
+            [
+              "butsumaDead",
+              "Butsuma’s old men still come round to collect the youngest hands."
+            ],
+            [
+              "",
+              "A Senju patrol has come to fetch a runner."
+            ]
+          ],
+          "vent": [
+            [
+              "bell",
+              "The clay beads rattle. The ridge answers the last one."
+            ],
+            [
+              "",
+              "The copper strip curls under your heel. The whole row of tiles lifts."
+            ]
+          ],
+          "debt": [
+            [
+              "kawMe&kawSpared",
+              "“You let me through once.” He steps out of your way, then lowers his spear across the path behind you. “I owe you. I don’t know those three.”"
+            ],
+            [
+              "kawSpared",
+              "“I owe the one who opened the ring. Find me that one.” He taps the worn place on his wrist where a stud was missing from the stranger’s guard."
+            ],
+            [
+              "uchiha",
+              "“I can vouch for you,” he says. “Who vouches for those three?”"
+            ],
+            [
+              "",
+              "He has orders to turn back every Uchiha. He has already let the man carrying the feverish child through."
+            ]
+          ],
+          "sign": [
+            [
+              "guide",
+              "The raiders have followed your white shards up the mountain."
+            ],
+            [
+              "",
+              "Under the bench you find the apprentice’s map. The old flue runs behind the raiders."
+            ]
+          ],
+          "answer": [
+            [
+              "repay",
+              "The eldest woman returns his sash, washed and patched. In the fold is a warning about the next raid."
+            ],
+            [
+              "sheath",
+              "Three sword belts hang on the post outside. The family has come back unarmed."
+            ],
+            [
+              "",
+              "The messenger who kept you waiting till noon is back. This time he ran all the way."
+            ]
+          ],
+          "lesson": [
+            [
+              "chimney",
+              "He points out the chimney you bored beneath the slab. The new hands have drilled a dozen more."
+            ],
+            [
+              "",
+              "He has cut a groove into every cart axle where you broke the stone. One blow and the wheel comes free."
+            ]
+          ],
+          "road": [
+            [
+              "itAlive",
+              "Itama wants a road wide enough for a litter. Kawarama measures it with two men carrying an empty door."
+            ],
+            [
+              "itDead",
+              "He cuts a notch at the height Itama reached on the doorpost. The stonecutters use it to set the handrail."
+            ],
+            [
+              "",
+              "Kawarama has asked for a handrail on the steep side of the pass."
+            ]
+          ],
+          "rule": [
+            [
+              "trial",
+              "The man you walked through the gate has come to give evidence about the horn."
+            ],
+            [
+              "",
+              "A guard still wants the name of the man who sold the horn."
+            ]
+          ],
+          "coast": [
+            [
+              "partial",
+              "The pact covers trade. No mainland crew is bound to answer a signal from the island."
+            ],
+            [
+              "pact",
+              "A relief company is due on the coast under the pact."
+            ],
+            [
+              "split",
+              "The pact fell through. The carters have come up from the coast without an escort."
+            ],
+            [
+              "",
+              "The coast road is open for the first time since the frost."
+            ]
+          ],
+          "last": [
+            [
+              "unarmed",
+              "There are twelve blades hanging on the hooks. The mason has left his hammer beside them."
+            ],
+            [
+              "itAlive",
+              "Itama sends word that the people on the other side are waiting."
+            ],
+            [
+              "itDead",
+              "The handrail is polished smooth at the notch he cut for Itama."
+            ],
+            [
+              "",
+              "A woman runs her hand along the rail to see if the frost has split it."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}
