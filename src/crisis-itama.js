@@ -26,6 +26,7 @@
     Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,hikakuDead:!X.alive(HK),tokaDead:!X.alive(TK),
       kawaramaAlive:X.alive(K),sacrifice:!!f.sacrifice,sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-15});
     for(const k of ['saved','tajimaDead','butsumaDead','sparedByUchiha'])WLEDGER.setFlag('itama.'+k,d[k]);
+    WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[IT]=1;}catch(e){}
     if(saved){
       X.spare(IT,'Pulled off the Naka shingle bank in Year -15.');
@@ -93,7 +94,7 @@
         ?(tjAlive?'Tajima’s river hunters have cut off a Senju courier on the Naka shingle — Itama, eight years old, back to the water.':'Without Tajima, Madara and Hikaku’s river hunters have cornered a Senju boy on the Naka shingle — Itama, eight years old.')
         :(kAlive?'Three years ago Kawarama made it home from the wet alder. Now ten-year-old Kawarama is shouting from the willows: Uchiha hunters have trapped eight-year-old Itama on the Naka shingle.':'Three years after Kawarama’s death, the river has taken another Senju column. Eight-year-old Itama is cut off on the Naka shingle with five Uchiha closing in.');
       const cmd=(!bAlive?'\n\nWith Butsuma already in the ground, Hashirama and Tōka are driving the relief line themselves.':'')+
-        (S.age<12?'\n\nYou are too young for the gravel bar, but you can work the River Ford or Camp.':'\n\nYou can work the willow ford, wade onto the shingle bank, or hold Uchiha Ridge.');
+        (S.age<12?'\n\nYou are too young for the gravel bar, but you can work the River Ford or Camp.':isUchiha()?'\n\nYou can work the river ford, hold Uchiha Ridge against the Senju relief, or tend the river camp.':'\n\nYou can work the willow ford, wade onto the shingle bank, or tend the river camp.');
       return lead+cmd;
     },
     logStart:'Lanterns flare through the low river fog. Five blades appear on the shingle bar.',
@@ -106,7 +107,7 @@
     ],
     meters:{
       bank:{n:'Time before the shingle closes',good:1,v:100,hide:done},
-      crossing:{n:'Crossing secured',good:1,v:0,hide:done}
+      crossing:{n:'Crossing secured',good:1,v:0,hide:X=>done(X)||isUchiha()}
     },
     actors:[
       {id:IT,n:'Itama',doing:X=>X.f.safe?'Safe on the north shore':X.f.fell?'Fallen on the shingle bank':'Backed to the cold current'},
@@ -143,19 +144,23 @@
           {x:'Fog sits waist-high over the willow roots. A rope ferry line and a driftwood raft lie half-submerged in the reeds.',ch:[
             {id:'kawCode',t:'Send Kawarama with the lantern code to Tobirama',who:K,hide:isUchiha,ok:X=>{X.f.kawaramaHelped=true;X.add('crossing',50);X.pts(4);return 'Kawarama grabs the shuttered lantern without a word — he remembers the wet alder. Two flashes answer from Tobirama’s bank.';}},
             {id:'towpath',t:'Run the north towpath to reach Hashirama',who:H,hide:isUchiha,ok:X=>{X.f.warned=true;X.add('crossing',35);X.pts(3);return 'Hashirama hears the bank name and sprints straight into the shallows.';}},
-            {id:'raft',t:'Cut the driftwood raft loose upstream',ok:X=>{X.f.raft=true;X.add('crossing',35);X.pts(2);return 'The heavy logs swing into the eddy and ground against the downstream stones — a bridge where there was none.';}},
-            {id:'douse',t:'Kick cold ash over the Senju signal fire',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-25);X.pts(3);return 'The north bank goes dark. Senju relief slows in the fog.';}}
+            {id:'raft',t:'Cut the driftwood raft loose upstream',hide:isUchiha,ok:X=>{X.f.raft=true;X.add('crossing',35);X.pts(2);return 'The heavy logs swing into the eddy and ground against the downstream stones — a bridge where there was none.';}},
+            {id:'douse',t:'Kick cold ash over the Senju signal fire',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-25);X.pts(3);return 'The north bank goes dark. Senju relief slows in the fog.';}},
+            {id:'wireTowpath',t:'Stake wire along the north towpath to slow Senju relief',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-20);X.pts(2);return 'Low steel wire disappears into the wet reeds. Any Senju runner coming down the path will lose precious seconds.';}}
           ]},
           {x:'Cold current boils over the stepping stones. You can hear Itama’s sandals slipping on wet gravel.',ch:[
-            {id:'rope',t:'Heave the weighted guide-rope across the shallows',stat:'strength',dc:35,ok:X=>{X.add('crossing',45);X.pts(3);return 'The iron hook bites between two stones. Now a runner can cross without losing footing.';},bad:X=>{X.wound(6);return 'The current whips the line back into your ribs.';}},
+            {id:'rope',t:'Heave the weighted guide-rope across the shallows',hide:isUchiha,stat:'strength',dc:35,ok:X=>{X.add('crossing',45);X.pts(3);return 'The iron hook bites between two stones. Now a runner can cross without losing footing.';},bad:X=>{X.wound(6);return 'The current whips the line back into your ribs.';}},
             {id:'flood',t:'Signal Tobirama to sweep the gravel bar with water',who:T,hide:isUchiha,ok:X=>{X.f.flooded=true;X.add('crossing',50);X.pts(4);return 'A sudden wall of grey river water rolls across the shingle, knocking two hunters off their feet.';}},
-            {id:'letRaft',t:'Let the driftwood raft reach the boy’s bank unopposed',hide:()=>!isUchiha(),final:true,ok:spareBoy}
+            {id:'cutRope',t:'Sever the Senju ferry guide-rope before relief can cross',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-30);X.pts(3);return 'The hemp line snaps into the current. The north bank loses its foothold across the stones.';}},
+            {id:'letRaft',t:'Defy the order: let the driftwood raft reach the boy’s bank unopposed',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]},
           {who:IT,x:'Itama stands knee-deep in freezing water, trembling, staring at the five blades behind him.',ch:[
-            {id:'haul',t:'Pull Itama across the stepping stones',why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:saveBoy}
+            {id:'haul',t:'Pull Itama across the stepping stones',hide:isUchiha,why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:saveBoy},
+            {id:'sealShingle',t:'Signal the river hunters to close the shingle bank',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.huntWon=true;lost(X);return 'A single whistle cuts across the fog. Five Uchiha blades close on the gravel bar before the Senju can cross.';}},
+            {id:'letCross',t:'Defy the order: look away while the boy scrambles across the stones',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
         ]},
-      {id:'shingle',at:'river',t:'Wade onto the Shingle Bank',place:'The Shingle Bank',i:'⚔️',from:0,to:7,
+      {id:'shingle',at:'river',t:'Wade onto the Shingle Bank',place:'The Shingle Bank',i:'⚔️',from:0,to:7,family:()=>!isUchiha(),
         why:X=>S.age<12?'Age 12 required for the gravel bar. Use the River Ford or Camp.':done(X)?'The shingle bank is quiet.':'',
         stages:[
           {x:X=>'Uchiha river hunters hold the gravel lip with kunai and chain.'+hpNote(X),ch:[
@@ -183,7 +188,7 @@
             {id:'spareFoe',t:'Let him live and carry Itama across',final:true,ok:X=>{saveBoy(X);return 'You leave him kneeling in the current and haul Itama into the willows.';}}
           ]}
         ]},
-      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,
+      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,family:()=>!isSenju(),
         why:X=>S.age<12?'Age 12 required for Uchiha Ridge. Use the River Ford.':isSenju()?'That is the Uchiha high bank.':done(X)?'The hunt is over.':'',
         stages:[
           {x:X=>'Senju river guards are trying to wade across the northern shallows.'+hpNote(X),ch:[
@@ -210,19 +215,20 @@
       {id:'camp',at:'camp',t:'Work the River Camp',place:'River Camp',i:'🩹',from:0,to:8,
         why:X=>done(X)?'Nightfall has settled over the camp.':'',
         stages:[
-          {x:'Wet stretchers line the dry bank. Horses stamp at the tether rail while runners come in grey-faced from the ford.',ch:[
+          {x:()=>isUchiha()?'Uchiha scouts are drying bowstrings and binding cuts behind the south bank. Runners come in grey-faced from the shingle.':'Wet stretchers line the dry bank. Horses stamp at the tether rail while runners come in grey-faced from the ford.',ch:[
             {id:'recover',t:'Tend wounds and gather chakra before going back',ok:X=>{
               S.health=clamp(S.health+12,1,100);
               if(X.f.hp!=null)X.f.hp+=28;
               if(X.f.ch!=null)X.f.ch+=24;
-              X.add('crossing',20);X.pts(2);
+              if(!isUchiha())X.add('crossing',20);X.pts(2);
               return X.skill('medic')?'Warm medical chakra knits torn muscle and steadies your hands.':'Dry cloth, hot tea, and a steadier grip on your blade.';}},
-            {id:'lanterns',t:'Line the north stones with shuttered lanterns',ok:X=>{X.add('crossing',25);X.pts(2);return 'A low chain of pale lights marks the safe stones through the fog.';}}
+            {id:'lanterns',t:'Line the north stones with shuttered lanterns',hide:isUchiha,ok:X=>{X.add('crossing',25);X.pts(2);return 'A low chain of pale lights marks the safe stones through the fog.';}},
+            {id:'snuffLanterns',t:'Snuff the north-bank lanterns from across the fog',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-20);X.pts(2);return 'Three well-placed stones shatter the Senju lanterns along the shallows.';}}
           ]}
         ]},
       {id:'retreat',at:'*',t:'Withdraw from the river',place:'High bank',i:'🌫️',from:0,to:8,
         why:X=>done(X)?'The ambush is over.':'',
-        stages:[{x:X=>(X.m.crossing>=90||X.f.broken)?'The stepping stones are clear. You can withdraw and bring Itama with you.':'If you pull back now, the hunters will finish it on the shingle.',ch:[
+        stages:[{x:X=>isUchiha()?'If you pull back now, the river hunters will finish it on the shingle without you.':(X.m.crossing>=90||X.f.broken)?'The stepping stones are clear. You can withdraw and bring Itama with you.':'If you pull back now, the hunters will finish it on the shingle.',ch:[
           {id:'leave',t:'Pull back from the Naka',final:true,ok:X=>{
             X.f.left=true;
             if(X.m.crossing>=90||X.f.broken)return saveBoy(X);

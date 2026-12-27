@@ -324,6 +324,9 @@ var CRISIS=(function(){
         if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
         if(o.kawarama)S.kawarama=JSON.parse(JSON.stringify(o.kawarama));
         if(o.itama)S.itama=JSON.parse(JSON.stringify(o.itama));
+        if(o.civilwar)S.civilwar=JSON.parse(JSON.stringify(o.civilwar));
+        if(o.pact)S.pact=JSON.parse(JSON.stringify(o.pact));
+        if(o.warring)S.warring=JSON.parse(JSON.stringify(o.warring));
         if(o.growth)S.growth=JSON.parse(JSON.stringify(o.growth));
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);

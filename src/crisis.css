@@ -79,28 +79,3 @@ html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="f
 }
 @media (prefers-reduced-motion:no-preference){.cr[data-crisis="ford"] .cr-h::after{animation:crCurrent 10s linear infinite}}
 @keyframes crCurrent{to{background-position:151px 0,0 0}}
-
-/* Keep every frozen-event route/choice button clear of the bottom bar and #age-btn on 390x844 mobile. */
-html:root body.cr-on #main:not(.tree){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-body.cr-on .cr{padding-bottom:24px}
-html:root body.cr-on #age-btn{margin-top:0}
-
-/* Kawarama's Fall (wet alder dawn) and Itama's Ambush (grey Naka river fog). */
-html:root #main .cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-h{
-  position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
-  color:#fff9ee;background:#1c2326;border-left:3px solid var(--light);
-  text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
-  background-image:linear-gradient(100deg,#10151fec,#10151f9c 65%,#10151f33),var(--sky);
-}
-html:root #main .cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
-.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i{background:#ffffff58}
-.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
-.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i.on{background:#0008}
-.cr[data-crisis="kawarama"]{
-  --light:#d9e5c9;
-  --sky:radial-gradient(ellipse at 82% 24%,#cfd8c6 0%,#52635c 32%,#1f292b 76%);
-}
-.cr[data-crisis="itama"]{
-  --light:#e6b8a8;
-  --sky:radial-gradient(ellipse at 78% 28%,#d8cbc4 0%,#5a626b 34%,#1d232b 78%);
-}

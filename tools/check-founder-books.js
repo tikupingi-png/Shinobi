@@ -52,6 +52,8 @@ const crisis=ctx.CRISIS;
 ctx.SL_CRISIS_MANUAL=true;
 for(let year=-12;year<=1;year++){
  assert.equal(s.age+s.by,year);
+ if(year===-10&&crisis.active()?.id==='civilwar'){while(crisis.active())crisis.wait();}
+ if(year===-2&&crisis.active()?.id==='pact'){while(crisis.active())crisis.wait();}
  if(year===-3){
   assert.equal(crisis.active()?.id,'ford');assert(crisis.active().f.heard);
   for(const [route,c] of [['signal','cord'],['signal','white'],['signal','boats'],['council','peace']])assert(crisis.choose(route,c).ok,c);

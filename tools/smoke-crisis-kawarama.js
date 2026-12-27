@@ -109,4 +109,18 @@ function startLife(g,clan,by,level){
   assert.equal(g2.ShinobiLife.state().kawarama.saved,true,'Resumed crisis resolves cleanly');
 }
 
-console.log('smoke-crisis-kawarama: ALL 5 SCENARIOS PASS');
+// 6. Clan-perspective check: Uchiha age 12+ must NOT see Senju 'clearing' route or 'Uchiha raiders'
+{
+  const {ctx:g}=boot();
+  startLife(g,'clan_uchiha',-30,50);
+  const C=g.CRISIS;
+  const rids=C.routes().map(r=>r.id);
+  assert(!rids.includes('clearing'),'Uchiha must NOT see Senju clearing route');
+  assert(rids.includes('ambush'),'Uchiha sees Tajima ambush line');
+  assert(!C.html().includes('Break into the Wet Clearing'),'Uchiha HTML must not show Senju clearing route');
+  const ambushChoices=C.choices('ambush').map(c=>c.c.t);
+  assert(ambushChoices.some(t=>/Senju/i.test(t)),'Uchiha ambush fights Senju');
+  const ridgeChoices=C.choices('ridge').map(c=>c.id);
+  assert(!ridgeChoices.includes('count')&&ridgeChoices.includes('decoy'),'Uchiha ridge has Uchiha options');
+}
+console.log('smoke-crisis-kawarama: ALL 6 SCENARIOS PASS');

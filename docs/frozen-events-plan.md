@@ -15,17 +15,26 @@ All four events follow the exact engine and stark, unsentimental Warring States 
 1. **Kawarama's Fall (`src/crisis-kawarama.js`, Year -18)** — **DONE & TESTED**
    - Senju & Uchiha playable; Signal Ridge & Field Tent routes for ages 5–11; Wet Clearing & Tajima's Ambush Line multi-duel combat routes for ages 12+ with HP/chakra carryover.
    - Outcomes: Save Kawarama (`S.saved['char_kawarama_senju']`, `kawarama.saved`), spare him as Uchiha (`kawarama.sparedByUchiha`), or irreversibly kill/spare Tajima Uchiha or Butsuma Senju (`kawarama.tajimaDead`, `kawarama.butsumaDead`).
-   - Verified via `tools/smoke-crisis-kawarama.js` (5 scenarios).
+   - Clan-aware routes: Senju players break into the Wet Clearing; Uchiha players hold Tajima's Ambush Line against Senju relief (with explicit defy-Tajima mercy options).
+   - Writes `butsuma.alive` and `tajima.alive` ledger flags for companion story continuity.
+   - Verified via `tools/smoke-crisis-kawarama.js` (6 scenarios).
 2. **Itama's Ambush (`src/crisis-itama.js`, Year -15)** — **DONE & TESTED**
    - Senju & Uchiha playable; reacts directly to Year -18 (if Kawarama survived, 10-year-old Kawarama runs the lantern code on the willow bank; if Tajima or Butsuma died in Year -18, Hikaku Uchiha or Tōka Senju step in with zero accidental resurrections).
    - River Ford & River Camp routes for ages 5–11; Shingle Bank & Uchiha Ridge multi-duel combat routes for ages 12+ with HP/chakra carryover.
    - Outcomes: Save Itama (`S.saved['char_itama_senju']`, `itama.saved`), irreversibly kill/spare leaders.
-   - Verified via `tools/smoke-crisis-itama.js` (4 scenarios).
+   - Clan-aware routes: Senju players wade onto the Shingle Bank; Uchiha players hold Uchiha Ridge against Senju relief (with explicit defy-the-order mercy options).
+   - Writes `butsuma.alive` and `tajima.alive` ledger flags for companion story continuity.
+   - Verified via `tools/smoke-crisis-itama.js` (5 scenarios).
 3. **Frozen-Event Mobile Bottom-Bar Clearance (`src/crisis.css`)** — **DONE & TESTED**
    - Added bottom clearance in `body.cr-on` and neutralized `#age-btn` negative top margin during crises so the bottom choice button on *The cliff*, *Kawarama's Fall*, *Itama's Ambush*, and all other frozen events sits unobstructed above the bottom bar at 390×844.
 
-## Wave 2 — Claimed Next (In Queue)
-4. **Uchiha Civil War: Izanagi vs. Izanami (`src/crisis-uchiha-civil-war.js`, Year -10)**
-   - Features Naka, Naori, Baru, and Rai Uchiha; Uchiha players (and close allies); eye-cost stakes, kill-or-spare on major figures, decides whether Izanagi is banned and Izanami enters clan law.
-5. **The Truce & Senju–Uzumaki Pact (`src/crisis-senju-pact.js`, Year -2)**
-   - Features Hashirama, Tobirama, Mito Uzumaki, Madara, and rival mercenary clans trying to sabotage the truce before Konoha's founding; Senju, Uchiha, Uzumaki, and allied clans playable; pact can succeed or fail completely.
+## Wave 2 — Implemented & Verified
+4. **Uchiha Civil War: Izanagi vs. Izanami (`src/crisis-civilwar.js`, Year -10)** — **DONE & TESTED**
+   - Features Naka, Naori, Baru, and Rai Uchiha; Uchiha players and close allies with real clan ties; child routes (ages 5–11) and adult multi-wave combat (ages 12+) with carryover HP/chakra/wounds, eye-cost stakes, kill-or-spare on all 4 major figures, and full alignment with Naori's ten-chapter ferry story (`naori.alive`, `naka.alive`, `izanagi.banned`, `baru.alive`, `rai.alive`).
+   - Verified via `tools/smoke-crisis-civilwar.js` (8/8 suites, 151 assertions).
+5. **The Truce & Senju–Uzumaki Pact (`src/crisis-pact.js`, Year -2)** — **DONE & TESTED**
+   - Features Hashirama, Tobirama, Mito Uzumaki, Ashina Uzumaki, Madara, and River-Country saboteurs; Senju, Uchiha, Uzumaki, and allied clans playable; child vs adult multi-wave combat, retreat, sacrifice, kill-or-spare, strict no-resurrection deputy substitution, and 3 persistent outcomes (`pact_succeeded`, `pact_weakened`, `pact_failed` + `pact.success` / `ws.pact_success`).
+   - Verified via `tools/smoke-crisis-pact.js` (12/12 checks).
+6. **Warring States Alternate-History Fallout & Continuity (`src/warring-history.js`, `src/crisis.js`, `src/family.js`, `src/wars.js`)** — **DONE & TESTED**
+   - Calendar hooks, deduplicated alternate-history headlines, strict dead-actor suppression, Founding council weights, family objectives, and multi-generation heir handoff preserving `S.civilwar`, `S.pact`, `S.warring`, and negative Warring States years across `continueAs`.
+   - Verified via `tools/smoke-warring-history.js` (18/18 checks).

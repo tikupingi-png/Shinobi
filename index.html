@@ -1590,31 +1590,6 @@ html:root #main .cr:is([data-crisis="rain"],[data-crisis="pain"],[data-crisis="f
 @media (prefers-reduced-motion:no-preference){.cr[data-crisis="ford"] .cr-h::after{animation:crCurrent 10s linear infinite}}
 @keyframes crCurrent{to{background-position:151px 0,0 0}}
 
-/* Keep every frozen-event route/choice button clear of the bottom bar and #age-btn on 390x844 mobile. */
-html:root body.cr-on #main:not(.tree){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-body.cr-on .cr{padding-bottom:24px}
-html:root body.cr-on #age-btn{margin-top:0}
-
-/* Kawarama's Fall (wet alder dawn) and Itama's Ambush (grey Naka river fog). */
-html:root #main .cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-h{
-  position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;
-  color:#fff9ee;background:#1c2326;border-left:3px solid var(--light);
-  text-shadow:0 1px 5px #000;box-shadow:inset 0 0 0 1px #fff2;
-  background-image:linear-gradient(100deg,#10151fec,#10151f9c 65%,#10151f33),var(--sky);
-}
-html:root #main .cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-h :is(h2,p,small,b){color:#fff9ee}
-.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i{background:#ffffff58}
-.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i.now{background:var(--light);box-shadow:0 0 7px var(--light)}
-.cr:is([data-crisis="kawarama"],[data-crisis="itama"]) .cr-c i.on{background:#0008}
-.cr[data-crisis="kawarama"]{
-  --light:#d9e5c9;
-  --sky:radial-gradient(ellipse at 82% 24%,#cfd8c6 0%,#52635c 32%,#1f292b 76%);
-}
-.cr[data-crisis="itama"]{
-  --light:#e6b8a8;
-  --sky:radial-gradient(ellipse at 78% 28%,#d8cbc4 0%,#5a626b 34%,#1d232b 78%);
-}
-
 /* ---------- npcsim.css: what a person did, holds and feels (roadmap stage 6) ---------- */
 .ns-box{margin-top:8px;font-size:13px;line-height:1.4;color:var(--text);text-align:left}
 .ns-top b{font-size:14px}
@@ -4685,7 +4660,7 @@ function continueAs(kidId,clanId){
   var old=S,k=old.kids.filter(function(x){return x.id===kidId;})[0]; if(!k||!k.alive)return false;
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
-  var N=baseState(k.name,clanId,vil);if(wsDiverged(old))N.ws={on:1,endless:true};
+  var N=baseState(k.name,clanId,vil);if(old.ws&&old.ws.on)N.ws=JSON.parse(JSON.stringify(old.ws));else if(wsDiverged(old))N.ws={on:1,endless:true};
   N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=normalizeBlood(k.blood);N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
@@ -6354,7 +6329,7 @@ function wFight(sp){if(wSpy)wSpy({combatSpec:sp});fight(sp);}
 function wClamp(n){n=Number(n);return isFinite(n)?Math.max(0,Math.min(100,n)):0;}
 /* old saves: the pre-founding era is gone; a life that would still be before year 0 moves to year 0 (Founding era). Wrapped round fixTimeline so every load/age-up passes here. */
 function wMapEra(s){if(!s||typeof s!=='object')return s;var by=Number(s.by),age=Number(s.age);if(!isFinite(age))age=0;
-  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-30)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
+  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-60)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
   return s;}
 if(typeof fixTimeline==='function'&&!fixTimeline.ww){var wFix0=fixTimeline;fixTimeline=function(s){wMapEra(s);return wFix0(s);};fixTimeline.ww=1;}
 function wEnsure(s){s=s||S;if(!s)return s;
@@ -11297,7 +11272,9 @@ function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
   if(y===1&&CRISIS.plan()?.def.id==='valley'){CRISIS.start('valley');return;}
   if(y===-18&&CRISIS.plan()?.def.id==='kawarama'){CRISIS.start('kawarama');return;}
   if(y===-15&&CRISIS.plan()?.def.id==='itama'){CRISIS.start('itama');return;}
+  if(y===-10&&CRISIS.plan()?.def.id==='civilwar'){CRISIS.start('civilwar');return;}
   if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
+  if(y===-2&&CRISIS.plan()?.def.id==='pact'){CRISIS.start('pact');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){SLERR(x,'story');ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){SLERR(x,'story');if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){SLERR(x,'story');if(window.SL_DEBUG)throw x;}}}
@@ -40882,6 +40859,9 @@ var CRISIS=(function(){
         if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
         if(o.kawarama)S.kawarama=JSON.parse(JSON.stringify(o.kawarama));
         if(o.itama)S.itama=JSON.parse(JSON.stringify(o.itama));
+        if(o.civilwar)S.civilwar=JSON.parse(JSON.stringify(o.civilwar));
+        if(o.pact)S.pact=JSON.parse(JSON.stringify(o.pact));
+        if(o.warring)S.warring=JSON.parse(JSON.stringify(o.warring));
         if(o.growth)S.growth=JSON.parse(JSON.stringify(o.growth));
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
@@ -59184,6 +59164,7 @@ function fordVote(madara){
     Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,sacrifice:!!f.sacrifice,
       sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-18});
     for(const k of ['saved','tajimaDead','butsumaDead','sacrifice','sparedByUchiha'])WLEDGER.setFlag('kawarama.'+k,d[k]);
+    WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){SLERR(e,'crisis-kawarama');}
     if(saved){
       X.spare(K,'Pulled out of the wet clearing in Year -18.');
@@ -59248,7 +59229,7 @@ function fordVote(madara){
       ?'Tajima’s raiding party moved before first light. A Senju scouting detail walked straight into the wet alder — three men and a boy of seven.'
       :'Kawarama’s bowl is still half full by the cook-fire. The dawn patrol walked into an Uchiha trap half a ridge above the creek.')+
       '\n\nSteel flashes between the trunks. Both clan heads are already moving on the ridge.'+
-      (S.age<12?'\n\nYou are too young for the killing ground, but you can work Signal Ridge or the Field Tent.':'\n\nYou can signal from the ridge, wade into the clearing, or strike the ambush line.'),
+      (S.age<12?'\n\nYou are too young for the killing ground, but you can work Signal Ridge or the Field Tent.':isUchiha()?'\n\nYou can work Signal Ridge, hold Tajima’s ambush line against the Senju relief, or tend the field tent.':'\n\nYou can signal from the ridge, break into the wet clearing, or tend the field tent.'),
     logStart:'A pine-smoke column goes up from the wet alder. Someone screams once and stops.',
     phases:[
       {from:0,n:'Dawn patrol',x:'Cold mist over the wet alder. Kawarama’s detail is cut off ahead of the main Senju column.'},
@@ -59259,7 +59240,7 @@ function fordVote(madara){
     ],
     meters:{
       ring:{n:'Time before the clearing shuts',good:1,v:100,hide:done},
-      warn:{n:'Escape corridor',good:1,v:0,hide:done}
+      warn:{n:'Escape corridor',good:1,v:0,hide:X=>done(X)||(isUchiha()&&!X.f.sparedHint)}
     },
     actors:[
       {id:K,n:'Kawarama',doing:X=>X.f.safe?'Pulled clear through the culvert':X.f.fell?'Fallen in the wet alder':'Pinned behind a fallen trunk'},
@@ -59291,22 +59272,25 @@ function fordVote(madara){
           {x:'Wet pine needles hiss on the ridge brazier. Below the fog you can hear steel ringing in the clearing.',ch:[
             {id:'smoke',t:'Throw wet pine on the brazier for danger smoke',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(2);return 'Thick grey smoke climbs above the trees. Two Senju outriders turn back towards the creek.';}},
             {id:'runner',t:'Run the low creek trail to alert Hashirama',hide:isUchiha,who:H,ok:X=>{X.f.warned=true;X.add('warn',40);X.pts(3);return 'Hashirama grabs your shoulder, hears two words, and vaults the wet stones towards the alder.';}},
-            {id:'count',t:'Stay flat in the fern and count Tajima’s flankers',ok:X=>{X.f.scouted=true;X.add('warn',30);X.pts(2);return 'Four men on the south bank, none on the drainage culvert. A child could crawl it.';}},
+            {id:'count',t:'Stay flat in the fern and count Tajima’s flankers',hide:isUchiha,ok:X=>{X.f.scouted=true;X.add('warn',30);X.pts(2);return 'Four men on the south bank, none on the drainage culvert. A child could crawl it.';}},
             {id:'decoy',t:'Send up a false all-clear to stall the Senju column',hide:()=>!isUchiha(),ok:X=>{X.f.deceived=true;X.add('ring',-25);X.pts(3);return 'The Senju reserve halts on the far bend. Tajima’s line gets another minute.';}},
-            {id:'tipoff',t:'Burn green pine anyway to warn the Senju boy',hide:()=>!isUchiha(),ok:X=>{X.f.sparedHint=true;X.add('warn',55);X.pts(2);return 'A grey plume breaks the Uchiha pattern. Down in the trees someone shouts for the culvert.';}}
+            {id:'spotSenju',t:'Count the Senju relief column from the fern',hide:()=>!isUchiha(),ok:X=>{X.f.scouted=true;X.add('ring',-20);X.pts(2);return 'Two outriders and Butsuma’s banner behind the bend. You hand the count straight to Tajima’s runner.';}},
+            {id:'tipoff',t:'Defy Tajima: burn green pine to warn the Senju boy',hide:()=>!isUchiha(),ok:X=>{X.f.sparedHint=true;X.add('warn',55);X.pts(2);return 'A grey plume breaks the Uchiha pattern. Down in the trees someone shouts for the culvert.';}}
           ]},
           {x:'A narrow drainage culvert runs under the roots from the clearing to the camp path. Smoke hangs knee-deep over the ditch.',ch:[
             {id:'guide',t:'Lead the stretcher team into the dry culvert',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(3);return 'Two men crawl in with a rope and a short blade. The northern exit stays clear.';}},
-            {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
-            {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}}
+            {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',hide:isUchiha,stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
+            {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}},
+            {id:'sealCulvert',t:'Roll wet logs across the drainage culvert to seal the trap',hide:()=>!isUchiha(),ok:X=>{X.add('ring',-30);X.pts(3);return 'Heavy alder logs drop over the ditch mouth. Nothing crawls north from the clearing.';}}
           ]},
           {who:K,x:'Kawarama is pressed under a soaked alder root, blood on his cheek, gripping a notched kunai with both hands.',ch:[
-            {id:'pull',t:'Haul Kawarama through the culvert to safety',why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
+            {id:'pull',t:'Haul Kawarama through the culvert to safety',hide:isUchiha,why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
             {id:'callH',t:'Signal Hashirama to cover the culvert mouth',who:H,hide:isUchiha,why:X=>X.f.warned||X.m.warn>=50?'':'Alert Hashirama or raise the warning first',final:true,ok:saveBoy},
-            {id:'lookaway',t:'Turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
+            {id:'closeRing',t:'Signal Tajima’s line to close the wet alder',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.raidWon=true;lost(X);return 'Two sharp blasts on the Uchiha horn. The alder ring closes before the Senju column can reach the creek.';}},
+            {id:'lookaway',t:'Defy Tajima: turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
         ]},
-      {id:'clearing',at:'field',t:'Break into the Wet Clearing',place:'The Wet Clearing',i:'⚔️',from:0,to:7,
+      {id:'clearing',at:'field',t:'Break into the Wet Clearing',place:'The Wet Clearing',i:'⚔️',from:0,to:7,family:()=>!isUchiha(),
         why:X=>S.age<12?'Age 12 required for the killing ground. Use Signal Ridge or Field Tent.':done(X)?'The clearing is over.':'',
         stages:[
           {x:X=>'Three Uchiha raiders hold the alder bank with wire and short blades.'+hpNote(X),ch:[
@@ -59326,7 +59310,7 @@ function fordVote(madara){
             {id:'spareTJ',t:'Hold your blade and pull Kawarama clear',final:true,ok:X=>{X.relate(TJ,5,'You beat him in the wet alder and let him keep his life.');saveBoy(X);return 'You kick his sword aside and haul Kawarama into the culvert. Tajima does not rise until you are gone.';}}
           ]}
         ]},
-      {id:'ambush',at:'field',t:'Hold Tajima’s Ambush Line',place:'Tajima’s Ambush Line',i:'🪭',from:0,to:7,
+      {id:'ambush',at:'field',t:'Hold Tajima’s Ambush Line',place:'Tajima’s Ambush Line',i:'🪭',from:0,to:7,family:()=>!isSenju(),
         why:X=>S.age<12?'Age 12 required for the ambush line. Use Signal Ridge.':isSenju()?'That is the enemy ambush line.':done(X)?'The raid is over.':'',
         stages:[
           {x:X=>'Senju outriders are crashing down the northern slope to reach the clearing.'+hpNote(X),ch:[
@@ -59334,7 +59318,7 @@ function fordVote(madara){
           ]},
           {who:H,x:X=>'Hashirama Senju crashes through the saplings, eyes wild for his brother.'+hpNote(X),ch:[
             {id:'hashi',t:'Hold Hashirama on the slope',fight:fight('Hashirama Senju','A',52,'Wood over wet stone',H),ok:X=>{X.add('ring',-35);X.pts(5);return 'You turn his rush aside long enough for the clearing behind you to stay sealed.';},bad:X=>{X.wound(14);X.add('warn',35);return 'He slams you into an alder trunk and tears down towards the creek.';}},
-            {id:'breakoff',t:'Break off the raid and let the boy escape',final:true,ok:spareBoy}
+            {id:'breakoff',t:'Defy Tajima: break off the raid and let the boy escape',final:true,ok:spareBoy}
           ]},
           {when:X=>X.up(B),who:B,x:X=>'Butsuma Senju comes through the smoke in iron plates, blade drawn, face like stone.'+hpNote(X),ch:[
             {id:'butsuma',t:'Face Butsuma Senju',fight:fight('Butsuma Senju','S',76,'The father’s steel',B),ok:X=>{X.f.butsumaDown=true;X.pts(8);return 'His armour splits at the seam. Butsuma staggers back against the ridge stones.';},bad:X=>{X.wound(18);X.add('warn',40);return 'He drives you off the ridge and bellows for the culvert.';}}
@@ -59347,19 +59331,19 @@ function fordVote(madara){
       {id:'camp',at:'camp',t:'Tend the Field Tent',place:'Field Tent',i:'🩹',from:0,to:8,
         why:X=>done(X)?'The count has already begun.':'',
         stages:[
-          {x:'Wounded scouts are being dragged under the canvas. Water boils over an iron kettle. Five-year-old Itama keeps staring up the trail.',ch:[
+          {x:()=>isUchiha()?'Uchiha scouts are binding cuts behind the ridge rocks. Cold rain hisses over an iron kettle while runners bring word from Tajima’s line.':'Wounded scouts are being dragged under the canvas. Water boils over an iron kettle. Five-year-old Itama keeps staring up the trail.',ch:[
             {id:'mend',t:'Bind wounds and steady your own breath',ok:X=>{
               S.health=clamp(S.health+12,1,100);
               if(X.f.hp!=null)X.f.hp+=28;
               if(X.f.ch!=null)X.f.ch+=24;
-              X.add('warn',20);X.pts(2);
+              if(!isUchiha())X.add('warn',20);X.pts(2);
               return X.skill('medic')?'Your medical chakra closes two deep cuts and steadies your own pulse before the next clash.':'Clean linen, cold water, and a moment out of the smoke.';}},
             {id:'watchItama',t:'Keep Itama away from the trail',hide:isUchiha,who:IT,ok:X=>{X.relate(IT,8,'You kept him out of the mud when Kawarama’s patrol was ambushed.');X.add('warn',20);X.pts(2);return 'You sit him behind the supply sacks with a wooden cup. “He’s fast,” Itama whispers. “He always runs home.”';}}
           ]}
         ]},
       {id:'retreat',at:'*',t:'Withdraw from the valley',place:'High ground',i:'🌫️',from:0,to:8,
         why:X=>done(X)?'The engagement is over.':'',
-        stages:[{x:X=>(X.m.warn>=90||X.f.broken)?'The culvert corridor is open. You can pull out and bring Kawarama with you.':'If you leave now, the ring in the wet alder will shut.',ch:[
+        stages:[{x:X=>isUchiha()?'If you pull back now, Tajima’s raiders will finish the clearing without you.':(X.m.warn>=90||X.f.broken)?'The culvert corridor is open. You can pull out and bring Kawarama with you.':'If you leave now, the ring in the wet alder will shut.',ch:[
           {id:'leave',t:'Sound pull-out and leave the ridge',final:true,ok:X=>{
             X.f.left=true;
             if(X.m.warn>=90||X.f.broken)return saveBoy(X);
@@ -59411,6 +59395,7 @@ function fordVote(madara){
     Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,hikakuDead:!X.alive(HK),tokaDead:!X.alive(TK),
       kawaramaAlive:X.alive(K),sacrifice:!!f.sacrifice,sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-15});
     for(const k of ['saved','tajimaDead','butsumaDead','sparedByUchiha'])WLEDGER.setFlag('itama.'+k,d[k]);
+    WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[IT]=1;}catch(e){SLERR(e,'crisis-itama');}
     if(saved){
       X.spare(IT,'Pulled off the Naka shingle bank in Year -15.');
@@ -59478,7 +59463,7 @@ function fordVote(madara){
         ?(tjAlive?'Tajima’s river hunters have cut off a Senju courier on the Naka shingle — Itama, eight years old, back to the water.':'Without Tajima, Madara and Hikaku’s river hunters have cornered a Senju boy on the Naka shingle — Itama, eight years old.')
         :(kAlive?'Three years ago Kawarama made it home from the wet alder. Now ten-year-old Kawarama is shouting from the willows: Uchiha hunters have trapped eight-year-old Itama on the Naka shingle.':'Three years after Kawarama’s death, the river has taken another Senju column. Eight-year-old Itama is cut off on the Naka shingle with five Uchiha closing in.');
       const cmd=(!bAlive?'\n\nWith Butsuma already in the ground, Hashirama and Tōka are driving the relief line themselves.':'')+
-        (S.age<12?'\n\nYou are too young for the gravel bar, but you can work the River Ford or Camp.':'\n\nYou can work the willow ford, wade onto the shingle bank, or hold Uchiha Ridge.');
+        (S.age<12?'\n\nYou are too young for the gravel bar, but you can work the River Ford or Camp.':isUchiha()?'\n\nYou can work the river ford, hold Uchiha Ridge against the Senju relief, or tend the river camp.':'\n\nYou can work the willow ford, wade onto the shingle bank, or tend the river camp.');
       return lead+cmd;
     },
     logStart:'Lanterns flare through the low river fog. Five blades appear on the shingle bar.',
@@ -59491,7 +59476,7 @@ function fordVote(madara){
     ],
     meters:{
       bank:{n:'Time before the shingle closes',good:1,v:100,hide:done},
-      crossing:{n:'Crossing secured',good:1,v:0,hide:done}
+      crossing:{n:'Crossing secured',good:1,v:0,hide:X=>done(X)||isUchiha()}
     },
     actors:[
       {id:IT,n:'Itama',doing:X=>X.f.safe?'Safe on the north shore':X.f.fell?'Fallen on the shingle bank':'Backed to the cold current'},
@@ -59528,19 +59513,23 @@ function fordVote(madara){
           {x:'Fog sits waist-high over the willow roots. A rope ferry line and a driftwood raft lie half-submerged in the reeds.',ch:[
             {id:'kawCode',t:'Send Kawarama with the lantern code to Tobirama',who:K,hide:isUchiha,ok:X=>{X.f.kawaramaHelped=true;X.add('crossing',50);X.pts(4);return 'Kawarama grabs the shuttered lantern without a word — he remembers the wet alder. Two flashes answer from Tobirama’s bank.';}},
             {id:'towpath',t:'Run the north towpath to reach Hashirama',who:H,hide:isUchiha,ok:X=>{X.f.warned=true;X.add('crossing',35);X.pts(3);return 'Hashirama hears the bank name and sprints straight into the shallows.';}},
-            {id:'raft',t:'Cut the driftwood raft loose upstream',ok:X=>{X.f.raft=true;X.add('crossing',35);X.pts(2);return 'The heavy logs swing into the eddy and ground against the downstream stones — a bridge where there was none.';}},
-            {id:'douse',t:'Kick cold ash over the Senju signal fire',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-25);X.pts(3);return 'The north bank goes dark. Senju relief slows in the fog.';}}
+            {id:'raft',t:'Cut the driftwood raft loose upstream',hide:isUchiha,ok:X=>{X.f.raft=true;X.add('crossing',35);X.pts(2);return 'The heavy logs swing into the eddy and ground against the downstream stones — a bridge where there was none.';}},
+            {id:'douse',t:'Kick cold ash over the Senju signal fire',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-25);X.pts(3);return 'The north bank goes dark. Senju relief slows in the fog.';}},
+            {id:'wireTowpath',t:'Stake wire along the north towpath to slow Senju relief',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-20);X.pts(2);return 'Low steel wire disappears into the wet reeds. Any Senju runner coming down the path will lose precious seconds.';}}
           ]},
           {x:'Cold current boils over the stepping stones. You can hear Itama’s sandals slipping on wet gravel.',ch:[
-            {id:'rope',t:'Heave the weighted guide-rope across the shallows',stat:'strength',dc:35,ok:X=>{X.add('crossing',45);X.pts(3);return 'The iron hook bites between two stones. Now a runner can cross without losing footing.';},bad:X=>{X.wound(6);return 'The current whips the line back into your ribs.';}},
+            {id:'rope',t:'Heave the weighted guide-rope across the shallows',hide:isUchiha,stat:'strength',dc:35,ok:X=>{X.add('crossing',45);X.pts(3);return 'The iron hook bites between two stones. Now a runner can cross without losing footing.';},bad:X=>{X.wound(6);return 'The current whips the line back into your ribs.';}},
             {id:'flood',t:'Signal Tobirama to sweep the gravel bar with water',who:T,hide:isUchiha,ok:X=>{X.f.flooded=true;X.add('crossing',50);X.pts(4);return 'A sudden wall of grey river water rolls across the shingle, knocking two hunters off their feet.';}},
-            {id:'letRaft',t:'Let the driftwood raft reach the boy’s bank unopposed',hide:()=>!isUchiha(),final:true,ok:spareBoy}
+            {id:'cutRope',t:'Sever the Senju ferry guide-rope before relief can cross',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-30);X.pts(3);return 'The hemp line snaps into the current. The north bank loses its foothold across the stones.';}},
+            {id:'letRaft',t:'Defy the order: let the driftwood raft reach the boy’s bank unopposed',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]},
           {who:IT,x:'Itama stands knee-deep in freezing water, trembling, staring at the five blades behind him.',ch:[
-            {id:'haul',t:'Pull Itama across the stepping stones',why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:saveBoy}
+            {id:'haul',t:'Pull Itama across the stepping stones',hide:isUchiha,why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:saveBoy},
+            {id:'sealShingle',t:'Signal the river hunters to close the shingle bank',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.huntWon=true;lost(X);return 'A single whistle cuts across the fog. Five Uchiha blades close on the gravel bar before the Senju can cross.';}},
+            {id:'letCross',t:'Defy the order: look away while the boy scrambles across the stones',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
         ]},
-      {id:'shingle',at:'river',t:'Wade onto the Shingle Bank',place:'The Shingle Bank',i:'⚔️',from:0,to:7,
+      {id:'shingle',at:'river',t:'Wade onto the Shingle Bank',place:'The Shingle Bank',i:'⚔️',from:0,to:7,family:()=>!isUchiha(),
         why:X=>S.age<12?'Age 12 required for the gravel bar. Use the River Ford or Camp.':done(X)?'The shingle bank is quiet.':'',
         stages:[
           {x:X=>'Uchiha river hunters hold the gravel lip with kunai and chain.'+hpNote(X),ch:[
@@ -59568,7 +59557,7 @@ function fordVote(madara){
             {id:'spareFoe',t:'Let him live and carry Itama across',final:true,ok:X=>{saveBoy(X);return 'You leave him kneeling in the current and haul Itama into the willows.';}}
           ]}
         ]},
-      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,
+      {id:'ridge',at:'river',t:'Hold Uchiha Ridge',place:'Uchiha Ridge',i:'🪭',from:0,to:7,family:()=>!isSenju(),
         why:X=>S.age<12?'Age 12 required for Uchiha Ridge. Use the River Ford.':isSenju()?'That is the Uchiha high bank.':done(X)?'The hunt is over.':'',
         stages:[
           {x:X=>'Senju river guards are trying to wade across the northern shallows.'+hpNote(X),ch:[
@@ -59595,19 +59584,20 @@ function fordVote(madara){
       {id:'camp',at:'camp',t:'Work the River Camp',place:'River Camp',i:'🩹',from:0,to:8,
         why:X=>done(X)?'Nightfall has settled over the camp.':'',
         stages:[
-          {x:'Wet stretchers line the dry bank. Horses stamp at the tether rail while runners come in grey-faced from the ford.',ch:[
+          {x:()=>isUchiha()?'Uchiha scouts are drying bowstrings and binding cuts behind the south bank. Runners come in grey-faced from the shingle.':'Wet stretchers line the dry bank. Horses stamp at the tether rail while runners come in grey-faced from the ford.',ch:[
             {id:'recover',t:'Tend wounds and gather chakra before going back',ok:X=>{
               S.health=clamp(S.health+12,1,100);
               if(X.f.hp!=null)X.f.hp+=28;
               if(X.f.ch!=null)X.f.ch+=24;
-              X.add('crossing',20);X.pts(2);
+              if(!isUchiha())X.add('crossing',20);X.pts(2);
               return X.skill('medic')?'Warm medical chakra knits torn muscle and steadies your hands.':'Dry cloth, hot tea, and a steadier grip on your blade.';}},
-            {id:'lanterns',t:'Line the north stones with shuttered lanterns',ok:X=>{X.add('crossing',25);X.pts(2);return 'A low chain of pale lights marks the safe stones through the fog.';}}
+            {id:'lanterns',t:'Line the north stones with shuttered lanterns',hide:isUchiha,ok:X=>{X.add('crossing',25);X.pts(2);return 'A low chain of pale lights marks the safe stones through the fog.';}},
+            {id:'snuffLanterns',t:'Snuff the north-bank lanterns from across the fog',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-20);X.pts(2);return 'Three well-placed stones shatter the Senju lanterns along the shallows.';}}
           ]}
         ]},
       {id:'retreat',at:'*',t:'Withdraw from the river',place:'High bank',i:'🌫️',from:0,to:8,
         why:X=>done(X)?'The ambush is over.':'',
-        stages:[{x:X=>(X.m.crossing>=90||X.f.broken)?'The stepping stones are clear. You can withdraw and bring Itama with you.':'If you pull back now, the hunters will finish it on the shingle.',ch:[
+        stages:[{x:X=>isUchiha()?'If you pull back now, the river hunters will finish it on the shingle without you.':(X.m.crossing>=90||X.f.broken)?'The stepping stones are clear. You can withdraw and bring Itama with you.':'If you pull back now, the hunters will finish it on the shingle.',ch:[
           {id:'leave',t:'Pull back from the Naka',final:true,ok:X=>{
             X.f.left=true;
             if(X.m.crossing>=90||X.f.broken)return saveBoy(X);
@@ -59632,6 +59622,3227 @@ function fordVote(madara){
     }
   });
 })();
+
+/* ---------- crisis-civilwar.js (Wave 2 Event #3): Uchiha Civil War — Izanagi vs. Izanami (Year -10) ----------
+   Frozen battlefield event matching src/crisis.js & src/crisis-ford.js API 1:1.
+   Aligned with Codex's Naori ten-chapter ferry story (commit 631bca1, docs/naori.md):
+   Writes WLEDGER flags naori.alive, naka.alive, izanagi.banned (+ ws.* mirrors) and S.civilwar.
+   Warring States through Shippuden canon only. */
+(function(){
+  'use strict';
+
+  var NAORI='char_naori_uchiha';
+  var NAKA='char_naka_uchiha';
+  var BARU='char_baru_uchiha';
+  var RAI='char_rai_uchiha';
+  var MADARA='char_madara_uchiha';
+  var IZUNA='char_izuna_uchiha';
+
+  /* ---- Character metadata for Baru Uchiha & Rai Uchiha (matches data.js / TL_EXTRA_CHARS 1:1) ---- */
+  var CIVILWAR_EXTRA_CHARS=[
+    {
+      id:BARU,
+      name:'Baru Uchiha',
+      clan:'clan_uchiha',
+      village:'village_konoha',
+      gen:'founder-era elder',
+      role:'Ruthless Uchiha warlord who seized command through Izanagi',
+      tier:'A',
+      cls:'canon',
+      traits:['ambitious','ruthless','calculating'],
+      kg:['kg_sharingan','kg_mangekyo_sharingan'],
+      hooks:{
+        greeting:'Count how many eyes your enemy has left before you count their blades.',
+        ask_favour:'Hold the courtyard gate for me and you will not answer to cautious elders again.',
+        conflict:'Rai thought one rewritten duel made him chief. He forgot someone else could blink second.',
+        praise:'Clean work. No speeches, no hesitation.',
+        warning:'Stand with the shrine elders and your name goes on the same board as Rai’s.'
+      },
+      rels:[
+        {t:RAI,type:'rival'},
+        {t:NAORI,type:'rival'},
+        {t:NAKA,type:'ally'},
+        {t:'clan_uchiha',type:'ally'}
+      ],
+      bio:'A Warring States Uchiha commander who turned Izanagi against Rai Uchiha to seize clan leadership, dragging the compound into an internal war over reality-rewriting ocular power.',
+      techs:['tq_uchiha_great_fireball','tq_uchiha_phoenix_sage_fire']
+    },
+    {
+      id:RAI,
+      name:'Rai Uchiha',
+      clan:'clan_uchiha',
+      village:'village_konoha',
+      gen:'founder-era elder',
+      role:'Proud Uchiha conqueror whose Izanagi hubris sparked the civil war',
+      tier:'A',
+      cls:'canon',
+      traits:['proud','fierce','reckless'],
+      kg:['kg_sharingan','kg_mangekyo_sharingan'],
+      hooks:{
+        greeting:'Keep your eyes open. Anyone who tells you a defeat is final never wore our crest.',
+        ask_favour:'Watch my flank while I settle accounts with Baru and you will share the spoils.',
+        conflict:'I won those borders with my own sight. No soft-handed elder is taking the blade back.',
+        praise:'You kept your footing when the smoke turned. Good.',
+        warning:'Tell me to lay down Izanagi again and I will test your stance where you stand.'
+      },
+      rels:[
+        {t:BARU,type:'rival'},
+        {t:NAKA,type:'rival'},
+        {t:NAORI,type:'rival'},
+        {t:'clan_uchiha',type:'ally'}
+      ],
+      bio:'A Warring States Uchiha conqueror who used Izanagi to erase a battlefield loss and claim supremacy, triggering Baru Uchiha’s counter-coup and the clan’s civil war.',
+      techs:['tq_uchiha_great_fireball','tq_uchiha_susanoo_skeletal']
+    }
+  ];
+
+  var CIVILWAR_TL={
+    char_baru_uchiha:[-26,-10],
+    char_rai_uchiha:[-27,-10]
+  };
+
+  function registerChars(){
+    var data=(typeof D!=='undefined'&&D)||(typeof window!=='undefined'&&window.SHINOBI_DATA);
+    var charMap=(typeof CHAR!=='undefined'&&CHAR)||(typeof window!=='undefined'&&window.CHAR);
+    var tlMap=(typeof TL!=='undefined'&&TL)||(typeof window!=='undefined'&&window.TL);
+    CIVILWAR_EXTRA_CHARS.forEach(function(c){
+      if(data&&Array.isArray(data.chars)&&!data.chars.some(function(x){return x&&x.id===c.id;})){
+        data.chars.push(c);
+      }
+      if(charMap&&!charMap[c.id])charMap[c.id]=c;
+      if(tlMap&&!tlMap[c.id]&&CIVILWAR_TL[c.id])tlMap[c.id]=CIVILWAR_TL[c.id].slice();
+    });
+  }
+  registerChars();
+
+  /* ---- Eligibility: Uchiha players OR close allies with a real tie to the clan ---- */
+  var UCHIHA_TIES=[NAORI,NAKA,BARU,RAI,MADARA,IZUNA];
+
+  function hasUchihaFamilyTie(s){
+    if(!s)return false;
+    if(s.cc&&(s.cc.pair==='izuna'||s.cc.pair==='madara'))return true;
+    var kin=[].concat(s.family||[],s.kids||[],s.partner?[s.partner]:[]);
+    return kin.some(function(f){
+      if(!f)return false;
+      if(f.clan==='clan_uchiha')return true;
+      if(f.charId&&UCHIHA_TIES.indexOf(f.charId)>=0)return true;
+      var ch=(typeof CHAR!=='undefined'&&CHAR&&f.charId)?CHAR[f.charId]:null;
+      return !!(ch&&ch.clan==='clan_uchiha');
+    });
+  }
+
+  function hasUchihaAllyTie(s){
+    if(!s)return false;
+    if(s.civilwar&&s.civilwar.invited)return true;
+    var flags=(s.ledger&&s.ledger.flags)||{};
+    if(flags['uchiha.pact']||flags['story.canon-naori_uchiha.witness']||flags['story.canon-naori_uchiha.mark'])return true;
+    var qres=(s.quests&&s.quests.resolved)||{};
+    if(qres['canon-naori_uchiha-4']&&qres['canon-naori_uchiha-4'].status==='completed')return true;
+    var npcs=s.npc||{};
+    for(var i=0;i<UCHIHA_TIES.length;i++){
+      var n=npcs[UCHIHA_TIES[i]];
+      if(n&&Number(n.rel)>=30)return true;
+    }
+    return false;
+  }
+
+  function eligible(s){
+    s=s||(typeof S!=='undefined'?S:null);
+    if(!s||!s.alive)return false;
+    if(Number(s.age)<5)return false;
+    if(s.civilwar&&s.civilwar.resolved)return false;
+    if(s.clan==='clan_uchiha')return true;
+    if(hasUchihaFamilyTie(s))return true;
+    if(hasUchihaAllyTie(s))return true;
+    return false;
+  }
+
+  function actorAvail(id){
+    if(typeof WLEDGER==='undefined'||!WLEDGER||!WLEDGER.actorStatus)return true;
+    return !!WLEDGER.actorStatus(id).available;
+  }
+
+  /* ---- Carryover HP / Chakra / Wounds across multi-wave battlefield combat ---- */
+  function ensureCarry(f){
+    if(!f.carry||typeof f.carry!=='object'){
+      f.carry={hpPct:1,chPct:1,wounds:0,wave:0,lastHp:null,lastMaxHp:null,lastCh:null,lastMaxCh:null,movesSeen:[]};
+    }
+    return f.carry;
+  }
+
+  function applyWaveCarry(X,hpDrop,chDrop,woundAdd){
+    var c=ensureCarry(X.f);
+    c.wave=(c.wave||0)+1;
+    c.hpPct=Math.max(0.12,Math.min(1,Number((c.hpPct-hpDrop).toFixed(3))));
+    c.chPct=Math.max(0.10,Math.min(1,Number((c.chPct-chDrop).toFixed(3))));
+    c.wounds=(c.wounds||0)+woundAdd;
+    if(woundAdd>0)X.wound(woundAdd*4);
+    return c;
+  }
+
+  function installCombatCarryHooks(){
+    if(typeof window==='undefined'||window.__CIVILWAR_COMBAT_HOOKED)return;
+    if(typeof newCombat!=='function'||typeof finish!=='function')return;
+    window.__CIVILWAR_COMBAT_HOOKED=true;
+    var origNew=newCombat;
+    var origFinish=finish;
+    newCombat=function(spec){
+      var c=origNew.apply(this,arguments);
+      var a=(typeof CRISIS!=='undefined'&&CRISIS.active)?CRISIS.active():null;
+      if(!a||a.id!=='civilwar'||!c||!c.p)return c;
+      var carry=ensureCarry(a.f);
+      c._civilwar=true;
+      if(carry.wave>0){
+        c.p.hp=Math.max(1,Math.round(c.p.maxhp*carry.hpPct));
+        c.p.start=c.p.hp;
+        c.p.ch=Math.max(0,Math.round(c.p.maxch*carry.chPct));
+        if(carry.wounds>0&&typeof addMod==='function'){
+          addMod(c.p,'atk',-Math.min(18,carry.wounds*3),99,'Compound wounds');
+        }
+        c.log.push('🩸 Carryover from wave '+carry.wave+': HP '+c.p.hp+'/'+c.p.maxhp+' · Chakra '+c.p.ch+'/'+c.p.maxch+(carry.wounds?' · Wounds '+carry.wounds:'')+'.');
+      }
+      carry.movesSeen=(c.p.moves||[]).map(function(m){return m.id||m.tid||m.name;});
+      return c;
+    };
+    finish=function(c,res){
+      var out=origFinish.apply(this,arguments);
+      var a=(typeof CRISIS!=='undefined'&&CRISIS.active)?CRISIS.active():null;
+      if(c&&c._civilwar&&a&&a.id==='civilwar'&&c.p){
+        var carry=ensureCarry(a.f);
+        carry.hpPct=Math.max(0.12,Math.min(1,c.p.hp/Math.max(1,c.p.maxhp)));
+        carry.chPct=Math.max(0.10,Math.min(1,c.p.ch/Math.max(1,c.p.maxch)));
+        carry.lastHp=Math.round(c.p.hp);
+        carry.lastMaxHp=c.p.maxhp;
+        carry.lastCh=Math.round(c.p.ch);
+        carry.lastMaxCh=c.p.maxch;
+        carry.wounds=(carry.wounds||0)+(res==='win'?Math.max(1,Math.round((1-carry.hpPct)*3)):2);
+        carry.wave=(carry.wave||0)+1;
+        carry.movesSeen=(c.p.moves||[]).map(function(m){return m.id||m.tid||m.name;});
+        if(typeof save==='function')save();
+      }
+      return out;
+    };
+  }
+  installCombatCarryHooks();
+
+  /* ---- Eye-Cost Stakes (integrates with src/eyes.js S.ey / S.blind) ---- */
+  function payEyeCost(X,why){
+    var usedEngine=null;
+    try{
+      var eyesApi=(typeof window!=='undefined'&&window.ShinobiLife&&window.ShinobiLife.eyes)||null;
+      if(eyesApi&&typeof eyesApi.izUses==='function'&&eyesApi.izUses()>0&&typeof eyesApi.izPay==='function'){
+        usedEngine=eyesApi.izPay(why);
+      }
+    }catch(e){SLERR(e,'crisis-civilwar');}
+    S.ey=S.ey||{};
+    var side='R';
+    if(!usedEngine){
+      S.ey.dark=(S.ey.dark||0)+1;
+      if(S.ey.sock&&typeof S.ey.sock==='object'){
+        if(S.ey.sock.R){S.ey.sock.R=null;side='R';}
+        else if(S.ey.sock.L){S.ey.sock.L=null;side='L';}
+        if(!S.ey.sock.L&&!S.ey.sock.R)S.blind=true;
+      }else{
+        side=S.ey.civilwarBlind==='R'?'L':'R';
+        if(S.ey.dark>=2)S.blind=true;
+      }
+      S.ey.civilwarBlind=side;
+    }else{
+      side=usedEngine==='arm'?'arm':'R';
+    }
+    S.ey.civilwarCost={paid:true,how:usedEngine||'ocular_burn',side:side,why:why,year:X.year};
+    X.f.eyeCost={paid:true,how:usedEngine||'ocular_burn',side:side,why:why};
+    X.wound(10);
+    return usedEngine||'ocular_burn';
+  }
+
+  /* ---- Helpers ---- */
+  var done=function(X){return !!(X.f.settled||X.f.left||X.f.sacrifice==='life');};
+  var isChild=function(){return Number(S.age)<12;};
+  var fight=function(name,tier,lv,title,cid,adj){return {name:name,tier:tier,lv:lv,title:title,cid:cid||null,adj:adj||0};};
+
+  function bookFlag(k){
+    return !!(S&&S.ledger&&S.ledger.flags&&S.ledger.flags['story.canon-naori_uchiha.'+k]);
+  }
+
+  function recordOutcome(X,summary){
+    S.civilwar=Object.assign({},S.civilwar||{},summary,{resolved:true,year:X.year});
+    if(typeof WLEDGER!=='undefined'&&WLEDGER&&WLEDGER.setFlag){
+      /* Exact docs/naori.md & src/quests.js contract */
+      WLEDGER.setFlag('naori.alive',!!summary.naoriAlive);
+      WLEDGER.setFlag('ws.naori_alive',!!summary.naoriAlive);
+      WLEDGER.setFlag('naka.alive',!!summary.nakaAlive);
+      WLEDGER.setFlag('ws.naka_alive',!!summary.nakaAlive);
+      WLEDGER.setFlag('izanagi.banned',!!summary.izanagiBanned);
+      WLEDGER.setFlag('ws.izanagi_banned',!!summary.izanagiBanned);
+      /* Extended continuity flags */
+      WLEDGER.setFlag('baru.alive',!!summary.baruAlive);
+      WLEDGER.setFlag('rai.alive',!!summary.raiAlive);
+      WLEDGER.setFlag('civilwar.resolved',true);
+      WLEDGER.setFlag('civilwar.outcome',summary.outcome);
+      WLEDGER.setFlag('civilwar.route',summary.route);
+      WLEDGER.setFlag('civilwar.eyeCost',!!summary.eyeCost);
+      WLEDGER.setFlag('civilwar.sacrifice',summary.sacrifice||false);
+      WLEDGER.setFlag('civilwar.retreated',!!summary.retreated);
+    }
+    if(S.history&&typeof S.history==='object'){
+      S.history.civilwar=Object.assign({},summary);
+    }
+  }
+
+  function check(){
+    registerChars();
+    if(!eligible())return null;
+    var anyWarlord=actorAvail(NAKA)||actorAvail(BARU)||actorAvail(RAI);
+    if(!anyWarlord){
+      return {
+        title:'The cold shrine',
+        prevented:'The men who meant to wager the clan on Izanagi are already in the ground. Naori lays the broken spearhead on the Naka Shrine steps and the elders seal the scroll without a drop of blood.',
+        apply:function(X){
+          var naoriUp=X.alive(NAORI);
+          if(naoriUp)X.spare(NAORI,'No civil war at the Uchiha compound.');
+          recordOutcome(X,{
+            outcome:'prevented',
+            route:'prevented',
+            izanagiBanned:true,
+            naoriAlive:naoriUp,
+            nakaAlive:false,
+            baruAlive:false,
+            raiAlive:false,
+            naoriBlinded:false,
+            eyeCost:null,
+            sacrifice:null,
+            retreated:false,
+            spared:{},
+            killed:{}
+          });
+        }
+      };
+    }
+    return {run:1};
+  }
+
+  /* ---- Register Frozen Crisis with src/crisis.js ---- */
+  if(typeof CRISIS!=='undefined'&&CRISIS&&typeof CRISIS.register==='function'){
+    CRISIS.register({
+      id:'civilwar',
+      year:-10,
+      village:'village_konoha',
+      visiting:function(){return eligible();},
+      check:check,
+      len:10,
+      fates:[NAORI,NAKA,BARU,RAI],
+      title:'The Blinded Compound',
+      honor:'Witness of the Naka Shrine',
+      met:'during the Uchiha civil war',
+      clock:function(t){return '21:'+String(10+5*t).padStart(2,'0');},
+      words:{
+        open:'Step into the smoke',
+        aid:'Pull the wounded off the lane',
+        aidLog:'You drag a blinded clansman behind the water barrel and bind his wrist.',
+        log:'Reports from the compound'
+      },
+      intro:function(){
+        var hook=bookFlag('mark')?'The pierced board from the fish shed is already burning in the courtyard.':
+          bookFlag('witness')?'The drying racks where Rai watched the spearhead have been kicked flat.':
+          'A broken spearhead lies in the mud outside the fish shed.';
+        return hook+
+          ' Two Uchiha patrols met at the Naka Shrine before supper, and neither side accepted the first death.\n\n'+
+          'Rai’s men hold the cedar gate. Baru’s men are driving the elders back through the smoke. Naka is wiping blood from his cheek with a dry sleeve, and Naori is standing barefoot beside the stones, counting each step they repeat.'+
+          (isChild()?'\n\nYou are too small for the courtyard blades. The shrine cellar and the narrow alleys are still open.':
+            '\n\nOnce you step into the courtyard, your wounds and chakra carry from one wave to the next.');
+      },
+      logStart:'The fish shed roof goes up in sparks. Two Uchiha banners face each other across the Naka Shrine.',
+      phases:[
+        {from:0,n:'First blink',x:'Rai and Baru’s men have locked the compound gates. Nobody is calling it a coup yet.'},
+        {from:2,n:'The cedar courtyard',x:'Izanagi has been spent twice since dusk. The elders are barricading the shrine.'},
+        {from:5,n:'The broken spearhead',x:'Naori is laying three marks in the ash. Naka is pushing through the inner hall.'},
+        {from:8,n:'Last light',x:'Whoever holds the shrine stones at dawn writes the clan law.'}
+      ],
+      meters:{
+        order:{n:'Clan restraint',good:1,v:45,hide:done},
+        hubris:{n:'Izanagi grip',good:0,v:55,hide:done}
+      },
+      actors:[
+        {id:NAORI,n:'Naori Uchiha',doing:function(X){return X.f.naoriDecided==='killed'?'Fallen in the shrine':X.f.naoriDecided==='spared'?'Blinded and driven out':X.f.loopAnchored?'Holding the Izanami loop':'Marking the ash beside the stones';}},
+        {id:NAKA,n:'Naka Uchiha',doing:function(X){return X.f.nakaDecided==='killed'?'Cut down in the hall':X.f.nakaDecided==='spared'?'Locked inside Izanami':X.f.nakaBeaten?'On his knees, bleeding':'Pushing for the Naka Shrine';}},
+        {id:BARU,n:'Baru Uchiha',doing:function(X){return X.f.baruDecided==='killed'?'Dead on the council steps':X.f.baruDecided==='spared'?'Disarmed and cast out':X.f.baruBeaten?'Cornered by the well':'Driving the elders from the hall';}},
+        {id:RAI,n:'Rai Uchiha',doing:function(X){return X.f.raiDecided==='killed'?'Fallen at the cedar gate':X.f.raiDecided==='spared'?'Bound with soaked cloth':X.f.raiBeaten?'Disarmed at the gate':'Holding the outer courtyard';}}
+      ],
+      begin:function(X){
+        registerChars();
+        X.f.sparedActors={};
+        X.f.killedActors={};
+        X.f.child=isChild();
+        ensureCarry(X.f);
+        if(bookFlag('mark')||bookFlag('witness')){
+          X.f.naoriHook=true;
+          X.add('order',10);
+          X.say('You remember the spearhead Naori shifted a finger’s width at the fish shed. She is using the same mark tonight.','good');
+        }
+        if(!X.alive(RAI)){X.f.raiDecided='predead';X.say('Rai Uchiha is already in the ground. Baru commands his men without opposition.');}
+        if(!X.alive(BARU)){X.f.baruDecided='predead';X.say('Baru Uchiha is already gone. Naka leads the Izanagi column alone.');}
+      },
+      tick:function(t,X){
+        if(done(X))return;
+        if(t===2)X.say('A shout from the cedar gate. Somebody dies, and a heartbeat later stands up with one eye milky white.','bad');
+        if(t===4){X.add('hubris',8);X.say('The roof of the fish shed caves in. Elders drag the sealing chests toward the cellar.');}
+        if(t===6)X.say('Naori’s voice cuts across the stones: “Look where the point lies. You stepped there already.”');
+        if(t===8&&!X.f.settled){X.add('hubris',10);X.say('One moment left before the shrine doors give way.','bad');}
+      },
+      over:function(X){return !!(X.f.left||X.f.closed||X.f.sacrifice==='life');},
+      routes:[
+        /* ---- CHILD ROUTE 1: Shrine Cellar Shelter (Ages 5-11) ---- */
+        {
+          id:'shrine_shelter',at:'compound',t:'Hold the shrine cellar',place:'Under the Naka Shrine',i:'🕯️',from:0,to:8,
+          why:function(X){return !isChild()?'Leave the cellar work to the children.':done(X)?'The cellar is quiet now.':'';},
+          stages:[
+            {
+              x:'Seven younger Uchiha sit with their backs to the damp stone. Boots scrape overhead. A blade probes the crack in the trapdoor.',
+              ch:[
+                {id:'bar_door',t:'Wedge the broken spear-shaft through the iron rings',stat:'willpower',dc:22,
+                  ok:function(X){X.f.kinSheltered=true;X.add('order',14);X.pts(3);return 'The iron groans once and holds. Whoever is above moves on to the next door.';},
+                  bad:function(X){X.f.kinSheltered=true;X.wound(5);X.pts(2);return 'Splinters tear your palm, but the shaft jams tight before the latch lifts.';}},
+                {id:'ash_chute',t:'Lead the children through the ash-chute behind the hearth',stat:'speed',dc:20,
+                  ok:function(X){X.f.kinSheltered=true;X.add('order',16);X.pts(3);return 'Black soot from knee to chin, not a single cough. Every child reaches the cedar ditch.';},
+                  bad:function(X){X.f.kinSheltered=true;X.wound(6);X.pts(2);return 'Your elbow scrapes raw on the flue brick, but you pull the last cousin clear.';}}
+              ]
+            },
+            {
+              x:'An elder with a burnt sleeve pushes two cedar boxes into your arms. One holds the clan’s sealing scrolls. The other holds the names of everyone who saw Izanagi used.',
+              ch:[
+                {id:'save_scrolls',t:'Bury the sealing scrolls under the cold hearthstones',
+                  ok:function(X){X.f.scrollsSaved=true;X.add('order',15);X.pts(3);return 'You pack ash over the seam until it looks untouched. The scrolls will outlast the fire.';}},
+                {id:'burn_names',t:'Drop the witness list into the brazier before the zealots find it',
+                  ok:function(X){X.f.witnessesProtected=true;X.add('order',18);X.pts(3);return 'The cedar curls black. Nobody will be hunted for what they saw tonight.';}}
+              ]
+            },
+            {
+              who:NAORI,
+              x:'Through a split in the cellar boards you see Naori step barefoot into the ash. A spearhead drops beside Naka’s sandal — and drops again in the exact same notch. Her left eye turns grey as river fog.',
+              ch:[
+                {id:'memorise_loop',t:'Memorise the three beats she set in the ash',
+                  ok:function(X){X.f.witnessedIzanami=true;X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',25);X.pts(4);X.relate(NAORI,12,'You watched her set Izanami from the cellar.');return 'Spearhead, mud on the heel, breath in the smoke. Naka swings a fourth time at the same empty air.';}},
+                {id:'ring_bell',t:'Strike the cellar bell twice to summon the neutral elders',
+                  ok:function(X){X.f.eldersRallied=true;X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',28);X.pts(4);X.relate(NAORI,10,'Your bell brought the elders before Naka’s men could break the circle.');return 'Two flat strokes carry under the smoke. Six elders step into the doorway with drawn blades, and the zealots halt.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- CHILD ROUTE 2: Alley Runner & Messages (Ages 5-11) ---- */
+        {
+          id:'alley_runner',at:'compound',t:'Run the blood-sealed message',place:'The fish-shed lane',i:'🏃',from:0,to:8,
+          why:function(X){return !isChild()?'The narrow eaves will not take a grown frame.':done(X)?'The lanes are already silent.':'';},
+          stages:[
+            {
+              x:'Naori’s aunt presses a knotted brake-cord into your fist behind the smoking fish shed. “Two knots for the elders’ hall. Three for the shrine. Do not stop if someone calls your name.”',
+              ch:[
+                {id:'run_elders',t:'Cut under the drying racks to warn the elders for Naori',stat:'speed',dc:22,
+                  ok:function(X){X.f.childMessage='naori';X.add('order',18);X.pts(3);return 'You duck under the charred racks. The watch elder feels the two knots and bars the side gate.';},
+                  bad:function(X){X.f.childMessage='naori';X.wound(6);X.add('order',10);X.pts(2);return 'A falling shingle clips your shoulder, but the cord reaches the elder’s hand.';}},
+                {id:'run_warlords',t:'Slip along the drainage ditch to warn Naka’s column of the flank',stat:'perception',dc:22,
+                  ok:function(X){X.f.childMessage='naka';X.add('hubris',22);X.pts(3);return 'Naka catches the cord without looking down. His vanguard turns before the elders can close the lane.';},
+                  bad:function(X){X.f.childMessage='naka';X.wound(5);X.add('hubris',12);X.pts(2);return 'You trip over a dropped scabbard, bruised but heard. Naka’s men shift east.';}}
+              ]
+            },
+            {
+              x:'A cousin lies half-conscious beside a split board from the shed. Two men with bleeding Sharingan step out of the smoke twenty paces off.',
+              ch:[
+                {id:'pull_culvert',t:'Drag your cousin into the drainage culvert and stay still',
+                  ok:function(X){X.f.kinSaved=true;X.wound(4);X.pts(3);return 'Cold water up to your ribs. The boots stop above the grate, then move toward the shrine.';}},
+                {id:'kick_bowl',t:'Kick a tin rice-bowl down the cobbles to draw their eyes away',stat:'speed',dc:24,
+                  ok:function(X){X.f.kinSaved=true;X.pts(3);return 'The tin rings twice against the wall. Both men wheel toward the noise while you pull your cousin clear.';},
+                  bad:function(X){X.f.kinSaved=true;X.wound(7);X.pts(2);return 'A kunai chips the stone beside your ear, but the smoke hides you both.';}}
+              ]
+            },
+            {
+              x:'At the river gate, an elder and a bloodied captain both reach for your sleeve. “Whose word did you carry through the fire?”',
+              ch:[
+                {id:'back_ban',t:'Give the elders Naori’s knotted cord and name the Izanagi zealots',
+                  ok:function(X){X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',30);X.pts(4);return 'The elder unties the second knot. “Then the law is written before sunrise.”';}},
+                {id:'back_faction',t:'Point the warlord captain to the unguarded cellar stairs',
+                  ok:function(X){X.f.outcome='izanagi_victory';X.f.settled=true;X.add('hubris',35);X.pts(4);return 'He grins with red teeth and whistles his men into the hall. Nobody stops them.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- ADULT ROUTE 1: Side with Naori — Forge Izanami (Multi-Wave Combat, Ages 12+) ---- */
+        {
+          id:'reform_front',at:'shrine',t:'Stand with Naori · Forge Izanami',place:'Cedar courtyard to Naka Shrine',i:'🌑',from:0,to:9,
+          why:function(X){return isChild()?'You are too young for the compound front.':done(X)?'The courtyard is settled.':X.f.side==='izanagi'?'You already marched with the Izanagi faction.':'';},
+          stages:[
+            /* Wave 1: Rai Uchiha */
+            {
+              when:function(X){return !X.f.raiBeaten&&X.f.raiDecided!=='predead';},
+              who:RAI,
+              x:'Rai Uchiha stands across the cedar gate, a snapped spear beside his boot. One Sharingan already carries a faint grey rim. “Step aside. I paid for this command in my own blood.”',
+              ch:[
+                {id:'wave1_rai',t:'Fight Rai Uchiha for the gate',fight:fight('Rai Uchiha','A',52,'Wave 1 · The Conqueror at the Gate',RAI),
+                  ok:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.22,0.25,1);X.add('order',18);X.pts(5);return 'You take his sword at the guard and drive him to one knee in the ash. He blinks — nothing rewrites.';},
+                  bad:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.38,0.32,2);X.add('order',8);X.pts(2);return 'His fire catches your shoulder before Naori’s kunai pins his sleeve to the post. You are bleeding, and the courtyard is still ahead.';}},
+                {id:'wave1_trap',t:'Force him onto the same bloodied flagstone twice to break his rhythm',stat:'perception',dc:42,
+                  ok:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.14,0.20,1);X.add('order',20);X.pts(4);return 'He lunges where he expects an opening and meets the flat of your steel. His blade skids across the stones.';},
+                  bad:function(X){X.f.side='reform';X.f.raiBeaten=true;applyWaveCarry(X,0.32,0.28,2);X.add('order',8);X.pts(2);return 'His knee takes you in the ribs before you wrench his wrist down. You hold the gate, short of breath.';}}
+              ]
+            },
+            /* Kill-or-Spare: Rai Uchiha */
+            {
+              when:function(X){return X.f.raiBeaten&&!X.f.raiDecided&&X.alive(RAI);},
+              who:RAI,
+              x:'Rai kneels with his good hand over his ribs, glaring up through soot. “Finish it, or leave me my other eye so I can take yours tomorrow.”',
+              ch:[
+                {id:'kill_rai',t:'Kill Rai Uchiha on the flagstones',excl:'fate_rai',
+                  ok:function(X){X.f.raiDecided='killed';X.f.killedActors[RAI]=true;X.die(RAI,'Killed at the cedar gate during the Uchiha civil war.','player',S.name);X.pts(3);return 'One clean stroke. The shouting behind the gate dies down for three heartbeats.';}},
+                {id:'spare_rai',t:'Break his sword-arm and bind his eyes with soaked cloth',excl:'fate_rai',
+                  ok:function(X){X.f.raiDecided='spared';X.f.sparedActors[RAI]='bound_disarmed';X.spare(RAI,'Disarmed and bound at the cedar gate.');X.relate(NAORI,8,'You spared Rai when a blade would have been easier.');X.pts(3);return 'He spits blood at your boot, blindfolded and helpless, while the elders drag him behind the wall.';}}
+              ]
+            },
+            /* Wave 2: Baru Uchiha */
+            {
+              when:function(X){return !X.f.baruBeaten&&X.f.baruDecided!=='predead';},
+              who:BARU,
+              x:function(X){var c=ensureCarry(X.f);return 'Wave 2 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\nBaru Uchiha waits by the council well with four blades at his back. “Rai was loud. I am patient. Let us see how many times you can kill me before your chakra runs dry.”';},
+              ch:[
+                {id:'wave2_baru',t:'Fight Baru Uchiha by the well',fight:fight('Baru Uchiha','A',60,'Wave 2 · Baru’s Usurper Guard',BARU),
+                  ok:function(X){X.f.side='reform';X.f.baruBeaten=true;applyWaveCarry(X,0.24,0.26,1);X.add('order',20);X.pts(6);return 'Baru spends an Izanagi on your first thrust and reappears behind the well — right where you already set your foot. His knee gives out.';},
+                  bad:function(X){X.f.side='reform';X.f.baruBeaten=true;applyWaveCarry(X,0.36,0.30,2);X.add('order',10);X.pts(3);return 'His fire singes your ribs before your counter-strike opens his forearm. Baru staggers back, one eye already grey.';}},
+                {id:'wave2_anchor',t:'Hold the doorway while Naori marks Beat A and Beat B in the ash',stat:'genjutsu',dc:46,
+                  ok:function(X){X.f.side='reform';X.f.baruBeaten=true;X.f.loopAnchored=true;applyWaveCarry(X,0.16,0.24,1);X.add('order',24);X.pts(5);return 'Spearhead on stone, blood on the well-lip. Baru’s guard falters inside the repeat and you strip his sword.';},
+                  bad:function(X){X.f.side='reform';X.f.baruBeaten=true;applyWaveCarry(X,0.30,0.28,2);X.add('order',10);X.pts(2);return 'A blade catches your cheek, but the second mark lands and Baru’s men break.';}}
+              ]
+            },
+            /* Kill-or-Spare: Baru Uchiha */
+            {
+              when:function(X){return X.f.baruBeaten&&!X.f.baruDecided&&X.alive(BARU);},
+              who:BARU,
+              x:'Baru leans against the stone well, one Sharingan milky white, the other darting for a dropped kunai. “You think an old woman’s trick will hold a clan together?”',
+              ch:[
+                {id:'kill_baru',t:'Kill Baru Uchiha beside the well',excl:'fate_baru',
+                  ok:function(X){X.f.baruDecided='killed';X.f.killedActors[BARU]=true;X.die(BARU,'Killed by the council well during the Uchiha civil war.','player',S.name);X.pts(3);return 'He reaches for the kunai and never closes his fingers. The usurper’s banner drops into the ash.';}},
+                {id:'spare_baru',t:'Snap his blade and drive him out of the compound',excl:'fate_baru',
+                  ok:function(X){X.f.baruDecided='spared';X.f.sparedActors[BARU]='exiled_halfblind';X.spare(BARU,'Driven from the compound after the civil war.');X.relate(BARU,-25,'You broke his coup and cast him out.');X.pts(3);return 'He crawls upright with one dead eye and limps toward the river road, swearing nothing.';}}
+              ]
+            },
+            /* Wave 3: Naka Uchiha */
+            {
+              when:function(X){return !X.f.nakaBeaten;},
+              who:NAKA,
+              x:function(X){var c=ensureCarry(X.f);return 'Wave 3 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\nNaka Uchiha stands on the Naka Shrine steps, laughing through blood. Naori’s left eye is already bleeding. “One more blink, Naori. I don’t lose.”';},
+              ch:[
+                {id:'wave3_naka',t:'Fight Naka Uchiha on the shrine steps',fight:fight('Naka Uchiha','S',68,'Wave 3 · Naka’s Endless Wager',NAKA),
+                  ok:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;applyWaveCarry(X,0.22,0.24,1);X.add('order',28);X.pts(8);return 'You force Naka onto the third mark — the broken spearhead, the mud on his sandal, the drop of sweat from his brow. Naori closes her left eye, and the loop locks shut.';},
+                  bad:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;applyWaveCarry(X,0.34,0.30,2);X.add('order',16);X.pts(4);return 'Naka’s fireball throws you against the tablet, ribs cracking — yet your stance buys Naori the half-second she needs to seal the third beat.';}},
+                {id:'wave3_eye_sac',t:'Burn your own eye to anchor Beat C of Izanami yourself',excl:'eye_choice',
+                  ok:function(X){payEyeCost(X,'Anchored Izanami against Naka Uchiha');X.f.nakaBeaten=true;X.f.loopAnchored=true;X.f.sacrifice='eye';X.add('order',35);X.pts(9);X.relate(NAORI,22,'You paid the ocular price beside her at the Naka Shrine.');return 'Heat floods the socket, then cold darkness. One world vanishes from that side of your face — and Naka freezes mid-stride, caught inside the loop.';}}
+              ]
+            },
+            /* Kill-or-Spare: Naka Uchiha */
+            {
+              when:function(X){return X.f.nakaBeaten&&!X.f.nakaDecided&&X.alive(NAKA);},
+              who:NAKA,
+              x:'Naka’s eyes are wide and vacant, swinging at a spearhead that is no longer there. Naori wipes the blood from her blind cheek. “If he accepts what he did, he wakes. If you cut him down, the clan learns fear instead of truth.”',
+              ch:[
+                {id:'spare_naka',t:'Leave Naka in Izanami until he accepts reality',excl:'fate_naka',final:true,
+                  ok:function(X){X.f.nakaDecided='spared';X.f.sparedActors[NAKA]='izanami_reformed';X.spare(NAKA,'Survived the civil war after waking from Izanami.');X.relate(NAKA,10,'You let him wake from the loop.');X.relate(NAORI,16,'You held to the purpose of Izanami.');X.f.outcome='izanagi_banned';X.f.settled=true;return 'Hours later his sword drops from open fingers. He sits on the cold stone and does not reach for it again.';}},
+                {id:'kill_naka',t:'Kill Naka Uchiha before he can wake',excl:'fate_naka',final:true,
+                  ok:function(X){X.f.nakaDecided='killed';X.f.killedActors[NAKA]=true;X.die(NAKA,'Killed on the Naka Shrine steps during the Uchiha civil war.','player',S.name);X.relate(NAORI,-18,'You killed Naka while he was helpless in her loop.');X.f.outcome='izanagi_banned';X.f.settled=true;return 'He falls without seeing the blade. Naori does not look at you again that night.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- ADULT ROUTE 2: Side with Naka & Baru — Izanagi Faction Victory (Ages 12+) ---- */
+        {
+          id:'izanagi_front',at:'shrine',t:'March with Naka · Defend Izanagi',place:'Elders’ hall to Naka Shrine',i:'🌀',from:0,to:9,
+          why:function(X){return isChild()?'You are too young for the compound front.':done(X)?'The shrine is already taken.':X.f.side==='reform'?'You already stood with Naori’s reformers.':'';},
+          stages:[
+            /* Wave 1 */
+            {
+              when:function(X){return !X.f.eldersBroken;},
+              who:NAKA,
+              x:'Naka’s sleeve is soaked to the elbow. “The elders want to lock our strongest weapon in a stone box while the Senju sharpen their spears. Break their barricade — or take Rai’s gate first.”',
+              ch:[
+                {id:'iz_wave1_elders',t:'Smash the elders’ shrine barricade',fight:fight('Uchiha Elder Captain','A',50,'Wave 1 · The Shrine Barricade'),
+                  ok:function(X){X.f.side='izanagi';X.f.eldersBroken=true;applyWaveCarry(X,0.20,0.24,1);X.add('hubris',22);X.pts(5);return 'The cedar doors splinter inward. Three elders drop their staves and back into the smoke.';},
+                  bad:function(X){X.f.side='izanagi';X.f.eldersBroken=true;applyWaveCarry(X,0.34,0.30,2);X.add('hubris',12);X.pts(2);return 'An elder’s sealing tag burns across your arm before Naka’s fire blows the hinges off.';}},
+                {id:'iz_wave1_rai',t:'Cut down Rai Uchiha’s rival claim at the gate',fight:fight('Rai Uchiha','A',52,'Wave 1 · Rai’s Claim',RAI),
+                  ok:function(X){X.f.side='izanagi';X.f.eldersBroken=true;X.f.raiBeaten=true;applyWaveCarry(X,0.22,0.25,1);X.add('hubris',24);X.pts(5);return 'Rai’s blade snaps near the hilt. His men drop their banners and fall in behind Naka.';},
+                  bad:function(X){X.f.side='izanagi';X.f.eldersBroken=true;X.f.raiBeaten=true;applyWaveCarry(X,0.36,0.30,2);X.add('hubris',14);X.pts(2);return 'Rai leaves a deep cut across your ribs before Baru’s men drag him down.';}}
+              ]
+            },
+            /* Wave 2: Naori Uchiha */
+            {
+              when:function(X){return !X.f.naoriBeaten;},
+              who:NAORI,
+              x:function(X){var c=ensureCarry(X.f);return 'Wave 2 · Carryover HP '+Math.round(c.hpPct*100)+'% · Chakra '+Math.round(c.chPct*100)+'%'+(c.wounds?' · Wounds '+c.wounds:'')+'.\n\nNaori Uchiha blocks the inner tablet alone. A broken spearhead lies between your boots. “If you take one more step, you will take it forever.”';},
+              ch:[
+                {id:'iz_wave2_naori',t:'Fight Naori Uchiha before her loop closes',fight:fight('Naori Uchiha','S',66,'Wave 2 · The Maker of Izanami',NAORI),
+                  ok:function(X){X.f.naoriBeaten=true;applyWaveCarry(X,0.24,0.26,1);X.add('hubris',28);X.pts(7);return 'You shatter the spearhead and kick the ash away before she can tie the third beat. Naori drops to one knee, clutching her eye.';},
+                  bad:function(X){X.f.naoriBeaten=true;applyWaveCarry(X,0.38,0.32,2);X.add('hubris',16);X.pts(3);return 'Her blade opens your collarbone, and for a dizzy second the smoke repeats — then Naka’s kunai breaks her concentration.';}},
+                {id:'iz_wave2_eye_iz',t:'Spend an eye on Izanagi to walk straight through her trap',excl:'eye_choice',
+                  ok:function(X){payEyeCost(X,'Rewrote Naori Uchiha’s Izanami trap');X.f.naoriBeaten=true;X.f.sacrifice='eye';X.add('hubris',35);X.pts(8);return 'Her kunai goes through your chest — and then it did not. One side of your vision goes black forever as you seize her wrist from behind.';}}
+              ]
+            },
+            /* Kill-or-Spare: Naori Uchiha */
+            {
+              when:function(X){return X.f.naoriBeaten&&!X.f.naoriDecided&&X.alive(NAORI);},
+              who:NAORI,
+              x:'Naori sits in the soot with blood drying under her eye. Naka holds out a bare blade. “If she lives with her sight, she will finish that jutsu in secret.”',
+              ch:[
+                {id:'kill_naori',t:'Kill Naori Uchiha on the shrine floor',excl:'fate_naori',final:true,
+                  ok:function(X){X.f.naoriDecided='killed';X.f.killedActors[NAORI]=true;X.die(NAORI,'Killed in the Naka Shrine defending the Izanagi ban.','player',S.name);X.relate(NAKA,18,'You removed the only counter to Izanagi.');X.f.outcome='izanagi_victory';X.f.settled=true;return 'Her fingers loosen on the leather brake strap. Izanami dies on the stone beside her.';}},
+                {id:'spare_naori',t:'Leave her blind and exile her to the river ferry',excl:'fate_naori',final:true,
+                  ok:function(X){X.f.naoriDecided='spared';X.f.sparedActors[NAORI]='exiled_blind';X.spare(NAORI,'Spared but blinded and exiled to the river ferry.');X.relate(NAORI,-35,'You broke her stand and left Izanagi unchecked.');X.f.outcome='izanagi_victory';X.f.settled=true;return 'She feels for the doorframe with her bare knuckles and walks into the night without looking back. Naka’s men claim the shrine.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- ADULT ROUTE 3: Third Path — Purge Both Cliques (Ages 12+) ---- */
+        {
+          id:'purge_front',at:'shrine',t:'Break both warlord cliques',place:'The burning courtyard',i:'🔥',from:0,to:9,
+          why:function(X){return isChild()?'You are too young for the compound front.':done(X)?'The fighting has stopped.':'';},
+          stages:[
+            {
+              x:'Both factions are bleeding the clan white while the Senju watch from across the Naka River. You can cut straight for the warlords’ necks.',
+              ch:[
+                {id:'purge_baru',t:'Cut through Baru Uchiha’s flank',fight:fight('Baru Uchiha','A',60,'Purge Wave 1 · Baru Uchiha',BARU),
+                  ok:function(X){X.f.side='purge';X.f.baruBeaten=true;applyWaveCarry(X,0.24,0.25,1);X.add('order',15);X.pts(5);return 'You scatter Baru’s guard and pin him to the well-stone.';},
+                  bad:function(X){X.f.side='purge';X.f.baruBeaten=true;applyWaveCarry(X,0.36,0.30,2);X.pts(2);return 'You take two cuts breaking his line, but his men retreat into the alleys.';}},
+                {id:'purge_naka',t:'Strike straight at Naka Uchiha’s command post',fight:fight('Naka Uchiha','S',68,'Purge Wave 1 · Naka Uchiha',NAKA),
+                  ok:function(X){X.f.side='purge';X.f.nakaBeaten=true;applyWaveCarry(X,0.26,0.28,1);X.add('order',18);X.pts(6);return 'You drive Naka off the shrine steps before he can rally the courtyard.';},
+                  bad:function(X){X.f.side='purge';X.f.nakaBeaten=true;applyWaveCarry(X,0.38,0.32,2);X.pts(2);return 'His fire tears your sleeve, yet both columns pull back from the smoke.';}}
+              ]
+            },
+            {
+              x:'The courtyard goes quiet except for collapsing timber. Survivors from both sides wait to see what law you put on the stone.',
+              ch:[
+                {id:'purge_ban',t:'Carve the ban on Izanagi into the Naka Shrine tablet',final:true,
+                  ok:function(X){X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',30);X.pts(5);return 'Nobody argues with a bloodied blade. The elders seal the scroll and outlaw Izanagi by morning.';}},
+                {id:'purge_truce',t:'Force an armed armistice — let neither side rule the other',final:true,
+                  ok:function(X){X.f.outcome='fractured_armistice';X.f.settled=true;X.pts(4);return 'Both cliques keep their weapons and their silence. Izanagi is never spoken of aloud, and never truly put away.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- DELIBERATE SACRIFICE ROUTE (Ages 12+) ---- */
+        {
+          id:'sacrifice_gate',at:'*',t:'Hold the south gate · Pay the price',place:'The footbridge',i:'🩸',from:0,to:9,
+          why:function(X){return isChild()?'Stay under cover.':done(X)?'The gate is already quiet.':'';},
+          stages:[
+            {
+              x:'Children and blinded elders are still crossing the footbridge while zealots surge down the lane with drawn steel. There is no clean way to stop them.',
+              ch:[
+                {id:'sac_eye',t:'Burn your own eye to seal the bridge in a blinding loop',excl:'eye_choice',final:true,
+                  ok:function(X){payEyeCost(X,'Sealed the Uchiha footbridge during the civil war');X.f.sacrifice='eye';X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',35);X.pts(8);return 'One eye turns permanently dark as the genjutsu locks the lane. The evacuees reach the far bank, and Naori’s decree holds at dawn.';}},
+                {id:'sac_life',t:'Bar the gate from the burning side and give your life',excl:'eye_choice',final:true,
+                  ok:function(X){X.f.sacrifice='life';X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',45);X.pts(10);X.kill('Held the Uchiha compound gate during the Year -10 civil war');return 'You drop the iron bar on your side of the timbers. The last child clears the bridge before the roof comes down on you.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- RETREAT ROUTE (Between Waves, All Ages) ---- */
+        {
+          id:'retreat',at:'*',t:'Withdraw from the compound',place:'The river wall',i:'🛶',from:0,to:9,
+          why:function(X){return done(X)?'The civil war is already decided.':'';},
+          stages:[
+            {
+              x:'Sparks rain onto the river reeds. If you pull back now, you keep your life and your eyes — and whoever is winning inside writes the clan’s law without you.',
+              ch:[
+                {id:'retreat_fast',t:'Vault the river wall and leave the compound behind',final:true,
+                  ok:function(X){X.f.retreated=true;X.f.left=true;return 'You hit the cold gravel outside the wall and do not look back until the screaming fades.';}},
+                {id:'retreat_wounded',t:'Haul two wounded clansmen out the drainage gate as you withdraw',final:true,
+                  ok:function(X){X.f.retreated=true;X.f.evacuated=true;X.f.left=true;X.wound(5);X.pts(2);return 'You drag them into the reeds and bind their burns. Inside the walls, the fire settles the argument without you.';}}
+              ]
+            }
+          ]
+        },
+
+        /* ---- CLOSE ROUTE (2 Choices — ZERO 1-Button Click-Throughs) ---- */
+        {
+          id:'close_war',at:'*',t:'Meet the dawn',place:'The Naka Shrine steps',i:'🌅',from:0,to:10,secret:true,
+          why:function(X){return done(X)?'':'The compound is still burning.';},
+          stages:[
+            {
+              x:'The fire has burned down to white ash over the fish shed. The elders are counting the dead and the blind.',
+              ch:[
+                {id:'sign_tally',t:'Put your name beside the elders’ tally',
+                  ok:function(X){X.f.closed=true;X.pts(1);return 'The ink dries black on the cedar board. Your part in the night is recorded.';}},
+                {id:'walk_away',t:'Wipe the soot from your sleeves and say nothing',
+                  ok:function(X){X.f.closed=true;return 'You leave the shrine steps before the guard starts asking for names.';}}
+              ]
+            }
+          ]
+        }
+      ],
+
+      resolve:function(X){
+        var f=X.f;
+        var outcome=f.outcome;
+        if(!outcome){
+          if(f.retreated){
+            outcome=X.m.order>=X.m.hubris?'izanagi_banned':'izanagi_victory';
+          }else{
+            outcome=X.m.order>=X.m.hubris?'izanagi_banned':'izanagi_victory';
+          }
+        }
+        var izanagiBanned=(outcome==='izanagi_banned');
+
+        /* Apply any unresolved canon deaths/spares cleanly without contradicting explicit player Kill/Spare choices */
+        if(!f.baruDecided&&X.alive(BARU)&&izanagiBanned){
+          X.die(BARU,'Fell during the Year -10 Uchiha civil war.',NAORI,'Naori Uchiha');
+          f.killedActors[BARU]=true;
+        }
+        if(!f.raiDecided&&X.alive(RAI)&&outcome==='izanagi_victory'){
+          X.die(RAI,'Killed by Baru’s faction during the Year -10 Uchiha civil war.',BARU,'Baru Uchiha');
+          f.killedActors[RAI]=true;
+        }
+        if(!f.naoriDecided&&X.alive(NAORI)){
+          X.spare(NAORI,izanagiBanned?'Survived the civil war, blind in one eye after casting Izanami.':'Survived the civil war and withdrew to the river ferry.');
+        }
+        if(!f.nakaDecided&&X.alive(NAKA)){
+          X.spare(NAKA,izanagiBanned?'Survived after waking from Naori’s Izanami.':'Survived the civil war at the head of the Izanagi faction.');
+        }
+
+        var naoriAlive=X.alive(NAORI);
+        var nakaAlive=X.alive(NAKA);
+        var baruAlive=X.alive(BARU);
+        var raiAlive=X.alive(RAI);
+        var naoriBlinded=naoriAlive&&(izanagiBanned||f.sparedActors[NAORI]==='exiled_blind');
+
+        var summary={
+          outcome:outcome,
+          route:f.child?'child':(f.retreated?'retreat':(f.sacrifice==='life'?'sacrifice':(f.side||'compound'))),
+          izanagiBanned:izanagiBanned,
+          naoriAlive:naoriAlive,
+          nakaAlive:nakaAlive,
+          baruAlive:baruAlive,
+          raiAlive:raiAlive,
+          naoriBlinded:naoriBlinded,
+          eyeCost:f.eyeCost||null,
+          sacrifice:f.sacrifice||null,
+          retreated:!!f.retreated,
+          spared:Object.assign({},f.sparedActors),
+          killed:Object.assign({},f.killedActors),
+          carry:Object.assign({},ensureCarry(f))
+        };
+        recordOutcome(X,summary);
+
+        var text=[];
+        if(f.sacrifice==='life'){
+          text.push('They find your body behind the charred south-gate bar at first light. Every child from the cellar reached the river.');
+        }else if(f.retreated){
+          text.push(f.evacuated?'You carried two wounded clansmen clear of the wall, while the compound settled its own bloodline behind you.':'You withdrew over the river wall before the shrine doors fell.');
+        }else if(f.child){
+          text.push(f.witnessedIzanami?'You remember the spearhead hitting the flagstones twice in the same notch. By morning the adults are speaking in whispers.':'Smoke still clings to your hair when the elders open the cellar door.');
+        }
+
+        if(izanagiBanned){
+          text.push('The Uchiha elders outlaw Izanagi as kinjutsu and seal Izanami in the Naka Shrine as its counter.');
+          if(naoriAlive)text.push('Naori returns to the river ferry with one eye gone dark, working the brake by feel.');
+          else text.push('Naori fell in the shrine; her decree outlives her.');
+          if(nakaAlive)text.push('Naka lives — quiet, emptied of his old wager.');
+          else text.push('Naka Uchiha did not leave the shrine steps alive.');
+        }else if(outcome==='izanagi_victory'){
+          text.push('The Izanagi faction breaks the shrine elders. Reality-rewriting ocular power remains permitted, and the compound fractures into jealous warlords.');
+          if(!naoriAlive)text.push('Naori Uchiha died on the shrine floor; Izanami is lost before it can be written down.');
+          else text.push('Naori is driven out to the river, blind and watched by guards offering barley for the names of witnesses.');
+        }else{
+          text.push('An armed, joyless armistice settles over the ash. Neither faction rules the shrine, and Izanagi lingers in secret.');
+        }
+
+        if(f.eyeCost&&f.eyeCost.paid){
+          text.push('The night took your sight on one side. The dark does not lift at sunrise.');
+        }
+
+        var title=f.sacrifice==='life'?'The barred gate':
+          izanagiBanned?'Izanagi outlawed':
+          outcome==='izanagi_victory'?'The blinded tyranny':
+          'Ash over the Naka Shrine';
+
+        return {id:outcome,title:title,text:text};
+      }
+    });
+  }
+
+  var api={
+    ID:'civilwar',
+    YEAR:-10,
+    EXTRA_CHARS:CIVILWAR_EXTRA_CHARS,
+    TL:CIVILWAR_TL,
+    registerChars:registerChars,
+    eligible:eligible,
+    payEyeCost:payEyeCost,
+    ensureCarry:ensureCarry,
+    installCombatCarryHooks:installCombatCarryHooks
+  };
+
+  if(typeof window!=='undefined'){
+    window.CIVILWAR_EXTRA_CHARS=CIVILWAR_EXTRA_CHARS;
+    window.CIVILWAR_TL=CIVILWAR_TL;
+    window.CivilWarCrisis=api;
+  }
+  if(typeof module!=='undefined'&&module.exports){
+    module.exports=api;
+  }
+})();
+
+/* The Truce & Senju-Uzumaki Pact (Year -2).
+   Cleanly between the Naka crossing (Year -3) and the river peace (Year -1).
+   No dead leader is ever raised to speak, fight, or sign. */
+(function(){
+  'use strict';
+
+  function st(){
+    if(typeof S!=='undefined'&&S)return S;
+    if(typeof ShinobiLife!=='undefined'&&ShinobiLife&&ShinobiLife.state)return ShinobiLife.state();
+    return null;
+  }
+  function clampVal(v,lo,hi){
+    if(typeof clamp==='function')return clamp(v,lo,hi);
+    return Math.max(lo,Math.min(hi,v));
+  }
+
+  const H='char_hashirama_senju';
+  const T='char_tobirama_senju';
+  const M='char_madara_uchiha';
+  const MI='char_mito_uzumaki';
+  const A='char_ashina_uzumaki';
+  const I='char_izuna_uchiha';
+  const TOK='char_toka_senju';
+  const HIK='char_hikaku_uchiha';
+  const WARLORD='char_ws_kurogane_hagoromo';
+
+  const CORE_CLANS=['clan_senju','clan_uchiha','clan_uzumaki'];
+  const ALLIED_CLANS=[
+    'clan_sarutobi','clan_shimura','clan_hyuga','clan_nara','clan_akimichi',
+    'clan_yamanaka','clan_aburame','clan_inuzuka','clan_hatake','clan_namikaze',
+    'clan_kurama','clan_yuhi','clan_hagoromo'
+  ];
+  const FAM_PAIRS=['hashirama_mito','tobirama','madara','izuna'];
+
+  /* ---- strict no-resurrection helpers ---- */
+  function isAlive(id){
+    if(!id)return false;
+    const s=st();if(s){if(s.dead&&s.dead[id])return false;if(s.killed&&s.killed[id]!=null)return false;}
+    if(typeof WLEDGER!=='undefined'&&WLEDGER){
+      if(WLEDGER.getDeath&&WLEDGER.getDeath(id))return false;
+      if(WLEDGER.actorStatus){
+        const st=WLEDGER.actorStatus(id);
+        if(st&&(st.state==='dead'||st.state==='unborn'))return false;
+      }
+    }
+    return true;
+  }
+
+  function present(X,id){
+    return isAlive(id)&&(!X||X.alive(id));
+  }
+
+  function live(X,id){
+    return present(X,id)&&(!X||X.up(id));
+  }
+
+  function senjuLead(X){
+    if(present(X,H))return {id:H,name:'Hashirama',full:'Hashirama Senju',proxy:false};
+    if(present(X,T))return {id:T,name:'Tobirama',full:'Tobirama Senju',proxy:true};
+    if(present(X,TOK))return {id:TOK,name:'Tōka',full:'Tōka Senju',proxy:true};
+    return {id:null,name:'the Senju elder',full:'the Senju elder',proxy:true};
+  }
+
+  function tobiramaLead(X){
+    if(present(X,T))return {id:T,name:'Tobirama',full:'Tobirama Senju',proxy:false};
+    if(present(X,TOK))return {id:TOK,name:'Tōka',full:'Tōka Senju',proxy:true};
+    if(present(X,H))return {id:H,name:'Hashirama',full:'Hashirama Senju',proxy:true};
+    return {id:null,name:'the Senju flank captain',full:'the Senju flank captain',proxy:true};
+  }
+
+  function madaraLead(X){
+    if(present(X,M))return {id:M,name:'Madara',full:'Madara Uchiha',proxy:false};
+    if(present(X,I))return {id:I,name:'Izuna',full:'Izuna Uchiha',proxy:true};
+    if(present(X,HIK))return {id:HIK,name:'Hikaku',full:'Hikaku Uchiha',proxy:true};
+    return {id:null,name:'the Uchiha war-captain',full:'the Uchiha war-captain',proxy:true};
+  }
+
+  function mitoLead(X){
+    if(present(X,MI))return {id:MI,name:'Mito',full:'Mito Uzumaki',proxy:false};
+    if(present(X,A))return {id:A,name:'Ashina',full:'Ashina Uzumaki',proxy:true};
+    return {id:null,name:'the Uzushio seal-keeper',full:'the Uzushio seal-keeper',proxy:true};
+  }
+
+  function ashinaLead(X){
+    if(present(X,A))return {id:A,name:'Ashina',full:'Ashina Uzumaki',proxy:false};
+    if(present(X,MI))return {id:MI,name:'Mito',full:'Mito Uzumaki',proxy:true};
+    return {id:null,name:'the Whirlpool envoy',full:'the Whirlpool envoy',proxy:true};
+  }
+
+  /* ---- eligibility (Senju, Uchiha, Uzumaki, allied Fire clans, or clan bond) ---- */
+  function eligible(){
+    const s=st();if(!s||!s.alive)return false;
+    if((st()?.age||0)<5)return false;
+    if(CORE_CLANS.includes(st()?.clan)||ALLIED_CLANS.includes(st()?.clan))return true;
+    if(st()?.cc&&FAM_PAIRS.includes(st()?.cc.pair))return true;
+    if(st()?.ws&&st()?.ws.rel){
+      if((st()?.ws.rel.clan_senju||0)>=20||(st()?.ws.rel.clan_uchiha||0)>=20||(st()?.ws.rel.clan_uzumaki||0)>=20)return true;
+    }
+    return false;
+  }
+
+  function check(){
+    if(!eligible()||st()?.pact?.resolved)return null;
+    return {run:1};
+  }
+
+  /* ---- carryover HP, chakra, and wounds across multi-wave combat ---- */
+  const playing=()=>st()?.crisis?.active?.id==='pact'&&
+    (st().crisis.active.pend?.r==='landing'||st().crisis.active.pend?.r==='ambush'||st().crisis.active.pend?.r==='settlers')
+    ?st().crisis.active.f:null;
+
+  if(typeof newCombat==='function'&&typeof finish==='function'){
+    const beginCombat=newCombat,endCombat=finish;
+    newCombat=function(){
+      const c=beginCombat.apply(this,arguments),f=playing();
+      if(f&&f.hp!=null&&c&&c.p){
+        c.p.hp=c.p.start=Math.max(1,Math.min(f.hp,c.p.hp));
+        if(f.ch!=null)c.p.ch=Math.max(0,Math.min(f.ch,c.p.ch));
+      }
+      return c;
+    };
+    finish=function(c){
+      const f=playing();
+      if(f&&c&&c.p&&!c.over){
+        f.hp=Math.max(1,Math.round(c.p.hp));
+        f.ch=Math.max(0,Math.round(c.p.ch));
+      }
+      return endCombat.apply(this,arguments);
+    };
+    if(typeof combatAPI!=='undefined'&&combatAPI){
+      combatAPI.newCombat=newCombat;
+      combatAPI.finish=finish;
+    }
+  }
+
+  function initWear(X){
+    if(X.f.hp==null)X.f.hp=Math.max(20,Math.round(st().health||100));
+    if(X.f.ch==null)X.f.ch=100;
+    if(!Array.isArray(X.f.wounds))X.f.wounds=[];
+    if(X.f.wavesFought==null)X.f.wavesFought=0;
+  }
+
+  function applyWaveWear(X,won,hpCost,chCost,woundLabel){
+    initWear(X);
+    X.f.wavesFought++;
+    const dmg=won?hpCost:Math.round(hpCost*1.7);
+    const ch=won?chCost:Math.round(chCost*1.3);
+    X.f.hp=Math.max(1,X.f.hp-dmg);
+    X.f.ch=Math.max(0,X.f.ch-ch);
+    X.wound(won?Math.max(3,Math.round(hpCost*0.4)):Math.max(8,Math.round(hpCost*0.9)));
+    if(woundLabel&&(!won||X.f.wavesFought>=2)){
+      if(!X.f.wounds.includes(woundLabel))X.f.wounds.push(woundLabel);
+    }
+  }
+
+  function wearNote(X){
+    initWear(X);
+    if(!X.f.wavesFought)return '';
+    const w=X.f.wounds.length?' Wounds: '+X.f.wounds.join(', ')+'.':'';
+    return ' (Carryover: '+X.f.hp+' HP, '+X.f.ch+' chakra after '+X.f.wavesFought+' wave'+(X.f.wavesFought===1?'':'s')+'.'+w+')';
+  }
+
+  const fight=(name,tier,lv,title,cid)=>({name,tier,lv,title,cid:cid||null});
+
+  function done(X){
+    return !!(X.f.left||X.f.closed||X.f.sacrifice);
+  }
+
+  function adultGate(X){
+    if((st()?.age||0)<12)return 'Age 12 required. Hold the reed-bank watch or carry dispatches instead.';
+    if(done(X))return 'The landing is already decided.';
+    return '';
+  }
+
+  /* ---- deliberate sacrifice helper ---- */
+  function sacrificeSelf(X,whoText,causeText,flagKey){
+    X.f.sacrifice=true;
+    if(flagKey)X.f[flagKey]=true;
+    X.add('truce',25);
+    X.add('uzushio',30);
+    X.add('ambush',-35);
+    X.pts(10);
+    X.kill(causeText);
+    return whoText;
+  }
+
+  /* ---- persistent outcome & world ledger recording ---- */
+  function computeOutcome(X){
+    const f=X.f;
+    if(f.leaderKilled||f.sabotaged)return 'pact_failed';
+    if(X.m.truce<35||X.m.uzushio<25)return 'pact_failed';
+    if(X.m.ambush>=65&&!f.mitoSafe&&!f.ambushCrushed)return 'pact_failed';
+    if(X.m.truce>=70&&X.m.uzushio>=65&&(X.m.ambush<=30||f.ambushCrushed||f.warlordDown))return 'pact_succeeded';
+    return 'pact_weakened';
+  }
+
+  function record(X,outcome){
+    const f=X.f;
+    const konohaFounding=outcome==='pact_succeeded'?'strong':outcome==='pact_weakened'?'fragile':'fractured';
+    const mitoAlliance=outcome==='pact_succeeded'?'blood_oath':outcome==='pact_weakened'?'strained':'broken';
+    const mitoStrength=outcome==='pact_succeeded'?100:outcome==='pact_weakened'?50:0;
+    const councilPower=outcome==='pact_succeeded'?'balanced':outcome==='pact_weakened'?'contested':'splintered';
+
+    const d=(st().pact??={});
+    Object.assign(d,{
+      resolved:true,
+      year:X.year,
+      outcome,
+      konohaFounding,
+      mitoAlliance,
+      mitoStrength,
+      councilPower,
+      warlordFate:f.warlordFate||null,
+      rivalFate:f.rivalFate||null,
+      killedLeaders:Array.isArray(f.killedLeaders)?f.killedLeaders.slice():[],
+      sparedLeaders:Array.isArray(f.sparedLeaders)?f.sparedLeaders.slice():[],
+      flank:f.flank||null,
+      settlersSaved:!!f.settlersSaved,
+      sacrifice:!!f.sacrifice,
+      retreated:!!f.left,
+      childRoute:!!f.childRoute,
+      wavesFought:f.wavesFought||0,
+      wounds:Array.isArray(f.wounds)?f.wounds.slice():[]
+    });
+
+    if(typeof WLEDGER!=='undefined'&&WLEDGER.setFlag){
+      WLEDGER.setFlag('pact.resolved',true);
+      WLEDGER.setFlag('pact.outcome',outcome);
+      const pactSuccess=outcome==='pact_succeeded'||outcome==='pact_weakened';
+      WLEDGER.setFlag('pact.success',pactSuccess);
+      WLEDGER.setFlag('ws.pact_success',pactSuccess);
+      WLEDGER.setFlag('pact.konohaFounding',konohaFounding);
+      WLEDGER.setFlag('pact.mitoAlliance',mitoAlliance);
+      WLEDGER.setFlag('pact.mitoStrength',mitoStrength);
+      WLEDGER.setFlag('pact.councilPower',councilPower);
+      WLEDGER.setFlag('pact.warlordFate',d.warlordFate);
+      WLEDGER.setFlag('pact.rivalFate',d.rivalFate);
+    }
+
+    if(typeof st()?.ws==='object'&&st()?.ws&&st()?.ws.rel){
+      const delta=outcome==='pact_succeeded'?15:outcome==='pact_weakened'?4:-18;
+      st().ws.rel.clan_uzumaki=clampVal((st().ws.rel.clan_uzumaki||0)+delta,-100,100);
+    }
+    return d;
+  }
+
+  /* ---- dynamic rival leader on the ridge (never resurrects a dead leader) ---- */
+  function opposingLeader(X){
+    if(X.f.flank==='madara'){
+      if(live(X,T))return {id:T,name:'Tobirama Senju',short:'Tobirama',tier:'S',lv:76};
+      if(live(X,TOK))return {id:TOK,name:'Tōka Senju',short:'Tōka',tier:'S',lv:68};
+      return {id:null,name:'the Senju flank commander',short:'the Senju commander',tier:'A',lv:58};
+    }
+    if(X.f.flank==='tobirama'){
+      if(live(X,M))return {id:M,name:'Madara Uchiha',short:'Madara',tier:'S',lv:78};
+      if(live(X,I))return {id:I,name:'Izuna Uchiha',short:'Izuna',tier:'S',lv:72};
+      if(live(X,HIK))return {id:HIK,name:'Hikaku Uchiha',short:'Hikaku',tier:'S',lv:68};
+      return {id:null,name:'the Uchiha ridge commander',short:'the Uchiha commander',tier:'A',lv:58};
+    }
+    return {id:null,name:'the hired mercenary captain',short:'the mercenary captain',tier:'A',lv:62};
+  }
+
+  function absentNotice(X){
+    const gone=[];
+    if(!present(X,H))gone.push('Hashirama');
+    if(!present(X,T))gone.push('Tobirama');
+    if(!present(X,M))gone.push('Madara');
+    if(!present(X,MI))gone.push('Mito');
+    if(!gone.length)return '';
+    return '\n\nEmpty seats mark the table: '+gone.join(', ')+' already fell before this season. Their surviving deputies hold the ink.';
+  }
+
+  CRISIS.register({
+    id:'pact',
+    year:-2,
+    village:'village_konoha',
+    visiting:eligible,
+    check,
+    len:11,
+    fates:[H,T,M,MI,A],
+    title:'The Truce & Senju–Uzumaki Pact',
+    tag:'Warring States · Year -2 · Time is frozen',
+    honor:'Witness of the Spiral Pact',
+    met:'at the red-willow landing',
+    clock:t=>'15:'+String(10+5*t).padStart(2,'0'),
+    words:{
+      open:'Step onto the landing',
+      aid:'Hold the camp perimeter',
+      aidLog:'You check the mooring lines, haul water for the wounded, and keep the river reeds under watch.',
+      log:'Dispatches from the landing'
+    },
+    intro(X){
+      const sl=senjuLead(X),ml=madaraLead(X),ul=mitoLead(X);
+      return 'Red-willow stakes mark the neutral landing where the river widens. Three banners hang damp in the mist: Senju wood, Uchiha fan, and the red spiral of Uzushio.'+
+        '\n\n'+ul.full+' steps down the gangplank with a lacquered seal-chest. '+sl.full+' waits by the pavilion table; '+ml.full+' watches from the cedar ridge with steel half-drawn.'+
+        '\n\nDownstream, wet mud slides off a cut mooring rope. Hired warbands from the river borderlands have slipped into the reeds to drown the truce before the wax cools.'+
+        absentNotice(X)+
+        ((st()?.age||0)<12
+          ?'\n\nYou are too young for the ridge line, but you can watch the reeds, ring the bell, or run sealed dispatches between pier and pavilion.'
+          :'\n\nYou can hold the pier for the Uzushio barge, break the ambush on the cedar ridge, mediate at the table, or pull the river-folk out of the fire.');
+    },
+    logStart:'The Uzushio barge touches the stakes. A clay pot of oil shatters in the reeds.',
+    phases:[
+      {from:0,n:'The landing',x:'The Uzushio barge moors at the red willows. Saboteurs are cutting the lines.'},
+      {from:2,n:'Smoke in the reeds',x:'Paper tags flare along the pier. Senju and Uchiha sentries draw on each other.'},
+      {from:4,n:'The cedar ambush',x:'Mercenary warbands pour down the ridge toward the truce pavilion.'},
+      {from:7,n:'The breaking point',x:'Either the wax is stamped in blood-oath or the landing burns.'},
+      {from:9,n:'Dusk on the river',x:'The surviving envoys count their dead and weigh the pact.'}
+    ],
+    meters:{
+      truce:{n:'Truce stability',good:1,v:45},
+      uzushio:{n:'Uzushio delegation',good:1,v:55},
+      ambush:{n:'Saboteur threat',good:0,v:70}
+    },
+    actors:[
+      {id:H,n:'Hashirama',doing:X=>!present(X,H)?'Fallen before this year':X.f.mediated?'Holding the table steady':'Calling for calm at the pavilion'},
+      {id:T,n:'Tobirama',doing:X=>!present(X,T)?'Fallen before this year':X.f.flank==='tobirama'?'Holding the north creek with you':'Watching the Uchiha ridge'},
+      {id:M,n:'Madara',doing:X=>!present(X,M)?'Fallen before this year':X.f.flank==='madara'?'Breaking the ridge line with you':'Guarding the cedar crest'},
+      {id:MI,n:'Mito',doing:X=>!present(X,MI)?'Fallen before this year':X.f.mitoSafe?'Sealing the pavilion perimeter':'Holding the Uzushio gangplank'},
+      {id:A,n:'Ashina',doing:X=>!present(X,A)?'Fallen before this year':X.f.mitoSafe?'Guarding the seal-chest':'Directing the Whirlpool boatmen'}
+    ],
+    begin(X){
+      initWear(X);
+      X.f.killedLeaders=[];
+      X.f.sparedLeaders=[];
+      if((st()?.age||0)<12)X.f.childRoute=true;
+      if(st()?.ford?.resolved){
+        if(S.ford.saved){
+          X.add('truce',8);
+          X.say('Word from the Naka crossing precedes you: fewer Uchiha mourn this autumn, and the ridge watches with less venom.','good');
+        }else{
+          X.add('truce',-6);
+          X.say('The bitter memory of the Naka ford hangs over the table. Both flanks keep thumbs on their hilts.','bad');
+        }
+        if(S.ford.tobiramaDead||!present(X,T)){
+          X.add('truce',-5);
+          X.say('The Senju flank marches without Tobirama. His replacement trusts no Uchiha shadow.','bad');
+        }
+      }
+      if(!present(X,H)||!present(X,M)||!present(X,MI)){
+        X.add('truce',-8);
+      }
+    },
+    tick(t,X){
+      if(done(X))return;
+      if(t===2&&!X.f.reedsCleared){
+        X.add('uzushio',-10);
+        X.add('ambush',5);
+        X.say('Explosive tags crack along the lower pilings. The Uzushio barge lists in the current.','bad');
+      }
+      if(t===4&&!X.f.ambushCrushed){
+        X.add('truce',-10);
+        X.say('Arrows rain from the cedars. Both clans shout betrayal in the smoke.','bad');
+      }
+      if(t===6&&!X.f.settlersSaved){
+        X.add('truce',-6);
+        X.say('A burning cart blocks the willow flats. River families scatter toward the water.','bad');
+      }
+      if(t===8&&X.m.ambush>50&&!X.f.warlordDown){
+        X.add('uzushio',-12);
+        X.add('truce',-8);
+        X.say('The mercenary warlord presses the pier unopposed. Boatmen reach for their poles to cast off.','bad');
+      }
+    },
+    over:X=>done(X),
+    routes:[
+      /* ---- CHILD & CAMP ROUTE 1: Reed-Bank Perimeter Watch (ages 5-11 primary, open to all) ---- */
+      {
+        id:'watch',at:'camp',t:'Watch the reed bank',place:'The lower reeds',i:'🔔',from:0,to:9,
+        why:X=>done(X)?'The landing is already decided.':'',
+        stages:[
+          {
+            x:'Boot-prints sink deep in the black silt beside a severed mooring rope. Two men in river-grey cloaks crouch under the willows, unrolling paper tags.',
+            ch:[
+              {
+                id:'trace',t:'Count their tracks and note their clan ironwork',stat:'intel',dc:22,
+                ok:X=>{X.f.spotted=true;X.f.childRoute=X.f.childRoute||(st()?.age||0)<12;X.add('ambush',-12);X.add('truce',8);X.pts(3);
+                  return 'Not Senju, not Uchiha — notched Hagoromo iron and river-country twine. You memorize every detail.';},
+                bad:X=>{X.f.spotted=true;X.add('ambush',-5);X.wound(4);
+                  return 'A twig snaps under your heel. A thrown pebble grazes your cheek before you duck back into the cattails.';}
+              },
+              {
+                id:'chalk',t:'Mark the reed-stalks with white camp chalk for the sentries',
+                ok:X=>{X.f.spotted=true;X.f.childRoute=X.f.childRoute||(st()?.age||0)<12;X.add('ambush',-10);X.add('uzushio',8);X.pts(2);
+                  return 'Three white slashes on the tallest stalks. The pier lookout catches the gleam and shifts his bow.';}
+              },
+              {
+                id:'whistle',t:'Blow the clay watch-whistle now',
+                ok:X=>{X.f.spotted=true;X.f.reedsCleared=true;X.add('ambush',-14);X.add('uzushio',10);X.pts(3);
+                  return 'The sharp note cuts over the water. The saboteurs bolt before they can light the second fuse.';}
+              }
+            ]
+          },
+          {
+            x:'Under the Uzushio gangplank, a thin hemp fuse hisses toward three red-ink explosive tags.',
+            ch:[
+              {
+                id:'pull_cord',t:'Yank the fuse cord clear from under the planks',stat:'speed',dc:24,
+                ok:X=>{X.f.reedsCleared=true;X.add('uzushio',16);X.add('ambush',-14);X.pts(4);
+                  return 'The damp cord whips free and drops into the mud. The tags go dark.';},
+                bad:X=>{X.wound(6);X.add('uzushio',6);X.add('ambush',-6);
+                  return 'Sparks blister your knuckles, but two of the three tags drown in the shallows.';}
+              },
+              {
+                id:'stone_skiff',t:'Skip a flat stone against the barge hull to alert the boatmen',
+                ok:X=>{X.f.reedsCleared=true;X.add('uzushio',14);X.add('ambush',-10);X.pts(3);
+                  return 'An Uzushio seal-warden leans over the rail, spots the smoke, and douses the piling with a water jar.';}
+              }
+            ]
+          },
+          {
+            x:'Smoke rolls over the dyke. Younger kin and ferrymen’s children huddle by the empty rice carts while the iron warning bell hangs silent on its post.',
+            ch:[
+              {
+                id:'ring_bell',t:'Ring the iron bell twice — the truce-breach signal',
+                ok:X=>{X.f.bellRung=true;X.add('truce',16);X.add('ambush',-10);X.pts(4);
+                  return 'Two flat iron notes roll across both camps. Both flanks hear it: outside ambush, not betrayal.';}
+              },
+              {
+                id:'shelter_kin',t:'Lead the younger kin and settlers into the stone cellar trench',
+                ok:X=>{X.f.settlersSaved=true;X.add('truce',12);X.add('uzushio',10);X.pts(4);
+                  return 'You count every head into the trench and bar the timber shutter until the arrows stop.';}
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- CHILD & CAMP ROUTE 2: Sealed Dispatch (ages 5-11 primary, open to all) ---- */
+      {
+        id:'dispatch',at:'camp',t:'Carry the sealed dispatch',place:'Pier to pavilion',i:'📜',from:0,to:9,
+        why:X=>done(X)?'The landing is already decided.':'',
+        stages:[
+          {
+            x:X=>'An Uzushio courier lies pinned behind an overturned skiff. The red-wax scroll addressed to '+senjuLead(X).full+' and '+madaraLead(X).full+' sits in the mud ten paces out.',
+            ch:[
+              {
+                id:'ditch',t:'Crawl the drainage ditch and snatch the scroll',stat:'speed',dc:23,
+                ok:X=>{X.f.hasScroll=true;X.f.childRoute=X.f.childRoute||(st()?.age||0)<12;X.add('uzushio',12);X.pts(3);
+                  return 'Cold mud fills your sleeves, but the wax seal stays unbroken in your coat.';},
+                bad:X=>{X.f.hasScroll=true;X.wound(5);X.add('uzushio',8);
+                  return 'A splinter catches your shoulder as you roll clear, scroll clutched tight.';}
+              },
+              {
+                id:'smoke_call',t:'Call the river-code so the boatmen lay covering smoke',
+                ok:X=>{X.f.hasScroll=true;X.f.childRoute=X.f.childRoute||(st()?.age||0)<12;X.add('uzushio',10);X.add('truce',6);X.pts(3);
+                  return 'Grey smoke swallows the pier. You scoop up the scroll and sprint for the footbridge.';}
+              }
+            ]
+          },
+          {
+            x:'On the footbridge, a Senju spearman and an Uchiha scout stand steel to steel. Each swears the other’s clan lit the reeds.',
+            ch:[
+              {
+                id:'show_seal',t:'Hold the unbroken Uzushio wax seal between their blades',stat:'charisma',dc:24,
+                ok:X=>{X.add('truce',16);X.pts(4);
+                  return 'Both men drop their points an inch. “Whirlpool ink,” the Uchiha mutters. “Get it to the table.”';},
+                bad:X=>{X.add('truce',8);
+                  return 'They do not sheath their steel, but they step aside long enough for you to pass.';}
+              },
+              {
+                id:'name_saboteurs',t:'Tell them the attackers wore river-grey cloaks and notched iron',
+                ok:X=>{X.add('truce',14);X.add('ambush',-8);X.pts(3);
+                  return 'The Senju lowers his spear first. Both sentries turn their backs to each other and face the reeds.';}
+              }
+            ]
+          },
+          {
+            x:X=>'Arrows rattle off the pavilion eaves. '+mitoLead(X).full+' and '+senjuLead(X).full+' stand over the half-signed parchment.',
+            ch:[
+              {
+                id:'deliver_both',t:'Lay the scroll flat between the Senju and Uchiha seals',
+                ok:X=>{X.f.dispatchDone=true;X.f.mitoSafe=true;X.add('truce',18);X.add('uzushio',18);X.pts(5);
+                  if(present(X,MI))X.relate(MI,10,'You brought the Uzushio terms through the smoke.');
+                  if(present(X,H))X.relate(H,8,'You kept the ink moving while steel flew.');
+                  return 'Both envoys read the same line at once: Uzushio guarantees the truce only if both clans sign before dusk.';}
+              },
+              {
+                id:'deliver_uzu',t:'Hand the scroll directly to the Uzushio envoy and guard the screen',
+                ok:X=>{X.f.dispatchDone=true;X.f.mitoSafe=true;X.add('uzushio',22);X.add('truce',10);X.pts(4);
+                  if(present(X,MI))X.relate(MI,12,'You stood by the Uzushio delegation under fire.');
+                  if(present(X,A))X.relate(A,10,'You guarded the Whirlpool courier line.');
+                  return mitoLead(X).name+' breaks the wax, nods once, and activates the red barrier tags around the pavilion.';}
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- ADULT MULTI-WAVE COMBAT ROUTE 1: Protect Mito's Uzushio Delegation (age 12+) ---- */
+      {
+        id:'landing',at:'pier',t:'Protect the Uzushio delegation',place:'The red-willow landing',i:'🌀',from:0,to:11,
+        why:adultGate,
+        stages:[
+          {
+            x:X=>'Wave 1: River-country saboteurs rush the gangplank with oil jars and hooked blades. '+mitoLead(X).full+' stands in front of the seal-chest, red ink already glowing on the planks.'+wearNote(X),
+            ch:[
+              {
+                id:'wave1_fight',t:'Break the saboteur vanguard on the pier',
+                fight:fight('River-Country Saboteur Vanguard','B',32,'Smoke on the gangplank'),
+                ok:X=>{applyWaveWear(X,true,10,15,'rope burn');X.f.reedsCleared=true;X.add('uzushio',14);X.add('ambush',-18);X.pts(4);
+                  return 'You sweep the oil jars into the current and drive the vanguard off the planks.';},
+                bad:X=>{applyWaveWear(X,false,14,18,'shallow slash across the ribs');X.add('uzushio',-4);X.add('ambush',-6);
+                  return 'A hooked blade opens your sleeve before the Uzushio boatmen shove them back with poles.';}
+              },
+              {
+                id:'wave1_seal',t:'Snap their explosive tag-ring with sealing or sensory skill',
+                why:X=>X.skill('seal')||X.skill('sense')?'':'Requires sealing or chakra sensing',
+                ok:X=>{initWear(X);X.f.ch=Math.max(0,X.f.ch-10);X.f.reedsCleared=true;X.add('uzushio',18);X.add('ambush',-20);X.pts(5);
+                  return 'You cut the central chakra thread. Every tag along the pilings drops dead into the silt.';}
+              }
+            ]
+          },
+          {
+            x:X=>'Wave 2: A mercenary blade-squad crashes through the willows straight at '+mitoLead(X).full+'. Your breathing is sharp; the planks are slick with river water and blood.'+wearNote(X),
+            ch:[
+              {
+                id:'wave2_fight',t:'Hold the gangplank against the mercenary blade-captain',
+                fight:fight('Mercenary Blade-Captain','A',52,'Steel at the mooring posts'),
+                ok:X=>{applyWaveWear(X,true,14,20,'bruised shoulder');X.f.mitoSafe=true;X.add('uzushio',18);X.add('ambush',-20);X.pts(5);
+                  if(present(X,MI))X.relate(MI,12,'You held the red-willow pier for her delegation.');
+                  return 'Your counter snaps his guard. '+mitoLead(X).name+' seals the mooring posts behind you.';},
+                bad:X=>{applyWaveWear(X,false,18,22,'deep forearm cut');X.add('uzushio',-8);X.add('ambush',-8);
+                  return 'He drives you back to the gunwale. '+mitoLead(X).name+' throws up a crimson chain to keep him off the chest.';}
+              },
+              {
+                id:'wave2_cover',t:'Raise an earth wall or medical screen to pull the delegation back',
+                why:X=>X.skill('earth')||X.skill('medic')?'':'Requires earth release or medical ninjutsu',
+                ok:X=>{applyWaveWear(X,true,8,22,null);X.f.mitoSafe=true;X.add('uzushio',16);X.add('ambush',-14);X.pts(4);
+                  return 'Stone and chakra hold the narrow neck of the pier long enough for the seal-chest to reach high ground.';}
+              },
+              {
+                id:'shield_mito',t:'Hold the burning pier alone at the cost of your life',final:true,
+                ok:X=>sacrificeSelf(
+                  X,
+                  'You plant your feet on the burning planks and lock the gate behind '+mitoLead(X).full+'. The barge clears the stakes; the river takes the rest.',
+                  'Gave your life holding the red-willow pier for the Uzushio delegation',
+                  'mitoSafe'
+                )
+              }
+            ]
+          },
+          {
+            x:X=>'Wave 3: Through the ash steps Kurogane of the Hagoromo warband, twin iron cleavers wet with river mud. “No village. No pact. We were paid in gold to keep the clans bleeding.”'+wearNote(X),
+            ch:[
+              {
+                id:'wave3_warlord',t:'Duel Kurogane of the Hagoromo',
+                fight:fight('Kurogane of the Hagoromo','S',70,'The saboteur warlord',WARLORD),
+                ok:X=>{applyWaveWear(X,true,16,24,'split brow');X.f.warlordDown=true;X.f.mitoSafe=true;X.add('ambush',-35);X.add('uzushio',16);X.add('truce',14);X.pts(7);
+                  return 'One cleaver spins into the mud. Kurogane drops to a knee with your steel at his throat.';},
+                bad:X=>{applyWaveWear(X,false,20,25,'cracked ribs');X.add('ambush',-10);X.add('uzushio',-10);
+                  return 'His iron catches your ribs and sends you skidding across the gravel. He laughs, then pulls back into the smoke as reinforcements arrive.';}
+              },
+              {
+                id:'wave3_retreat_pier',t:'Break contact and fall back to the pavilion',
+                ok:X=>{X.add('ambush',-5);X.add('uzushio',-6);return 'You throw smoke and haul the wounded back behind the pavilion stakes.';}
+              }
+            ]
+          },
+          {
+            when:X=>!!X.f.warlordDown,
+            x:'Kurogane spits blood onto the pebbles. His hired bannermen watch from the reeds to see whether the new truce begins with an execution or a chain.',
+            ch:[
+              {
+                id:'kill_warlord',t:'Execute Kurogane on the landing',final:true,
+                ok:X=>{
+                  X.f.warlordFate='killed';
+                  X.die(WARLORD,'Executed on the red-willow landing after the Year -2 summit ambush.','player',st()?.name);
+                  X.f.killedLeaders.push(WARLORD);
+                  X.add('ambush',-20);X.add('truce',6);X.pts(3);
+                  return 'One clean stroke. His mercenaries break and scatter into the river brush.';
+                }
+              },
+              {
+                id:'spare_warlord',t:'Bind him alive in Uzushio chains and expose his employers',final:true,
+                ok:X=>{
+                  X.f.warlordFate='spared';
+                  X.f.intelExposed=true;
+                  X.f.sparedLeaders.push(WARLORD);
+                  X.add('truce',16);X.add('uzushio',10);X.add('ambush',-15);X.pts(4);
+                  if(present(X,H))X.relate(H,8,'You spared the saboteur warlord to prove who paid him.');
+                  return 'He talks before the wax cools — naming the borderland lords who paid to shatter the truce. Both clans lower their blades.';
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- ADULT MULTI-WAVE COMBAT ROUTE 2: Crush the Summit Ambush / Madara or Tobirama Flank (age 12+) ---- */
+      {
+        id:'ambush',at:'ridge',t:'Crush the summit ambush on the ridge',place:'The cedar ridge',i:'⚔️',from:0,to:11,
+        why:adultGate,
+        stages:[
+          {
+            x:X=>'Smoke splits the cedar ridge in two. To the north, '+tobiramaLead(X).full+' is forming a water line by the creek. To the south, '+madaraLead(X).full+' is cutting straight into the mercenary flank. Whose shoulder do you fight at?',
+            ch:[
+              {
+                id:'flank_tobirama',excl:'flank',
+                t:X=>'Fight beside '+tobiramaLead(X).name+' on the north creek',
+                ok:X=>{X.f.flank='tobirama';X.add('ambush',-10);X.pts(2);
+                  if(present(X,T))X.relate(T,10,'You took the north creek flank beside him.');
+                  return tobiramaLead(X).name+' nods once without looking away from the trees. “Watch the blind slope. Do not let them turn our rear.”';}
+              },
+              {
+                id:'flank_madara',excl:'flank',
+                t:X=>'Fight beside '+madaraLead(X).name+' on the south ridge',
+                ok:X=>{X.f.flank='madara';X.add('ambush',-10);X.pts(2);
+                  if(present(X,M))X.relate(M,10,'You took the south ridge flank beside him.');
+                  return madaraLead(X).name+' shifts his grip on his weapon. “Keep pace, then. Anyone who lingers in this smoke burns.”';}
+              },
+              {
+                id:'flank_center',excl:'flank',
+                t:'Hold the center trail alone so neither flank turns on the other',
+                ok:X=>{X.f.flank='center';X.add('truce',12);X.add('ambush',-8);X.pts(3);
+                  return 'You plant yourself on the wet stone marker between both banners. No one crosses without answering to you.';}
+              }
+            ]
+          },
+          {
+            x:X=>'Wave 1: Hired ridge-runners and dissident scouts surge through the cedar smoke with fire-arrows aimed at the pavilion roof.'+wearNote(X),
+            ch:[
+              {
+                id:'ridge_wave1',t:'Cut through the hired ridge captain’s line',
+                fight:fight('Hired Ridge Captain','A',48,'Fire in the cedars'),
+                ok:X=>{applyWaveWear(X,true,12,18,'smoke-burned lungs');X.add('ambush',-22);X.add('truce',10);X.pts(4);
+                  return 'The fire-arrows scatter into wet moss. The ridge line holds.';},
+                bad:X=>{applyWaveWear(X,false,16,20,'arrow graze on the calf');X.add('ambush',-6);X.add('truce',-6);
+                  return 'A shaft clips your calf as you roll behind a trunk. The pavilion roof catches a stray spark.';}
+              },
+              {
+                id:'ridge_sweep',t:'Flush the bowmen out with speed or chakra sensing',
+                stat:'speed',dc:34,
+                ok:X=>{applyWaveWear(X,true,6,14,null);X.add('ambush',-18);X.add('truce',8);X.pts(4);
+                  return 'You move from trunk to trunk faster than they can nock. Three bowmen drop their quivers and run.';},
+                bad:X=>{applyWaveWear(X,false,12,16,'thorn-torn palms');X.add('ambush',-6);
+                  return 'Wet pine needles betray your footing, and the volley still lands near the camp.';}
+              }
+            ]
+          },
+          {
+            x:X=>{
+              const opp=opposingLeader(X);
+              return 'Wave 2: Through the clearing smoke, '+opp.name+' misreads the flank signal and charges straight across the truce line, steel bare.'+wearNote(X);
+            },
+            ch:[
+              {
+                id:'ridge_wave2_duel',
+                t:X=>'Meet '+opposingLeader(X).short+' blade to blade',
+                fight:fight('Rival Faction Commander','S',66,'Swords drawn under the truce banner'),
+                ok:X=>{applyWaveWear(X,true,16,24,'gashed shoulder');X.f.rivalDown=true;X.f.ambushCrushed=true;X.add('ambush',-25);X.pts(6);
+                  return 'Steel rings across the clearing. '+opposingLeader(X).name+' hits one knee, weapon knocked three paces into the ferns.';},
+                bad:X=>{applyWaveWear(X,false,20,24,'deep chest bruise');X.add('truce',-14);X.add('ambush',-6);
+                  return opposingLeader(X).name+' breaks your guard and forces you back into the ditch. Both clans roar for blood.';}
+              },
+              {
+                id:'ridge_step_between',t:'Throw down your own blade and shout the truce-breach proof',stat:'charisma',dc:36,
+                ok:X=>{X.f.ambushCrushed=true;X.add('truce',20);X.add('ambush',-20);X.pts(5);
+                  return opposingLeader(X).name+' checks the swing an inch from your collar, sees the notched Hagoromo iron at your feet, and lowers the blade.';},
+                bad:X=>{applyWaveWear(X,false,10,10,'cut cheek');X.add('truce',-10);
+                  return 'Your shout is drowned in fire. Steel still clashes along the ridge.';}
+              },
+              {
+                id:'shield_truce',t:'Throw yourself across the breaking line at the cost of your life',final:true,
+                ok:X=>sacrificeSelf(
+                  X,
+                  'You catch both blades on your own guard until the captains freeze in shock. Neither clan can swing again over your body.',
+                  'Gave your life stopping a faction massacre on the cedar ridge',
+                  'ambushCrushed'
+                )
+              }
+            ]
+          },
+          {
+            when:X=>!!X.f.rivalDown,
+            x:X=>{
+              const opp=opposingLeader(X);
+              return opp.name+' kneels in the wet ferns, breathing hard. Both flanks have gone dead silent. One wrist-turn ends a generation of rivalry — or ends the truce forever.';
+            },
+            ch:[
+              {
+                id:'spare_rival',t:X=>'Offer a hand and spare '+opposingLeader(X).short,final:true,
+                ok:X=>{
+                  const opp=opposingLeader(X);
+                  X.f.rivalFate='spared';
+                  if(opp.id){
+                    X.f.sparedLeaders.push(opp.id);
+                    if(present(X,opp.id))X.relate(opp.id,10,'You stayed your hand on the cedar ridge.');
+                  }
+                  X.add('truce',20);X.add('ambush',-15);X.pts(5);
+                  return opp.name+' takes your forearm, rises, and calls off the flank. “Hired blades,” '+opp.short+' says quietly. “Back to the table.”';
+                }
+              },
+              {
+                id:'kill_rival',t:X=>'Kill '+opposingLeader(X).short+' where they kneel',final:true,
+                ok:X=>{
+                  const opp=opposingLeader(X);
+                  X.f.rivalFate='killed';
+                  if(opp.id){
+                    X.f.leaderKilled=true;
+                    X.f.killedLeaders.push(opp.id);
+                    X.die(opp.id,'Slain on the cedar ridge during the Year -2 truce summit.','player',st()?.name);
+                  }else{
+                    X.f.killedLeaders.push('mercenary_captain');
+                  }
+                  X.add('truce',-45);X.add('uzushio',-20);X.pts(2);
+                  return 'The blade comes down. A single howl rises from the trees, and every truce banner along the river is torn from its staff.';
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- MEDIATION ROUTE: Hold the Truce Together at the Pavilion ---- */
+      {
+        id:'mediate',at:'pavilion',t:'Mediate at the truce pavilion',place:'The truce pavilion',i:'⚖️',from:1,to:11,
+        why:X=>done(X)?'The landing is already decided.':(st()?.age||0)<12&&!X.f.dispatchDone?'Deliver the sealed dispatch before speaking at the table.':'',
+        stages:[
+          {
+            x:X=>'Inside the open pavilion, '+senjuLead(X).full+' and '+madaraLead(X).full+' stand on opposite sides of the wet inkstone while '+mitoLead(X).full+' keeps one hand on the red seal-box.',
+            ch:[
+              {
+                id:'present_proof',t:'Lay the saboteurs’ notched iron and payment proof on the map',
+                why:X=>X.f.spotted||X.f.intelExposed||X.f.reedsCleared||X.f.dispatchDone?'':'Gather proof at the reeds, pier, or dispatch first',
+                ok:X=>{X.f.mediated=true;X.add('truce',22);X.add('uzushio',14);X.pts(5);
+                  return 'Nobody speaks for five heartbeats. Then '+senjuLead(X).name+' slides the inkstone back to the center of the table.';}
+              },
+              {
+                id:'invoke_ford',t:'Remind both clans what the Naka crossing already cost',stat:'charisma',dc:30,
+                ok:X=>{X.f.mediated=true;X.add('truce',18);X.add('uzushio',10);X.pts(4);
+                  return 'The room goes quiet. Even the youngest captains drop their hands from their hilts.';},
+                bad:X=>{X.add('truce',4);
+                  return 'Old grief cuts both ways, but at least no steel leaves its scabbard.';}
+              }
+            ]
+          },
+          {
+            x:X=>mitoLead(X).full+' sets the spiral brush beside the parchment. “Uzushio will bind its blood and seals to this peace — tell us what shape the coming village will wear.”',
+            ch:[
+              {
+                id:'terms_equal',t:'Seal the full three-way pact: equal council seats and Uzushio blood-oath',
+                ok:X=>{X.f.terms='equal';X.f.mediated=true;X.add('truce',24);X.add('uzushio',22);X.add('ambush',-10);X.pts(6);
+                  if(present(X,H))X.relate(H,10,'You brokered the equal three-way truce.');
+                  if(present(X,MI))X.relate(MI,12,'You honored Uzushio’s blood-oath.');
+                  if(present(X,M))X.relate(M,8,'You defended the Uchiha seat at the table.');
+                  return 'Three seals press into warm red wax: wood, fan, and spiral.';}
+              },
+              {
+                id:'terms_senju_uzu',t:'Seal the Senju–Uzumaki pact first and leave the Uchiha terms for later',
+                ok:X=>{X.f.terms='senju_uzu';X.add('uzushio',18);X.add('truce',-10);X.pts(3);
+                  if(present(X,MI))X.relate(MI,8,'You secured Uzushio’s bond with the Senju.');
+                  if(present(X,M))X.relate(M,-14,'You sidelined the Uchiha at the pact table.');
+                  return 'The spiral and wood seals dry fast. Across the table, '+madaraLead(X).name+' folds his arms and says nothing.';}
+              },
+              {
+                id:'wreck_talks',t:'Denounce the pact and overturn the inkstone',final:true,
+                ok:X=>{X.f.sabotaged=true;X.add('truce',-50);X.add('uzushio',-35);
+                  return 'Black ink runs across the parchment and drips onto the mud. '+mitoLead(X).name+' snaps the seal-box shut and turns back toward the barge.';}
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- SETTLERS ROUTE: Defend the Unarmed River-Folk ---- */
+      {
+        id:'settlers',at:'flats',t:'Defend the settlers on the willow flats',place:'The willow flats',i:'🛖',from:0,to:11,
+        why:X=>done(X)?'The landing is already decided.':'',
+        stages:[
+          {
+            x:X=>'Three family carts stand wedged between burning river grass and fleeing mercenaries. Unarmed settlers hold their children against the wheels.'+wearNote(X),
+            ch:[
+              {
+                id:'settlers_fight',t:'Drive off the mercenary arson squad',
+                hide:()=>(st()?.age||0)<12,
+                fight:fight('Mercenary Arson Squad','B',36,'The willow flats'),
+                ok:X=>{applyWaveWear(X,true,10,14,null);X.add('ambush',-14);X.add('truce',12);X.pts(4);
+                  return 'You scatter the torch-bearers into the marsh before the second wagon catches.';},
+                bad:X=>{applyWaveWear(X,false,14,16,'singed forearm');X.add('ambush',-5);X.add('truce',4);
+                  return 'Smoke blinds you for a beat, but the settlers still clear the burning wheel-ruts.';}
+              },
+              {
+                id:'settlers_trench',t:'Cut a firebreak and guide the carts down the shallow bank',stat:'speed',dc:25,
+                ok:X=>{X.add('truce',12);X.add('uzushio',8);X.pts(3);
+                  return 'Wet mud smothers the grass line. All three carts roll clear toward the stone shrine.';},
+                bad:X=>{X.wound(5);X.add('truce',6);
+                  return 'Sparks scorch your hem, yet every family reaches the shallows alive.';}
+              }
+            ]
+          },
+          {
+            x:'The river-folk reach the stone shrine, watching both clan banners through the smoke. “If this is peace,” an old boatman asks, “who keeps us safe tomorrow?”',
+            ch:[
+              {
+                id:'settlers_escort',t:'Escort them to the Uzushio barge and post joint sentries',
+                ok:X=>{X.f.settlersSaved=true;X.add('truce',14);X.add('uzushio',12);X.pts(4);
+                  return 'Senju and Uchiha outriders take the shrine steps side by side. The old boatman finally puts his oar down.';}
+              },
+              {
+                id:'settlers_heal',t:'Bind the burned and wounded before returning to the landing',
+                ok:X=>{X.f.settlersSaved=true;X.add('truce',10);X.add('uzushio',8);X.pts(3);
+                  return 'Clean cloth, river water, and steady hands. Word of who stood by the river-folk reaches the pavilion before dusk.';}
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- TACTICAL RETREAT ROUTE ---- */
+      {
+        id:'retreat',at:'*',t:'Tactical retreat from the landing',place:'The high bank',i:'🛶',from:0,to:11,
+        why:X=>done(X)?'The landing is already decided.':'',
+        stages:[
+          {
+            x:X=>'The high bank overlooks the entire red-willow landing. You can catch your breath and bind your wounds here, or pull out of the summit completely.'+wearNote(X),
+            ch:[
+              {
+                id:'regroup',t:'Pull back briefly to bind wounds and steady your chakra',
+                ok:X=>{
+                  initWear(X);
+                  X.f.hp=Math.min(100,X.f.hp+18);
+                  X.f.ch=Math.min(100,X.f.ch+25);
+                  st().health=clampVal((st().health||100)+10,1,100);
+                  X.add('ambush',4);
+                  return 'Cold water on your wrists, tight linen over the cuts. You are still in the fight.';
+                }
+              },
+              {
+                id:'leave',t:'Withdraw from the landing completely',final:true,
+                ok:X=>{
+                  X.f.left=true;
+                  return 'You turn your back on the smoke and take the high road out of the valley. Whatever is signed tonight will be signed without you.';
+                }
+              }
+            ]
+          },
+          {
+            x:X=>'Smoke climbs past the willow tops below. Your bandages are tight; the high road behind you is still open.'+wearNote(X),
+            ch:[
+              {
+                id:'leave',t:'Withdraw from the landing completely',final:true,
+                ok:X=>{
+                  X.f.left=true;
+                  return 'You turn your back on the smoke and take the high road out of the valley. Whatever is signed tonight will be signed without you.';
+                }
+              },
+              {
+                id:'rally',t:'Steady your breath and drop back toward the pier',final:true,
+                ok:X=>{
+                  X.add('truce',4);
+                  return 'You tighten your sandal-straps and go back down into the smoke.';
+                }
+              }
+            ]
+          }
+        ]
+      },
+
+      /* ---- CLOSE ROUTE ---- */
+      {
+        id:'endpact',at:'*',t:'Seal the evening at the landing',place:'Dusk on the river',i:'🌅',from:0,to:11,secret:true,
+        why:X=>X.f.warlordDown||X.f.ambushCrushed||X.f.dispatchDone||X.f.mediated?'':'The ambush is still underway.',
+        stages:[
+          {
+            x:'The last smoke drifts downstream. Envoys gather around the lantern at the pavilion.',
+            ch:[
+              {
+                id:'finish',t:'Let the evening’s terms stand',final:true,
+                ok:X=>{X.f.closed=true;return 'The lanterns are dipped twice. The landing goes quiet.';}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    resolve(X){
+      const outcome=computeOutcome(X);
+      const d=record(X,outcome);
+      const sl=senjuLead(X),ml=madaraLead(X),ul=mitoLead(X),al=ashinaLead(X);
+      const text=[];
+
+      if(outcome==='pact_succeeded'){
+        // Only mark surviving canon actors spared — never touch dead actors
+        if(present(X,MI))X.spare(MI,'Survived the Year -2 summit ambush and sealed the Spiral Pact.');
+        if(present(X,H))X.spare(H,'Held the Year -2 truce table.');
+        if(present(X,M))X.spare(M,'Kept the Uchiha banner at the Year -2 truce.');
+        text.push(
+          'Before dusk, red wax cools over three emblems at the willow landing. '+
+          ul.full+' clasps forearms with '+sl.full+', binding Uzushio’s seals to the coming village while '+
+          ml.full+' sheaths steel on the ridge.'
+        );
+        text.push(
+          'Konoha’s founding stands on firm ground: Uzushio’s blood-oath alliance is strong, and the First Hokage’s council opens in balance.'
+        );
+      }else if(outcome==='pact_weakened'){
+        text.push(
+          'The truce holds by a frayed thread. '+ul.full+' and '+al.full+
+          ' depart with scorched crates and grim faces; '+sl.full+' and '+ml.full+
+          ' sign the parchment without meeting each other’s eyes.'
+        );
+        text.push(
+          'Konoha’s founding will go forward fragile: Uzushio’s alliance is strained, and every seat on the First Hokage’s council will be contested.'
+        );
+      }else{
+        text.push(
+          'The summit collapses in blood and river smoke. '+ul.full+
+          ' orders the mooring lines cut before the wax can be pressed, and the red spiral vanishes into the mist downstream.'
+        );
+        text.push(
+          'Konoha’s founding is fractured before its first wall is raised: Uzushio withdraws its guarantee, and the balance of the First Hokage’s council shifts permanently.'
+        );
+      }
+
+      if(d.warlordFate==='killed')text.push('Kurogane of the Hagoromo lies dead on the gravel; his hired warband dissolves.');
+      else if(d.warlordFate==='spared')text.push('Kurogane is led away in Uzushio chains, his employers’ names written into the summit record.');
+
+      if(d.sacrifice)text.push('They set an empty cup beside the red-willow lantern for the shinobi who held the line alone.');
+      if(d.settlersSaved)text.push('The river-folk return to the flats at dawn, remembering who pulled their carts out of the fire.');
+
+      return {
+        id:outcome,
+        title:outcome==='pact_succeeded'
+          ?'The Spiral Pact holds'
+          :outcome==='pact_weakened'
+            ?'A frayed truce'
+            :'Blood on the willow landing',
+        text
+      };
+    }
+  });
+
+  if(typeof ST_EV!=='undefined'&&Array.isArray(ST_EV)){
+    ST_EV.unshift({
+      id:'pact',
+      t:'The Truce & Senju–Uzumaki Pact',
+      y:[-2,-2],
+      p:1,
+      pre:function(){const p=CRISIS.plan();return !!p&&p.def.id==='pact';},
+      run:function(){CRISIS.start('pact');}
+    });
+  }
+})();
+
+// Permanent alternate-history, family objectives, council weights and heir fallout
+// for the four Warring States frozen events (kawarama, itama, civilwar, pact).
+// Modeled on src/ford-history.js.
+
+(function (root) {
+  'use strict';
+
+  const ACTORS = {
+    KAW: 'char_kawarama_senju',
+    ITA: 'char_itama_senju',
+    BUT: 'char_butsuma_senju',
+    TAJ: 'char_tajima_uchiha',
+    HAS: 'char_hashirama_senju',
+    TOB: 'char_tobirama_senju',
+    MAD: 'char_madara_uchiha',
+    IZU: 'char_izuna_uchiha',
+    NAK: 'char_naka_uchiha',
+    NAO: 'char_naori_uchiha',
+    MIT: 'char_mito_uzumaki',
+    ASH: 'char_ashina_uzumaki',
+    BARU: 'char_baru_uchiha',
+    RAI: 'char_rai_uchiha',
+  };
+
+  const EVENT_YEARS = {
+    '-18': 'kawarama',
+    '-15': 'itama',
+    '-10': 'civilwar',
+    '-2': 'pact',
+  };
+
+  const EVENT_IDS = ['kawarama', 'itama', 'civilwar', 'pact'];
+
+  const EARLY_DEATH_TARGETS = [
+    ACTORS.BUT,
+    ACTORS.TAJ,
+    ACTORS.NAK,
+    ACTORS.NAO,
+  ];
+
+  // Birth years for saved-adult age checks (mirrors src/sengoku.js & src/game.js TL)
+  const BIRTH_YEARS = {
+    [ACTORS.KAW]: -25,
+    [ACTORS.ITA]: -23,
+    [ACTORS.BUT]: -56,
+    [ACTORS.TAJ]: -56,
+    [ACTORS.HAS]: -30,
+    [ACTORS.TOB]: -26,
+    [ACTORS.MAD]: -30,
+    [ACTORS.IZU]: -27,
+    [ACTORS.NAK]: -23,
+    [ACTORS.NAO]: -22,
+    [ACTORS.MIT]: -29,
+    [ACTORS.ASH]: -54,
+    [ACTORS.BARU]: -26,
+    [ACTORS.RAI]: -27,
+  };
+
+  // Civil war: crisis-civilwar.js writes izanagi_banned | izanagi_victory | fractured_armistice | prevented.
+  // Fallout vocabulary: izanami_law | izanagi_wins | truce. Both sets normalise to the fallout form.
+  const CIVILWAR_OUTCOMES = {
+    izanami_law: 'izanami_law',
+    izanagi_banned: 'izanami_law',
+    prevented: 'izanami_law',
+    izanagi_wins: 'izanagi_wins',
+    izanagi_victory: 'izanagi_wins',
+    truce: 'truce',
+    fractured_armistice: 'truce',
+  };
+  // Pact: crisis-pact.js writes pact_succeeded | pact_weakened | pact_failed.
+  // Fallout vocabulary: full | partial | failed.
+  const PACT_OUTCOMES = {
+    full: 'full',
+    pact_succeeded: 'full',
+    partial: 'partial',
+    pact_weakened: 'partial',
+    failed: 'failed',
+    pact_failed: 'failed',
+  };
+  function normalizeCivilWarOutcome(v) {
+    return v != null && Object.prototype.hasOwnProperty.call(CIVILWAR_OUTCOMES, v) ? CIVILWAR_OUTCOMES[v] : null;
+  }
+  function normalizePactOutcome(v) {
+    return v != null && Object.prototype.hasOwnProperty.call(PACT_OUTCOMES, v) ? PACT_OUTCOMES[v] : null;
+  }
+  function cloneRec(x) {
+    return x && typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : null;
+  }
+
+  function getState(state) {
+    return state || (typeof S !== 'undefined' ? S : root.S) || null;
+  }
+
+  function getYear(state, y) {
+    if (y != null) return y;
+    if (typeof curYear === 'function') return curYear();
+    const st = getState(state);
+    if (st && typeof st.year === 'number') return st.year;
+    return 0;
+  }
+
+  function ensureWarring(state) {
+    const st = getState(state);
+    if (!st) return null;
+    if (!st.warring) {
+      st.warring = {
+        kawarama: null,
+        itama: null,
+        civilwar: null,
+        pact: null,
+        earlyDeaths: {},
+        seenNews: {},
+        newsLog: {},
+        heirMemories: [],
+        generation: 1,
+      };
+    }
+    const w = st.warring;
+    w.earlyDeaths = w.earlyDeaths || {};
+    w.seenNews = w.seenNews || {};
+    w.newsLog = w.newsLog || {};
+    w.heirMemories = w.heirMemories || [];
+    if (typeof w.generation !== 'number') w.generation = 1;
+    return w;
+  }
+
+  function setLedgerFlag(key, val, state) {
+    const st = getState(state);
+    if (!state && typeof WLEDGER !== 'undefined' && WLEDGER && typeof WLEDGER.setFlag === 'function') {
+      WLEDGER.setFlag(key, val);
+      return;
+    }
+    if (st) {
+      st.ledger = st.ledger || {};
+      st.ledger.flags = st.ledger.flags || {};
+      st.ledger.flags[key] = val;
+    }
+    if (typeof WLEDGER !== 'undefined' && WLEDGER && typeof WLEDGER.setFlag === 'function') {
+      WLEDGER.setFlag(key, val);
+    }
+  }
+
+  function getLedgerFlag(state, key) {
+    const st = getState(state);
+    return st && st.ledger && st.ledger.flags ? st.ledger.flags[key] : undefined;
+  }
+
+  function beforeOrAt(date, y) {
+    return date != null && date <= y;
+  }
+
+  // Strict dead-character guard across WLEDGER, S.killed, S.passed, S.hx.dead, S.npc and S.warring.earlyDeaths.
+  function isActorDead(id, state, y) {
+    const st = getState(state);
+    const yr = getYear(st, y);
+    if (!id || !st) return false;
+    if (typeof WLEDGER !== 'undefined' && WLEDGER && typeof WLEDGER.isDead === 'function') {
+      if (WLEDGER.isDead(id, yr)) return true;
+    }
+    if (beforeOrAt(st.killed && st.killed[id], yr)) return true;
+    if (beforeOrAt(st.passed && st.passed[id], yr)) return true;
+    if (beforeOrAt(st.hx && st.hx.dead && st.hx.dead[id], yr)) return true;
+    if (beforeOrAt(st.warring && st.warring.earlyDeaths && st.warring.earlyDeaths[id], yr)) return true;
+    const flagDeath = getLedgerFlag(st, 'warring.dead.' + id);
+    if (flagDeath === true || beforeOrAt(flagDeath, yr)) return true;
+    if (st.npc && st.npc[id] && st.npc[id].dead) return true;
+    // Civil war writes baru.alive / rai.alive (false = fell in Year -10).
+    const sideFlag = id === ACTORS.BARU ? 'baru.alive' : id === ACTORS.RAI ? 'rai.alive' : null;
+    if (sideFlag && yr >= -10 && getLedgerFlag(st, sideFlag) === false) return true;
+    return false;
+  }
+
+  function isActorAlive(id, state, y) {
+    const st = getState(state);
+    const yr = getYear(st, y);
+    if (!id || !st) return false;
+    if (isActorDead(id, st, yr)) return false;
+    const born = BIRTH_YEARS[id];
+    if (born != null && yr < born) return false;
+
+    // Saved Kawarama or Itama stay alive into Founding & early Konoha unless killed later.
+    if (id === ACTORS.KAW) {
+      const kRec = getEventRecord(st, 'kawarama');
+      if (kRec && kRec.resolved) {
+        if (!kRec.saved && yr >= -18) return false;
+        if (kRec.saved) return yr <= born + 85;
+      }
+      if (st.saved && beforeOrAt(st.saved[id], yr)) return yr <= born + 85;
+      if (yr >= -18) return false;
+    }
+    if (id === ACTORS.BARU || id === ACTORS.RAI) {
+      const sideFlag = id === ACTORS.BARU ? 'baru.alive' : 'rai.alive';
+      const flag = getLedgerFlag(st, sideFlag);
+      if (flag === false && yr >= -10) return false;
+      if (flag === true || (st.saved && beforeOrAt(st.saved[id], yr))) return yr <= born + 85;
+      // Canon: both fall in the Year -10 civil war unless spared.
+      if (yr > -10) return false;
+    }
+    if (id === ACTORS.ITA) {
+      const iRec = getEventRecord(st, 'itama');
+      if (iRec && iRec.resolved) {
+        if (!iRec.saved && yr >= -15) return false;
+        if (iRec.saved) return yr <= born + 85;
+      }
+      if (st.saved && beforeOrAt(st.saved[id], yr)) return yr <= born + 85;
+      if (yr >= -15) return false;
+    }
+
+    if (typeof WLEDGER !== 'undefined' && WLEDGER && typeof WLEDGER.actorStatus === 'function') {
+      const status = WLEDGER.actorStatus(id, st, yr);
+      if (status && status.available === false) return false;
+    }
+    if (typeof canonAlive === 'function') {
+      return !!canonAlive(id, yr);
+    }
+    if (typeof TL !== 'undefined' && TL && TL[id]) {
+      const span = TL[id];
+      if (yr > span[1]) {
+        return !!(st.saved && beforeOrAt(st.saved[id], yr) && yr <= span[0] + 85);
+      }
+      return yr >= span[0] && yr <= span[1];
+    }
+    return true;
+  }
+
+  function getEventRecord(state, eventId) {
+    const st = getState(state);
+    if (!st) return null;
+    const fromW = st.warring && st.warring[eventId] && typeof st.warring[eventId] === 'object' ? st.warring[eventId] : null;
+    const fromS = st[eventId] && typeof st[eventId] === 'object' && st[eventId].resolved ? st[eventId] : null;
+    let merged = null;
+    if (fromW || fromS) {
+      // Crisis-owned fields (route, killed, spared, konohaFounding, ...) sit on top of the fallout record.
+      merged = Object.assign({}, cloneRec(fromW) || {}, cloneRec(fromS) || {});
+      merged.resolved = true;
+    } else if (eventId === 'civilwar' || eventId === 'pact') {
+      // Heir or legacy saves may keep only the ledger flags.
+      const fOutcome = getLedgerFlag(st, eventId + '.outcome');
+      const resolvedFlag = getLedgerFlag(st, eventId + '.resolved');
+      if (fOutcome != null || resolvedFlag === true) {
+        merged = { resolved: true, year: eventId === 'civilwar' ? -10 : -2, outcome: fOutcome };
+      }
+    }
+    if (!merged) return null;
+    if (eventId === 'civilwar') {
+      let raw = merged.outcome;
+      if (raw == null) raw = getLedgerFlag(st, 'civilwar.outcome');
+      if (raw == null) raw = getLedgerFlag(st, 'warring.civilwar.outcome');
+      let norm = normalizeCivilWarOutcome(raw);
+      if (!norm && getLedgerFlag(st, 'izanagi.banned') === true) norm = 'izanami_law';
+      if (norm) {
+        merged.rawOutcome = raw;
+        merged.outcome = norm;
+      }
+    } else if (eventId === 'pact') {
+      let raw = merged.outcome;
+      if (raw == null) raw = getLedgerFlag(st, 'pact.outcome');
+      if (raw == null) raw = getLedgerFlag(st, 'warring.pact.outcome');
+      const norm = normalizePactOutcome(raw);
+      if (norm) {
+        merged.rawOutcome = raw;
+        merged.outcome = norm;
+      }
+    }
+    return merged;
+  }
+
+  function actorAgeAt(id, y) {
+    const born = BIRTH_YEARS[id];
+    return born != null ? y - born : null;
+  }
+
+  // --- Event Resolution Recorders ---
+
+  function recordEarlyDeath(id, year, cause, state) {
+    const st = getState(state);
+    const w = ensureWarring(st);
+    if (!st || !w || !id) return null;
+    const yr = year != null ? year : getYear(st);
+    w.earlyDeaths[id] = yr;
+    st.killed = st.killed || {};
+    if (st.killed[id] == null || yr < st.killed[id]) st.killed[id] = yr;
+    setLedgerFlag('warring.dead.' + id, yr, st);
+    if (typeof WLEDGER !== 'undefined' && WLEDGER && typeof WLEDGER.kill === 'function') {
+      WLEDGER.kill(id, yr, cause || 'Fell in Warring States battle.');
+    }
+    syncHeirMemories(st);
+    return { id, year: yr, cause: cause || 'Fell in Warring States battle.' };
+  }
+
+  function recordKawarama(opts, state) {
+    const st = getState(state);
+    const w = ensureWarring(st);
+    if (!st || !w) return null;
+    const yr = opts && opts.year != null ? opts.year : -18;
+    const saved = !!(opts && opts.saved);
+    const rec = {
+      resolved: true,
+      year: yr,
+      saved,
+      role: (opts && opts.role) || (saved ? 'rescuer' : 'witness'),
+      stance: (opts && opts.stance) || (saved ? 'shield' : 'canon'),
+    };
+    w.kawarama = rec;
+    st.kawarama = Object.assign({}, st.kawarama && typeof st.kawarama === 'object' ? st.kawarama : {}, rec);
+    if (saved) {
+      st.saved = st.saved || {};
+      st.saved[ACTORS.KAW] = yr;
+      setLedgerFlag('warring.kawarama.saved', true, st);
+    } else {
+      st.killed = st.killed || {};
+      st.killed[ACTORS.KAW] = yr;
+      setLedgerFlag('warring.kawarama.saved', false, st);
+    }
+    if (opts && Array.isArray(opts.earlyDeaths)) {
+      opts.earlyDeaths.forEach(function (d) {
+        recordEarlyDeath(d.id || d, d.year != null ? d.year : yr, d.cause, st);
+      });
+    }
+    syncHeirMemories(st);
+    return rec;
+  }
+
+  function recordItama(opts, state) {
+    const st = getState(state);
+    const w = ensureWarring(st);
+    if (!st || !w) return null;
+    const yr = opts && opts.year != null ? opts.year : -15;
+    const saved = !!(opts && opts.saved);
+    const rec = {
+      resolved: true,
+      year: yr,
+      saved,
+      role: (opts && opts.role) || (saved ? 'rescuer' : 'witness'),
+      stance: (opts && opts.stance) || (saved ? 'medic' : 'canon'),
+    };
+    w.itama = rec;
+    st.itama = Object.assign({}, st.itama && typeof st.itama === 'object' ? st.itama : {}, rec);
+    if (saved) {
+      st.saved = st.saved || {};
+      st.saved[ACTORS.ITA] = yr;
+      setLedgerFlag('warring.itama.saved', true, st);
+    } else {
+      st.killed = st.killed || {};
+      st.killed[ACTORS.ITA] = yr;
+      setLedgerFlag('warring.itama.saved', false, st);
+    }
+    if (opts && Array.isArray(opts.earlyDeaths)) {
+      opts.earlyDeaths.forEach(function (d) {
+        recordEarlyDeath(d.id || d, d.year != null ? d.year : yr, d.cause, st);
+      });
+    }
+    syncHeirMemories(st);
+    return rec;
+  }
+
+  function recordCivilWar(opts, state) {
+    const st = getState(state);
+    const w = ensureWarring(st);
+    if (!st || !w) return null;
+    const yr = opts && opts.year != null ? opts.year : -10;
+    const givenOutcome = (opts && opts.outcome) || 'izanami_law'; // both enum sets accepted
+    const outcome = normalizeCivilWarOutcome(givenOutcome) || 'izanami_law'; // 'izanami_law' | 'izanagi_wins' | 'truce'
+    const rec = {
+      resolved: true,
+      year: yr,
+      outcome,
+      izanagiBanned: outcome === 'izanami_law',
+      izanamiLaw: outcome === 'izanami_law',
+      izanagiWins: outcome === 'izanagi_wins',
+      truce: outcome === 'truce',
+    };
+    w.civilwar = rec;
+    // Merge: keep every crisis-owned field and the crisis outcome vocabulary already stored.
+    const prevCw = st.civilwar && typeof st.civilwar === 'object' ? st.civilwar : null;
+    const mergedCw = Object.assign({}, prevCw || {}, rec);
+    if (prevCw && prevCw.outcome != null && normalizeCivilWarOutcome(prevCw.outcome)) mergedCw.outcome = prevCw.outcome;
+    st.civilwar = mergedCw;
+    setLedgerFlag('warring.civilwar.outcome', outcome, st);
+    setLedgerFlag('warring.izanagi.banned', rec.izanagiBanned, st);
+    setLedgerFlag('warring.izanami.law', rec.izanamiLaw, st);
+    if (opts && Array.isArray(opts.earlyDeaths)) {
+      opts.earlyDeaths.forEach(function (d) {
+        recordEarlyDeath(d.id || d, d.year != null ? d.year : yr, d.cause, st);
+      });
+    }
+    syncHeirMemories(st);
+    return rec;
+  }
+
+  function recordPact(opts, state) {
+    const st = getState(state);
+    const w = ensureWarring(st);
+    if (!st || !w) return null;
+    const yr = opts && opts.year != null ? opts.year : -2;
+    const givenOutcome = (opts && opts.outcome) || 'full'; // both enum sets accepted
+    const outcome = normalizePactOutcome(givenOutcome) || 'full'; // 'full' | 'failed' | 'partial'
+    const rec = {
+      resolved: true,
+      year: yr,
+      outcome,
+      strength: outcome === 'full' ? 100 : outcome === 'partial' ? 50 : 0,
+      succeeded: outcome === 'full',
+      failed: outcome === 'failed',
+    };
+    w.pact = rec;
+    // Merge: keep every crisis-owned field and the crisis outcome vocabulary already stored.
+    const prevPact = st.pact && typeof st.pact === 'object' ? st.pact : null;
+    const mergedPact = Object.assign({}, prevPact || {}, rec);
+    if (prevPact && prevPact.outcome != null && normalizePactOutcome(prevPact.outcome)) mergedPact.outcome = prevPact.outcome;
+    st.pact = mergedPact;
+    setLedgerFlag('warring.pact.outcome', outcome, st);
+    setLedgerFlag('warring.pact.strength', rec.strength, st);
+    if (opts && Array.isArray(opts.earlyDeaths)) {
+      opts.earlyDeaths.forEach(function (d) {
+        recordEarlyDeath(d.id || d, d.year != null ? d.year : yr, d.cause, st);
+      });
+    }
+    syncHeirMemories(st);
+    return rec;
+  }
+
+  // --- Permanent Later-Year News Headlines (stark, concrete, dead-actor guarded, deduplicated) ---
+
+  function candidateNewsForYear(state, y) {
+    const st = getState(state);
+    if (!st) return null;
+    const w = ensureWarring(st);
+    const kaw = getEventRecord(st, 'kawarama');
+    const ita = getEventRecord(st, 'itama');
+    const cw = getEventRecord(st, 'civilwar');
+    const pact = getEventRecord(st, 'pact');
+
+    const kawAlive = isActorAlive(ACTORS.KAW, st, y);
+    const itaAlive = isActorAlive(ACTORS.ITA, st, y);
+    const butAlive = isActorAlive(ACTORS.BUT, st, y);
+    const tajAlive = isActorAlive(ACTORS.TAJ, st, y);
+    const hasAlive = isActorAlive(ACTORS.HAS, st, y);
+    const tobAlive = isActorAlive(ACTORS.TOB, st, y);
+    const madAlive = isActorAlive(ACTORS.MAD, st, y);
+    const nakAlive = isActorAlive(ACTORS.NAK, st, y);
+    const naoAlive = isActorAlive(ACTORS.NAO, st, y);
+    const mitAlive = isActorAlive(ACTORS.MIT, st, y);
+    const ashAlive = isActorAlive(ACTORS.ASH, st, y);
+
+    // 1. Early battle deaths (immediate next-year vacuum headlines — strictly never showing dead actors alive)
+    const earlyBut = w.earlyDeaths[ACTORS.BUT];
+    if (earlyBut != null && y === earlyBut + 1) {
+      return {
+        id: 'early_death_butsuma_' + y,
+        text: hasAlive
+          ? 'Butsuma Senju’s iron helmet sits on the clan chest. Hashirama takes the war ledger before his voice has settled.'
+          : 'Butsuma Senju’s iron helmet sits on the clan chest. The Senju elders split the patrol ledger three ways.',
+      };
+    }
+    const earlyTaj = w.earlyDeaths[ACTORS.TAJ];
+    if (earlyTaj != null && y === earlyTaj + 1) {
+      return {
+        id: 'early_death_tajima_' + y,
+        text: madAlive
+          ? 'Tajima Uchiha’s war fan hangs above the shrine door. Madara counts the dead without asking the elders.'
+          : 'Tajima Uchiha’s war fan hangs above the shrine door. Two Uchiha houses argue over the seal.',
+      };
+    }
+    const earlyNak = w.earlyDeaths[ACTORS.NAK];
+    if (earlyNak != null && y === earlyNak + 1) {
+      return {
+        id: 'early_death_naka_' + y,
+        text: 'Naka Uchiha’s banner is folded in the compound storehouse. The men who followed his eye-craft keep their doors shut.',
+      };
+    }
+    const earlyNao = w.earlyDeaths[ACTORS.NAO];
+    if (earlyNao != null && y === earlyNao + 1) {
+      return {
+        id: 'early_death_naori_' + y,
+        text: 'Naori Uchiha’s headband is laid on the shrine steps. Nobody finishes the stone she began to carve.',
+      };
+    }
+
+    // Suppress canon -6 headman death news if Butsuma or Tajima died early; emit vacuum line instead.
+    if (y === -6) {
+      if (earlyBut != null && earlyBut < -6) {
+        return {
+          id: 'butsuma_vacuum_-6',
+          text: 'The Senju war council meets without an old headman. Younger captains draw the river lines in ash.',
+        };
+      }
+      if (earlyTaj != null && earlyTaj < -6) {
+        return {
+          id: 'tajima_vacuum_-6',
+          text: 'Uchiha scouts ride deeper into Fire Country under younger command. No elder rides at the front.',
+        };
+      }
+    }
+
+    // 2. Kawarama Senju (-18)
+    if (kaw && kaw.resolved) {
+      if (kaw.saved && kawAlive) {
+        if (y === -17) {
+          return {
+            id: 'kaw_saved_-17',
+            text: 'Kawarama Senju walks the compound wall with a cedar splint on his left wrist. His brothers carry his pack.',
+          };
+        }
+        if (y === -10) {
+          return {
+            id: 'kaw_saved_-10',
+            text: 'Kawarama Senju leads a Senju river picket. Men who watched him carried off the gravel now take his orders.',
+          };
+        }
+        if (y === 0 && !(ita && ita.saved && itaAlive)) {
+          return {
+            id: 'kaw_founding_0',
+            text: 'Kawarama Senju, twenty-five and scarred across the ribs, sets the first boundary stone for the Senju quarter of Konoha.',
+          };
+        }
+        if (y === 8) {
+          return {
+            id: 'kaw_konoha_8',
+            text: 'Kawarama Senju inspects the north gate watch at Konoha. He still counts the younger boys before the bell.',
+          };
+        }
+      } else if (!kaw.saved) {
+        if (y === -17) {
+          return {
+            id: 'kaw_canon_-17',
+            text: 'A small wooden sword hangs under the Senju eaves. Nobody moves it when the rain comes.',
+          };
+        }
+        if (y === 0 && hasAlive && !(ita && ita.saved && itaAlive)) {
+          return {
+            id: 'kaw_canon_0',
+            text: 'Hashirama lays a flat river stone beside the first Konoha wall. Only his kin know whose name is underneath.',
+          };
+        }
+      }
+    }
+
+    // 3. Itama Senju (-15) & Combined Kawarama + Itama Founding branch
+    if (ita && ita.resolved) {
+      if (ita.saved && itaAlive) {
+        if (y === -14) {
+          return {
+            id: 'ita_saved_-14',
+            text: 'Itama Senju sits on the veranda cleaning a borrowed kunai. His hair is cropped where the blade grazed it.',
+          };
+        }
+        if (y === -7) {
+          return {
+            id: 'ita_saved_-7',
+            text: 'Itama Senju takes charge of the Senju medic tents along the Naka. Wounded boys are brought to his table first.',
+          };
+        }
+        if (y === 0) {
+          if (kaw && kaw.saved && kawAlive) {
+            return {
+              id: 'kaw_ita_founding_0',
+              text: hasAlive
+                ? 'Kawarama and Itama Senju drive the boundary stakes for Konoha together. Hashirama stands by the river and says nothing.'
+                : 'Kawarama and Itama Senju drive the boundary stakes for Konoha together, twenty-five and twenty-three, mud to the knees.',
+            };
+          }
+          return {
+            id: 'ita_founding_0',
+            text: hasAlive
+              ? 'Itama Senju, twenty-three, signs the Konoha hospital charter beside Hashirama. The ink blotches on his scarred thumb.'
+              : 'Itama Senju, twenty-three, signs the Konoha hospital charter. The ink blotches on his scarred thumb.',
+          };
+        }
+        if (y === 1 && kaw && kaw.saved && kawAlive && hasAlive && tobAlive) {
+          return {
+            id: 'four_brothers_1',
+            text: 'Four Senju brothers sit at the same cedar table in Konoha. The rice pot is emptied twice.',
+          };
+        }
+        if (y === 10) {
+          return {
+            id: 'ita_konoha_10',
+            text: 'Itama Senju drills the Konoha field medics in the rain. No child is sent to the riverbank alone.',
+          };
+        }
+      } else if (!ita.saved) {
+        if (y === -14) {
+          return {
+            id: 'ita_canon_-14',
+            text: tobAlive
+              ? 'Tobirama sharpens three kunai before dawn and leaves the fourth untouched on the mat.'
+              : 'Four pairs of sandals sit inside the Senju porch. One pair stays dry through the monsoon.',
+          };
+        }
+        if (y === 0 && !(kaw && kaw.saved && kawAlive)) {
+          return {
+            id: 'ita_canon_0',
+            text: 'The Senju quarter opens without a fourth house on the river lane.',
+          };
+        }
+      }
+    }
+
+    // 4. Uchiha Civil War (civilwar)
+    if (cw && cw.resolved) {
+      const afterYr = (cw.year != null ? cw.year : -10) + 1;
+      if (cw.outcome === 'izanami_law') {
+        if (y === afterYr) {
+          return {
+            id: 'cw_law_after',
+            text: naoAlive
+              ? 'Naori Uchiha ties a white cloth over her blind eye and reads the edict at the Naka Shrine. Izanagi is struck from clan practice.'
+              : 'The Naka Shrine stone carries a fresh chisel line. Izanagi is struck from Uchiha practice by council seal.',
+          };
+        }
+        if (y === -5) {
+          return {
+            id: 'cw_law_-5',
+            text: nakAlive
+              ? 'Naka Uchiha sits at the back of the shrine hall with both hands on his knees. Younger eyes listen to the law, not the old boasts.'
+              : 'Uchiha captains swear the shrine oath before taking the field. No man trades an eye for a second chance.',
+          };
+        }
+        if (y === 2) {
+          return {
+            id: 'cw_law_2',
+            text: 'The Uchiha quarter in Konoha keeps the shrine edict by the gate. Izanami is named only in closed rooms.',
+          };
+        }
+      } else if (cw.outcome === 'izanagi_wins') {
+        if (y === afterYr) {
+          return {
+            id: 'cw_izanagi_after',
+            text: nakAlive
+              ? 'Naka Uchiha takes the shrine seat with a fresh bandage over one eye. Two captains leave the compound before sundown.'
+              : 'The Izanagi captains take the shrine floor. Blinded veterans are moved to back rooms where visitors do not see them.',
+          };
+        }
+        if (y === -5) {
+          return {
+            id: 'cw_izanagi_-5',
+            text: 'Senju scouts report Uchiha fighters walking through fatal blows and staggering off the field half-blind. Truce talks stall.',
+          };
+        }
+        if (y === 2) {
+          return {
+            id: 'cw_izanagi_2',
+            text: 'Konoha’s first Uchiha ward posts double sentries at its own gates. The elders refuse to open the shrine ledger to the Hokage.',
+          };
+        }
+      } else if (cw.outcome === 'truce') {
+        if (y === afterYr) {
+          return {
+            id: 'cw_truce_after',
+            text: 'Both Uchiha banners come down at dusk. The wounded share one well, and neither faction signs the shrine stone.',
+          };
+        }
+        if (y === 2) {
+          return {
+            id: 'cw_truce_2',
+            text: 'Uchiha elders split their council bench between two houses. Old bandages are still worn like rank marks.',
+          };
+        }
+      }
+    }
+
+    // 5. Senju-Uzumaki Pact (-2, pact)
+    if (pact && pact.resolved) {
+      if (pact.outcome === 'full') {
+        if (y === -1) {
+          if (ashAlive && mitAlive) {
+            return {
+              id: 'pact_full_-1',
+              text: 'Ashina Uzumaki stamps the red spiral onto the Senju treaty. Mito’s escort crosses the strait with twelve chests of sealing ink.',
+            };
+          }
+          if (mitAlive) {
+            return {
+              id: 'pact_full_-1',
+              text: 'Mito Uzumaki stamps the red spiral onto the Senju treaty. Twelve chests of sealing ink come off the ferry before dusk.',
+            };
+          }
+          return {
+            id: 'pact_full_-1',
+            text: 'Uzushio’s envoys stamp the red spiral onto the Senju treaty. Twelve chests of sealing ink are stacked under the eaves.',
+          };
+        }
+        if (y === 3) {
+          return {
+            id: 'pact_full_3',
+            text: 'Uzumaki seal-masters chalk the perimeter of Konoha before the winter rains. The spiral crest hangs beside the leaf on every gate.',
+          };
+        }
+        if (y === 6) {
+          return {
+            id: 'pact_full_6',
+            text: 'Uzushio ships dock twice a season with sealing paper and wire. Konoha’s outer wards hold without a single breach.',
+          };
+        }
+      } else if (pact.outcome === 'failed') {
+        if (y === -1) {
+          return {
+            id: 'pact_failed_-1',
+            text: 'The ferry from Uzushio turns back before the sandbar. Wet treaty paper dries unused on the Senju veranda.',
+          };
+        }
+        if (y === 3) {
+          return {
+            id: 'pact_failed_3',
+            text: tobAlive
+              ? 'Konoha raises its outer timber wall without Uzumaki wards. Tobirama doubles the night watch along the river.'
+              : 'Konoha raises its outer timber wall without Uzumaki wards. The garrison doubles its night watch along the river.',
+          };
+        }
+        if (y === 6) {
+          return {
+            id: 'pact_failed_6',
+            text: 'Uzushio answers Konoha’s couriers with closed harbors. The new village bars its storehouses with plain iron locks.',
+          };
+        }
+      } else if (pact.outcome === 'partial') {
+        if (y === -1) {
+          return {
+            id: 'pact_partial_-1',
+            text: 'Uzushio agrees to trade ink and wire, not garrisons. The red spiral stays on the coast.',
+          };
+        }
+        if (y === 3) {
+          return {
+            id: 'pact_partial_3',
+            text: 'A handful of Uzumaki seal-wrights chalk Konoha’s inner gate, then board the autumn boat home.',
+          };
+        }
+      }
+    }
+
+    // Also suppress any fallback year news if Butsuma/Tajima are dead and nothing matched
+    void butAlive;
+    void tajAlive;
+    return null;
+  }
+
+  function warringNewsYear(y, opts, state) {
+    const st = getState(state);
+    if (!st) return null;
+    const w = ensureWarring(st);
+    const cand = candidateNewsForYear(st, y);
+    if (!cand) return null;
+    if (opts && opts.peek) return cand.text;
+    if (w.seenNews[cand.id] != null) return null;
+    w.seenNews[cand.id] = y;
+    w.newsLog[y] = { id: cand.id, text: cand.text };
+    return cand.text;
+  }
+
+  function getRecordedNews(y, state) {
+    const st = getState(state);
+    const w = st && st.warring;
+    return (w && w.newsLog && w.newsLog[y]) || null;
+  }
+
+  // --- Succession & Council Weight Shifts ---
+
+  function councilWeights(state, y) {
+    const st = getState(state);
+    const yr = getYear(st, y);
+    const weights = {
+      senju: 0,
+      uchiha: 0,
+      uzumaki: 0,
+      konohaFounding: 0,
+      peaceTalks: 0,
+      reasons: [],
+    };
+    if (!st) return weights;
+
+    const w = ensureWarring(st);
+    const kaw = getEventRecord(st, 'kawarama');
+    const ita = getEventRecord(st, 'itama');
+    const cw = getEventRecord(st, 'civilwar');
+    const pact = getEventRecord(st, 'pact');
+
+    const kawAlive = isActorAlive(ACTORS.KAW, st, yr);
+    const itaAlive = isActorAlive(ACTORS.ITA, st, yr);
+
+    if (kaw && kaw.resolved) {
+      if (kaw.saved && kawAlive) {
+        weights.senju += 8;
+        weights.peaceTalks += 6;
+        weights.konohaFounding += 4;
+        weights.reasons.push('Kawarama Senju survived the gravel bar');
+      } else if (!kaw.saved) {
+        weights.senju -= 3;
+        weights.peaceTalks -= 4;
+        weights.reasons.push('Kawarama Senju fell in the ambush');
+      }
+    }
+
+    if (ita && ita.resolved) {
+      if (ita.saved && itaAlive) {
+        weights.senju += 8;
+        weights.peaceTalks += 8;
+        weights.konohaFounding += 5;
+        weights.reasons.push('Itama Senju survived the encirclement');
+      } else if (!ita.saved) {
+        weights.senju -= 3;
+        weights.peaceTalks -= 6;
+        weights.reasons.push('Itama Senju fell on the riverbank');
+      }
+    }
+
+    if (kaw && kaw.saved && kawAlive && ita && ita.saved && itaAlive && yr >= 0) {
+      weights.senju += 6;
+      weights.peaceTalks += 6;
+      weights.reasons.push('Both younger Senju brothers reached Konoha’s founding');
+    }
+
+    // Early battle deaths shift succession & council balance
+    if (w.earlyDeaths[ACTORS.BUT] != null && w.earlyDeaths[ACTORS.BUT] <= yr) {
+      weights.senju -= 6;
+      weights.peaceTalks += 5;
+      weights.reasons.push('Butsuma Senju fell early');
+    }
+    if (w.earlyDeaths[ACTORS.TAJ] != null && w.earlyDeaths[ACTORS.TAJ] <= yr) {
+      weights.uchiha -= 6;
+      weights.peaceTalks += 5;
+      weights.reasons.push('Tajima Uchiha fell early');
+    }
+    if (w.earlyDeaths[ACTORS.NAK] != null && w.earlyDeaths[ACTORS.NAK] <= yr) {
+      weights.uchiha -= 4;
+      weights.peaceTalks += 2;
+      weights.reasons.push('Naka Uchiha fell early');
+    }
+    if (w.earlyDeaths[ACTORS.NAO] != null && w.earlyDeaths[ACTORS.NAO] <= yr) {
+      weights.uchiha -= 4;
+      weights.peaceTalks -= 3;
+      weights.reasons.push('Naori Uchiha fell early');
+    }
+
+    // Uchiha Civil War
+    if (cw && cw.resolved) {
+      if (cw.outcome === 'izanami_law') {
+        weights.uchiha += 6;
+        weights.peaceTalks += 8;
+        weights.konohaFounding += 5;
+        weights.reasons.push('Izanagi banned; Izanami entered Uchiha law');
+      } else if (cw.outcome === 'izanagi_wins') {
+        weights.uchiha -= 5;
+        weights.peaceTalks -= 10;
+        weights.konohaFounding -= 7;
+        weights.reasons.push('Izanagi faction seized Uchiha council');
+      } else if (cw.outcome === 'truce') {
+        weights.uchiha += 1;
+        weights.peaceTalks += 2;
+        weights.reasons.push('Uchiha Civil War ended in an uneasy truce');
+      }
+    }
+
+    // Senju-Uzumaki Pact
+    if (pact && pact.resolved) {
+      if (pact.outcome === 'full') {
+        weights.uzumaki += 15;
+        weights.senju += 6;
+        weights.konohaFounding += 14;
+        weights.peaceTalks += 4;
+        weights.reasons.push('Senju–Uzumaki Pact sealed at full strength');
+      } else if (pact.outcome === 'failed') {
+        weights.uzumaki -= 15;
+        weights.senju -= 5;
+        weights.konohaFounding -= 12;
+        weights.peaceTalks -= 4;
+        weights.reasons.push('Senju–Uzumaki Pact collapsed');
+      } else if (pact.outcome === 'partial') {
+        weights.uzumaki += 4;
+        weights.konohaFounding += 3;
+        weights.reasons.push('Senju–Uzumaki trade compact only');
+      }
+    }
+
+    return weights;
+  }
+
+  // Mirrors fordVote(madara) in src/ford-history.js for Founding election votes.
+  // Dead actors never cast a vote.
+  function warringVotes(madara, state, y) {
+    const st = getState(state);
+    const yr = getYear(st, y);
+    const out = [];
+    if (!st) return out;
+    const bond = function (id) {
+      if (typeof tcBond === 'function') return tcBond(id);
+      return (st.npc && st.npc[id] && st.npc[id].rel) || 0;
+    };
+
+    const kaw = getEventRecord(st, 'kawarama');
+    if (kaw && kaw.saved && isActorAlive(ACTORS.KAW, st, yr)) {
+      out.push({ actor: ACTORS.KAW, vote: bond(ACTORS.KAW) >= 70 ? 'me' : 'h' });
+    }
+    const ita = getEventRecord(st, 'itama');
+    if (ita && ita.saved && isActorAlive(ACTORS.ITA, st, yr)) {
+      out.push({ actor: ACTORS.ITA, vote: bond(ACTORS.ITA) >= 70 ? 'me' : 'h' });
+    }
+    const cw = getEventRecord(st, 'civilwar');
+    if (cw && cw.resolved) {
+      if (cw.outcome === 'izanami_law' && isActorAlive(ACTORS.NAO, st, yr)) {
+        out.push({ actor: ACTORS.NAO, vote: bond(ACTORS.NAO) >= 65 ? 'me' : 'h' });
+      } else if (cw.outcome === 'izanagi_wins' && isActorAlive(ACTORS.NAK, st, yr)) {
+        if (madara) out.push({ actor: ACTORS.NAK, vote: 'm' });
+      }
+    }
+    const pact = getEventRecord(st, 'pact');
+    if (pact && pact.outcome === 'full' && isActorAlive(ACTORS.MIT, st, yr)) {
+      out.push({ actor: ACTORS.MIT, vote: bond(ACTORS.MIT) >= 75 ? 'me' : 'h' });
+    }
+    return out;
+  }
+
+  // --- Family-Only Objectives & Clan-Gated Reactions ---
+
+  const FAMILY_OBJECTIVES = [
+    {
+      event: 'kawarama',
+      pair: 'butsuma',
+      clans: ['clan_senju'],
+      title: 'Carry the wooden sword',
+      opening: 'The runner drops his sandals at your gate. Your youngest brother is pinned on the gravel bar.',
+      lines: 'A practice blade lies half in the mud beside a torn Senju sleeve. Two Uchiha scouts are wading across the shallows.',
+      choices: [
+        ['haul', 'Wade into the current and drag Kawarama clear', 'safe', 24, 'Cold water fills your boots. You lock an arm under his ribs and pull him behind the boulders.', 'A cedar splint dries beside the Senju hearth.'],
+        ['draw', 'Bang iron on the willow bank to pull the scouts wide', 'lead', 18, 'Both scouts turn toward the noise. The medic team reaches the gravel bar first.', 'Two notched blades hang on the willow post.'],
+      ],
+      can: function (X, st, y) {
+        return !isActorDead(ACTORS.KAW, st, y);
+      },
+    },
+    {
+      event: 'itama',
+      pair: 'butsuma',
+      clans: ['clan_senju'],
+      title: 'Reach the bend before dark',
+      opening: 'Someone brings back a wet ribbon from the Naka reeds. Itama’s patrol never answered the horn.',
+      lines: 'Five enemy cloaks form a loose ring around the gravel bend. Smoke drifts low over the water.',
+      choices: [
+        ['mud', 'Cut through the knee-deep river mud to break the ring', 'safe', 26, 'The mud slows you, not your blade. The outer scout drops his spear and gives ground.', 'Your sandals stay caked with Naka clay for a week.'],
+        ['brush', 'Light wet brush upwind to blind the encirclement', 'lead', 20, 'Thick gray smoke rolls across the bank. Itama ducks under the reeds and reaches your shoulder.', 'The smell of wet cedar stays in your cloak all winter.'],
+      ],
+      can: function (X, st, y) {
+        return !isActorDead(ACTORS.ITA, st, y);
+      },
+    },
+    {
+      event: 'civilwar',
+      pair: 'madara',
+      clans: ['clan_uchiha'],
+      title: 'Lock the shrine cellar',
+      opening: 'Shouting breaks out inside the Naka compound before dawn. Cousins are drawing steel over eye-craft.',
+      lines: 'The shrine cellar holds three children and a lacquer box of old battle scrolls. Footsteps scrape on the gravel outside.',
+      choices: [
+        ['bar', 'Drop the iron bar across the cellar door and stand on the steps', 'safe', 22, 'The first captain sees your eyes and turns back toward the courtyard.', 'The iron bar keeps a dent from a kunai hilt.'],
+        ['burn', 'Drop the duplicate eye-scrolls into the brazier', 'wait', 16, 'Ash rises through the shutter slats. Neither faction gets the names written inside.', 'A heap of black paper cools in the shrine pan.'],
+      ],
+      can: function (X, st, y) {
+        return isActorAlive(ACTORS.NAO, st, y) || isActorAlive(ACTORS.NAK, st, y);
+      },
+    },
+    {
+      event: 'pact',
+      pair: 'hashirama_mito',
+      clans: ['clan_senju', 'clan_uzumaki', 'clan_uchiha'],
+      title: 'Keep the ink dry',
+      opening: 'Lanterns go dark along the ferry pier. Hired blades are cutting the moorings on the Uzushio barge.',
+      lines: 'Twelve cedar chests of sealing ink slide toward the wet planks as the barge lists.',
+      choices: [
+        ['lash', 'Lash the treaty chests to the center piling', 'safe', 22, 'Hemp rope burns your palms, but every chest holds upright above the wash.', 'Red seal ink stains the pier planks until spring.'],
+        ['planks', 'Meet the saboteurs on the narrow gangway', 'lead', 18, 'Two mercenaries lose their footing on the wet boards and drop into the tide.', 'A broken mercenary blade is nailed above the ferry shed.'],
+      ],
+      can: function (X, st, y) {
+        return isActorAlive(ACTORS.HAS, st, y) || isActorAlive(ACTORS.MIT, st, y);
+      },
+    },
+  ];
+
+  function matchesFamilyObjective(obj, state, y) {
+    const st = getState(state);
+    if (!st) return false;
+    const pairMatch = st.cc && st.cc.pair === obj.pair;
+    const clanMatch = obj.clans && obj.clans.indexOf(st.clan) >= 0;
+    if (!pairMatch && !clanMatch) return false;
+    return !obj.can || !!obj.can(null, st, y);
+  }
+
+  function getFamilyObjectives(state, y) {
+    const st = getState(state);
+    const yr = getYear(st, y);
+    if (!st) return [];
+    return FAMILY_OBJECTIVES.filter(function (obj) {
+      return matchesFamilyObjective(obj, st, yr);
+    }).map(function (obj) {
+      return {
+        id: 'home_' + obj.pair + '_' + obj.event,
+        event: obj.event,
+        pair: obj.pair,
+        clans: obj.clans.slice(),
+        title: obj.title,
+        opening: obj.opening,
+        lines: obj.lines,
+        choices: obj.choices.map(function (c) {
+          return { id: c[0], text: c[1], stat: c[2], shift: c[3], result: c[4], after: c[5] };
+        }),
+      };
+    });
+  }
+
+  // Family-only reactions gated by clan/kinship and strict dead-actor suppression.
+  function getFamilyReactions(state, y) {
+    const st = getState(state);
+    const yr = getYear(st, y);
+    if (!st) return [];
+    const reactions = [];
+    const clan = st.clan;
+    const pair = st.cc && st.cc.pair;
+    const isSenjuKin = clan === 'clan_senju' || pair === 'butsuma' || pair === 'hashirama_mito' || pair === 'tobirama';
+    const isUchihaKin = clan === 'clan_uchiha' || pair === 'madara' || pair === 'izuna';
+    const isUzumakiKin = clan === 'clan_uzumaki' || pair === 'hashirama_mito';
+
+    const kaw = getEventRecord(st, 'kawarama');
+    const ita = getEventRecord(st, 'itama');
+    const cw = getEventRecord(st, 'civilwar');
+    const pact = getEventRecord(st, 'pact');
+    const w = ensureWarring(st);
+
+    function pushIfAlive(speaker, event, line) {
+      if (!isActorAlive(speaker, st, yr)) return;
+      reactions.push({ speaker, event, text: line });
+    }
+
+    if (isSenjuKin && kaw && kaw.resolved) {
+      if (kaw.saved) {
+        pushIfAlive(ACTORS.HAS, 'kawarama', 'Hashirama sets a second bowl beside his brother. “He gets to grow old enough to argue with me.”');
+        pushIfAlive(ACTORS.TOB, 'kawarama', 'Tobirama checks the splint on Kawarama’s wrist. “Next time we hold the high bank.”');
+        if (yr >= 0) {
+          pushIfAlive(ACTORS.KAW, 'kawarama', 'Kawarama taps the scar beneath his vest. “You pulled me off the gravel. I owe the gate to you.”');
+        }
+      } else {
+        pushIfAlive(ACTORS.HAS, 'kawarama', 'Hashirama stares at the wooden sword under the eaves. “Seven years old is not a soldier.”');
+        pushIfAlive(ACTORS.TOB, 'kawarama', 'Tobirama ties his wrist-guards tighter. “Grief does not hold a riverbank.”');
+      }
+    }
+
+    if (isSenjuKin && ita && ita.resolved) {
+      if (ita.saved) {
+        pushIfAlive(ACTORS.HAS, 'itama', 'Hashirama rests a mud-stained hand on Itama’s shoulder and lets out a long breath.');
+        pushIfAlive(ACTORS.TOB, 'itama', 'Tobirama hands Itama a dry cloak. “Stay behind the spear line until your hands stop shaking.”');
+        if (yr >= 0) {
+          pushIfAlive(ACTORS.ITA, 'itama', 'Itama rolls clean linen in the Konoha tent. “No boy goes down to the reeds without an escort.”');
+        }
+      } else {
+        pushIfAlive(ACTORS.TOB, 'itama', 'Tobirama lays four kunai on the mat and leaves the smallest one unsharpened.');
+      }
+    }
+
+    if (isUchihaKin && cw && cw.resolved) {
+      if (cw.outcome === 'izanami_law') {
+        pushIfAlive(ACTORS.NAO, 'civilwar', 'Naori adjusts the white bandage over her blind eye. “An eye that refuses the truth breaks the clan.”');
+        pushIfAlive(ACTORS.NAK, 'civilwar', 'Naka folds his arms in the back row of the shrine. “The stone is cut. I will not draw against kin again.”');
+        pushIfAlive(ACTORS.MAD, 'civilwar', 'Madara reads the shrine stone once and walks out into the rain without comment.');
+      } else if (cw.outcome === 'izanagi_wins') {
+        pushIfAlive(ACTORS.NAK, 'civilwar', 'Naka touches the fresh cloth over his eye. “Victory belongs to the clan that refuses to stay down.”');
+        pushIfAlive(ACTORS.NAO, 'civilwar', 'Naori packs her sandals in silence. “Count how many eyes are left when winter ends.”');
+      } else if (cw.outcome === 'truce') {
+        pushIfAlive(ACTORS.NAO, 'civilwar', 'Naori wipes ink from her fingers. “A truce keeps the courtyard dry, not clean.”');
+      }
+    }
+
+    if ((isSenjuKin || isUzumakiKin || isUchihaKin) && pact && pact.resolved) {
+      if (pact.outcome === 'full') {
+        pushIfAlive(ACTORS.MIT, 'pact', 'Mito sets the sealing brush down beside the treaty. “Our gates share the same ink now.”');
+        pushIfAlive(ACTORS.ASH, 'pact', 'Ashina nods at the stacked chests. “Keep your word and the spiral holds.”');
+        pushIfAlive(ACTORS.HAS, 'pact', 'Hashirama folds the treaty twice. “With Uzushio beside us, this wall will stand.”');
+      } else if (pact.outcome === 'failed') {
+        pushIfAlive(ACTORS.HAS, 'pact', 'Hashirama leaves the dried treaty on the veranda. “We build without their wards, then.”');
+        pushIfAlive(ACTORS.TOB, 'pact', 'Tobirama marks two extra watch posts on the map. “Plain timber and sharper sentries.”');
+      }
+    }
+
+    // Early death reactions (strictly from living kin, never from the dead actor)
+    if (isSenjuKin && w.earlyDeaths[ACTORS.BUT] != null && w.earlyDeaths[ACTORS.BUT] <= yr) {
+      pushIfAlive(ACTORS.HAS, 'early_death_butsuma', 'Hashirama sets Butsuma’s helmet on the chest. “The boys do not go to the front before they can carry iron.”');
+    }
+    if (isUchihaKin && w.earlyDeaths[ACTORS.TAJ] != null && w.earlyDeaths[ACTORS.TAJ] <= yr) {
+      pushIfAlive(ACTORS.MAD, 'early_death_tajima', 'Madara ties his father’s war fan to the shrine beam. “I hold the line now.”');
+    }
+
+    return reactions;
+  }
+
+  // --- Heir-Inherited Memory Lines ---
+
+  function buildHeirMemories(state) {
+    const st = getState(state);
+    if (!st) return [];
+    const w = ensureWarring(st);
+    const out = [];
+    const seen = {};
+
+    function add(id, event, year, clan, text) {
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({ id, event, year, clan, text, generation: w.generation });
+    }
+
+    const kaw = getEventRecord(st, 'kawarama');
+    if (kaw && kaw.resolved) {
+      if (kaw.saved) {
+        add('mem_kaw_saved', 'kawarama', kaw.year, 'clan_senju',
+          'Your parent pulled Kawarama Senju off the gravel bar. You grew up seeing an uncle with a rib scar check the north gate.');
+      } else {
+        add('mem_kaw_canon', 'kawarama', kaw.year, 'clan_senju',
+          'Your parent kept a small wooden sword under the eaves for the Senju boy who never came back from the gravel bar.');
+      }
+    }
+
+    const ita = getEventRecord(st, 'itama');
+    if (ita && ita.resolved) {
+      if (ita.saved) {
+        add('mem_ita_saved', 'itama', ita.year, 'clan_senju',
+          'Your parent broke the reed-line encirclement for Itama Senju. The Konoha medic tents still use the bandage knot he taught them.');
+      } else {
+        add('mem_ita_canon', 'itama', ita.year, 'clan_senju',
+          'Your parent never let a child walk the Naka riverbank alone after Itama Senju fell.');
+      }
+    }
+
+    if (w.earlyDeaths[ACTORS.BUT] != null) {
+      add('mem_dead_butsuma', 'early_death', w.earlyDeaths[ACTORS.BUT], 'clan_senju',
+        'Your parent remembered the year Butsuma Senju’s iron helmet came home empty and younger hands took the war ledger.');
+    }
+    if (w.earlyDeaths[ACTORS.TAJ] != null) {
+      add('mem_dead_tajima', 'early_death', w.earlyDeaths[ACTORS.TAJ], 'clan_uchiha',
+        'Your parent spoke quietly of the winter Tajima Uchiha’s fan was hung above the shrine door.');
+    }
+    if (w.earlyDeaths[ACTORS.NAK] != null) {
+      add('mem_dead_naka', 'early_death', w.earlyDeaths[ACTORS.NAK], 'clan_uchiha',
+        'Your parent told you Naka Uchiha’s banner was folded before the shrine stone was cut.');
+    }
+    if (w.earlyDeaths[ACTORS.NAO] != null) {
+      add('mem_dead_naori', 'early_death', w.earlyDeaths[ACTORS.NAO], 'clan_uchiha',
+        'Your parent remembered Naori Uchiha’s headband left on the shrine steps beside an unfinished chisel line.');
+    }
+
+    const cw = getEventRecord(st, 'civilwar');
+    if (cw && cw.resolved) {
+      if (cw.outcome === 'izanami_law') {
+        add('mem_cw_law', 'civilwar', cw.year, 'clan_uchiha',
+          'Your parent stood at the Naka Shrine when Izanagi was struck from Uchiha law. You were taught to look once and live with what you see.');
+      } else if (cw.outcome === 'izanagi_wins') {
+        add('mem_cw_izanagi', 'civilwar', cw.year, 'clan_uchiha',
+          'Your parent remembered the year the Izanagi captains took the shrine and blinded veterans moved to the back rooms.');
+      } else if (cw.outcome === 'truce') {
+        add('mem_cw_truce', 'civilwar', cw.year, 'clan_uchiha',
+          'Your parent remembered both Uchiha banners coming down at dusk without a signature on the shrine stone.');
+      }
+    }
+
+    const cwDone = cw && cw.resolved;
+    if (cwDone || getLedgerFlag(st, 'baru.alive') != null) {
+      const baruFlag = getLedgerFlag(st, 'baru.alive');
+      if (baruFlag === true) {
+        add('mem_baru_spared', 'civilwar', -10, 'clan_uchiha',
+          'Your parent remembered Baru Uchiha walking out of the Naka Shrine alive, spear still in hand.');
+      } else if (baruFlag === false) {
+        add('mem_baru_dead', 'civilwar', -10, 'clan_uchiha',
+          'Your parent remembered Baru Uchiha left on the shrine stones, his spear snapped under him.');
+      }
+    }
+    if (cwDone || getLedgerFlag(st, 'rai.alive') != null) {
+      const raiFlag = getLedgerFlag(st, 'rai.alive');
+      if (raiFlag === true) {
+        add('mem_rai_spared', 'civilwar', -10, 'clan_uchiha',
+          'Your parent remembered Rai Uchiha spared at the shrine gate, blood drying on his sleeve.');
+      } else if (raiFlag === false) {
+        add('mem_rai_dead', 'civilwar', -10, 'clan_uchiha',
+          'Your parent remembered Rai Uchiha carried out of the compound wrapped in a torn banner.');
+      }
+    }
+
+    const pact = getEventRecord(st, 'pact');
+    if (pact && pact.resolved) {
+      if (pact.outcome === 'full') {
+        add('mem_pact_full', 'pact', pact.year, 'clan_uzumaki',
+          'Your parent watched the Uzumaki ink chests come off the ferry. The red spiral chalked on Konoha’s gate is older than you.');
+      } else if (pact.outcome === 'failed') {
+        add('mem_pact_failed', 'pact', pact.year, 'clan_senju',
+          'Your parent remembered the wet treaty paper drying on the Senju veranda while the Uzushio ferry turned back.');
+      } else if (pact.outcome === 'partial') {
+        add('mem_pact_partial', 'pact', pact.year, 'clan_uzumaki',
+          'Your parent remembered Uzumaki seal-wrights chalking one gate and boarding the autumn boat home.');
+      }
+    }
+
+    return out;
+  }
+
+  function syncHeirMemories(state) {
+    const st = getState(state);
+    if (!st) return [];
+    const w = ensureWarring(st);
+    const fresh = buildHeirMemories(st);
+    const byId = {};
+    w.heirMemories.forEach(function (m) { byId[m.id] = m; });
+    fresh.forEach(function (m) {
+      if (!byId[m.id]) {
+        byId[m.id] = m;
+        w.heirMemories.push(m);
+      }
+    });
+    return w.heirMemories;
+  }
+
+  // Carry permanent alternate history, early deaths, seen headlines, and inherited memory lines to the heir.
+  function handoffToHeir(parentState, heirState) {
+    const p = getState(parentState);
+    const h = heirState || getState();
+    if (!p || !h) return null;
+    syncHeirMemories(p);
+    const pw = ensureWarring(p);
+    const hw = ensureWarring(h);
+
+    EVENT_IDS.forEach(function (ev) {
+      if (pw[ev]) hw[ev] = JSON.parse(JSON.stringify(pw[ev]));
+      // The crisis record on the parent (S.kawarama / S.itama / S.civilwar / S.pact) is the rich one.
+      const parentRec = p[ev] && typeof p[ev] === 'object' ? p[ev] : null;
+      const heirRec = h[ev] && typeof h[ev] === 'object' ? h[ev] : null;
+      if (parentRec) {
+        // Existing heir fields win; parent fields fill gaps. Never replace a richer record with a thinner one.
+        h[ev] = Object.assign({}, JSON.parse(JSON.stringify(parentRec)), heirRec ? JSON.parse(JSON.stringify(heirRec)) : {});
+      } else if (!heirRec && pw[ev]) {
+        h[ev] = Object.assign({}, pw[ev]);
+      }
+    });
+
+    // Carry the parent's fallout ledger itself (dedupe maps, generation) when the heir has none yet.
+    if (p.warring && typeof p.warring === 'object') {
+      const parentW = JSON.parse(JSON.stringify(p.warring));
+      Object.keys(parentW).forEach(function (k) {
+        if (hw[k] == null && parentW[k] != null) hw[k] = parentW[k];
+      });
+      hw.earlyDeaths = Object.assign({}, parentW.earlyDeaths || {}, hw.earlyDeaths || {});
+    }
+
+    Object.keys(pw.earlyDeaths).forEach(function (id) {
+      hw.earlyDeaths[id] = pw.earlyDeaths[id];
+      h.killed = h.killed || {};
+      if (h.killed[id] == null || pw.earlyDeaths[id] < h.killed[id]) {
+        h.killed[id] = pw.earlyDeaths[id];
+      }
+    });
+
+    if (p.saved) {
+      h.saved = h.saved || {};
+      [ACTORS.KAW, ACTORS.ITA].forEach(function (id) {
+        if (p.saved[id] != null) h.saved[id] = p.saved[id];
+      });
+    }
+
+    Object.keys(pw.seenNews).forEach(function (k) {
+      hw.seenNews[k] = pw.seenNews[k];
+    });
+    Object.keys(pw.newsLog).forEach(function (y) {
+      hw.newsLog[y] = JSON.parse(JSON.stringify(pw.newsLog[y]));
+    });
+
+    hw.generation = (pw.generation || 1) + 1;
+    const carried = {};
+    hw.heirMemories = [];
+    pw.heirMemories.forEach(function (m) {
+      if (!carried[m.id]) {
+        carried[m.id] = true;
+        hw.heirMemories.push(JSON.parse(JSON.stringify(m)));
+      }
+    });
+
+    if (p.ledger && p.ledger.flags) {
+      h.ledger = h.ledger || {};
+      h.ledger.flags = h.ledger.flags || {};
+      Object.keys(p.ledger.flags).forEach(function (k) {
+        if (k.indexOf('warring.') === 0 || k.indexOf('family.') === 0) {
+          h.ledger.flags[k] = p.ledger.flags[k];
+        }
+      });
+    }
+
+    return hw;
+  }
+
+  // --- Runtime Hooks (mirroring src/ford-history.js) ---
+
+  function attachCrisisFamilyRoutes() {
+    if (typeof CRISIS === 'undefined' || !CRISIS || !CRISIS.defs) return;
+    FAMILY_OBJECTIVES.forEach(function (obj) {
+      const def = CRISIS.defs[obj.event];
+      if (!def || !Array.isArray(def.routes)) return;
+      const routeId = 'home_' + obj.pair;
+      if (def.routes.some(function (r) { return r && r.id === routeId; })) return;
+      const origIntro = def.intro;
+      const origResolve = def.resolve;
+      const belongs = function (X) {
+        const st = getState();
+        if (!st) return false;
+        const pairMatch = st.cc && st.cc.pair === obj.pair;
+        const clanMatch = obj.clans && obj.clans.indexOf(st.clan) >= 0;
+        return (pairMatch || clanMatch) && (!obj.can || obj.can(X, st, getYear(st)));
+      };
+      def.intro = function (X) {
+        const prefix = belongs(X) ? obj.opening + '\n\n' : '';
+        return prefix + (typeof origIntro === 'function' ? origIntro.call(this, X) : '');
+      };
+      def.routes.unshift({
+        id: routeId,
+        i: '🏮',
+        t: obj.title,
+        at: '*',
+        place: 'Family story',
+        from: 0,
+        to: Math.min(5, def.len || 5),
+        family: belongs,
+        stages: [{
+          x: obj.lines,
+          ch: obj.choices.map(function (c) {
+            const id = c[0], t = c[1], stat = c[2], shift = c[3], text = c[4], after = c[5];
+            return {
+              id,
+              t,
+              ok: function (X) {
+                if (X && typeof X.add === 'function') X.add(stat, shift);
+                if (X && typeof X.pts === 'function') X.pts(3);
+                if (X && X.f) X.f.homeChoice = { id, after, pair: obj.pair };
+                return text;
+              },
+            };
+          }),
+        }],
+      });
+      def.resolve = function (X) {
+        const result = typeof origResolve === 'function' ? origResolve.call(this, X) : { text: [] };
+        const pick = X && X.f && X.f.homeChoice;
+        if (pick && pick.pair === obj.pair) {
+          setLedgerFlag('family.' + obj.pair + '.' + obj.event, pick.id);
+          if (result && Array.isArray(result.text)) result.text.push(pick.after);
+        }
+        return result;
+      };
+    });
+  }
+
+  function watchCrisisRegistration() {
+    if (typeof CRISIS === 'undefined' || !CRISIS) return;
+    ['register', 'start', 'plan'].forEach(function (name) {
+      const orig = CRISIS[name];
+      if (typeof orig !== 'function' || orig._warringWrapped) return;
+      const wrapped = function () {
+        const r = orig.apply(this, arguments);
+        try { attachCrisisFamilyRoutes(); } catch(e){SLERR(e,'warring-history'); if (root.SL_DEBUG) throw e; }
+        return r;
+      };
+      wrapped._warringWrapped = true;
+      try { CRISIS[name] = wrapped; } catch(e){SLERR(e,'warring-history');}
+    });
+    attachCrisisFamilyRoutes();
+  }
+
+  function installHooks() {
+    // 1. Calendar stop on ageUp (mirrors src/ford-history.js)
+    if (typeof ageUp === 'function' && !ageUp._warringWrapped) {
+      const origAge = ageUp;
+      const wrappedAge = function () {
+        attachCrisisFamilyRoutes();
+        const st = getState();
+        const key = st && st.alive && EVENT_YEARS[String(getYear(st))];
+        if (key && (typeof modalOn === 'undefined' || !modalOn) &&
+            typeof CRISIS !== 'undefined' && CRISIS && !CRISIS.active() &&
+            CRISIS.plan && CRISIS.plan() && CRISIS.plan().def && CRISIS.plan().def.id === key) {
+          CRISIS.start(key);
+          if (typeof HEADLESS === 'undefined' || !HEADLESS) {
+            if (typeof render === 'function') render();
+          }
+          return;
+        }
+        if (st && st.crisis && st.crisis.active && EVENT_IDS.indexOf(st.crisis.active.id) >= 0) return;
+        const result = origAge.apply(this, arguments);
+        // The year advances inside origAge. Start the Year -10 civil war on the age-up that lands on -10,
+        // not one age-up later.
+        const after = getState();
+        if (after && after.alive && getYear(after) === -10 &&
+            (typeof modalOn === 'undefined' || !modalOn) &&
+            typeof CRISIS !== 'undefined' && CRISIS && !CRISIS.active() &&
+            !(after.crisis && after.crisis.past && after.crisis.past.civilwar) &&
+            CRISIS.plan && CRISIS.plan() && CRISIS.plan().def && CRISIS.plan().def.id === 'civilwar') {
+          CRISIS.start('civilwar');
+          if (typeof HEADLESS === 'undefined' || !HEADLESS) {
+            if (typeof render === 'function') render();
+          }
+        }
+        return result;
+      };
+      wrappedAge._warringWrapped = true;
+      ageUp = wrappedAge;
+      if (root.ShinobiLife) root.ShinobiLife.ageUp = wrappedAge;
+    }
+
+    // 2. News year wrapper (mirrors src/ford-history.js)
+    if (typeof erNewsYear === 'function' && !erNewsYear._warringWrapped) {
+      const origNews = erNewsYear;
+      const wrappedNews = function (y) {
+        const st = getState();
+        if (!st) return origNews(y);
+        const ev = EVENT_YEARS[String(y)];
+        if (ev && !(ev === 'pact' && st.ford && st.ford.resolved) && ((st.crisis && st.crisis.past && st.crisis.past[ev]) ||
+            (st.crisis && st.crisis.active && st.crisis.active.id === ev) ||
+            (typeof CRISIS !== 'undefined' && CRISIS && CRISIS.plan && CRISIS.plan() && CRISIS.plan().def && CRISIS.plan().def.id === ev))) {
+          return null;
+        }
+        const custom = warringNewsYear(y, null, st);
+        if (custom != null) return custom;
+        const base = origNews(y);
+        if (!base) return base;
+        // Strict dead-actor suppression on fallback base headlines for early deaths
+        const w = ensureWarring(st);
+        if (w.earlyDeaths[ACTORS.BUT] != null && w.earlyDeaths[ACTORS.BUT] < y && /Butsuma/i.test(base)) return null;
+        if (w.earlyDeaths[ACTORS.TAJ] != null && w.earlyDeaths[ACTORS.TAJ] < y && /Tajima/i.test(base)) return null;
+        if (w.earlyDeaths[ACTORS.NAK] != null && w.earlyDeaths[ACTORS.NAK] < y && /Naka Uchiha/i.test(base)) return null;
+        if (w.earlyDeaths[ACTORS.NAO] != null && w.earlyDeaths[ACTORS.NAO] < y && /Naori/i.test(base)) return null;
+        return base;
+      };
+      wrappedNews._warringWrapped = true;
+      erNewsYear = wrappedNews;
+    }
+
+    // 3. Heir handoff wrapper on continueAs (mirrors src/allycard.js)
+    if (typeof continueAs === 'function' && !continueAs._warringWrapped) {
+      const origContinue = continueAs;
+      const wrappedContinue = function () {
+        const before = getState();
+        const parentSnapshot = before ? JSON.parse(JSON.stringify({
+          warring: ensureWarring(before),
+          kawarama: before.kawarama || null,
+          itama: before.itama || null,
+          civilwar: before.civilwar || null,
+          pact: before.pact || null,
+          saved: before.saved || {},
+          killed: before.killed || {},
+          ledger: before.ledger || {},
+        })) : null;
+        const res = origContinue.apply(this, arguments);
+        const after = getState();
+        if (res !== false && parentSnapshot && after && after !== before) {
+          handoffToHeir(parentSnapshot, after);
+        }
+        return res;
+      };
+      wrappedContinue._warringWrapped = true;
+      continueAs = wrappedContinue;
+      try { if (typeof famAPI !== 'undefined' && famAPI) famAPI.continueAs = wrappedContinue; } catch(e){SLERR(e,'warring-history');}
+    }
+
+    // 4. Attach family routes now, and again whenever a crisis registers or starts later
+    watchCrisisRegistration();
+  }
+
+  const API = {
+    ACTORS,
+    EVENT_YEARS,
+    EVENT_IDS,
+    EARLY_DEATH_TARGETS,
+    BIRTH_YEARS,
+    FAMILY_OBJECTIVES,
+    ensureWarring,
+    isActorDead,
+    isActorAlive,
+    actorAgeAt,
+    recordEarlyDeath,
+    recordKawarama,
+    recordItama,
+    recordCivilWar,
+    recordPact,
+    warringNewsYear,
+    getRecordedNews,
+    councilWeights,
+    warringVotes,
+    getFamilyObjectives,
+    getFamilyReactions,
+    buildHeirMemories,
+    syncHeirMemories,
+    handoffToHeir,
+    attachCrisisFamilyRoutes,
+    watchCrisisRegistration,
+    normalizeCivilWarOutcome,
+    normalizePactOutcome,
+    installHooks,
+  };
+
+  root.WARRING_HISTORY = API;
+  root.warringVotes = warringVotes;
+  root.warringNewsYear = warringNewsYear;
+  root.warringCouncilWeights = councilWeights;
+
+  installHooks();
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* Observe committed transitions. A load, preview copy or new heir gets its own
    baseline. Never put presentation flags in the world ledger or save file. */

@@ -191,7 +191,9 @@ function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
   if(y===1&&CRISIS.plan()?.def.id==='valley'){CRISIS.start('valley');return;}
   if(y===-18&&CRISIS.plan()?.def.id==='kawarama'){CRISIS.start('kawarama');return;}
   if(y===-15&&CRISIS.plan()?.def.id==='itama'){CRISIS.start('itama');return;}
+  if(y===-10&&CRISIS.plan()?.def.id==='civilwar'){CRISIS.start('civilwar');return;}
   if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
+  if(y===-2&&CRISIS.plan()?.def.id==='pact'){CRISIS.start('pact');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){if(window.SL_DEBUG)throw x;}}}

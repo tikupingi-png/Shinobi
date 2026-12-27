@@ -126,4 +126,18 @@ function startAtYear(g,clan,by,targetYear,level){
   assert.equal(g2.ShinobiLife.state().itama.saved,true,'Resumed Itama crisis resolves cleanly');
 }
 
-console.log('smoke-crisis-itama: ALL 4 SCENARIOS PASS');
+// 5. Clan-perspective check: Uchiha age 12+ must NOT see Senju 'shingle' route
+{
+  const {ctx:g}=boot();
+  startAtYear(g,'clan_uchiha',-27,-15,50);
+  const C=g.CRISIS;
+  const rids=C.routes().map(r=>r.id);
+  assert(!rids.includes('shingle'),'Uchiha must NOT see Senju shingle route');
+  assert(rids.includes('ridge'),'Uchiha sees Uchiha Ridge route');
+  assert(!C.html().includes('Wade onto the Shingle Bank'),'Uchiha HTML must not show Senju shingle route');
+  const ridgeChoices=C.choices('ridge').map(c=>c.c.t);
+  assert(ridgeChoices.some(t=>/Senju/i.test(t)),'Uchiha ridge fights Senju');
+  const fordChoices=C.choices('ford').map(c=>c.id);
+  assert(!fordChoices.includes('raft')&&fordChoices.includes('douse'),'Uchiha ford has Uchiha options');
+}
+console.log('smoke-crisis-itama: ALL 5 SCENARIOS PASS');

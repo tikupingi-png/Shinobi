@@ -26,6 +26,7 @@
     Object.assign(d,{saved:!!saved,tajimaDead,butsumaDead,sacrifice:!!f.sacrifice,
       sparedByUchiha:!!f.sparedByUchiha,resolved:true,year:-18});
     for(const k of ['saved','tajimaDead','butsumaDead','sacrifice','sparedByUchiha'])WLEDGER.setFlag('kawarama.'+k,d[k]);
+    WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){}
     if(saved){
       X.spare(K,'Pulled out of the wet clearing in Year -18.');
@@ -90,7 +91,7 @@
       ?'Tajima’s raiding party moved before first light. A Senju scouting detail walked straight into the wet alder — three men and a boy of seven.'
       :'Kawarama’s bowl is still half full by the cook-fire. The dawn patrol walked into an Uchiha trap half a ridge above the creek.')+
       '\n\nSteel flashes between the trunks. Both clan heads are already moving on the ridge.'+
-      (S.age<12?'\n\nYou are too young for the killing ground, but you can work Signal Ridge or the Field Tent.':'\n\nYou can signal from the ridge, wade into the clearing, or strike the ambush line.'),
+      (S.age<12?'\n\nYou are too young for the killing ground, but you can work Signal Ridge or the Field Tent.':isUchiha()?'\n\nYou can work Signal Ridge, hold Tajima’s ambush line against the Senju relief, or tend the field tent.':'\n\nYou can signal from the ridge, break into the wet clearing, or tend the field tent.'),
     logStart:'A pine-smoke column goes up from the wet alder. Someone screams once and stops.',
     phases:[
       {from:0,n:'Dawn patrol',x:'Cold mist over the wet alder. Kawarama’s detail is cut off ahead of the main Senju column.'},
@@ -101,7 +102,7 @@
     ],
     meters:{
       ring:{n:'Time before the clearing shuts',good:1,v:100,hide:done},
-      warn:{n:'Escape corridor',good:1,v:0,hide:done}
+      warn:{n:'Escape corridor',good:1,v:0,hide:X=>done(X)||(isUchiha()&&!X.f.sparedHint)}
     },
     actors:[
       {id:K,n:'Kawarama',doing:X=>X.f.safe?'Pulled clear through the culvert':X.f.fell?'Fallen in the wet alder':'Pinned behind a fallen trunk'},
@@ -133,22 +134,25 @@
           {x:'Wet pine needles hiss on the ridge brazier. Below the fog you can hear steel ringing in the clearing.',ch:[
             {id:'smoke',t:'Throw wet pine on the brazier for danger smoke',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(2);return 'Thick grey smoke climbs above the trees. Two Senju outriders turn back towards the creek.';}},
             {id:'runner',t:'Run the low creek trail to alert Hashirama',hide:isUchiha,who:H,ok:X=>{X.f.warned=true;X.add('warn',40);X.pts(3);return 'Hashirama grabs your shoulder, hears two words, and vaults the wet stones towards the alder.';}},
-            {id:'count',t:'Stay flat in the fern and count Tajima’s flankers',ok:X=>{X.f.scouted=true;X.add('warn',30);X.pts(2);return 'Four men on the south bank, none on the drainage culvert. A child could crawl it.';}},
+            {id:'count',t:'Stay flat in the fern and count Tajima’s flankers',hide:isUchiha,ok:X=>{X.f.scouted=true;X.add('warn',30);X.pts(2);return 'Four men on the south bank, none on the drainage culvert. A child could crawl it.';}},
             {id:'decoy',t:'Send up a false all-clear to stall the Senju column',hide:()=>!isUchiha(),ok:X=>{X.f.deceived=true;X.add('ring',-25);X.pts(3);return 'The Senju reserve halts on the far bend. Tajima’s line gets another minute.';}},
-            {id:'tipoff',t:'Burn green pine anyway to warn the Senju boy',hide:()=>!isUchiha(),ok:X=>{X.f.sparedHint=true;X.add('warn',55);X.pts(2);return 'A grey plume breaks the Uchiha pattern. Down in the trees someone shouts for the culvert.';}}
+            {id:'spotSenju',t:'Count the Senju relief column from the fern',hide:()=>!isUchiha(),ok:X=>{X.f.scouted=true;X.add('ring',-20);X.pts(2);return 'Two outriders and Butsuma’s banner behind the bend. You hand the count straight to Tajima’s runner.';}},
+            {id:'tipoff',t:'Defy Tajima: burn green pine to warn the Senju boy',hide:()=>!isUchiha(),ok:X=>{X.f.sparedHint=true;X.add('warn',55);X.pts(2);return 'A grey plume breaks the Uchiha pattern. Down in the trees someone shouts for the culvert.';}}
           ]},
           {x:'A narrow drainage culvert runs under the roots from the clearing to the camp path. Smoke hangs knee-deep over the ditch.',ch:[
             {id:'guide',t:'Lead the stretcher team into the dry culvert',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(3);return 'Two men crawl in with a rope and a short blade. The northern exit stays clear.';}},
-            {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
-            {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}}
+            {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',hide:isUchiha,stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
+            {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}},
+            {id:'sealCulvert',t:'Roll wet logs across the drainage culvert to seal the trap',hide:()=>!isUchiha(),ok:X=>{X.add('ring',-30);X.pts(3);return 'Heavy alder logs drop over the ditch mouth. Nothing crawls north from the clearing.';}}
           ]},
           {who:K,x:'Kawarama is pressed under a soaked alder root, blood on his cheek, gripping a notched kunai with both hands.',ch:[
-            {id:'pull',t:'Haul Kawarama through the culvert to safety',why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
+            {id:'pull',t:'Haul Kawarama through the culvert to safety',hide:isUchiha,why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
             {id:'callH',t:'Signal Hashirama to cover the culvert mouth',who:H,hide:isUchiha,why:X=>X.f.warned||X.m.warn>=50?'':'Alert Hashirama or raise the warning first',final:true,ok:saveBoy},
-            {id:'lookaway',t:'Turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
+            {id:'closeRing',t:'Signal Tajima’s line to close the wet alder',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.raidWon=true;lost(X);return 'Two sharp blasts on the Uchiha horn. The alder ring closes before the Senju column can reach the creek.';}},
+            {id:'lookaway',t:'Defy Tajima: turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
         ]},
-      {id:'clearing',at:'field',t:'Break into the Wet Clearing',place:'The Wet Clearing',i:'⚔️',from:0,to:7,
+      {id:'clearing',at:'field',t:'Break into the Wet Clearing',place:'The Wet Clearing',i:'⚔️',from:0,to:7,family:()=>!isUchiha(),
         why:X=>S.age<12?'Age 12 required for the killing ground. Use Signal Ridge or Field Tent.':done(X)?'The clearing is over.':'',
         stages:[
           {x:X=>'Three Uchiha raiders hold the alder bank with wire and short blades.'+hpNote(X),ch:[
@@ -168,7 +172,7 @@
             {id:'spareTJ',t:'Hold your blade and pull Kawarama clear',final:true,ok:X=>{X.relate(TJ,5,'You beat him in the wet alder and let him keep his life.');saveBoy(X);return 'You kick his sword aside and haul Kawarama into the culvert. Tajima does not rise until you are gone.';}}
           ]}
         ]},
-      {id:'ambush',at:'field',t:'Hold Tajima’s Ambush Line',place:'Tajima’s Ambush Line',i:'🪭',from:0,to:7,
+      {id:'ambush',at:'field',t:'Hold Tajima’s Ambush Line',place:'Tajima’s Ambush Line',i:'🪭',from:0,to:7,family:()=>!isSenju(),
         why:X=>S.age<12?'Age 12 required for the ambush line. Use Signal Ridge.':isSenju()?'That is the enemy ambush line.':done(X)?'The raid is over.':'',
         stages:[
           {x:X=>'Senju outriders are crashing down the northern slope to reach the clearing.'+hpNote(X),ch:[
@@ -176,7 +180,7 @@
           ]},
           {who:H,x:X=>'Hashirama Senju crashes through the saplings, eyes wild for his brother.'+hpNote(X),ch:[
             {id:'hashi',t:'Hold Hashirama on the slope',fight:fight('Hashirama Senju','A',52,'Wood over wet stone',H),ok:X=>{X.add('ring',-35);X.pts(5);return 'You turn his rush aside long enough for the clearing behind you to stay sealed.';},bad:X=>{X.wound(14);X.add('warn',35);return 'He slams you into an alder trunk and tears down towards the creek.';}},
-            {id:'breakoff',t:'Break off the raid and let the boy escape',final:true,ok:spareBoy}
+            {id:'breakoff',t:'Defy Tajima: break off the raid and let the boy escape',final:true,ok:spareBoy}
           ]},
           {when:X=>X.up(B),who:B,x:X=>'Butsuma Senju comes through the smoke in iron plates, blade drawn, face like stone.'+hpNote(X),ch:[
             {id:'butsuma',t:'Face Butsuma Senju',fight:fight('Butsuma Senju','S',76,'The father’s steel',B),ok:X=>{X.f.butsumaDown=true;X.pts(8);return 'His armour splits at the seam. Butsuma staggers back against the ridge stones.';},bad:X=>{X.wound(18);X.add('warn',40);return 'He drives you off the ridge and bellows for the culvert.';}}
@@ -189,19 +193,19 @@
       {id:'camp',at:'camp',t:'Tend the Field Tent',place:'Field Tent',i:'🩹',from:0,to:8,
         why:X=>done(X)?'The count has already begun.':'',
         stages:[
-          {x:'Wounded scouts are being dragged under the canvas. Water boils over an iron kettle. Five-year-old Itama keeps staring up the trail.',ch:[
+          {x:()=>isUchiha()?'Uchiha scouts are binding cuts behind the ridge rocks. Cold rain hisses over an iron kettle while runners bring word from Tajima’s line.':'Wounded scouts are being dragged under the canvas. Water boils over an iron kettle. Five-year-old Itama keeps staring up the trail.',ch:[
             {id:'mend',t:'Bind wounds and steady your own breath',ok:X=>{
               S.health=clamp(S.health+12,1,100);
               if(X.f.hp!=null)X.f.hp+=28;
               if(X.f.ch!=null)X.f.ch+=24;
-              X.add('warn',20);X.pts(2);
+              if(!isUchiha())X.add('warn',20);X.pts(2);
               return X.skill('medic')?'Your medical chakra closes two deep cuts and steadies your own pulse before the next clash.':'Clean linen, cold water, and a moment out of the smoke.';}},
             {id:'watchItama',t:'Keep Itama away from the trail',hide:isUchiha,who:IT,ok:X=>{X.relate(IT,8,'You kept him out of the mud when Kawarama’s patrol was ambushed.');X.add('warn',20);X.pts(2);return 'You sit him behind the supply sacks with a wooden cup. “He’s fast,” Itama whispers. “He always runs home.”';}}
           ]}
         ]},
       {id:'retreat',at:'*',t:'Withdraw from the valley',place:'High ground',i:'🌫️',from:0,to:8,
         why:X=>done(X)?'The engagement is over.':'',
-        stages:[{x:X=>(X.m.warn>=90||X.f.broken)?'The culvert corridor is open. You can pull out and bring Kawarama with you.':'If you leave now, the ring in the wet alder will shut.',ch:[
+        stages:[{x:X=>isUchiha()?'If you pull back now, Tajima’s raiders will finish the clearing without you.':(X.m.warn>=90||X.f.broken)?'The culvert corridor is open. You can pull out and bring Kawarama with you.':'If you leave now, the ring in the wet alder will shut.',ch:[
           {id:'leave',t:'Sound pull-out and leave the ridge',final:true,ok:X=>{
             X.f.left=true;
             if(X.m.warn>=90||X.f.broken)return saveBoy(X);
