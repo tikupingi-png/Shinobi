@@ -97,138 +97,112 @@
   }
 
   /* 1. Wood Release (kg_mokuton):
-     Gnarled organic twisting roots & tapering timber splines with bark grain, curling vines,
-     backlit dappled emerald canopy clusters, volumetric sunbeams & golden-green life spores. */
+     Hashirama Deep Forest Emergence: massive coiling interlocking gnarled roots and sweeping branches,
+     bark ridges, emerald chakra ribbons, lush leaf bursts, golden-green life motes from a bright core. */
   function drawMokuton(c,W,H,t){
-    const fade=smooth(t/.45), grow=easeOut((t-.1)/1.35), bloom=easeOut((t-.75)/1.35);
-    const st=stage(c,W,H,'#123c20','#071d10','#020905'), hw=st.hw, hh=st.hh;
+    const fade=smooth(t/.4), bloom=easeOut((t-.4)/1.15);
+    const st=stage(c,W,H,'#0c3218','#05150a','#010502'), hw=st.hw, hh=st.hh;
+    radGlow(c,0,-90,6,540,[[0,'rgba(70,190,100,'+(.2*fade)+')'],[1,'rgba(0,0,0,0)']]);
+    radGlow(c,0,-120,0,160*bloom+20,[[0,'rgba(226,255,176,'+(.75*bloom)+')'],[.35,'rgba(80,220,110,'+(.32*bloom)+')'],[1,'rgba(0,0,0,0)']]);
 
-    // Volumetric diagonal golden-emerald sunbeams piercing the canopy
-    c.save();c.globalCompositeOperation='lighter';
-    for(let b=0;b<5;b++){
-      const bx=-280+b*135+sin(t*.4+b)*16;
-      const g=c.createLinearGradient(bx,-hh,bx+160,hh*.5);
-      g.addColorStop(0,'rgba(175,255,165,'+(.12*bloom)+')');
-      g.addColorStop(.55,'rgba(85,220,120,'+(.06*fade)+')');
-      g.addColorStop(1,'rgba(0,0,0,0)');
-      c.fillStyle=g;
-      c.beginPath();c.moveTo(bx-38,-hh);c.lineTo(bx+42,-hh);c.lineTo(bx+240,hh*.6);c.lineTo(bx+95,hh*.6);c.closePath();c.fill();
-    }
-    c.restore();
-
-    // Soft distant emerald canopy glow
-    radGlow(c,0,-150,20,460,[[0,'rgba(120,255,145,'+(.36*bloom)+')'],[.5,'rgba(32,140,68,'+(.2*fade)+')'],[1,'rgba(0,0,0,0)']]);
-
-    // Helper for a gnarled organic root/trunk spline with bark grain & backlit moss rim
-    function drawGnarledTrunk(xBase,xTop,yTop,wBase,seed,delay){
-      const u=easeOut((t-.08-delay)/1.2);
-      if(u<=0)return null;
-      const pts=[], n=26;
+    function curve(keys,u,n){
+      const pts=[], m=keys.length-1;
       for(let i=0;i<=n;i++){
-        const p=i/n*u;
-        const y=hh-p*(hh-yTop);
-        const curve=sin(p*4.2+seed)*42*(1-p*.35)+cos(p*7.5+seed*1.7)*14+sin(t*1.1+seed)*8*p;
-        const x=xBase+(xTop-xBase)*pow(p,.85)+curve;
-        pts.push([x,y]);
+        const f=i/n*u*m, k=min(m-1,floor(f)), q=f-k;
+        const p0=keys[max(0,k-1)], p1=keys[k], p2=keys[min(m,k+1)], p3=keys[min(m,k+2)];
+        const q2=q*q, q3=q2*q;
+        pts.push([
+          .5*((2*p1[0])+(-p0[0]+p2[0])*q+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*q2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*q3),
+          .5*((2*p1[1])+(-p0[1]+p2[1])*q+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*q2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*q3)
+        ]);
       }
-      // Bark body
-      traceTaper(c,pts,(p)=>wBase*(1-p*.74)*(0.88+0.16*sin(p*11+seed*3)));
-      const bg=c.createLinearGradient(xBase-wBase,0,xTop+wBase,0);
-      bg.addColorStop(0,'#170d06');bg.addColorStop(.38,'#3d2513');bg.addColorStop(.72,'#59381d');bg.addColorStop(.92,'#2a1a0d');bg.addColorStop(1,'#66cf84');
-      c.fillStyle=bg;c.fill();
-      // Bark grain ridges
+      return pts;
+    }
+    function root(keys,thick,seed,u){
+      if(u<=0.03)return null;
+      const pts=curve(keys,u,50);
+      const wAt=(p)=>thick*(p<.06?.4+p*10:1)*(1-pow(p,1.35)*.78)*(0.88+0.16*sin(p*12+seed)+0.1*exp(-pow((p-.4)/.08,2)));
+      c.save();c.translate(9,13);traceTaper(c,pts,wAt);c.fillStyle='rgba(0,0,0,.5)';c.fill();c.restore();
+      traceTaper(c,pts,wAt);
+      const g=c.createLinearGradient(-thick, -80, thick, 80);
+      g.addColorStop(0,'#1a0e07');g.addColorStop(.25,'#5a381c');g.addColorStop(.48,'#8a5830');g.addColorStop(.7,'#3e2614');g.addColorStop(1,'#140b06');
+      c.fillStyle=g;c.fill();
       c.save();c.clip();
-      for(let g=0;g<4;g++){
+      for(let b=0;b<4;b++){
         c.beginPath();
-        const off=(g-1.5)*wBase*.34;
         for(let i=0;i<pts.length;i++){
-          const p=i/n, gx=pts[i][0]+off*(1-p*.7)+sin(p*14+g+seed)*4;
-          if(i===0)c.moveTo(gx,pts[i][1]);else c.lineTo(gx,pts[i][1]);
+          const p=i/(pts.length-1);
+          const prev=pts[max(0,i-1)], next=pts[min(pts.length-1,i+1)];
+          const dx=next[0]-prev[0], dy=next[1]-prev[1], d=hypot(dx,dy)||1;
+          const off=(b-1.5)*thick*.2+sin(p*14+b+seed)*4;
+          const x=pts[i][0]+(-dy/d)*off, y=pts[i][1]+(dx/d)*off;
+          if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
         }
-        c.strokeStyle=g%2?'rgba(18,10,5,.55)':'rgba(128,84,46,.32)';
+        c.strokeStyle=b===1?'rgba(214,164,100,.3)':'rgba(18,9,4,.4)';
         c.lineWidth=2.4;c.stroke();
       }
       c.restore();
-      // Sunlit emerald rim
-      c.strokeStyle='rgba(125,240,145,'+(.32*bloom)+')';c.lineWidth=1.8;c.stroke();
       return pts[pts.length-1];
     }
 
-    // Back gnarled boughs + foreground twisting main roots
-    const trunks=[
-      [-265,-160,-230,36,1.1,.08],
-      [270,165,-220,34,2.4,.12],
-      [-145,-65,-295,46,3.7,.03],
-      [150,70,-285,44,5.1,.06],
-      [-20,5,-335,54,6.4,0]
+    // Crossing, coiling roots: diagonals and hooks, not one arch
+    const specs=[
+      {keys:[[-hw-30,260],[-300,120],[-180,-40],[-40,-180],[140,-120],[260,20],[180,160],[40,80],[-60,-20],[40,-140]], thick:70, seed:1.2, d:0},
+      {keys:[[hw+40,340],[300,200],[340,20],[200,-140],[20,-220],[-160,-80],[-240,80],[-80,160],[60,40]], thick:66, seed:2.6, d:.05},
+      {keys:[[-hw-20,-80],[-260,-200],[-80,-320],[120,-280],[280,-140],[200,20],[40,-40],[-80,-160],[20,-40]], thick:54, seed:4.1, d:.1},
+      {keys:[[-200,hh+20],[-260,420],[-140,240],[-40,300],[80,160],[40,20],[-40,-80],[80,-40]], thick:58, seed:5.5, d:.12},
+      {keys:[[240,hh+10],[300,400],[180,260],[80,320],[-20,180],[60,40],[160,-40],[80,-120]], thick:52, seed:6.9, d:.16},
+      {keys:[[hw+20,-40],[280,-160],[120,-40],[40,80],[-80,20],[-180,140],[-60,220],[80,140]], thick:44, seed:8.3, d:.2},
+      {keys:[[-hw+10,420],[-220,300],[-300,80],[-160,-20],[-40,60],[40,-40]], thick:42, seed:9.4, d:.18}
     ];
     const tips=[];
-    for(let i=0;i<trunks.length;i++){
-      const tp=drawGnarledTrunk(trunks[i][0],trunks[i][1],trunks[i][2],trunks[i][3],trunks[i][4],trunks[i][5]);
-      if(tp)tips.push(tp);
+    for(const s of specs){
+      const tip=root(s.keys,s.thick,s.seed,easeOut((t-.02-s.d)/1.1));
+      if(tip)tips.push(tip);
     }
 
-    // Twisting upper branches & curling organic vines fanning outward into the canopy
-    for(let b=0;b<14;b++){
-      const u=easeOut((t-.35-b*.04)/.95);
-      if(u<=0)continue;
-      const side=b%2?1:-1, base=tips[b%max(1,tips.length)]||[0,-220];
-      const ang=-PI*.5+side*(.28+rand(b+3)*1.05);
-      const len=(95+rand(b+9)*145)*u;
-      const pts=[], n=16;
-      for(let i=0;i<=n;i++){
-        const p=i/n;
-        const curl=sin(p*4.5+b)*22*side*p;
-        pts.push([base[0]+cos(ang)*len*p+curl, base[1]+sin(ang)*len*p-sin(p*PI)*18]);
-      }
-      traceTaper(c,pts,(p)=>(11-b*.35)*(1-p*.88)*u);
-      c.fillStyle=b%3?'#3b2412':'#29180b';c.fill();
-      c.strokeStyle='rgba(120,235,140,'+(.28*bloom)+')';c.lineWidth=1.2;c.stroke();
+    for(let b=0;b<12;b++){
+      const u=easeOut((t-.36-b*.04)/.8);
+      if(u<=0||!tips.length)continue;
+      const base=tips[b%tips.length];
+      const side=b%2?1:-1;
+      const ang=-.6+side*(.5+rand(b+3)*1.2);
+      const len=(80+rand(b+4)*130)*u;
+      const pts=curve([base,[base[0]+cos(ang)*len*.45,base[1]+sin(ang)*len*.4-16],[base[0]+cos(ang)*len*.8-side*24,base[1]+sin(ang)*len*.7],[base[0]+cos(ang+side*.4)*len,base[1]+sin(ang)*len*.75-30]],1,14);
+      traceTaper(c,pts,(p)=>(13-b*.3)*(1-p*.88)*u);
+      c.fillStyle='#4a2e18';c.fill();
     }
 
-    // Curling emerald life-vines weaving from the bottom corners
-    for(let v=0;v<6;v++){
-      const side=v%2?1:-1, u=easeOut((t-.3-v*.07)/1.1);
+    for(let v=0;v<5;v++){
+      const u=easeOut((t-.25-v*.05)/1);
       if(u<=0)continue;
+      const side=v%2?1:-1;
       glowRibbon(c,(p)=>{
         const q=p*u;
-        return [side*(hw*.95-q*(hw*.72+rand(v)*90))+sin(q*6+v)*32, 340-v*55-q*420+cos(q*5+v)*26];
-      },5+v*.5,135,80,.45*bloom,32,[[1.5,.12,38],[.7,.35,54],[.25,.8,76]]);
+        return [side*(-280+q*520)+sin(q*5+v)*55, 160-q*380+cos(q*3.4+v)*60];
+      },15,130,72,.3*bloom,34,[[1.8,.07,30],[.9,.16,46],[.4,.34,60],[.12,.65,78]]);
     }
 
-    // Dappled backlit emerald foliage clouds + delicate layered leaves
     if(bloom>0){
-      for(let i=0;i<16;i++){
-        const a=i*2.399, r=(45+sqrt(i)*58)*bloom;
-        const fx=cos(a)*r*1.32, fy=-215+sin(a)*r*.68;
-        mistPuff(c,fx,fy,(48+rand(i+4)*42)*bloom,'68,215,105','16,88,42',.48*bloom,i*11);
-      }
-      for(let i=0;i<78;i++){
-        const a=i*2.399+sin(t*.6+i)*.05;
-        const rad=(25+sqrt(i)*34)*bloom;
-        const lx=cos(a)*rad*1.35, ly=-210+sin(a)*rad*.74;
-        const sz=(11+rand(i+5)*18)*bloom;
-        c.save();c.translate(lx,ly);c.rotate(a+sin(t*1.5+i)*.14);
-        c.beginPath();
-        c.moveTo(-sz,0);
-        c.bezierCurveTo(-sz*.3,-sz*.58,sz*.45,-sz*.48,sz,0);
-        c.bezierCurveTo(sz*.45,sz*.48,-sz*.3,sz*.58,-sz,0);
-        c.fillStyle=i%4===0?'rgba(165,255,140,.78)':(i%2?'rgba(52,195,98,.82)':'rgba(22,126,62,.86)');
-        c.fill();
-        c.beginPath();c.moveTo(-sz*.75,0);c.lineTo(sz*.75,0);
-        c.strokeStyle='rgba(220,255,185,.45)';c.lineWidth=1;c.stroke();
-        c.restore();
+      const clusters=[[-190,-170],[20,-250],[190,-150],[-80,-40],[140,-20],[-230,-20],[60,-150],[230,-40],[-140,40],[0,-80]];
+      for(let ci=0;ci<clusters.length;ci++){
+        const cx=clusters[ci][0], cy=clusters[ci][1];
+        mistPuff(c,cx,cy,(58+rand(ci)*26)*bloom,'26,120,56','7,46,24',.42*bloom,ci*13);
+        for(let i=0;i<15;i++){
+          const a=i*2.399+ci, rr=(10+sqrt(i)*17)*bloom;
+          const sz=(11+rand(ci*19+i)*14)*bloom;
+          c.save();c.translate(cx+cos(a)*rr*1.3, cy+sin(a)*rr);c.rotate(a);
+          c.beginPath();c.moveTo(-sz,0);c.bezierCurveTo(-sz*.2,-sz*.75,sz*.55,-sz*.5,sz,0);c.bezierCurveTo(sz*.4,sz*.55,-sz*.3,sz*.6,-sz,0);
+          const tone=(i+ci)%4;
+          c.fillStyle=tone===0?'rgba(186,255,142,.9)':tone===1?'rgba(62,198,92,.92)':tone===2?'rgba(20,112,52,.94)':'rgba(110,220,100,.84)';
+          c.fill();c.restore();
+        }
       }
     }
-
-    // Rising golden-green life spores
     c.save();c.globalCompositeOperation='lighter';
-    for(let i=0;i<85;i++){
-      const u=(rand(i+9)+t*.26)%1;
-      const x=(rand(i+21)-.5)*hw*1.9+sin(t*1.8+i)*28;
-      const y=hh-u*hh*2;
-      const r=1.8+rand(i+3)*4.5, al=sin(u*PI)*fade;
-      radGlow(c,x,y,0,r*3.2,[[0,i%3?'rgba(170,255,155,'+(.9*al)+')':'rgba(255,236,145,'+(.95*al)+')'],[1,'rgba(0,0,0,0)']]);
+    for(let i=0;i<100;i++){
+      const u=(rand(i+9)+t*.25)%1, a=rand(i+2)*tau, rr=14+u*(150+rand(i+5)*300);
+      radGlow(c,cos(a)*rr,-110+sin(a)*rr*.8,0,(1.5+rand(i+3)*3.6)*3,[[0,i%3?'rgba(180,255,150,'+(sin(u*PI)*.9*fade)+')':'rgba(255,230,130,'+(sin(u*PI)*.94*fade)+')'],[1,'rgba(0,0,0,0)']]);
     }
     c.restore();
     c.restore();
@@ -814,105 +788,102 @@
   }
 
   /* 10. Tsunami Release (kg_tsunami_release):
-     Multi-layered turbulent Hokusai-style curling ocean wave: deep navy-to-turquoise translucent
-     wave body, internal current striations, serrated claw-like cresting whitewater foam,
-     cascading spray arcs & hundreds of sea-mist droplets exploding outward. */
+     Massive multi-layered ocean tsunami surging across the whole width: midnight-navy foreground swell,
+     translucent turquoise barrel curling left to right, frothy whitewater along the lip, cyan current ribbons,
+     mist and droplets exploding across the screen. */
   function drawTsunami(c,W,H,t){
-    const fade=smooth(t/.4), surge=easeOut((t-.08)/1.25), crash=easeOut((t-.5)/1.05);
-    const st=stage(c,W,H,'#103475','#061638','#020612'), hw=st.hw, hh=st.hh;
-    radGlow(c,30,-150,20,500,[[0,'rgba(120,220,255,'+(.42*crash)+')'],[.5,'rgba(22,88,200,'+(.26*fade)+')'],[1,'rgba(0,0,0,0)']]);
+    const fade=smooth(t/.35), surge=easeOut((t-.02)/1.05), crash=easeOut((t-.18)/1.0);
+    const st=stage(c,W,H,'#0b2e68','#051230','#01040c'), hw=st.hw, hh=st.hh;
 
-    // Atmospheric ocean storm mist behind the crest
-    for(let i=0;i<12;i++){
-      const x=-220+rand(i+4)*480, y=-240+rand(i+9)*260;
-      mistPuff(c,x,y,95+rand(i)*65,'140,220,255','18,65,155',.24*surge,i*19);
+    function sea(yBase,amp,top,bot,ph){
+      c.beginPath();c.moveTo(-hw,hh);
+      for(let s=0;s<=48;s++){
+        const p=s/48, x=-hw+p*hw*2;
+        c.lineTo(x, yBase+sin(p*5+ph+t*1.2)*amp+sin(p*11-t)*6);
+      }
+      c.lineTo(hw,hh);c.closePath();
+      const g=c.createLinearGradient(0,yBase-40,0,hh);
+      g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;c.fill();
+    }
+    sea(40,16,'#154888','#031028',0);
+
+    function smoothKeys(keys,n){
+      const pts=[], m=keys.length-1;
+      for(let i=0;i<=n;i++){
+        const f=i/n*m, k=min(m-1,floor(f)), q=f-k;
+        const p0=keys[max(0,k-1)], p1=keys[k], p2=keys[min(m,k+1)], p3=keys[min(m,k+2)];
+        const q2=q*q, q3=q2*q;
+        pts.push([
+          .5*((2*p1[0])+(-p0[0]+p2[0])*q+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*q2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*q3),
+          .5*((2*p1[1])+(-p0[1]+p2[1])*q+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*q2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*q3)
+        ]);
+      }
+      return pts;
     }
 
-    // Distant dark stormy back swell
-    c.beginPath();c.moveTo(-hw,hh);
-    for(let s=0;s<=34;s++){
-      const p=s/34, x=-hw+p*hw*2;
-      const y=195-sin(p*PI)*165*surge+sin(p*6.5+t*2.2)*22+cos(p*11-t*3)*7;
-      c.lineTo(x,y);
-    }
-    c.lineTo(hw,hh);c.closePath();
-    const swG=c.createLinearGradient(0,20,0,hh);
-    swG.addColorStop(0,'#133a82');swG.addColorStop(.5,'#091f4d');swG.addColorStop(1,'#030b20');
-    c.fillStyle=swG;c.fill();
+    // Centerline of the breaking wave, rising from the left and hooking over to the right.
+    const keys=[
+      [-hw-20, 260],
+      [-hw*.72, 80],
+      [-250, -80-80*surge],
+      [-80, -220-70*surge],
+      [90, -280-40*surge],
+      [230, -230-20*surge],
+      [320, -120],
+      [330, -10],
+      [270, 55],
+      [200, 20],
+      [195, -50],
+      [245, -95],
+      [290, -40]
+    ];
+    const pts=smoothKeys(keys, 80);
+    const grown=pts.slice(0, max(3, Math.floor(pts.length*max(.08,surge))));
 
-    // Main turbulent Hokusai-style curling Tsunami wave body
-    c.save();
+    traceTaper(c,grown,(p)=>{
+      const thick=118*(1-p*.28)*surge;
+      return thick;
+    });
+    const g=c.createLinearGradient(-280,-280,260,160);
+    g.addColorStop(0,'#8ef6ff');
+    g.addColorStop(.22,'#2fbee6');
+    g.addColorStop(.5,'#1274b2');
+    g.addColorStop(.78,'#0a3a74');
+    g.addColorStop(1,'#062040');
+    c.fillStyle=g;c.fill();
+
+    // water continuing to the right and across the base so the wave spans the width
     c.beginPath();
-    c.moveTo(-hw,hh);
-    c.bezierCurveTo(-hw*.92,65,-295,-350,45,-315);
-    c.bezierCurveTo(215,-298,295,-170,225,-38);
-    c.bezierCurveTo(170,-118,62,-172,-32,-128);
-    c.bezierCurveTo(-158,-70,-115,155,105,220);
-    c.bezierCurveTo(245,260,340,245,hw,275);
-    c.lineTo(hw,hh);
+    c.moveTo(-hw, 250);
+    c.bezierCurveTo(-200, 180, 40, 150, 220, 170);
+    c.bezierCurveTo(320, 185, 390, 200, hw, 210);
+    c.lineTo(hw, 360);
+    c.lineTo(-hw, 360);
     c.closePath();
-    const wg=c.createLinearGradient(-340,-330,220,380);
-    wg.addColorStop(0,'#5ce0ff');wg.addColorStop(.22,'#1e7fd4');wg.addColorStop(.55,'#0e3b8a');wg.addColorStop(.85,'#071b4a');wg.addColorStop(1,'#030c24');
-    c.fillStyle=wg;c.fill();
+    const base=c.createLinearGradient(0,150,0,360);
+    base.addColorStop(0,'#0e4a86');base.addColorStop(1,'#062044');
+    c.fillStyle=base;c.fill();
 
-    // Clipped internal translucent water-current striations & turquoise backlit under-crest
-    c.save();c.clip();
-    radGlow(c,30,-190,10,235,[[0,'rgba(115,245,255,'+(.42*surge)+')'],[.6,'rgba(32,155,225,'+(.2*surge)+')'],[1,'rgba(0,0,0,0)']]);
-    for(let r=0;r<11;r++){
-      const pts=[], n=28;
-      for(let i=0;i<=n;i++){
-        const p=i/n;
-        const x=-hw*.95+r*24+p*(490-r*14);
-        const y=380-r*22-sin(p*PI*.88)*(555-r*24)+sin(p*8+t*2.8+r)*9;
-        pts.push([x,y]);
-      }
-      traceTaper(c,pts,(p)=>(6.5-r*.38)*pow(sin(p*PI),.55));
-      c.fillStyle=r%2?'rgba(145,240,255,'+(.28*surge)+')':'rgba(8,28,74,'+(.42*surge)+')';
-      c.fill();
-    }
-    c.restore();
-    c.restore();
+    sea(310,18,'#0a2a60','#01040b',1.5);
 
-    // Serrated Hokusai claw-like cresting whitewater foam tendrils
-    function drawFoamClaw(fx,fy,ang,len,w,seed){
-      const pts=[], n=12;
-      for(let i=0;i<=n;i++){
-        const p=i/n;
-        const curve=sin(p*PI*.85)*len*.28*(seed%2?1:-1);
-        pts.push([fx+cos(ang)*len*p-sin(ang)*curve, fy+sin(ang)*len*p+cos(ang)*curve]);
-      }
-      traceTaper(c,pts,(p)=>w*pow(1-p,.82)*(0.75+0.25*sin(p*9)));
-      c.fillStyle='rgba(242,252,255,'+(.92*crash)+')';c.fill();
+    // frothy whitewater along the crest, soft foam rather than spikes
+    for(let i=0;i<46;i++){
+      const p=.06+i/45*.92;
+      const idx=min(grown.length-1, Math.floor(p*(grown.length-1)));
+      const prev=grown[max(0,idx-1)], next=grown[min(grown.length-1,idx+1)];
+      const dx=next[0]-prev[0], dy=next[1]-prev[1], d=hypot(dx,dy)||1;
+      const fx=grown[idx][0]+(-dy/d)*(62+sin(i)*8), fy=grown[idx][1]+(dx/d)*(62+cos(i)*6);
+      mistPuff(c,fx,fy,(18+rand(i+2)*22)*crash,'255,255,255','190,240,255',.8*crash,i*6);
+      mistPuff(c,fx+sin(i*2)*10,fy+8,(10+rand(i+5)*12)*crash,'235,252,255','120,210,240',.45*crash,i*11);
     }
 
-    // Billowing whitewater crest along the curling lip
-    for(let i=0;i<24;i++){
-      const p=i/23;
-      const fx=-135+p*375+sin(t*3.2+i)*8;
-      const fy=-305+pow(p,1.65)*265+cos(t*2.8+i)*10;
-      const fr=(16+rand(i+3)*24)*crash;
-      mistPuff(c,fx,fy,fr*1.6,'255,255,255','175,238,255',.75*crash,i*13);
-      if(i%2===0){
-        drawFoamClaw(fx,fy, -.35+p*1.65+(rand(i)-.5)*.45, (38+rand(i+9)*54)*crash, (9+rand(i+5)*7)*crash, i);
-      }
-    }
-
-    // Cascading spray ribbons & 200+ fine sea-mist droplets exploding outward
-    for(let k=0;k<5;k++){
-      glowRibbon(c,(p)=>{
-        const ang=-.55+k*.35+p*.65, r=p*(190+k*38)*crash;
-        return [125+cos(ang)*r, -175+sin(ang)*r+p*p*95];
-      },7,198,85,.62*crash,28);
-    }
     c.save();c.globalCompositeOperation='lighter';
-    for(let i=0;i<190;i++){
-      const u=(rand(i+11)+t*(.38+rand(i+17)*.22))%1;
-      const ang=-1.1+rand(i+4)*2.8, rr=u*(140+rand(i+8)*310)*crash;
-      const x=115+cos(ang)*rr, y=-170+sin(ang)*rr+u*u*145;
-      const r=1+rand(i+2)*3.6;
-      c.beginPath();c.arc(x,y,r,0,tau);
-      c.fillStyle=i%3?'rgba(245,253,255,'+((1-u)*.9*crash)+')':'rgba(155,238,255,'+((1-u)*.75*crash)+')';
-      c.fill();
+    for(let i=0;i<180;i++){
+      const u=(rand(i+11)+t*.4)%1;
+      const idx=min(grown.length-1, Math.floor(rand(i+2)*(grown.length-1)));
+      const ang=-1.4+rand(i+5)*2.6, rr=u*(40+rand(i+8)*220)*crash;
+      c.beginPath();c.arc(grown[idx][0]+cos(ang)*rr, grown[idx][1]+sin(ang)*rr, .8+rand(i)*3, 0, tau);
+      c.fillStyle='rgba(245,253,255,'+((1-u)*.85*crash)+')';c.fill();
     }
     c.restore();
     c.restore();
