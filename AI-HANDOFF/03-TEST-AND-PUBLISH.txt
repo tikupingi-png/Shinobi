@@ -1,6 +1,8 @@
 Run from a clean checkout of current main, at repository root.
 
 bash tools/build.sh
+node tools/check-founder-books.js
+node tools/check-valley.js
 node tools/check-sasuke.js
 node tools/check-hearing.js
 node tools/check-cup.js

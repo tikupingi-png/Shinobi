@@ -98,6 +98,10 @@ function canStand(){
 }
 function stand(){
  if(!canStand()||S.crisis?.active)return false;
+ return electMadara();
+}
+function electMadara(){
+ if(S.village!==K||curYear()>0||elected()||whDiv(K)||!alive(M))return false;
  P4.ensure(S);stSave(M);
  const seat={id:M,n:CHAR[M].name,t:'First Hokage',num:1,since:0,until:25,c:1};
  S.wh=S.wh||{v:1,vil:{}};S.wh.vil=S.wh.vil||{};
@@ -351,5 +355,5 @@ if(!HEADLESS){
  m.insertAdjacentHTML('afterbegin','<button class="btn" data-gazette>📰 Village Gazette · Year '+curYear()+label+'</button>');};
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-gazette]')&&!modalOn&&S?.alive)show();});
 }
-return {tick,show,stand,discover,decide,advise,oppose,mediate,canStand};
+return {tick,show,stand,electMadara,discover,decide,advise,oppose,mediate,canStand};
 })();

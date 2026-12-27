@@ -11252,6 +11252,7 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
+  if(y===1&&CRISIS.plan()?.def.id==='valley'){CRISIS.start('valley');return;}
   if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){SLERR(x,'story');ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){SLERR(x,'story');if(window.SL_DEBUG)throw x;}});
@@ -22130,7 +22131,7 @@ function vfElection(){var v=vfS(),cl=vfVilClans(),me=1,h=0,m=0,madara=canonAlive
   v.el={me:me,h:h,m:m,v:L,ford:backing};var win=me>h&&me>m;
   if(win){v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('First Hokage')<0)S.titles.push('First Hokage');promote('kage','The founding clans of Konoha elected you First Hokage ('+me+' votes to Hashirama’s '+h+(m?', Madara '+m:'')+').');
     try{S.npc.char_hashirama_senju=S.npc.char_hashirama_senju||{rel:0};S.npc.char_hashirama_senju.rel=clamp((S.npc.char_hashirama_senju.rel||0)+10,-100,100);}catch(e){SLERR(e,'founding');}}
-  else{v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Founder of Konoha')<0)S.titles.push('Founder of Konoha');S.rep=(S.rep||0)+10;log('🗳️ Konoha’s clans chose '+(m>h?'Madara Uchiha':'Hashirama Senju')+' as First Hokage ('+(m>h?m:h)+' votes, you '+me+'). You sit on the founding council.','info');}
+  else{if(m>h)GAZETTE.electMadara();v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Founder of Konoha')<0)S.titles.push('Founder of Konoha');S.rep=(S.rep||0)+10;log('🗳️ Konoha’s clans chose '+(m>h?'Madara Uchiha':'Hashirama Senju')+' as First Hokage ('+(m>h?m:h)+' votes, you '+me+'). You sit on the founding council.','info');}
   save();return win;}
 /* 🏯 your own hidden village */
 function vfInvite(){var cl=vfVilClans().concat((typeof cdpClans==='function'?cdpClans():[])).filter(function(c,i,a){return a.indexOf(c)===i&&CLAN[c];});
@@ -29695,6 +29696,10 @@ function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
 function ejCmModal(){var y=curYear(),L={ford:'🌊 Fell at the crossing',soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
   var h='<div class="muted" style="margin-bottom:6px">The famous canon moments and what became of them in your world. You change them by being there: story events, era chapters and quests give you the chance.</div>';
   h+=EJ_CM.map(function(m,i){var st=ejStatus(m);
+    if(m[0]===1&&S.crisis?.past?.valley){
+      const valley=S.crisis.past.valley;
+      return '<div class="card"><b>'+esc(valley.title)+'</b> · Year 1<p>'+esc(valley.text.join(' '))+'</p></div>';
+    }
     if(st==='ford'||(m[0]===-3&&S.ford?.resolved)){
       var rec=S.crisis?.past?.ford;
       return '<div class="card"><b>'+esc(CHAR[m[1]].name)+' · The Last Crossing</b> <span class="chip">'+L[st]+'</span><p>'+esc((rec?.text||[]).join(' '))+'</p></div>';
@@ -36264,6 +36269,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
   const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
   for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
+  const founders=['canon-madara_uchiha','canon-izuna_uchiha'];
+  for(const key of founders)actorBooks[key]=['ws','found'];
   const SASUKE='canon-sasuke_uchiha';
   actorBooks[SASUKE]=['mass','naruto'];
   const characterPacks = Object.keys(actorBooks);
@@ -36311,6 +36318,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
+  EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
+  EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
@@ -36348,7 +36357,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
-      if(rainBooks.includes(book)&&(now<year||!s.crisis?.past?.[event]))continue;
+      if((founders.includes(book)||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=lastPage(book,r,s);
@@ -36693,6 +36702,14 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(typeof kageOf==='function')for(const [key,person] of Object.entries(rules.cast))flag(key+'Leads',kageOf(rules.home,y)?.c?.id===person);
     for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
+    if(founders.includes(d.arcId)){
+      const who=d.arcId===founders[0]?'madara':'izuna';
+      flag('own',s.cc?.pair===who);
+      flag('nephew',s.cc?.pair===(who==='madara'?'izuna':'madara'));
+      flag('falcon',Object.keys(s.en?.f||{}).some(k=>k.startsWith('madara_falcon.')));
+      flag('fordSaved',s.ford?.saved);
+      flag('otherBridge',s.ledger?.flags?.['story.canon-izuna_uchiha.bridge']);
+    }
     if(d.arcId===SASUKE){
       const f=s.ledger?.flags||{};
       flag('whole',f['massacre.occurred']===false||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
@@ -36740,6 +36757,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
+    if(founders.includes(d.arcId))return '';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
@@ -37970,7 +37988,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const info=active?'Continue':ready&&!reason?'Ready':followState(id)||(done===chapters.length?'Complete':!k?'Missed':'Locked');
       const bar={id,name,info,done,total:chapters.length,art:portraitMarkup(id)};
       if(Q_UI.character===key){
-        const side=['jiraiya_book','naruto_lanterns'].includes(en.id),main='canon-'+id.slice(5);
+        const side=['jiraiya_book','naruto_lanterns','madara_falcon'].includes(en.id),main='canon-'+id.slice(5);
         let h=back+characterBar(bar)+(side&&groups.has(main)?'<button class="q-btn" data-arc="'+esc(main)+'">View main story</button>':'')+'<h3>'+(side?'Side story · ':'')+esc(data.title)+'</h3>';
         chapters.forEach((d,i)=>{
           const played=state.d['story|'+en.id+'|'+d.id];
@@ -37979,7 +37997,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         });
         return h+followHTML(id);
       }
-      if(['jiraiya_book','naruto_lanterns'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
+      if(['jiraiya_book','naruto_lanterns','madara_falcon'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
         sideBooks.set(id,'<button class="q-btn" data-arc="'+esc(key)+'">Side story · '+esc(data.title)+' · '+info+'</button>');
         continue;
       }
@@ -49992,11 +50010,11 @@ He shoulders the bundle.
 > Draw your weapon. You won’t let him go. => “Your left side,” says Madara sadly. It doesn’t take long. When you wake up, there’s a coat over you, and it isn’t yours. -> fly ; keep:foughthim ; hp-20 ; rel:madara_uchiha+4
 # fly @M
 [foughthim:The bird’s sitting next to you on the coat. He’s left it with you.|He takes the leather strap off the falcon’s leg. “It’s got to choose now,” he says. “There aren’t two camps any more.” It looks from one to the other, as it did on the first day. This time it isn’t sick on anybody.]
-Soon people will be telling each other about a valley, a fight that split the mountains, and how Hashirama came home alone. [daylight/walked/lastback:You’ll know something else as well.|You’ll always ask yourself what you should have said.]
+From here the road vanishes between two cliffs. Everything beyond that bend is still a choice. [daylight/walked/lastback:You’ll know something else as well.|You’ll always ask yourself what you should have said.]
 > Hold out your arm => It comes to you. He nods, as if a sum had come out right. “Good,” says Madara. “Then something of mine lives here.” He goes, and he turns round once. He’s never done that before without there being a danger. -> last ; keep:keptbird ; end:friend
 > “Go with him. He’s got nobody.” => You say it to the bird. It understands, or it only sees something move. High up there there’s a dark point over a dark point, for a long time. -> last ; keep:sentbird ; end:alone ; rel:madara_uchiha+10
 # last
-[keptbird:The falcon lives for another eleven years. It hates everybody except for you. One autumn, long after the fight in the valley, when Madara’s name’s been carved into a stone, it flies off, and comes back the next morning. It’s got a red thread on its leg.|One autumn, long after the fight in the valley, when Madara’s name’s been carved into a stone, there’s an old falcon sitting on your window sill. It’s got a red thread on its leg.]
+[keptbird:The falcon lives for another eleven years. It hates everybody except for you. One autumn, long after the stones of the old ford have washed away, it flies off, and comes back the next morning. It’s got a red thread on its leg.|One autumn, long after the stones of the old ford have washed away, there’s an old falcon sitting on your window sill. It’s got a red thread on its leg.]
 There’s no message. Only a leaf. Somebody’s made a small hole in it.
 > Look through it => You see a street, a gate, a blue door. All of it. -> end ; heal+6 ; line:falcon=Somebody in our family shared a falcon with Madara Uchiha, and never told anybody where the leaf came from. ; item:The leaf with the hole=You can see a whole village through it. ; tell:madara_uchiha={S} was the last one that I turned round for. ; log:Madara left. Years later a falcon brought you a leaf with a hole in it.
 > Burn it, before anybody asks => It’s a very small flame. [burned:You’ve burned something for him once before.|It smells of autumn.] Nobody finds out from you that there might be somebody still alive out there. -> end ; trauma+2 ; keep:hidleaf ; line:falcon=Somebody in our family shared a falcon with Madara Uchiha, and took a secret about it to the grave. ; log:Madara left. Years later something came that you burned.`}
@@ -57167,6 +57185,10 @@ function canStand(){
 }
 function stand(){
  if(!canStand()||S.crisis?.active)return false;
+ return electMadara();
+}
+function electMadara(){
+ if(S.village!==K||curYear()>0||elected()||whDiv(K)||!alive(M))return false;
  P4.ensure(S);stSave(M);
  const seat={id:M,n:CHAR[M].name,t:'First Hokage',num:1,since:0,until:25,c:1};
  S.wh=S.wh||{v:1,vil:{}};S.wh.vil=S.wh.vil||{};
@@ -57420,7 +57442,7 @@ if(!HEADLESS){
  m.insertAdjacentHTML('afterbegin','<button class="btn" data-gazette>📰 Village Gazette · Year '+curYear()+label+'</button>');};
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-gazette]')&&!modalOn&&S?.alive)show();});
 }
-return {tick,show,stand,discover,decide,advise,oppose,mediate,canStand};
+return {tick,show,stand,electMadara,discover,decide,advise,oppose,mediate,canStand};
 })();
 
 /* A record belongs to one life. Only the family notebook and unfinished
@@ -58611,7 +58633,7 @@ var FordEyes=(function(){
   const I='char_izuna_uchiha',T='char_tobirama_senju',M='char_madara_uchiha',H='char_hashirama_senju';
   const child=()=>S.cc?.pair==='izuna';
   function eligible(){
-    return S.age>=5&&(child()||S.ford?.warning||S.ford?.pact||['clan_uchiha','clan_senju'].includes(S.clan)||S.cc?.pair==='madara');
+    return S.age>=5&&(child()||S.quests?.resolved?.['canon-izuna_uchiha-9']?.status==='completed'||S.ford?.warning||S.ford?.pact||['clan_uchiha','clan_senju'].includes(S.clan)||S.cc?.pair==='madara');
   }
   function check(){
     if(!eligible()||S.ford?.resolved||!WLEDGER.actorStatus(I).available)return null;
@@ -58783,6 +58805,12 @@ var FordEyes=(function(){
 })();
 
 // One calendar stop even for a saved life loaded on the eve of the crossing.
+function valleyPeace(){
+ const f=S?.ledger?.flags||{};
+ return !!(f['family.madara.return']||f['world.madara_elected']||S?.gazette?.events?.council||
+   f['valley.outcome']==='peace'||S?.wh?.vil?.village_konoha?.seat?.id==='char_madara_uchiha'||
+   (S?.saved?.char_madara_uchiha!=null&&S.saved.char_madara_uchiha<=1));
+}
 function fordDispatch(){
   return ({peace:'Izuna wants Senju and Uchiha patrols to train together.',
     alliance:'Izuna backs his brother. He wants the patrol under Uchiha command.',
@@ -58799,16 +58827,24 @@ function fordVote(madara){
  const I='char_izuna_uchiha',T='char_tobirama_senju';
  const age=ageUp;
  ageUp=function(){
-   if(S?.alive&&!modalOn&&curYear()===-3&&!CRISIS.active()&&CRISIS.plan()?.def.id==='ford'){
-     CRISIS.start('ford');if(!HEADLESS)render();return;
+   const key=S?.alive&&({'-3':'ford','1':'valley'})[curYear()];
+   if(key&&!modalOn&&!CRISIS.active()&&CRISIS.plan()?.def.id===key){
+     CRISIS.start(key);if(!HEADLESS)render();return;
    }
-   if(S?.crisis?.active?.id==='ford')return;
+   if(['ford','valley'].includes(S?.crisis?.active?.id))return;
    return age.apply(this,arguments);
  };
  window.ShinobiLife.ageUp=ageUp;
  const news=erNewsYear;
  erNewsYear=function(y){
    if(!S)return news(y);
+   if(y===1){
+     const record=S.crisis?.past?.valley;
+     if(record)return record.title;
+     if(WLEDGER.isDead('char_madara_uchiha',1)||WLEDGER.isDead('char_hashirama_senju',1))return null;
+     if(valleyPeace())return 'The two patrols meet at the ford. Both return home before dark.';
+     if(S.crisis?.active?.id==='valley'||CRISIS.plan()?.def.id==='valley')return 'At the falls, the last ferry breaks loose.';
+   }
    if(y===-3&&(S.crisis?.past?.ford||S.crisis?.active?.id==='ford'||CRISIS.plan()?.def.id==='ford'))return null;
    if(y===-2){
      if(S.ford?.resolved)return S.ford.saved&&canonAlive(I,y)?fordDispatch():null;
@@ -58878,7 +58914,7 @@ function fordVote(madara){
  const def=CRISIS.defs.ford,begin=def.begin,I='char_izuna_uchiha';
  def.begin=function(X){
    const f=S.en?.f||{},river=S.tw?.rv;
-   if(f['madara_falcon.warned']!=null||f['madara_falcon.nobody']!=null||river?.pact>0)
+   if(S.ledger?.flags?.['story.canon-izuna_uchiha.bridge']||f['madara_falcon.warned']!=null||f['madara_falcon.nobody']!=null||river?.pact>0)
      (S.ford??={}).warning=true;
    begin.call(this,X);
  };
@@ -59229,6 +59265,127 @@ function uchihaEnemy(id,y){
       if(head===B)text.push('The other fighter lunges for the groove in the sand. Sasuke turns silently. This time there is no footprint there.');
       else if(sasuke&&head!=='player')text.push('Sasuke looks down. One heel has scuffed the white line. He stays to sweep the courtyard.');
       return {id:head,title:'The key to the district hall',text};
+    }
+  });
+})();
+
+// One year, one valley. An absent founder cannot take a side.
+(function(){
+  const M='char_madara_uchiha',H='char_hashirama_senju',I='char_izuna_uchiha';
+  const available=id=>WLEDGER.actorStatus(id).available;
+  const pair=()=>S.cc?.pair;
+  const bridge=()=>['madara','izuna'].some(k=>S.ledger?.flags?.['story.canon-'+k+'_uchiha.bridge']);
+  const falcon=()=>S.en?.f?.['madara_falcon.guarded']!=null||S.en?.f?.['madara_falcon.shared']!=null;
+  const knots=()=>!!(S.ep?.f?.['cc_izuna.three']||S.ep?.f?.['cc_izuna.taught']);
+  function accord(X){
+    if(!X.up(M))return;
+    X.spare(M,'Madara came down from the valley.');
+    WLEDGER.setFlag('family.madara.return',true);
+  }
+  function check(){
+    if(!available(M)||!available(H)){
+      const who=!available(M)?'Madara':'Hashirama';
+      return {title:'The empty bank',prevented:who+' is absent. There is no duel at the falls.',apply(X){
+        if(X.up(M))X.spare(M,'The duel at the falls never took place.');
+        WLEDGER.setFlag('valley.outcome','absent');
+      }};
+    }
+    if(valleyPeace())return {title:'Two dry coats',prevented:'The promise holds. The patrol finds two coats hanging up to dry in the same guardhouse.',apply(X){
+      accord(X);WLEDGER.setFlag('valley.outcome','peace');
+    }};
+    if(S.age<5)return null;
+    return {run:1};
+  }
+  // Upper bounds for subsequent duels. Pending rematches use the last completed bout.
+  const playing=()=>S?.crisis?.active?.id==='valley'&&S.crisis.active.pend?.r==='falls'?S.crisis.active.f:null;
+  const beginCombat=newCombat,endCombat=finish;
+  newCombat=function(){
+    const c=beginCombat.apply(this,arguments),f=playing();
+    if(f?.hp!=null){
+      c.p.hp=c.p.start=Math.max(1,Math.min(f.hp,c.p.hp));
+      c.p.ch=Math.min(f.ch,c.p.ch);
+    }
+    return c;
+  };
+  finish=function(c){
+    const f=playing();
+    if(f&&c?.p&&!c.over){f.hp=c.p.hp;f.ch=c.p.ch;}
+    return endCombat.apply(this,arguments);
+  };
+  combatAPI.newCombat=newCombat;combatAPI.finish=finish;
+  function failed(X){
+    X.f.routed=true;X.wound(10);
+    return 'A hand closes on your collar. The ferry crew drags you into the boat. You can still call across the water.';
+  }
+  const time=()=>S.age<12?'Age 12 required. Use the ferry or send a message instead.':S.level<15?'Needs level 15.':null;
+  const family={
+    madara:['Take the wooden fan','Your father used to cover his face with this fan when he wanted you to think he was asleep.',
+      'Hold it in front of your own face','“You’re peeking,” he calls, before he can help himself.'],
+    izuna:['Fly the crow kite','You can tell the line is wet by the weight of it. One pull takes the kite over the falls.',
+      'Draw three knots through your hand','Your uncle turns towards you. Even through the spray you can see his lips counting.'],
+    hashirama_mito:['Ask Dad for his coat','Hashirama keeps his eyes on the water. His hand finds yours in the empty sleeve.',
+      '“You’ll have to come back for it.”','He hooks a little finger round yours. “I’d better.”'],
+    tobirama:['Strike the watch bell','You grew up hearing the Senju watch change. The last note means all weapons down.',
+      'Ring the last note twice','Hashirama looks up. “Who let my family near that bell?” His hands come apart.']
+  };
+  CRISIS.register({
+    id:'valley',village:'village_konoha',year:1,check,len:7,fates:[M,H],
+    visiting:()=>S.quests?.resolved?.['canon-madara_uchiha-9']?.status==='completed'||!!family[pair()]||['clan_uchiha','clan_senju'].includes(S.clan)||bridge()||falcon(),
+    title:'The last ferry',tag:'Valley of the End · Time is frozen',honor:'Keeper of the crossing',met:'at the falls',
+    logStart:'The last ferry has slipped its rope.',clock:t=>'05:'+String(10+6*t).padStart(2,'0'),
+    words:{open:'Catch the rope',aid:'Bail out the ferry',aidLog:'Another bucket of river goes over the side.',log:'At the falls'},
+    intro:X=>['A ferry turns sideways in the current. A boy in the bow is trying to untie a horse. Above him, Hashirama and Madara are calling each other’s names, louder and louder.',
+      X.up(I)?'Izuna is on the quay, looking for a way across.':'The Uchiha landing is empty.',
+      'Earn 60 trust and call both men down before the gorge gives way. You can also fight through to the ridge or withdraw.'].join('\n\n'),
+    phases:[{from:0,n:'Loose rope',x:'The boat is drifting toward the first drop.'},{from:3,n:'High water',x:'Spray hides both banks.'},{from:5,n:'The cut',x:'Two moments before the ridge breaks.'}],
+    actors:[{id:H,n:'Hashirama',doing:()=> 'Bracing the bank with roots'},{id:M,n:'Madara',doing:()=> 'At the lip of the falls'},
+      {id:I,n:'Izuna',doing:X=>X.f.sent?'Crossing with the crew':'Waiting beside the skiff'}],
+    meters:{trust:{n:'Trust across the river',good:1,v:0}},
+    begin(X){X.m.trust=Math.min(20,Math.floor(Math.max(0,X.bond(M)+X.bond(H))/8));},
+    tick(t,X){if(t===3&&!X.f.boat)X.say('The horse kicks the rail loose. One more pull could free the boat.');},
+    over:X=>!!X.f.end,
+    routes:[
+      {id:'boat',t:'Reach the stranded ferry',place:'Lower landing',at:'quay',from:0,to:5,i:'🛶',stages:[
+        {x:'The painter is too short. You have a belt and the bell rope.',ch:[
+          {id:'splice',t:'Splice them together and throw',ok:X=>{X.add('trust',15);X.pts(2);return 'The boy catches the knot with his teeth. Both his hands are full of horse.';}},
+          {id:'wall',t:'Raise a stone breakwater',why:X=>X.skill('earth')?'':'Needs Earth Release.',final:true,ok:X=>{X.f.boat=true;X.add('trust',45);X.pts(4);return 'Mud boils up into a shelf. A hoof comes down on it, then another.';}}]},
+        {x:'The rope jerks tight. Neither crew alone can pull the hull free.',ch:[
+          {id:'haul',t:'Call both crews to the same rope',ok:X=>{X.f.boat=true;X.add('trust',25);X.pts(3);return 'Ten hands on each side. The ferry swings clear. The horse walks straight into the tea shop.';}}]}
+      ]},
+      {id:'kin',t:'Send the family signal',family:()=>!!family[pair()],place:'The old jetty',i:'🪁',at:'quay',from:0,to:6,
+        stages:[{x:()=>family[pair()][1],ch:[{id:'home',t:()=>family[pair()][2],ok:X=>{
+          X.add('trust',pair()==='izuna'&&knots()?55:35);X.pts(4);return family[pair()][3];
+        }}]}]},
+      {id:'call',t:'Send a message across',place:'Guardhouse',i:'🪶',at:'quay',from:0,to:7,stages:[
+        {x:'A skiff lies upside down on the planks. Someone has used it for a dinner table.',ch:[
+          {id:'izuna',who:I,t:'Put Izuna at the oars',ok:X=>{X.f.sent=true;X.add('trust',S.ford?.stance==='peace'?65:45);X.pts(4);return 'Izuna shoves off. “Last time someone came for me. My turn.”';}},
+          {id:'timber',t:'Take a plank marked by both clans',hide:()=>!bridge(),ok:X=>{X.add('trust',60);X.pts(4);return 'Two family crests and a child’s height scratched between them. The patrol lets it through.';}},
+          {id:'nest',t:'Use the old falcon call',hide:()=>!falcon(),ok:X=>{X.add('trust',S.en?.f?.['madara_falcon.guarded']!=null?60:45);X.pts(4);return 'Madara whistles the other half. It takes him two tries.';}},
+          {id:'row',t:'Ask each guard to take one oar',ok:X=>{X.add('trust',20);X.pts(2);return 'They argue all the way across. The boat goes straight.';}}]},
+        {x:'You have one chance to be heard before the water takes the ridge.',ch:[
+          {id:'together',t:'“Come down. Both of you.”',why:X=>X.m.trust>=60?'':'Needs 60 trust. Help the boat or bring a family signal first.',ok:X=>{X.f.end='peace';X.pts(6);return 'Hashirama comes first. Madara waits until the very last instant, then jumps into the stern.';}}]}
+      ]},
+      {id:'falls',t:'Fight through to the ridge',place:'Stone steps',at:'ridge',from:0,to:7,i:'⚔️',why:X=>X.f.routed?'Wounded. Call from the landing instead.':time()||'',
+       stages:[
+        {x:'A patrol has mistaken the ferry lantern for an attack signal. A steel wire snaps taut across the stair.',ch:[
+          {id:'guard',t:'Disarm the advance patrol',fight:{name:'Senju wire specialist',lv:32,tier:'B',title:'A wire in the rain'},bad:failed,ok:X=>{X.add('trust',20);X.pts(3);return 'The wire falls. The patrol lowers its lights.';}}]},
+        {x:X=>'A second Hashirama pulls himself free of a tree. He will not let you go past. '+(X.f.hp!=null?X.f.hp+' HP · '+X.f.ch+' chakra remain.':''),ch:[
+          {id:'clone',t:'Break the wood clone',fight:{name:'Hashirama’s wood clone',lv:55,tier:'A',title:'The living stair'},bad:failed,ok:X=>{X.add('trust',30);X.pts(4);return 'The last branch snaps. Between you and Madara there is a single wet stone.';}}]},
+        {who:M,x:'“Go back,” he says. The stone has begun to tilt.',ch:[
+          {id:'fan',t:'Force Madara back from the edge',fight:{name:'Madara Uchiha',cid:M,lv:88,tier:'S',title:'One stone left'},bad:failed,ok:X=>{X.f.end='peace';X.pts(7);return 'His fan goes over the edge. For a terrible moment you think he will follow it. Then he takes your hand.';}},
+          {id:'offer',t:'Offer him the patrol’s lantern',why:X=>X.m.trust>=60?'':'Needs 60 trust.',ok:X=>{X.f.end='peace';X.pts(5);return 'He shields the flame with his palm. You walk down together.';}}]}
+       ]},
+      {id:'leave',t:'Withdraw',i:'🌫️',at:'*',place:'Upper trail',from:0,to:7,stages:[{x:'The path uphill is still clear.',ch:[
+        {id:'back',t:'Take the trail and leave the duel to them',ok:X=>{X.f.end='withdraw';return 'The trees close behind you.';}}]}]}
+    ],
+    resolve(X){
+      const id=X.f.end||'canon',peace=id==='peace';
+      if(peace)accord(X);
+      WLEDGER.setFlag('valley.outcome',id);WLEDGER.setFlag('valley.ferry',!!X.f.boat);
+      return {id,title:peace?'Two fares paid':'The Valley of the End',text:[
+        peace?'At the gate the ferryman holds out his hand. Hashirama has no money. Madara pays for two.':'The ridge splits. Hashirama returns alone. The village believes Madara fell at the river.',
+        X.f.boat?'The boy brings the horse back to the landing next spring.':'The ferry breaks on the rocks. The crew reaches shore on a loose plank.'
+      ]};
     }
   });
 })();

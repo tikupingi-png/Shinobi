@@ -1,4 +1,10 @@
 // One calendar stop even for a saved life loaded on the eve of the crossing.
+function valleyPeace(){
+ const f=S?.ledger?.flags||{};
+ return !!(f['family.madara.return']||f['world.madara_elected']||S?.gazette?.events?.council||
+   f['valley.outcome']==='peace'||S?.wh?.vil?.village_konoha?.seat?.id==='char_madara_uchiha'||
+   (S?.saved?.char_madara_uchiha!=null&&S.saved.char_madara_uchiha<=1));
+}
 function fordDispatch(){
   return ({peace:'Izuna wants Senju and Uchiha patrols to train together.',
     alliance:'Izuna backs his brother. He wants the patrol under Uchiha command.',
@@ -15,16 +21,24 @@ function fordVote(madara){
  const I='char_izuna_uchiha',T='char_tobirama_senju';
  const age=ageUp;
  ageUp=function(){
-   if(S?.alive&&!modalOn&&curYear()===-3&&!CRISIS.active()&&CRISIS.plan()?.def.id==='ford'){
-     CRISIS.start('ford');if(!HEADLESS)render();return;
+   const key=S?.alive&&({'-3':'ford','1':'valley'})[curYear()];
+   if(key&&!modalOn&&!CRISIS.active()&&CRISIS.plan()?.def.id===key){
+     CRISIS.start(key);if(!HEADLESS)render();return;
    }
-   if(S?.crisis?.active?.id==='ford')return;
+   if(['ford','valley'].includes(S?.crisis?.active?.id))return;
    return age.apply(this,arguments);
  };
  window.ShinobiLife.ageUp=ageUp;
  const news=erNewsYear;
  erNewsYear=function(y){
    if(!S)return news(y);
+   if(y===1){
+     const record=S.crisis?.past?.valley;
+     if(record)return record.title;
+     if(WLEDGER.isDead('char_madara_uchiha',1)||WLEDGER.isDead('char_hashirama_senju',1))return null;
+     if(valleyPeace())return 'The two patrols meet at the ford. Both return home before dark.';
+     if(S.crisis?.active?.id==='valley'||CRISIS.plan()?.def.id==='valley')return 'At the falls, the last ferry breaks loose.';
+   }
    if(y===-3&&(S.crisis?.past?.ford||S.crisis?.active?.id==='ford'||CRISIS.plan()?.def.id==='ford'))return null;
    if(y===-2){
      if(S.ford?.resolved)return S.ford.saved&&canonAlive(I,y)?fordDispatch():null;
@@ -94,7 +108,7 @@ function fordVote(madara){
  const def=CRISIS.defs.ford,begin=def.begin,I='char_izuna_uchiha';
  def.begin=function(X){
    const f=S.en?.f||{},river=S.tw?.rv;
-   if(f['madara_falcon.warned']!=null||f['madara_falcon.nobody']!=null||river?.pact>0)
+   if(S.ledger?.flags?.['story.canon-izuna_uchiha.bridge']||f['madara_falcon.warned']!=null||f['madara_falcon.nobody']!=null||river?.pact>0)
      (S.ford??={}).warning=true;
    begin.call(this,X);
  };

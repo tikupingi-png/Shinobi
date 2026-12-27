@@ -20,3 +20,11 @@ Give each relevant family its own opening and a playable decision grounded in ea
 ## Acceptance
 
 Play both camp birthdays and every older birthday. A five-year-old must be able to save a parent through signals. A twelve-year-old can choose battle or camp. Verify the four combinations of survival, a sacrifice, reload during the crossing, single ownership, and a later death. Check the original chronology after starting another life. Run the family and crossing checks against the rebuilt page alongside the existing quest tests.
+
+## The last ferry and the founding books
+
+A Bell Without a Tongue and The Other End of the Bridge each have nine personal chapters and one shared crisis as chapter ten. One Falcon, Two Nests remains a separate story on Madara’s card. The personal memories belong to each quest. The bridge choices live in story.canon-izuna_uchiha.bridge and story.canon-madara_uchiha.bridge. The first can deliver an early warning and either can earn a hearing at the falls.
+
+The Year 1 crisis owns the ferry, negotiations and combat. Its history and valley.outcome resolve once. A previous return or election keeps Madara home. Neither an absent founder nor a recorded death may be undone to stage a duel. When peace is won, preserve Madara through the normal survival and family records. Let the gazette and Canon Moments show the same result. Under-fives do not lead a rescue. Fighters must be at least twelve and level fifteen.
+
+Play as Izuna’s child born in Year -18. Start both books in Year -12. Keep the warning line, save Izuna in Year -3, secure his help and call the founders down in Year 1. Compare withdrawal, a failed fight, a dead founder and a prior return. Test both contenders’ availability after reload.

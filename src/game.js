@@ -1783,6 +1783,7 @@ if(typeof a3Last==='function')a3Last();
 /*__UCHIHA-LEGACY__*/
 /*__UCHIHA-HEARING__*/
 /*__UCHIHA-CUP__*/
+/*__CRISIS-VALLEY__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

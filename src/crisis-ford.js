@@ -4,7 +4,7 @@
   const I='char_izuna_uchiha',T='char_tobirama_senju',M='char_madara_uchiha',H='char_hashirama_senju';
   const child=()=>S.cc?.pair==='izuna';
   function eligible(){
-    return S.age>=5&&(child()||S.ford?.warning||S.ford?.pact||['clan_uchiha','clan_senju'].includes(S.clan)||S.cc?.pair==='madara');
+    return S.age>=5&&(child()||S.quests?.resolved?.['canon-izuna_uchiha-9']?.status==='completed'||S.ford?.warning||S.ford?.pact||['clan_uchiha','clan_senju'].includes(S.clan)||S.cc?.pair==='madara');
   }
   function check(){
     if(!eligible()||S.ford?.resolved||!WLEDGER.actorStatus(I).available)return null;

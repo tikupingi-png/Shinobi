@@ -6,7 +6,7 @@ Work in tikupingi-png/Shinobi on the latest main. Read AGENTS.md, docs/quest-sta
 Live game
 https://tikupingi-png.github.io/Shinobi/
 
-Start with 01 for what shipped, 02 for the next work and 03 for testing and publishing. The latest approved Uchiha release is complete. If asked to continue the remaining roadmap, start with the founding era in 02. Preserve the existing books and player choices. Verify the current code before assuming a feature is missing. Update this folder when work ships.
+Start with 01 for what shipped, 02 for the next work and 03 for testing and publishing. The latest approved Uchiha release is complete. If asked to continue the remaining roadmap, start with the next continuation in 02. Preserve the existing books and player choices. Verify the current code before assuming a feature is missing. Update this folder when work ships.
 
 Player priorities
 1. Decisions must change what actually happens. No accidental resurrection, duplicate crises, dead mentors or characters fighting for the wrong side.

@@ -36,6 +36,10 @@ function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
 function ejCmModal(){var y=curYear(),L={ford:'🌊 Fell at the crossing',soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
   var h='<div class="muted" style="margin-bottom:6px">The famous canon moments and what became of them in your world. You change them by being there: story events, era chapters and quests give you the chance.</div>';
   h+=EJ_CM.map(function(m,i){var st=ejStatus(m);
+    if(m[0]===1&&S.crisis?.past?.valley){
+      const valley=S.crisis.past.valley;
+      return '<div class="card"><b>'+esc(valley.title)+'</b> · Year 1<p>'+esc(valley.text.join(' '))+'</p></div>';
+    }
     if(st==='ford'||(m[0]===-3&&S.ford?.resolved)){
       var rec=S.crisis?.past?.ford;
       return '<div class="card"><b>'+esc(CHAR[m[1]].name)+' · The Last Crossing</b> <span class="chip">'+L[st]+'</span><p>'+esc((rec?.text||[]).join(' '))+'</p></div>';

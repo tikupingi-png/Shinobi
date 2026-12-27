@@ -1,0 +1,573 @@
+{
+  "book": [
+    {
+      "key": "canon-madara_uchiha",
+      "actorId": "char_madara_uchiha",
+      "name": "Madara Uchiha",
+      "title": "The Other End of the Bridge",
+      "minAge": 6,
+      "years": [
+        -12,
+        -11,
+        -10,
+        -9,
+        -8,
+        -7,
+        -5,
+        -2,
+        0,
+        1
+      ],
+      "ends": [
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -4,
+        -1,
+        0,
+        1
+      ],
+      "eventId": "valley",
+      "chapters": [
+        [
+          "Over the gorge",
+          "The chalk cliff",
+          "Madara races you up a chalk wall."
+        ],
+        [
+          "The reflection",
+          "A flooded quarry",
+          "Someone on the rim has a bow."
+        ],
+        [
+          "Two names",
+          "A shrine of chipped tiles",
+          "Two families have carved the same name on the same tile."
+        ],
+        [
+          "A shot from the rim",
+          "The pine notch",
+          "An arrow tears through the lantern between you."
+        ],
+        [
+          "Two colours of ash",
+          "The charcoal pits",
+          "A stranger offers to name the archer’s employer if you hand over the patrol route."
+        ],
+        [
+          "The rope walk",
+          "The south pier",
+          "A little girl is stranded on a line above the flood."
+        ],
+        [
+          "A price on the water",
+          "The toll gate",
+          "Two sentries are charging families to cross."
+        ],
+        [
+          "A chair by the window",
+          "The river inn",
+          "Madara asks for three cups."
+        ],
+        [
+          "The other end",
+          "The village bridge",
+          "Half the bridge is standing."
+        ],
+        [
+          "The valley",
+          "The gorge",
+          "What happens in the valley settles the fate of the crossing.."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "Madara races you up a chalk wall. Halfway up, the rock begins peeling off in sheets. {nest}",
+            "choices": [
+              {
+                "id": "braid",
+                "label": "Twist the two short ropes into one.",
+                "passText": "He knots the spare length around his wrist. “Next time, two ropes each.”",
+                "keep": [
+                  "braid"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "ledge",
+                "label": "Kick a foothold into the soft rock.",
+                "passText": "He comes up through your cloud of dust and lands beside you, furious and laughing.",
+                "keep": [
+                  "ledge"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "Someone on the rim has a bow. Madara has been watching the reflection for so long that his eyes are watering.",
+            "choices": [
+              {
+                "id": "lens",
+                "label": "Skim a stone to break the reflection.",
+                "passText": "The archer moves at the splash. Madara marks the notch between the pines.",
+                "keep": [
+                  "lens"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "crawl",
+                "label": "Crawl under the lip of the quarry.",
+                "passText": "You find the hidden trail the archer used. The prints point both ways.",
+                "keep": [
+                  "crawl"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "Two families have carved the same name on the same tile. Madara asks which family should get to keep it.",
+            "choices": [
+              {
+                "id": "cast",
+                "label": "Press the carving into river clay.",
+                "passText": "He bakes the impression in his palm. Each family takes a copy home.",
+                "keep": [
+                  "cast"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "root",
+                "label": "Plant the tile at the boundary.",
+                "passText": "Both families come to visit. They leave different flowers.",
+                "keep": [
+                  "root"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "An arrow tears through the lantern between you. {cord} A second shaft scrapes across a bow.",
+            "choices": [
+              {
+                "id": "pin",
+                "label": "Throw at the notch between the pines.",
+                "passText": "The bow falls at your feet. The young archer flees, leaving his quiver.",
+                "keep": [
+                  "pin"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "lens"
+              },
+              {
+                "id": "turn",
+                "label": "Take the hidden trail behind the archer.",
+                "passText": "You corner him without a fight. He says somebody paid him to keep the river closed.",
+                "keep": [
+                  "turn"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "crawl"
+              },
+              {
+                "id": "douse",
+                "label": "Smother the lantern with your coat.",
+                "passText": "The arrows stop. In the dark you hear another pair of feet retreating.",
+                "keep": [
+                  "douse"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "A stranger offers to name the archer’s employer if you hand over the patrol route. Madara pretends to study the fire.",
+            "choices": [
+              {
+                "id": "quiver",
+                "label": "Ask him to describe the lost quiver.",
+                "passText": "He guesses wrong. Madara overturns the brazier and you slip out through the smoke.",
+                "keep": [
+                  "quiver"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "pin"
+              },
+              {
+                "id": "decoy",
+                "label": "Give him a route through an abandoned kiln.",
+                "passText": "At dawn the kiln contains a dozen fresh boot prints and a broken seal.",
+                "keep": [
+                  "decoy"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "refuse",
+                "label": "Tell him the price is too high.",
+                "passText": "You lose the lead. Madara quietly shows you the stranger’s trail in the ash.",
+                "keep": [
+                  "refuse"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "A little girl is stranded on a line above the flood. Madara is too heavy to follow her. {cord}",
+            "choices": [
+              {
+                "id": "sling",
+                "label": "Fashion a sling from the braided cord.",
+                "passText": "She rides it back yelling for another turn. Madara finally breathes.",
+                "keep": [
+                  "sling"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "braid"
+              },
+              {
+                "id": "swim",
+                "label": "Swim below her and catch her when she lets go.",
+                "passText": "The current carries you round the bend. Madara runs the whole bank barefoot.",
+                "keep": [
+                  "swim"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "cut",
+                "label": "Lower the line onto the waiting boat.",
+                "passText": "She lands in the rice. Madara buys enough sacks to replace every grain.",
+                "keep": [
+                  "cut"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "Two sentries are charging families to cross. The toll box bears a seal you have seen before.",
+            "choices": [
+              {
+                "id": "seal",
+                "label": "Compare it with the seal from the kiln.",
+                "passText": "The split is identical. Both men run when you call out the name on the seal.",
+                "keep": [
+                  "seal"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "decoy"
+              },
+              {
+                "id": "stand",
+                "label": "Take the place of the first family in line.",
+                "passText": "The first blow glances off your shoulder. Madara catches the second. The gate opens.",
+                "keep": [
+                  "stand"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "tile",
+                "label": "Show both families the clay copy.",
+                "passText": "They recognise the mark. Together they take the chain off the gate.",
+                "keep": [
+                  "tile"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "cast"
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "Madara asks for three cups. {chair} The innkeeper starts to count the people at the table.",
+            "choices": [
+              {
+                "id": "cup",
+                "label": "Leave the third cup where it is.",
+                "passText": "He turns it slowly until the crack faces him. “I’m tired of being asked to forget.”",
+                "keep": [
+                  "cup"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "door",
+                "label": "Open the shutters so the people outside can be heard.",
+                "passText": "The ferry crews are singing. He stays until the last verse.",
+                "keep": [
+                  "door"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "Half the bridge is standing. The builders refuse to touch the rest. {news} {bank} Madara puts down a hammer between you.",
+            "choices": [
+              {
+                "id": "bridge",
+                "label": "Call both crews onto the bridge to lay the last span.",
+                "passText": "The first plank goes down crooked. Madara hands his hammer to a builder from the other bank.",
+                "keep": [
+                  "bridge"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "guard",
+                "label": "Fortify the near bank instead.",
+                "passText": "The first watch takes shelter under the timbers. The far bank goes dark.",
+                "keep": [
+                  "guard"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "What happens in the valley settles the fate of the crossing.",
+            "choices": [
+              {
+                "id": "event",
+                "label": "Follow the alarm.",
+                "passText": "What happens in the valley settles the fate of the crossing.",
+                "keep": [
+                  "event"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "valley",
+        "events": {
+          "ford": "ford",
+          "valley": "valley"
+        },
+        "cast": {
+          "izuna": "char_izuna_uchiha",
+          "madara": "char_madara_uchiha",
+          "hashirama": "char_hashirama_senju"
+        },
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "nest": [
+            [
+              "falcon",
+              "“Keep away from my hair this time.” He has moss in it again."
+            ],
+            [
+              "own",
+              "“When we get home, tell them your father taught you this.”"
+            ],
+            [
+              "nephew",
+              "“Your father always cheats at this game. Watch his brother do it properly.”"
+            ],
+            [
+              "",
+              "“I bet you the dry half of my lunch I get there first.”"
+            ]
+          ],
+          "cord": [
+            [
+              "braid",
+              "He still wears the cord you twisted together."
+            ],
+            [
+              "",
+              "His wrist is bare."
+            ]
+          ],
+          "chair": [
+            [
+              "fordSaved&izuna",
+              "Izuna is already sitting at the far end. “I saved you a seat.”"
+            ],
+            [
+              "izunaGone",
+              "A wet pair of sandals sits beneath the empty chair. Madara cannot look at them."
+            ],
+            [
+              "",
+              "The far chair stands empty."
+            ]
+          ],
+          "news": [
+            [
+              "otherBridge",
+              "He recognises the bell rope from Izuna’s landing. “You kept a way back once.”"
+            ],
+            [
+              "",
+              "The old rope has frayed to a thread."
+            ]
+          ],
+          "bank": [
+            [
+              "hashirama",
+              "On the opposite bank Hashirama lifts a hand."
+            ],
+            [
+              "",
+              "Across the river only the sentries are visible."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

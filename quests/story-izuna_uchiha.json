@@ -1,0 +1,583 @@
+{
+  "book": [
+    {
+      "key": "canon-izuna_uchiha",
+      "actorId": "char_izuna_uchiha",
+      "name": "Izuna Uchiha",
+      "title": "A Bell Without a Tongue",
+      "minAge": 6,
+      "years": [
+        -12,
+        -11,
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3
+      ],
+      "ends": [
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -5,
+        -4,
+        -4,
+        -4,
+        -3
+      ],
+      "eventId": "ford",
+      "chapters": [
+        [
+          "A leaking boat",
+          "The willow landing",
+          "Izuna needs a lookout while he patches the ferry."
+        ],
+        [
+          "The missing note",
+          "A bell tower without stairs",
+          "Izuna scales the rope to the alarm bell."
+        ],
+        [
+          "An empty cradle",
+          "Reed island",
+          "A basket bumps against the hull."
+        ],
+        [
+          "Second crossing",
+          "The flood stairs",
+          "Two stretcher teams reach the single landing together."
+        ],
+        [
+          "A nine-fingered thief",
+          "The grain wharf",
+          "Someone has cut the towrope."
+        ],
+        [
+          "Under the boats",
+          "The dry dock",
+          "A patrol has tracked blood to the hull."
+        ],
+        [
+          "The third pull",
+          "The cable drum",
+          "You wake to a hard jerk on the rope."
+        ],
+        [
+          "A borrowed voice",
+          "The opposite bank",
+          "A voice in the fog asks to meet Izuna alone."
+        ],
+        [
+          "A bell without a tongue",
+          "The ford at dusk",
+          "The order is to burn the crossing."
+        ],
+        [
+          "The Last Crossing",
+          "The river ford",
+          "The line jerks."
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "lead",
+            "prompt": "Izuna needs a lookout while he patches the ferry. {child}",
+            "choices": [
+              {
+                "id": "bronze",
+                "label": "Dive for the brass glint under the thwart.",
+                "passText": "A bell clapper. Izuna shows you a scar in the hull exactly its shape.",
+                "keep": [
+                  "bronze"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "pitch",
+                "label": "Press your sleeve into the leak.",
+                "passText": "The pitch hardens. He cuts off his own cuff to replace yours.",
+                "keep": [
+                  "pitch"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "lead",
+            "prompt": "Izuna scales the rope to the alarm bell. The old ferryman says a ringing bell brings archers. {sound}",
+            "choices": [
+              {
+                "id": "chime",
+                "label": "Fit the clapper and bind it with felt.",
+                "passText": "One quiet tap travels straight down the rope into your hand.",
+                "keep": [
+                  "chime"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "bronze"
+              },
+              {
+                "id": "knots",
+                "label": "Knot the rope at intervals instead.",
+                "passText": "He closes his eyes. “One. Two. Boat full.” You pull him off his feet on three.",
+                "keep": [
+                  "knots"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "blind",
+                "label": "Blindfold the ferryman while you change the signal.",
+                "passText": "“Do you think my hands forget?” the old man asks.",
+                "keep": [
+                  "blind"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "lead",
+            "prompt": "A basket bumps against the hull. A folded coat is tucked inside. A wire runs from the sleeve into the rushes.",
+            "choices": [
+              {
+                "id": "cut",
+                "label": "Pin the wire under your blade.",
+                "passText": "A spring knife snaps a hair above Izuna’s wrist. He pockets the broken mechanism.",
+                "keep": [
+                  "cut"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "drift",
+                "label": "Let it drift and follow the ripples.",
+                "passText": "A boy emerges to reset the trap. Izuna sends him home carrying the coat.",
+                "keep": [
+                  "drift"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "lead",
+            "prompt": "Two stretcher teams reach the single landing together. They wear different crests. Izuna has a foot on each boat. {price}",
+            "choices": [
+              {
+                "id": "carry",
+                "label": "Ask the ferryman to pilot both boats lashed together.",
+                "passText": "The old man puts you on the stern sweep. Both crews have to row in time.",
+                "keep": [
+                  "carry"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "!blind"
+              },
+              {
+                "id": "ford",
+                "label": "Take the deeper channel yourself.",
+                "passText": "You go under twice. Izuna drags you out and marks the shelf with a strip of red.",
+                "keep": [
+                  "ford"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "treat",
+                "label": "Stay on the bank with the second stretcher.",
+                "passText": "The wounded scout teaches you the whistle for a friendly boat.",
+                "keep": [
+                  "treat"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "lead",
+            "prompt": "Someone has cut the towrope. Izuna holds up a handprint in flour. {bird}",
+            "choices": [
+              {
+                "id": "snare",
+                "label": "Use the spring to catch the second cut.",
+                "passText": "The blade snaps shut on an empty glove. A handprint with all ten fingers appears in the flour.",
+                "keep": [
+                  "snare"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "cut"
+              },
+              {
+                "id": "watch",
+                "label": "Wait up in the rafters until dawn.",
+                "passText": "A hungry child comes to cut a length for a fishing line. Izuna brings hooks the next day.",
+                "keep": [
+                  "watch"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "new",
+                "label": "Splice a stronger towrope.",
+                "passText": "You pull against each other until the posts shake. The splice holds.",
+                "keep": [
+                  "new"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "lead",
+            "prompt": "A patrol has tracked blood to the hull. A wounded Senju scout under it is trying very hard to breathe quietly.",
+            "choices": [
+              {
+                "id": "whistle",
+                "label": "Whistle for a friendly boat.",
+                "passText": "Somebody answers from the fog. Izuna makes you promise to remember that voice.",
+                "keep": [
+                  "whistle"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "treat"
+              },
+              {
+                "id": "mud",
+                "label": "Drag a bloodied rag through the mud.",
+                "passText": "The patrol follows the stain inland. You and Izuna take turns carrying the scout.",
+                "keep": [
+                  "mud"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "challenge",
+                "label": "Stand in the doorway and challenge the patrol.",
+                "passText": "You buy him a minute. Izuna breaks a paddle holding the door.",
+                "keep": [
+                  "challenge"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "lead",
+            "prompt": "You wake to a hard jerk on the rope. A ferry is turning broadside. Izuna shouts for you to take the weight.",
+            "choices": [
+              {
+                "id": "hold",
+                "label": "Trust the splice and wrap it round the drum.",
+                "passText": "The drum bites. The boat steadies with its bow an inch from the rocks.",
+                "keep": [
+                  "hold"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "new"
+              },
+              {
+                "id": "jump",
+                "label": "Leap for the steering oar.",
+                "passText": "You wrench the boat around. Izuna hauls you in by the collar.",
+                "keep": [
+                  "jump"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "line",
+                "label": "Cut the cargo loose.",
+                "passText": "Three sacks vanish. Seven passengers step onto the landing.",
+                "keep": [
+                  "line"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "lead",
+            "prompt": "A voice in the fog asks to meet Izuna alone. {sound} “If I go missing,” he says, “what would you listen for?”",
+            "choices": [
+              {
+                "id": "witness",
+                "label": "Call for the scout who remembers your whistle.",
+                "passText": "The scout steps out and identifies a second man in the reeds.",
+                "keep": [
+                  "witness"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "whistle"
+              },
+              {
+                "id": "pulse",
+                "label": "Hold the rope and listen with your hands.",
+                "passText": "Two taps. You haul him back before the ambush closes.",
+                "keep": [
+                  "pulse"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": "knots|chime"
+              },
+              {
+                "id": "mirror",
+                "label": "Throw a flash of sunlight into the fog.",
+                "passText": "For a breath you see two men. Izuna sees them too.",
+                "keep": [
+                  "mirror"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "lead",
+            "prompt": "The order is to burn the crossing. Izuna lets you hold the torch. “If we leave a path out, we leave a path in.”",
+            "choices": [
+              {
+                "id": "bridge",
+                "label": "Keep the passage open and post a lookout.",
+                "passText": "You tie the warning line to the last plank. A scout takes the far end. The signal can still reach camp.",
+                "keep": [
+                  "bridge"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              },
+              {
+                "id": "burn",
+                "label": "Burn the boards to slow pursuit.",
+                "passText": "The old ferryman turns the boat downstream. Anyone coming back must take the long way.",
+                "keep": [
+                  "burn"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "lead",
+            "prompt": "The line jerks. The battle at the ford will decide whether Izuna comes home.",
+            "choices": [
+              {
+                "id": "event",
+                "label": "Follow the alarm.",
+                "passText": "The line jerks. The battle at the ford will decide whether Izuna comes home.",
+                "keep": [
+                  "event"
+                ],
+                "bond": 3,
+                "rewards": {
+                  "qc": 1,
+                  "xp": 24
+                },
+                "if": ""
+              }
+            ]
+          }
+        ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 11,
+        "finale": "ford",
+        "events": {
+          "ford": "ford",
+          "valley": "valley"
+        },
+        "cast": {
+          "izuna": "char_izuna_uchiha",
+          "madara": "char_madara_uchiha",
+          "hashirama": "char_hashirama_senju"
+        },
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "lines": {
+          "child": [
+            [
+              "own",
+              "“If your father says he can swim, ask him to show you his boots.” He tips one up. Water runs out."
+            ],
+            [
+              "nephew",
+              "“You’ve got your father’s look. Don’t tell Madara I let you on this boat.”"
+            ],
+            [
+              "",
+              "“You get the dry end.” The other end has already sunk."
+            ]
+          ],
+          "sound": [
+            [
+              "bronze",
+              "He slips the piece of bronze you found into your palm."
+            ],
+            [
+              "",
+              "The little bell swings soundlessly."
+            ]
+          ],
+          "price": [
+            [
+              "blind",
+              "The ferryman turns away from you. He remembers the blindfold."
+            ],
+            [
+              "",
+              "The ferryman leaves a seat for you."
+            ]
+          ],
+          "bird": [
+            [
+              "falcon",
+              "“I know about the nest,” he whispers. “My brother talks in his sleep.”"
+            ],
+            [
+              "",
+              "A falcon wheels over the bend."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

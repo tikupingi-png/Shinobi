@@ -16,6 +16,8 @@
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
   const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
   for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
+  const founders=['canon-madara_uchiha','canon-izuna_uchiha'];
+  for(const key of founders)actorBooks[key]=['ws','found'];
   const SASUKE='canon-sasuke_uchiha';
   actorBooks[SASUKE]=['mass','naruto'];
   const characterPacks = Object.keys(actorBooks);
@@ -63,6 +65,8 @@
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
+  EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
+  EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
@@ -100,7 +104,7 @@
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
-      if(rainBooks.includes(book)&&(now<year||!s.crisis?.past?.[event]))continue;
+      if((founders.includes(book)||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=lastPage(book,r,s);
@@ -445,6 +449,14 @@
     if(typeof kageOf==='function')for(const [key,person] of Object.entries(rules.cast))flag(key+'Leads',kageOf(rules.home,y)?.c?.id===person);
     for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
+    if(founders.includes(d.arcId)){
+      const who=d.arcId===founders[0]?'madara':'izuna';
+      flag('own',s.cc?.pair===who);
+      flag('nephew',s.cc?.pair===(who==='madara'?'izuna':'madara'));
+      flag('falcon',Object.keys(s.en?.f||{}).some(k=>k.startsWith('madara_falcon.')));
+      flag('fordSaved',s.ford?.saved);
+      flag('otherBridge',s.ledger?.flags?.['story.canon-izuna_uchiha.bridge']);
+    }
     if(d.arcId===SASUKE){
       const f=s.ledger?.flags||{};
       flag('whole',f['massacre.occurred']===false||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
@@ -492,6 +504,7 @@
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
+    if(founders.includes(d.arcId))return '';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
@@ -1722,7 +1735,7 @@
       const info=active?'Continue':ready&&!reason?'Ready':followState(id)||(done===chapters.length?'Complete':!k?'Missed':'Locked');
       const bar={id,name,info,done,total:chapters.length,art:portraitMarkup(id)};
       if(Q_UI.character===key){
-        const side=['jiraiya_book','naruto_lanterns'].includes(en.id),main='canon-'+id.slice(5);
+        const side=['jiraiya_book','naruto_lanterns','madara_falcon'].includes(en.id),main='canon-'+id.slice(5);
         let h=back+characterBar(bar)+(side&&groups.has(main)?'<button class="q-btn" data-arc="'+esc(main)+'">View main story</button>':'')+'<h3>'+(side?'Side story · ':'')+esc(data.title)+'</h3>';
         chapters.forEach((d,i)=>{
           const played=state.d['story|'+en.id+'|'+d.id];
@@ -1731,7 +1744,7 @@
         });
         return h+followHTML(id);
       }
-      if(['jiraiya_book','naruto_lanterns'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
+      if(['jiraiya_book','naruto_lanterns','madara_falcon'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
         sideBooks.set(id,'<button class="q-btn" data-arc="'+esc(key)+'">Side story · '+esc(data.title)+' · '+info+'</button>');
         continue;
       }
