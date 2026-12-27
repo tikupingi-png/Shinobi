@@ -3112,10 +3112,14 @@ function ageUp(){
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
-      if(f.charId&&TL[f.charId])p=canonAlive(f.charId,curYear()+1)?0:1; // v0.3.0: canon family follow the canon timeline
+      if(f.charId&&TL[f.charId]){
+        // A scheduled death this year may still be prevented in the frozen event.
+        const st=WLEDGER.actorStatus(f.charId,S,curYear());
+        p=st.state==='dead'?1:0;
+      } // v0.3.0: canon family follow the canon timeline
       if(!(f.charId&&TL[f.charId])&&window.ENGINE)p=ENGINE.fate.risk(p);
       if(R()<p)famDeath(f);}
-    if(f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
+    if(f.alive&&f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
   });
   // health & ageing
   var hd=0; if(S.age>45)hd+=ri(0,2); if(S.age>60)hd+=ri(1,4); if(S.age>75)hd+=ri(2,6);
@@ -3331,9 +3335,10 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(pre?pre.fight:R()<cc){ // combat mission
     var en=pre&&pre.en?pre.en:genEnemy(rk);
-    var deployed=duUnit();
+    var deployed=duUnit(),settled=false;
     fight({kind:'mission',allies:deployed,title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
       onEnd:function(res){
+        if(settled)return;settled=true;
         if(S&&S.alive)Growth.mission(deployed,rk,res==='win');
         if(res==='win'){missionSuccess(rk);}
         else if(res==='flee'||res==='draw'){S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission abandoned.','bad');}
@@ -3479,7 +3484,7 @@ function fixTimeline(s){
       if(oldMet&&canonAlive(id,y))n.mt={how:'before the timeline update',y:y};
       if(!canonAlive(id,y)){var _drec=window.WLEDGER?window.WLEDGER.getDeath(id,s):null;if((n.mt||oldMet)&&((TL[id]&&y>TL[id][1])||_drec))s.passed[id]=s.passed[id]||{name:c.name,how:n.mt?n.mt.how:'before the timeline update',y:_drec?_drec.year:(n.mt?n.mt.y:y),rel:n.rel,cause:_drec?_drec.cause:''};delete s.npc[id];return;}
       if(!n.mt){delete s.npc[id];}});
-    var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
+    var p=s.partner; if(p&&p.charId&&WLEDGER.actorStatus(p.charId,s,y).state==='dead'&&p.alive){p.alive=false;p.status='widowed';}
     if(s.tlv!==1)s.tlv=1;
     if(typeof repairAcademyState==='function')repairAcademyState(s);
     if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);
@@ -4635,7 +4640,7 @@ function birth(){
 function kidClans(k){var ks=Object.keys(k.blood).filter(function(x){return CLAN[x]&&k.blood[x]>=30;}).sort(function(a,b){return k.blood[b]-k.blood[a];});
   if(!ks.length){var any=Object.keys(k.blood).filter(function(x){return CLAN[x];}).sort(function(a,b){return k.blood[b]-k.blood[a];});return any.length?[any[0]]:['clanless'];}
   return ks;}
-function kidAct(id){var k=S.kids.filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!useRel())return;
+function kidAct(id){var k=S.kids.filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!FamilyLife.available(k)||!useRel())return;
   k.rel=clamp(k.rel+ri(4,9),0,100);S.happiness=clamp(S.happiness+3,0,100);if(k.age>=4){var s=pickA(STATS);k.stats[s]=clamp(k.stats[s]+ri(1,2),0,70);}
   log('👨‍👧 You spent time with '+k.name+'.','good');save();render();}
 /* ----- yearly ----- */
@@ -4644,7 +4649,7 @@ function famYear(){
     if(R()<0.002){var gone=function(){k.alive=false;S.happiness=clamp(S.happiness-25,0,100);S.trauma=Math.max(S.trauma,80);log('🕯️ Your child '+k.name+' died young.','bad');};if(!MSNEW.shield(k.name,'child',gone))gone();}});
   var p=S.partner;
   if(p&&p.alive){
-    p.age++;var dp=p.age>70?0.08:p.age>55?0.02:0.003+(S.age>14?0.004:0);
+    p.age++;var dp=p.charId&&TL[p.charId]?0:p.age>70?0.08:p.age>55?0.02:0.003+(S.age>14?0.004:0);
     if(R()<dp){p.alive=false;p.status='widowed';S.happiness=clamp(S.happiness-ri(15,30),0,100);S.trauma=Math.max(S.trauma,Math.max(50,p.rel));log('🕯️ '+p.name+' died'+(p.age>60?' of old age.':' on duty.'),'bad');}
     else if(p.status==='dating'){p.rel=clamp(p.rel-ri(2,6),0,100);if(p.rel<8){log('💔 '+p.name+' drifted away.','bad');S.partner=null;}}
     else if(p.status==='engaged')p.rel=clamp(p.rel+ri(-2,3),0,100);
@@ -4657,7 +4662,7 @@ function famYear(){
 function famOnDeath(){syncTree();}
 /* ----- continue as child ----- */
 function continueAs(kidId,clanId){
-  var old=S,k=old.kids.filter(function(x){return x.id===kidId;})[0]; if(!k||!k.alive)return false;
+  var old=S,k=old.kids.filter(function(x){return x.id===kidId;})[0]; if(!k||!k.alive||WLEDGER.isDead(k,curYear()))return false;
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
   var N=baseState(k.name,clanId,vil);if(old.ws&&old.ws.on)N.ws=JSON.parse(JSON.stringify(old.ws));else if(wsDiverged(old))N.ws={on:1,endless:true};
@@ -4667,14 +4672,19 @@ function continueAs(kidId,clanId){
   N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=0;N.pv=3;N.tp=PROG.trainPts;
   if(N.age>=RANK_RULES.genin.age){N.rank='genin';N.sp+=3;}else if(N.age>=6)N.rank='student';
   Object.keys(old.rel).forEach(function(r){N.rel[r]=Math.round(old.rel[r]/2);});N.rel[clanId]=Math.max(30,N.rel[clanId]||0);N.rel[vil]=Math.max(20,N.rel[vil]||0);
-  Object.keys(old.npc).forEach(function(r){N.npc[r]={rel:Math.round(old.npc[r].rel/2),st:'',met:old.npc[r].met,mt:old.npc[r].mt};});
+  // The heir can contact the family's acquaintances. Do not copy trust, promises,
+  // friendship, sibling status or the deceased parent's personal meeting story.
+  for(const [id,n] of Object.entries(old.npc||{})){
+    if(n.mt&&CHAR[id]&&canonAlive(id,curYear(old))&&!WLEDGER.isDead(id,curYear(old),old))
+      N.npc[id]={rel:0,met:1,st:'',mt:{how:'through your family',y:curYear(old)}};
+  }
   N.ryo=Math.floor(old.ryo/2);N.rep=Math.floor(old.rep/4);N.flags={legacy:1};N.trauma=N.age>=8?60:0;
   N.autoCombat=old.autoCombat;
   var whOld=old.wh?JSON.parse(JSON.stringify(old.wh)):null;
   var psn=old.clan==='clanless'?'':' '+CLAN[old.clan].name;
-  N.family.push({id:'f_p1',name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?true:undefined,mku:old.mk&&old.mk.u?old.mk.u.id:undefined,node:old.myNode});
-  var other154=r154Parent(old,k);if(other154)N.family.push({id:'f_p2',name:other154.name,sex:sexOf(other154),role:sexOf(other154)==='f'?'Mother':'Father',age:other154.age,alive:!!other154.alive,rel:ri(60,95),node:other154.node,charId:other154.charId,clan:other154.clan});
-  old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
+  N.family.push({id:'f_p1',growthId:old.canonId||old.growthId||old.myNode,name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:!!chLiving,rel:ri(60,95),mk:old.mk?true:undefined,mku:old.mk&&old.mk.u?old.mk.u.id:undefined,node:old.myNode});
+  var other154=r154Parent(old,k);if(other154)N.family.push({id:'f_p2',growthId:Growth.key(other154),name:other154.name,sex:sexOf(other154),role:sexOf(other154)==='f'?'Mother':'Father',age:other154.age,alive:!!other154.alive,rel:ri(60,95),node:other154.node,charId:other154.charId,clan:other154.clan});
+  old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,growthId:Growth.key(s),name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
   S=fixTimeline(N);
   if(window.INVENT)INVENT.carry(old,S);
   try{if(whOld&&!S.wh)S.wh=whOld;if(window.P4&&P4.wh)P4.wh.carry(old,S);}catch(e){SLERR(e,'family');window.__whErr=e;}   // v0.2.26: world history carries over to the heir
@@ -4707,7 +4717,7 @@ function famPeopleHTML(){
   var h='',p=S.partner;
   h+='<h3>💍 Partner</h3>';
   if(p){var _pp=(typeof window._portraitHTML==='function')?window._portraitHTML(p,{dead:!p.alive}):'';h+='<div class="card pcard">'+_pp+'<div class="grow"><b>'+esc(p.name)+'</b> <span class="chip '+(p.status==='married'?'ok':p.status==='widowed'?'no':'')+'">'+p.status+'</span><div class="muted">'+esc(cname(p.clan))+' · age '+p.age+' · '+esc(p.pers||'')+(p.alive?'':' · deceased')+'</div>'+bloodChips(p.blood)+(p.kg&&p.kg.length?p.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''):'')+(p.traits&&p.traits.length?'<div class="muted">'+esc(p.traits.map(traitName).join(', '))+'</div>':'')+relBar(p.rel)+
-    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':p.status==='married'?'<span class="muted">Target family size: '+(p.target||0)+'</span>':'')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
+    FamilyLife.card(p)+(S.alive&&p.alive&&FamilyLife.available(p)?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':p.status==='married'?'<span class="muted">Target family size: '+(p.target||0)+'</span>':'')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
   if(!hasPartner()){
     if(S.age<16)h+='<div class="muted">Too young to date (16+).</div>';
     else{if(!p||p.status==='widowed'){}
@@ -4717,7 +4727,7 @@ function famPeopleHTML(){
   h+='<h3>👶 Children</h3>';
   if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.alive&&S.partner.status==='married'?' You are married; children may come.':S.age>=18?' You can try for a child with an adult partner.':'')+'</div>';
   S.kids.forEach(function(k){var _kp=(typeof window._portraitHTML==='function')?window._portraitHTML(k,{dead:!k.alive}):'';h+='<div class="card pcard">'+_kp+'<div class="grow"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
-    (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+(k.spouse?'<div class="muted">⚭ married to '+esc(k.spouse.name)+'</div>':'')+'</div></div>';});
+    (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+FamilyLife.card(k)+(S.alive&&k.alive&&FamilyLife.available(k)?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+(k.spouse?'<div class="muted">⚭ married to '+esc(k.spouse.name)+'</div>':'')+'</div></div>';});
   h+='<div style="display:flex;gap:6px;margin:8px 0"><button class="btn" data-a="tree" style="margin:0">🌳 Family tree</button><button class="btn" data-a="grave" style="margin:0">🪦 Graveyard</button></div>';
   return h;
 }
@@ -6203,7 +6213,7 @@ render=function(){var r=_anbuRender.apply(this,arguments);
 /* ---------- Batch D: "Switch to child" while alive (child.js) ----------
    Inlined into game.js by the bundler (CHILD placeholder), so it shares S, log, queueModal, continueAs, kidClans, syncTree, ...
    Plays on as one of your living children while YOU stay alive as an NPC relative (still ageing, can die via the normal NPC logic).
-   Reuses continueAs() for the inheritance (half ryo, quarter rep, half bonds, bloodline, traits, siblings, tree, generation+1).
+   Reuses continueAs() for the inheritance (half ryo, quarter rep, half clan and village standing, bloodline, traits, siblings, tree, generation+1).
    State it owns (optional; ensure() migrates old saves): S.past = [{name,gen,clan,village,age,year,rank,level,kg,mk,missions,rep,kids,node,living}], S.switches = count.
    Eligibility (CH_MIN_AGE): you are alive; the child is in S.kids (so you are the parent), is alive, and is age 6+ (Academy age). */
 var CH_MIN_AGE=6;
@@ -6219,7 +6229,7 @@ function chClans(k){return kidClans(k);}
 function chSpec(id,only){ // the confirm modal spec: {title,text,choices}
   var c=chCan(id);if(!c.ok)return null;var k=chKid(id),cl=chClans(k),kage=S.rank==='kage';
   var txt='You will play on as '+k.name+' (age '+k.age+'). You, '+S.name+' (age '+S.age+', '+rankTitle()+'), stay in the family as a living relative: you keep ageing and can still die later.\n\n'+
-    'Carried over: half your ryō ('+fmt(Math.floor(S.ryo/2))+'), a quarter of your reputation, half your bonds, the bloodline and traits, and the memory of your life.\n'+
+    'Carried over: half your ryō ('+fmt(Math.floor(S.ryo/2))+'), a quarter of your reputation, half your clan and village standing, the bloodline and traits, and the memory of your life.\n'+
     'Left behind: your rank, level, jutsu and posts.'+(kage?'\nYou step down as '+VILLAGES[S.village].kage+' first; the council votes the next one.':'')+'\n\nThis cannot be undone.';
   var ch=cl.map(function(cid){return {text:'Switch to '+k.name+(cl.length>1?' ('+cname(cid)+')':''),fn:function(){chSwitch(id,cid);}};});
   ch.push({text:'Stay as '+S.name});
@@ -9067,7 +9077,7 @@ function importSave(txt){ // returns true or an error message
   var o;try{o=JSON.parse(String(txt||'').trim());}catch(e){SLERR(e,'qol');return 'That is not a valid save file.';}
   var s=o&&o.save?o.save:o; if(!s||s.v!==2||!CLAN[s.clan]||typeof s.age!=='number')return 'That file is not a Shindai save.';
   if(S&&S.alive&&!confirm('Replace the life in this slot with '+s.name+'?'))return 'Cancelled.';
-  try{if(typeof repairAcademyState==='function')repairAcademyState(s);if(typeof ensureRogue==='function')ensureRogue(s);if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);backupNow(true);localStorage.setItem(SAVE_KEY,JSON.stringify(s));if(!S)S=s;}catch(e){SLERR(e,'qol');return 'Could not save: '+e.message;}
+  try{if(typeof repairAcademyState==='function')repairAcademyState(s);if(typeof ensureRogue==='function')ensureRogue(s);if(window.WLEDGER&&!window.FamilyRepair?.needsReview(s))window.WLEDGER.syncAllSystems(s);backupNow(true);localStorage.setItem(SAVE_KEY,JSON.stringify(s));if(!S)S=s;}catch(e){SLERR(e,'qol');return 'Could not save: '+e.message;}
   return true;
 }
 /* ----- life timeline: milestones kept forever (the log keeps only the last 400 lines) ----- */
@@ -9589,6 +9599,7 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
     queueModal({title:'🕯️ '+who.name,html:_dh,choices:[{text:'Close'}]});
     return;
   }
+  if(kind==='f'&&!FamilyLife.available(who)){toast(FamilyLife.reason(who));return;}
   var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
   var acts=SOC_ACTS.filter(function(a){if(a[0]==='duo')return kind==='c'&&!!window.DUO&&(!DUO.block(id)||!!DUO.S().k[id]);if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
   acts=acts.filter(function(a){if(a[0]==='kill')return !!(window.KS&&KS.canDuel(who));if(a[0]==='apologize')return rel<10;if(a[0]==='befriend')return n.st!=='friend';if(a[0]==='rival')return n.st!=='rival';return true;});
@@ -9605,6 +9616,7 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
+  h+=FamilyLife.profile(_deadKey);
   queueModal({title:'💬 '+who.name,html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-soc]'),function(b){b.onclick=function(){var a=b.getAttribute('data-soc');modalOn=false;$('modal').classList.remove('on');modalQ=[];socAct(kind,id,a);};});}});
 }
 function socCost(a){return a==='train'?'train':(a==='fight'||a==='kill'||a==='court'||a==='duo')?'none':'rel';}
@@ -13977,7 +13989,8 @@ function hrKeep(f){var b={};(S.kids||[]).forEach(function(k){b[k.id]=JSON.parse(
 var _hrKA=kidAct;kidAct=function(){var a=arguments,t=this;return hrKeep(function(){return _hrKA.apply(t,a);});};
 var _hrFY=famYear;famYear=function(){var a=arguments,t=this;var r=hrKeep(function(){return _hrFY.apply(t,a);});try{(S.kids||[]).forEach(function(k){if(k.alive)hrYear(k);});}catch(e){SLERR(e,'heirs');if(window.SL_DEBUG)throw e;}return r;};
 function hrMine(k){return Object.keys(S.learned||{}).map(findNode).filter(function(n){if(!n||n.type!=='technique'||k.jutsu.indexOf(n.id)>=0||hrKgNode(n))return false;var r=n.requirements||{};if(r.kekkei_genkai&&r.kekkei_genkai.some(function(x){return !(k.blood&&Object.keys(k.blood).length&&k.destiny&&k.destiny[x]);}))return false;return (HR_RORD[n.rank]||9)<=hrMaxRank(k)+1;});}
-function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0];if(!k||!k.alive)return;hrEnsure(k);if(k.age<4){toast('Too young to train (4+).');return;}if(!useTrain())return;
+function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!FamilyLife.available(k)||S.crisis?.active)return;hrEnsure(k);if(k.age<4){toast('Too young to train (4+).');return;}if(!useTrain())return;
+  if(k.age>=6&&Growth.practice(k))FamilyLife.settle(k,"train");
   var nm=k.name.split(' ')[0],g=k.pot>=1.6?2:1;hrLevel(k,g);k.rel=clamp(k.rel+ri(2,5),0,100);var msg='You trained '+nm+' (+'+g+' level'+(g>1?'s':'')+', now LV '+k.lv+').';
   var mine=hrMine(k);if(mine.length&&R()<0.5){var n=pickA(mine);k.jutsu.push(n.id);msg+=' You taught '+nm+' '+n.name+'!';}
   else if(k.rank!=='student'&&k.rank!=='child'&&R()<0.25){var n2=hrLearn(k);if(n2)msg+=' '+nm+' worked out '+n2.name+'.';}
@@ -13985,7 +13998,7 @@ function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0
 /* People tab: every child card shows rank, level, power and jutsu, with a train button */
 var _hrFam=famPeopleHTML;famPeopleHTML=function(){var h=_hrFam.apply(this,arguments);try{(S.kids||[]).forEach(function(k){if(!k.alive)return;hrEnsure(k);
     var re=new RegExp('(<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">[^<]*</button>)');
-    var js=k.jutsu.map(findNode).filter(Boolean),info='<div class="muted" style="font-size:12.5px">'+hrRankName(k.rank)+(k.rank!=='child'?' · LV '+k.lv:'')+' '+tmChip(hrPL(k))+' · potential '+(k.pot>=1.5?'🌟 exceptional':k.pot>=1.2?'strong':k.pot>=0.95?'normal':'modest')+'</div>'+
+    var js=k.jutsu.map(findNode).filter(Boolean),info='<div class="muted" style="font-size:12.5px">'+hrRankName(k.rank)+(k.rank!=='child'?' · LV '+Math.min(44,k.lv+Growth.read(k).levels):'')+' '+tmChip(hrPL(k))+' · potential '+(k.pot>=1.5?'🌟 exceptional':k.pot>=1.2?'strong':k.pot>=0.95?'normal':'modest')+'</div>'+
       (js.length?'<div class="muted" style="font-size:12px">🌀 '+esc(js.map(function(n){return n.name+' ('+n.rank+')';}).join(', '))+'</div>':'');
     var btn=k.age>=4&&S.alive?' <button class="chip actchip" style="margin-top:6px" data-a="kidtrain" data-g="'+k.id+'">🥋 train (1 🏋)</button>':'';
     if(re.test(h))h=h.replace(re,info+'$1'+btn);});}catch(e){SLERR(e,'heirs');if(window.SL_DEBUG)throw e;}return h;};
@@ -18752,10 +18765,10 @@ var SJ={
       role=(r154Role(o))+(o.pers?' · '+o.pers:'');
     }else if(kind==='k'){
       var kavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):30;
-      var krk=age<6?'student':age<12?'student':age<16?'genin':age<22?'chunin':'jonin';
+      var krk=o.rank||(age<12?'student':age<16?'genin':age<22?'chunin':'jonin');
       tier=age<12?'D':kavg>=65?'A':kavg>=48?'B':'C';
       rank=acRk(krk,acRk('student'));
-      level=age<6?1:Math.max(1,1+Math.floor((age-5)*1.8));
+      level=o.lv||(age<6?1:Math.max(1,1+Math.floor((age-5)*1.8)));
       sta=(o.stats&&o.stats.stamina)||kavg;res=(o.stats&&o.stats.chakra_reserve)||kavg;
       basePower=age<6?6:acBasePL({rank:krk==='student'?'genin':krk});
       if(age<12)basePower=Math.max(6,Math.round(basePower*0.5));
@@ -18765,7 +18778,7 @@ var SJ={
       var frk=o.rank||(age<12?'student':age<17?'genin':age<26?'chunin':'jonin');
       tier=frk==='kage'?'S':frk==='jonin'||frk==='anbu'?'A':frk==='spjonin'?'B':frk==='chunin'?'C':'D';
       rank=acRk(frk,acRk('chunin'));
-      level=age<6?1:Math.max(4,Math.min(72,Math.round((age-4)*1.35)));
+      level=age<6?1:Math.max(o.lv||0,4,Math.min(72,Math.round((age-4)*1.35)));
       sta=TIER_STAT[tier]||35;res=sta;
       basePower=age<12?10:acBasePL({rank:frk==='student'?'genin':frk});
       bond=typeof o.rel==='number'?o.rel:45;
@@ -19051,6 +19064,7 @@ var SJ={
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
+      FamilyLife.profile(prof.cid||prof.id)+
       (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+Growth.details(prof.cid||prof.id)+'</div>':'')+
       '<div class="ac-stats">'+
         '<div class="ac-stat"><span class="ac-slbl">Power</span><b class="ac-sval">⚡ '+prof.power+(prof.eyePowerBonus?' <small class="ac-bonus">+'+prof.eyePowerBonus+'</small>':'')+'</b></div>'+
@@ -34951,9 +34965,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         for (var i = 0; i < famList.length; i++){
           var fm = famList[i];
           if (!fm) continue;
-          if (fm.id === raw || fm.charId === raw || wlNormName(fm.name) === wlNormName(raw)){
+          if (fm.id === raw || fm.charId === raw || fm.growthId === raw || wlNormName(fm.name) === wlNormName(raw)){
             fam = fm;
-            id = fm.charId || fm.id || ('gen:' + wlSlug(fm.name));
+            id = fm.charId || fm.growthId || fm.id || ('gen:' + wlSlug(fm.name));
             if (fm.charId && fm.id && fm.charId !== fm.id) altId = fm.id;
             name = fm.name || raw;
             if (fm.charId && typeof CHAR !== 'undefined' && CHAR && CHAR[fm.charId]) ch = CHAR[fm.charId];
@@ -34982,7 +34996,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         }
       }
     } else if (typeof target === 'object'){
-      var cid = target.charId || target.cid || '';
+      var cid = target.charId || target.cid || target.growthId || '';
       var oid = target.id || '';
       if (cid && typeof CHAR !== 'undefined' && CHAR && CHAR[cid]) ch = CHAR[cid];
       else if (oid && typeof CHAR !== 'undefined' && CHAR && CHAR[oid]) ch = CHAR[oid];
@@ -34998,7 +35012,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         .concat(Array.isArray(s.kids) ? s.kids : [])
         .concat(s.partner ? [s.partner] : []);
       for (var k = 0; k < allF.length; k++){
-        if (allF[k] && (allF[k].id === id || allF[k].charId === id || (altId && allF[k].id === altId))){
+        if (allF[k] && ((allF[k].charId || allF[k].growthId || allF[k].id) === id)){
           fam = allF[k];
           if (fam.id && fam.id !== id) altId = fam.id;
           break;
@@ -35008,7 +35022,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if (!ch && typeof CHAR !== 'undefined' && CHAR && CHAR[id]) ch = CHAR[id];
     return {
       id: id,
-      altId: altId || '',
+      altId: /^f_/.test(altId) ? '' : altId || '',
       name: name || (ch && ch.name) || (fam && fam.name) || id,
       ch: ch,
       fam: fam
@@ -35037,7 +35051,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if (L && L.deaths){
       if (id && checkRec(L.deaths[id])) return true;
       if (altId && checkRec(L.deaths[altId])) return true;
-      if (nm && L.deadNames && L.deadNames[nm]){
+      if (!info?.fam && !info?.ch && /^gen:/.test(id) && nm && L.deadNames && L.deadNames[nm]){
         var mapped = L.deadNames[nm];
         if (checkRec(L.deaths[mapped])) return true;
       }
@@ -35069,7 +35083,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if (L.deaths[info.id]) return L.deaths[info.id];
     if (info.altId && L.deaths[info.altId]) return L.deaths[info.altId];
     var nm = wlNormName(info.name);
-    if (nm && L.deadNames[nm] && L.deaths[L.deadNames[nm]]) return L.deaths[L.deadNames[nm]];
+    if (!info.fam && !info.ch && /^gen:/.test(info.id) && nm && L.deadNames[nm] && L.deaths[L.deadNames[nm]]) return L.deaths[L.deadNames[nm]];
     return null;
   }
 
@@ -35078,7 +35092,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     s = s || S;
     if (!s || !rec || !rec.id) return { boardPruned: 0 };
     var id = rec.id;
-    var altId = rec.altId || '';
+    var altId = /^f_/.test(rec.altId) ? '' : rec.altId || '';
     var nm = wlNormName(rec.name);
     var y = rec.year != null ? rec.year : wlCurYear(s);
     var boardPruned = 0;
@@ -35127,7 +35141,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       for (var i = 0; i < arr.length; i++){
         var f = arr[i];
         if (!f) continue;
-        if (f.id === id || f.charId === id || (altId && (f.id === altId || f.charId === altId)) || (nm && wlNormName(f.name) === nm && f.charId === id)){
+        // Parent and sibling slot IDs may be reused by an heir.
+        if ((f.charId || f.growthId || f.id) === id){
           f.alive = false;
           if (f.deadYear == null) f.deadYear = y;
           if (!f.deadCause && rec.cause) f.deadCause = rec.cause;
@@ -35188,14 +35203,14 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         s.rogue.board = s.rogue.board.filter(function(b){
           if (!b) return false;
           if (b.charId && (b.charId === id || b.charId === altId)) return false;
-          if (nm && wlNormName(b.name) === nm) return false;
+          if (!b.charId && nm && wlNormName(b.name) === nm) return false;
           return true;
         });
         boardPruned += (before - s.rogue.board.length);
       }
       if (s.rogue.activeBounty){
         var ab = s.rogue.activeBounty;
-        if ((ab.charId && (ab.charId === id || ab.charId === altId)) || (nm && wlNormName(ab.name) === nm)){
+        if ((ab.charId && (ab.charId === id || ab.charId === altId)) || (!ab.charId && nm && wlNormName(ab.name) === nm)){
           s.rogue.activeBounty = null;
         }
       }
@@ -35715,7 +35730,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         var ky = s.killed[kid];
         if (ky == null || L.deaths[kid]) return;
         wlRecordDeath(kid, {
-          year: Number(ky) || wlCurYear(s),
+          year: Number.isFinite(Number(ky)) ? Number(ky) : wlCurYear(s),
           cause: 'Slain (legacy save)',
           source: 'legacy',
           killer: 'player',
@@ -35731,7 +35746,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if (!Array.isArray(arr)) return;
       arr.forEach(function(f){
         if (f && f.alive === false){
-          var fid = f.charId || f.id;
+          var fid = f.charId || f.growthId || f.id;
           if (fid && !L.deaths[fid]){
             wlRecordDeath(f, {
               year: f.deadYear != null ? f.deadYear : wlCurYear(s),
@@ -35834,7 +35849,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     var boardPruned = 0;
     Object.keys(L.deaths).forEach(function(did){
       var rec = L.deaths[did];
-      if (!rec || seenDeathIds[rec.id]) return;
+      if (!rec || seenDeathIds[rec.id] || rec.year > wlCurYear(s)) return;
       seenDeathIds[rec.id] = 1;
       if (rec.name && !WL_NONAME.test(rec.id)) L.deadNames[wlNormName(rec.name)] = rec.id;
       var res = wlApplyDeathToSubsystems(rec, s);
@@ -42142,6 +42157,10 @@ var NineDefense=window.NineDefense=(function(){
       if(his('nearlypeace')){X.add('wait',20);X.say('Somebody from the tower has been to look at the wall. He stood in front of it, wrote something down, and said good evening to a policeman. They’ve been talking about it for a week.');}
       if(his('hatch')){X.f.hatch=1;X.say('You walk past the Naka Shrine, and you have to think of a wet railing and two well-polished boots. Third lamp. You’ve never told anybody.');}
       if(mem('shoes'))X.say('In the window of the shoe shop stand five boxes with a double bow round them. The biggest pair would fit a grown man. You’ve walked past them every day since autumn.');
+      if(uchihaKin()&&X.up(IT)&&FamilyLife.has('uWitness')&&!FamilyLife.refuses(IT)){
+        X.f.asked=1;
+        X.say('Itachi catches your wrist before you turn away. “You said you’d stand beside me. I can give you until nine.”');
+      }
       if(noticed()&&X.up(IT)){X.f.know=1;X.f.asked=1;X.say('And suddenly, between two steps, it all comes together: the shoes, the questions, the way he looks at people. Nobody has told you anything. You’ve only been looking at him all these years. He’s been saying goodbye.','bad');}
       X.say('Somebody is grilling fish. Two women argue across the street about whose turn it is to sweep it.');},
 
@@ -55325,7 +55344,7 @@ function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return 
 function metLine(x){var n=S.npc[x.id];return n&&n.mt?'Met: '+n.mt.how+', Year '+n.mt.y:(isVillageKage(x)?'Your village’s '+kageOf(S.village,curYear()).title:'');}
 function peopleTab(){
   var c=CLAN[S.clan], h='<h2>👥 People</h2>'+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
-  S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+(S.alive&&f.alive&&S.age>=4?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
+  S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+FamilyLife.card(f)+(S.alive&&f.alive&&S.age>=4&&FamilyLife.available(f)?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
   h+=famPeopleHTML();
   var contacts=window._QUESTS_API?.contactCards?.(S);
   if(contacts)h+='<h3>Story contacts</h3>'+contacts;
@@ -56621,6 +56640,8 @@ var SUCCESSION=(function(){
   var previous=continueAs,card=childCard,can=chCan;
   chCan=function(id){
     var c=can(id);
+    if(c.ok&&!WLEDGER.actorStatus(Growth.key(chKid(id)),S,curYear()).available)
+      return {ok:false,why:'This child is unavailable.'};
     return c.ok&&(S.crisis?.active||S.ep?.cur||S.en?.cur||S.jin?.bk?.cur)?{ok:false,why:'Finish the current event before retiring.'}:c;
   };
   ChildSwitch.can=chCan;
@@ -56630,7 +56651,9 @@ var SUCCESSION=(function(){
     }).sort(function(a,b){return 'SABCD'.indexOf(D.techs[a].r)-'SABCD'.indexOf(D.techs[b].r);}).slice(0,5);
   }
   continueAs=function(id){
-    var p=S,k=chKid(id);if(!k||!k.alive)return false;
+    var p=S,k=chKid(id);if(!k||!k.alive||!WLEDGER.actorStatus(Growth.key(k),S,curYear()).available)return false;
+    const heirId=Growth.key(k),parentId=p.canonId||p.growthId||p.myNode;
+    const relatives=new Map((p.kids||[]).concat(p.partner||[]).filter(f=>f.node).map(f=>[f.node,f]));
     var book=lessons(),state={},retiring=!!chLiving;
     ['world','wmap','gw','wt','wars','ws'].forEach(function(key){
       if(p[key]!=null)state[key]=JSON.parse(JSON.stringify(p[key]));
@@ -56639,6 +56662,31 @@ var SUCCESSION=(function(){
     var r=previous.apply(this,arguments);
     if(!r||S===p)return r;
     Object.assign(S,state);
+    S.growthId=heirId;
+    // Carry the same earned levels shown in the former child’s ally profile.
+    S.level=Math.max(S.level,Math.min(44,(k.lv||1)+Growth.read(heirId).levels));
+    for(const f of S.family){
+      const source=relatives.get(f.node);
+      const actor=f.id==='f_p1'?parentId:source&&(source.charId||source.cid||source.pid||source.growthId||source.id);
+      if(actor&&!f.charId)f.growthId=actor;
+      if(f.sib&&source){
+        // A child is now the heir's sibling. Keep their own talents and progress,
+        // but calculate their relationship with the heir separately.
+        for(const field of ['pers','prodigy','pot','nature','clan','lv','rank','defected','growthId','talents','jutsu'])
+          if(source[field]!=null)f[field]=JSON.parse(JSON.stringify(source[field]));
+      }
+    }
+    // Preserve public history and current absences without giving the heir
+    // someone else's private memories, promise obligations or relationship.
+    const ledger=WLEDGER.ensure(S),old=p.ledger||{};
+    ledger.status=Object.assign({},JSON.parse(JSON.stringify(old.status||{})),ledger.status);
+    if(old.events?.length){
+      const prior=JSON.parse(JSON.stringify(old.events));
+      let seq=old.seq||0;
+      for(const row of ledger.events){row.seq=++seq;row.id='ev_'+seq;}
+      ledger.events=prior.concat(ledger.events).slice(-2000);
+      ledger.seq=seq;
+    }
     S.legacyDrill={name:p.name,stats:['stamina','speed','chakra_control'].map(function(s){return [s,clamp(Math.round((p.stats[s]||0)/15),2,7)];})};
     if(book.length){
       var notes=S.legacyNotes||(S.legacyNotes={shelf:{},work:{}});
@@ -56651,6 +56699,8 @@ var SUCCESSION=(function(){
     save();if(!HEADLESS)render();return r;
   };
   famAPI.continueAs=continueAs;
+  // The public API was created before the final succession wrappers loaded.
+  window.ShinobiLife.continueAs=function(){return continueAs.apply(this,arguments);};
   function drill(i){
     var d=S.legacyDrill,pair=d?.stats[i];if(!pair||d.choice||S.age<6||!S.alive||S.crisis?.active||S.stats[pair[0]]>=100||!useTrain())return false;
     d.choice=pair[0];S.stats[d.choice]=Math.min(100,S.stats[d.choice]+pair[1]);
@@ -56671,38 +56721,18 @@ var SUCCESSION=(function(){
   return {drill:drill,lessons:lessons};
 })();
 (function(){
- var advance=ageUp,people=peopleTab;
- function family(){return S.family.filter(function(f){return f.alive&&f.age>=0;});}
- function aim(f){return ['stamina','speed','chakra_control'][Array.from(f.name).reduce(function(n,c){return n+c.charCodeAt(0);},0)%3];}
- function role(f){return {stamina:'front-line defender',speed:'scout',chakra_control:'medic'}[aim(f)];}
+ var advance=ageUp;
  ageUp=function(){
-   var p=S,y=curYear(),rank=S.rank,kg=Object.keys(S.kg||{}),r=advance.apply(this,arguments);
+   var p=S,y=curYear(),r=advance.apply(this,arguments);
    if(S!==p||!S.alive||curYear()===y)return r;
-   var newGift=Object.keys(S.kg||{}).find(function(t){return !kg.includes(t);});
-   family().forEach(function(f){
-     if(f.sib&&f.age>=6)f.familyPractice=Math.min(10,(f.familyPractice||0)+1);
-     if(!/^(father|mother)$/i.test(f.role))return;
-     if(!newGift&&rank===S.rank)return;
-     var words=newGift?'“You frightened yourself a little, didn’t you? Show me how you brought it under control.”':'“I kept your first pair of sandals. Now look at you, '+rankTitle()+'. ”';
-     if(f.rel<40)words='“I heard the news from someone else. I wish you’d told me yourself.”';
-     log(f.name+' • '+words,'info');f.rel=Math.min(100,f.rel+2);
-   });save();return r;
+   // One automatic year of practice, separate from a joint training session.
+   S.family.forEach(function(f){
+     if(f.sib&&f.alive&&f.age>=6&&(Growth.read(f).year===curYear()||
+       (f.age===6&&WLEDGER.actorStatus(Growth.key(f)).available)))
+       f.familyPractice=Math.min(10,(f.familyPractice||0)+1);
+   });
+   save();return r;
  };
- peopleTab=function(){
-   var h=people.apply(this,arguments),siblings=family().filter(function(f){return f.sib&&f.age>=6;});
-   if(!siblings.length||S.age<6)return h;
-   return h+'<h3>Sibling training</h3>'+siblings.map(function(f){
-     return '<div class="card"><b>'+esc(f.name)+'</b> · Aspiring '+role(f)+' · Practice '+(f.familyPractice||0)+'/10<br>'+ (f.rel<45?'Rival':'Training partner')+' · '+aim(f).replace('_',' ')+'<button class="btn" data-sibling="'+esc(f.id)+'" '+(S.sibYear===curYear()||trainLeft()<1?'disabled':'')+'>Train together · 1 training point</button></div>';
-   }).join('');
- };
- if(!HEADLESS)document.addEventListener('click',function(e){
-   var b=e.target.closest('[data-sibling]');if(!b||S.sibYear===curYear()||S.crisis?.active)return;
-   var f=family().find(function(f){return f.sib&&f.id===b.dataset.sibling;});if(!f||!useTrain())return;
-   S.sibYear=curYear();f.familyPractice=Math.min(10,(f.familyPractice||0)+2);
-   var a=aim(f),gain=f.familyPractice>=8?3:2;
-   S.stats[a]=Math.min(100,S.stats[a]+gain);f.rel=Math.min(100,f.rel+5);
-   log('You work on '+a.replace('_',' ')+' with '+f.name+'. Your bond grows.','good');save();render();
- });
 })();
 
 /* A household on the river. Everyone, including the little sister, has a
@@ -58540,7 +58570,7 @@ var HISTORY_GUARD=(function(){
   'use strict';
   const originalAlive=canonAlive,meet=charMeetable,field=fieldAvailable,away=hxAway;
   const idOf=x=>x?.id||x, year=y=>y??curYear();
-  function before(date,y){return date!=null&&date<=y;}
+  function before(date,y){if(date?.saved===true)date=date.year;return date!=null&&date<=y;}
   function accord(){return !!(S?.arc?.prev?.[70]||S?.arc?.f?.uchihaSafe||S?.ledger?.flags?.['world.uchiha_accord']);}
   function death(id,y){
     return before(S?.hx?.dead?.[id],y)||before(S?.passed?.[id],y)||before(S?.killed?.[id],y)||!!WLEDGER.isDead(id,y);
@@ -64345,7 +64375,25 @@ function uchihaEnemy(id,y){
 
 // Earned experience follows the person across family, team and command roles.
 var Growth=window.Growth=(function(){
-  function key(x){return typeof x==='string'?x:x&&(x.cid||x.charId||x.pid||x.id);}
+  // Generated relatives change their family slot on succession. Only resolve by
+  // recorded identifiers, never by a matching name or by the actor's current role.
+  function member(id){
+    if(!id||!S)return;
+    const same=f=>f&&(f.id===id||f.charId===id||f.cid===id||f.pid===id||f.growthId===id);
+    return S.family?.find(same)||S.kids?.find(same)||(same(S.partner)?S.partner:null);
+  }
+  function key(x){
+    const id=typeof x==='string'?x:x&&(x.charId||x.cid||x.pid||x.growthId||x.id);
+    if(!id||CHAR[id]||String(id).startsWith('sim:'))return id;
+    const f=member(id);
+    return f?.charId||f?.cid||f?.pid||f?.growthId||id;
+  }
+  function ready(k,f){
+    if(!k||k===S.canonId||!WLEDGER.actorStatus(k,S,curYear()).available)return false;
+    if(f&&(f.dead||f.alive===false||f.defected||f.missing||f.captive||f.injured||f.exiled))return false;
+    if(f&&f.id!==k&&S.ledger?.status?.[f.id]&&!WLEDGER.actorStatus(f.id,S,curYear()).available)return false;
+    return !NPCSIM.who(k)||NPCSIM.can(k).ok;
+  }
   function empty(){return {xp:0,levels:0,training:0,solo:0,missions:0};}
   function read(x){var k=key(x);return S&&S.growth&&S.growth[k]||empty();}
   function limit(k){return CHAR[k]?({D:8,C:10,B:13,A:17,S:22}[CHAR[k].tier]||12):8;}
@@ -64355,29 +64403,63 @@ var Growth=window.Growth=(function(){
   }
   function earn(k,amount,y,shared,solo){
     var map=S.growth||(S.growth={}),r=map[k]||(map[k]=empty()),old=r.levels;
-    if(shared)r.missions++;
+    if(shared==='practice')r.practice=(r.practice||0)+1;
+    else if(shared)r.missions++;
     else {r.year=y;r.training++;if(solo)r.solo++;}
     r.xp+=amount;r.levels=Math.min(limit(k),Math.floor(r.xp/100));
     if(Growth.promote)Growth.promote(k,r,y);
+    // Unnamed clan siblings have no slot in NPCSIM. Children retain the
+    // separate academy progression in heirs.js until the next generation.
+    if(!CHAR[k]&&!k.startsWith('sim:')&&!NPCSIM.who(k)){
+      const f=member(k),jobs=r.missions+r.solo;
+      if(f?.sib&&!f.defected&&!f.exiled){
+        const promote=rank=>{
+          if((RANK_IDX[f.rank]||0)>=(RANK_IDX[rank]||0))return;
+          f.rank=rank;r[rank+'Year']=y;
+        };
+        if(f.age>=10&&jobs>=1)promote('genin');
+        if(f.age>=13&&jobs>=3&&r.levels>=2)promote('chunin');
+        if(f.age>=17&&jobs>=8&&r.levels>=4)promote('jonin');
+      }
+    }
     Growth.study(k,r,y);
     return r.levels-old;
   }
+  function canPractice(x){
+    const k=key(x),f=member(k);
+    const age=CHAR[k]?charAgeIn(CHAR[k],curYear()):f?.age;
+    return !!(S?.alive&&S.age>=6&&f&&age>=6&&!S.crisis?.active&&
+      (!f.sib||S.sibYear!==curYear())&&ready(k,f));
+  }
+  function practice(x){
+    if(!canPractice(x))return 0;
+    const k=key(x),f=member(k);
+    if(f.sib){
+      S.sibYear=curYear();
+      f.familyPractice=Math.min(10,(f.familyPractice||0)+2);
+    }
+    earn(k,35,curYear(),'practice');
+    return 35;
+  }
   function mission(team,rank,won){
-    var seen={},amount=({D:20,C:32,B:50,A:75,S:100}[rank]||50);
+    var seen=Object.create(null),amount=({D:20,C:32,B:50,A:75,S:100}[rank]||50);
     if(!won)amount=Math.ceil(amount/3);
     team.forEach(function(m){
       var k=key(m);
-      if(!k||seen[k]||k===S.canonId||m.gen||m.dead||WLEDGER.isDead(k,curYear()))return;
+      if(!k||seen[k]||m.dead||m.alive===false||m.retired||m.raw?.gen||m.gen||/^sq_/.test(k))return;
+      const f=member(k);
+      if(f?.retired||!ready(k,f))return;
       seen[k]=true;
       var up=earn(k,amount,curYear(),true,false);
       log('🥋 '+(m.name||m.n||k)+' · +'+amount+' XP'+(up?' · Level up! +3 power':''),'good');
     });
+    return Object.keys(seen);
   }
   function year(){
     var y=curYear(),seen={};
     function train(x){
       var k=key(x);
-      if(!k||seen[k]||k===S.canonId||x.dead||x.alive===false||read(k).year>=y)return;
+      if(!k||seen[k]||k===S.canonId||x.dead||x.alive===false||x.retired||x.missing||x.captive||x.injured||read(k).year>=y)return;
       seen[k]=true;
       var p=NPCSIM.who(k),age=p?y-p.born:CHAR[k]?charAgeIn(CHAR[k],y):x.age;
       if(!(age>=7&&age<=68)||!WLEDGER.actorStatus(k,S,y).available)return;
@@ -64405,9 +64487,10 @@ var Growth=window.Growth=(function(){
   function summary(x){
     var k=key(x),r=read(k);
     return r.xp+' XP · '+(r.levels>=limit(k)?'Peak training':(100-r.xp%100)+' XP to next level')+
-      ' · '+r.missions+' together · '+r.solo+' solo missions · '+r.training+' years trained';
+      ' · '+r.missions+' together · '+r.solo+' solo missions · '+r.training+' years trained'+
+      (r.practice?' · '+r.practice+' family drills':'');
   }
-  return {read:read,power:power,year:year,mission:mission,summary:summary};
+  return {key,read,power,year,mission,summary,practice,canPractice};
 })();
 
 // Derived loadouts keep generated cohorts compact. Store only earned milestones.
@@ -64466,6 +64549,7 @@ var Growth=window.Growth=(function(){
   }
   G.brother=brother;
   function path(k){
+    k=G.key(k);
     const r=G.read(k),h=hash(k),c=clan(k),native=CHAR[k]?.techs||[];
     const el=brother(k)?.el||({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
       native.map(i=>D.techs[i]?.el).find(e=>paths[e])||Object.keys(paths)[h%5];
@@ -64511,6 +64595,7 @@ var Growth=window.Growth=(function(){
     }
   };
   G.details=function(k){
+    k=G.key(k);
     const r=G.read(k),own=brother(k);if(!r.xp&&!own)return '';
     const p=path(k),g=NPCSIM.get(k),a=NPCSIM.can(k),rank=g?.rank;
     const goal=g&&!g.alive?'Deceased':g&&!a.ok?a.why:rank==='genin'?'Earn Chūnin':rank==='chunin'||rank==='spjonin'?'Earn Jōnin':r.signature==null?'Develop a signature technique':'Master '+p.el+' release';
@@ -70148,6 +70233,665 @@ var api={
 };
 window.SL_WAR_FOURTH=api;
 if(window.ShinobiLife)window.ShinobiLife.warFourth=api;
+})();
+
+// The household owns visits and choices. These scenes only read the current life.
+// Check all speaking parts now, including siblings who may have left since a rescue.
+function familyScenes(X){
+  const {year:y,age,role,up,kin,dead,has,done,trust,flags:f,S:s}=X, scenes=[];
+  if(age<5)return scenes;
+  const choice=(keep,label,result,more)=>({keep,label,result,...more});
+  const pledge=(task,text,repair)=>({promise:{task,text,repair}});
+  function scene(id,actor,title,text,...choices){
+    if(!done(id)&&kin(actor)&&up(actor)&&!dead(actor))
+      scenes.push({id,actor,title,text,choices:choices.filter(Boolean)});
+  }
+  if(role&&s.cc?.pair==='fugaku_mikoto'){
+    const I='char_itachi_uchiha',A='char_sasuke_uchiha',F='char_fugaku_uchiha',M='char_mikoto_uchiha';
+    const night=f['massacre.occurred'];
+    const peace=night===false||(night==null&&(s.arc?.prev?.[70]||s.arc?.f?.uchihaSafe||f['world.uchiha_accord']));
+    const before=y<70&&night==null&&!peace;
+    const atHome=up(I)&&!dead(I)&&!f['massacre.in_hiding']&&
+      (before||f['uchiha.itachi']==='loyal'||(y>=71&&f['uchiha.itachi']==='cleared')||(!f['uchiha.itachi']&&peace));
+    const sasuke=up(A)&&!dead(A)&&f['uchiha.sasuke']!=='revenge'&&
+      (y<76||f['uchiha.sasuke']==='stay'||(f['uchiha.sasuke']==='return'&&y>=(f['uchiha.returnYear']||76))||
+       (peace&&!f['uchiha.sasuke']));
+    const place=(oldest,itachiTwin,older,sasukeTwin,younger)=>({oldest,itachiTwin,older,sasukeTwin,younger})[role];
+    if(before){
+      if(y>=65&&atHome)scene('uSleeve',I,'The wrong hand',
+        'Itachi comes back from a mission with a tear under one arm. He has been trying to thread a needle left-handed. '+
+        place('“You taught me this. Which end do I wet?”','He offers you his right hand. “Which of us broke this finger the first time?”','“Can I borrow your hands for a minute?”',sasuke?'“Your twin could do this too. But he’d ask where I’ve been.”':'“Could you do this without asking where I’ve been?”','“You’re the only one small enough to get inside the sleeve.”'),
+        choice('uCover','Mend the seam and sit with him until the shaking stops.','You put in seven crooked stitches. When he takes the needle back, the eighth is straight. “I was scared the whole way home.”'),
+        choice('uSplint','Take him to the night medic.','The medic unwinds the wire he used as a splint. Itachi asks you to come in with him when she sets the finger.',{support:true}));
+      if(y>=67&&sasuke&&atHome)scene('uLesson',A,'A whole afternoon',
+        'Sasuke has put three cups on the step to measure the rain. “He said we’d practise when it stopped. Why does Itachi always have time for a mission?” '+
+        place('He waits for you to take charge.','“When they send him out, do you feel it?”','“You’re older than me. Does he do this to you too?”','He puts his bare foot next to yours. The same size again.','“I can teach you. I remember most of it.”'),
+        age>=6&&y>=68&&choice('uCoach','Promise Sasuke the next practice, rain or shine.','He empties two cups. He wants to see how much more falls before you come back.',pledge('train','Practise with Sasuke in the yard.','Train together with Sasuke. Let him choose the first target.')),
+        choice('uAsk','Go with him and let him ask Itachi himself.','He rehearses the question all the way down the hall. At the door he manages just one word. “When?” Itachi squats down to answer.'),
+        choice('uMeasure','Take a cup out into the rain and throw at it now.','His first pebble jumps clean out. The second stays in the cup. He retrieves it and gives you a turn.'));
+      if(y>=65&&atHome)scene('uMarks',F,'The back of the target',
+        'Fugaku draws a circle around Itachi’s hits. Yours are farther apart. '+
+        place('“You had a year’s start.”','“Same birthday. Same teacher.”','“Your brother was already doing this at your age.”',sasuke?'“Will I get two sets like this today?”':'“You could have asked to move closer.”','“I thought watching the others would save us time.”'),
+        choice('uBack','Turn the target around. Show him the split in the wood.','He puts his thumb through the split. “I’ve been making you throw at a moving board.” He holds it steady himself.'),
+        choice('uRace','Give him the last three knives and count aloud.','He rushes the third throw and misses. For the rest of the lesson he calls out your time instead of your brother’s.'));
+      if(y>=66)scene('uBowls',M,'One extra bowl',
+        'Mikoto lifts the lid. The rice has gone hard round the edge. “The men who come here after dark never eat. Who do you think they’re afraid of?”',
+        choice('uDoor','Sit outside the kitchen and listen for footsteps.','Sandals on stone. A pause at every lit window. You count the steps for her on the back of her hand.'),
+        choice('uTable','Carry the rice out to them.','One takes a bowl. When he starts to speak, his neighbour puts down his chopsticks to listen. Your mother fills another bowl.'));
+      if(y>=68&&sasuke)scene('uStones',A,'Seven stones',
+        (has('uMeasure')?'The rain cup is back on the step. ':has('uCoach')?'Sasuke lines up the cups from the rainy afternoon. ':'Sasuke borrows a row of chipped teacups. ')+
+        'He has seven pebbles and six targets. “Watch the one I keep.”',
+        choice('uBell','Stand behind him and ring a cup with the spare stone.','He turns on the sound and catches your wrist. “Again. This time I close my eyes.”'),
+        choice('uPocket','Slip the seventh into his pocket. Let him surprise you.','He waits until you’re sweeping up. A stone clicks against the kitchen window. When you look up he is already on the sill.'));
+      if(y>=67&&atHome)scene('uBlind',I,'A fold in the cloth',
+        (has('uCover')?'Itachi finds your crooked stitches by touch. ':has('uSplint')?'Itachi flexes the finger the medic set. ':'Itachi takes off his headband. ')+
+        'He ties the cloth over his eyes. “Get me back to the house without saying a word.”',
+        choice('uSignal','Tap his wrist once for a step, twice for danger.','He stops at the last pair of taps. A cart passes close enough to brush his knee. On the doorstep he makes you repeat the signal.',age>=6&&{lesson:'speed'}),
+        choice('uGuide','Walk ahead, dragging one heel over the gravel.','On the paving stones your heel goes quiet. He follows the sound of your breathing the rest of the way.',age>=6&&{lesson:'stamina'}));
+      if(y>=68)scene('uWatch',F,'The long way home',
+        (has('uBack')?'Your father has replaced the split target. ':has('uRace')?'Fugaku still carries the little watch he used to time you. ':'Fugaku meets you by the practice fence. ')+
+        'A patrol is looking into the houses across the street. “I know every face behind those screens. Should I tell them we’re watching?”',
+        choice('uWarn','Ask him to knock on the nearest door.','An old woman comes out carrying a stool. He spends the next hour on it, answering her questions.'),
+        choice('uMap','Show him how much the patrol misses from the street.','You take him through the gap behind the dye shop. At the gate he bends to see which way the footprints lead.'));
+      if(y===69)scene('uSpill',M,'Ink on the tatami',
+        (has('uDoor')?'You recognise the pause outside the window. ':has('uTable')?'A man who took rice here has left a parcel. ':'A parcel lands on the sill. ')+
+        'Mikoto tips the writing box over. Black ink runs under the screen. “Help me see which way the floor slopes.”',
+        choice('uDrain','Lift the mat where the ink disappears.','A drain runs under the yard wall. It is just wide enough for a child. Your mother leaves the mat loose.'),
+        choice('uCopy','Press a clean sheet against the wet parcel.','A fan, three dots and half a seal come off backwards. Mikoto holds the sheet to the mirror. “I know that desk.”'));
+      if(y===69&&sasuke)scene('uWindow',A,'The catch',
+        (has('uDrain')?'You show Sasuke the loose mat. The drain smells of ink. ':has('uMap')?'You take Sasuke behind the dye shop. ':'Sasuke finds you counting the steps to the gate. ')+
+        '“If the street fills up, where do I wait?”',
+        choice('uSill','Show him how to lift the window catch from outside.','He slides it free twice. The third time he puts his hand back through to help you.'),
+        choice('uKnock','Agree on a sound at the back gate.',has('uBell')?'He rings the chipped cup once. You tap back.':'He tries three patterns before you can pick his knock out of the street noise.'));
+      if(y===69&&atHome){
+        const confides=trust(I)>=55&&(has('uCover')||has('uSignal'));
+        scene('uSecret',I,'The last lamp',
+          (has('uSignal')?'Itachi taps your wrist twice. ':has('uGuide')?'You hear Itachi drag one heel across the gravel. ':'Itachi waits beside the last lamp. ')+
+          (confides?'“They want me to report on our family. If I refuse, they’ll say I agreed. Would you stand beside me while I tell them?”':
+            'He starts to hand you a folded message, then puts it back. “How many ways are there out of this street?”'),
+          confides&&choice('uWitness','Stand beside him. Ask him to say the refusal out loud.','He stumbles over the first word. The second time you hear every syllable. “If they ask you, tell them exactly that.”'),
+          choice('uExit','Walk him through the safest way out.',has('uSill')?'He tests the catch with one finger. “Small hands can open it. Good.”':'You count the turns together. At each corner he checks how far back he can still see you.'),
+          choice('uStay','Stay until he is ready to go home.','The lamp burns dry. On the walk home he keeps his shoulder against yours.'));
+      }
+    }
+    if(y>=70&&(peace||night===true)&&sasuke){
+      const lost=dead(F)&&dead(M)?'He has put both your parents’ sandals by the step.':dead(F)?'He brushes the dust off your father’s sandals.':dead(M)?'He has mended the strap on your mother’s sandal.':'He is sorting the shoes by size.';
+      scene('uGate',A,'Outside the gate',
+        (peace?'The district is still standing. ': 'Sasuke leads you past the houses that went quiet that night. ')+lost+' '+
+        (has('uKnock')?'He knocks the pattern you taught him.':has('uSill')?'He reaches through the window for the catch.':'“Do we still go in this way?”'),
+        choice('uHome','Walk in with him. Promise to come back.','He turns your shoes round so the toes point towards the street. “That way I’ll know when you come in.”',pledge('visit','Visit Sasuke at home.','Visit Sasuke yourself and sit down with him.')),
+        choice('uKey','Stay outside and let him open the door himself.','He tries three keys. When the latch finally lifts he leaves the door open for you.'),
+        choice('uWalk','Take him round the block before you decide.',has('uWarn')?'He stops at the house where your father sat on a stool. He puts his ear to the door.':'He counts windows all the way round. On the second circuit he asks you to count too.'),
+        choice('uBench','Sit on the step and tell him what you remember.',has('uWitness')?'You repeat the words you heard under the lamp. He makes you say them again.':'You begin with the sound of the gate. He corrects you. It squeaked twice.',{support:true}));
+      if(y>=71&&done('uGate'))scene('uFourth',A,'A place on the mat',
+        (has('uHome')?'Sasuke checks the shoes at the door before he opens it. ':has('uWalk')?'Sasuke knows the number of windows on the block now. ':'Sasuke has oiled the hinge. ')+
+        (dead(I)?'He lays Itachi’s old headband flat on the mat. “Which one of us keeps it?”':
+         atHome?'Itachi has rolled out a third mat. Sasuke moves it until all three touch. “Who goes first?”':
+         f['uchiha.itachi']==='framed'?'“They say he gave the order himself.” Sasuke pulls the screen shut. “What do you know?”':
+         'Sasuke turns over a photograph of the three of you. “What do you want me to remember?”'),
+        choice('uTell','Tell him the part you saw for yourself.',has('uWitness')?'You say the words of the refusal slowly. He repeats them without raising his voice.':has('uSplint')?'You tell him about the finger held together with wire. Sasuke looks down at his own hands.':has('uStay')?'You tell him how long it takes a street lamp to burn dry.':'You tell him about the first time you saw Itachi miss a throw. Sasuke asks you how far off he was.'),
+        has('uCopy')&&choice('uSeal','Show him how to read the impression from the parcel.','You put a mirror beside the paper. He finds the half seal. “I’ve seen that mark.” You leave him the copy.',{support:true}),
+        choice('uTogether',atHome?'Take the middle mat. Let Sasuke lead the drill.':'Ask Sasuke to teach you one thing he wants to keep.',
+          atHome?'Itachi copies the first movement a little too slowly. Sasuke catches him at it. “Properly.”':'He teaches you to turn a blade safely into your palm. “Now let me see you do it.”'));
+    }
+    return scenes;
+  }
+  // Warring States sibling lives only. Children of the founders have their own route.
+  const H='char_hashirama_senju',T='char_tobirama_senju',K='char_kawarama_senju',I='char_itama_senju',B='char_butsuma_senju';
+  if(s.cc||![H,T,K,I].some(id=>kin(id)?.sib))return scenes;
+  const brother=id=>kin(id)?.sib&&up(id)&&!dead(id);
+  const a=kin(H)?.age;
+  const seniority=age>a?'“You’re the eldest. Tell me what you would have done.”':
+    age===a?'“We’ve had the same number of winters. How come you’re better at keeping quiet?”':
+    '“The older ones are supposed to know what to do. I thought I would by now.”';
+  if(y<=-15)scene('sBind',B,'Two lengths of linen',
+    'Butsuma pulls a strip of linen tight round his leg. “Your brother goes down on the trail. Show me what you do before you call his name.”',
+    choice('sKnot','Tie off the bleeding with the wide strip.','He lets you work until you have used both strips. Then he tells you to untie them with one hand. It takes the whole morning.'),
+    choice('sDrag','Use the cloth to pull him out of sight.','It takes all your weight to drag him a foot. He catches the end and shows you how to run it round a tree.'));
+  if(brother(K)&&y>=-19&&y<=-4)scene('sVent',K,'The underside of a stone',
+    'Kawarama balances a pebble on a slab. The ground hisses. When he lifts the slab, the underside is orange. “I can make it jump. Can you tell me where it’ll land?”',
+    choice('sChalk','Mark a safe ring and ask for a short burst.','Fissure Vent sends the pebble up through a spout of molten rock. It lands a thumb outside the chalk. You draw the ring wider.',{fx:'volcano',lesson:'ninjutsu'}),
+    choice('sCrack','Find a seam in the rock. Ask him to follow it.','He follows the seam with two fingers. A line of vents opens towards the empty bank. The pebble skips all the way to the water.',{fx:'volcano',lesson:'ninjutsu'}));
+  if(brother(I)&&y>=-17&&y<=-4)scene('sWall',I,'Against the wind',
+    'Itama has pinned leaves to a straw dummy. His first Turning Wall strips them all off. “That could have been somebody’s skin. Throw the reeds again.”',
+    choice('sPocket','Stand the dummy in the still centre.','His wind catches the reeds and folds them round the dummy. A single leaf flutters loose. Itama tucks it back.',{fx:'typhoon',lesson:'chakra_control'}),
+    choice('sLane','Leave a gap wide enough to run through.','The wall opens for three breaths. The reeds go spinning over the roof. You reach the dummy before the gap shuts.',{fx:'typhoon',lesson:'chakra_control'}));
+  if(brother(K)&&y>-18&&y<=-3)scene('sPaid',K,f['kawarama.sparedByUchiha']?'A single ration':'A milk tooth',
+    (f['kawarama.sparedByUchiha']?'“One Uchiha let me go. One.” Kawarama measures rice into a cloth. “That buys a meal for the hand that opened. Nobody else.”':
+    'Kawarama empties a pouch taken from an Uchiha scout. A child’s milk tooth rolls across his palm. “I want to send this back. I don’t want their scouts near camp.”')+
+    (has('sCrack')?' He traces the seam down to the bank.':' He watches for tracks on the path.'),
+    choice('sStone','Leave it under a flat stone by the ford.','You go back at dusk. The parcel is gone. Kawarama turns the stone over to check for a wire.'),
+    choice('sCarrier','Give it to a salt trader bound for the other bank.','He follows the cart until it turns the bend. Back at camp he counts the sacks to make sure the trader took only one thing.'));
+  if(brother(I)&&y>-15&&y<=-2)scene('sSmoke',I,'One white sleeve',
+    (dead(K)?'Itama has cut a white strip from Kawarama’s old sleeve. ':has('sStone')?'Itama has seen the flat stone you used at the ford. ':has('sCarrier')?'Itama has bought a white rag from the salt trader. ':'Itama ties a white strip to a reed. ')+
+    (f['itama.sparedByUchiha']?'“An Uchiha gave me time to run. I want to ask for a little longer. For both sides.”':'“If they let us collect our wounded, I’ll take their people across too. Will you stand where they can see you?”'),
+    choice('sStand','Stand in the open with your hands empty.',(has('sLane')?'Itama opens a lane through the wind. ':'')+'An Uchiha comes down the gravel with his hands up. They settle on the length of one incense stick. You hold it out of the rain.'),
+    choice('sFloat','Send two empty litters across first.',(has('sPocket')?'Itama keeps the litters in the still centre of his wind. ':'')+'One comes back carrying a wounded man. The other carries the boy who held his leg still all the way across.'));
+  if(y>-15&&y<=-5&&brother(H)){
+    const grief=dead(K)&&dead(I)?'There are two short poles left. Hashirama has peeled the bark down to where each boy’s fingers used to reach.':
+      dead(K)?'Hashirama has cut Kawarama’s pole down to the length of a walking stick. He turns the handle towards you.':
+      dead(I)?'Hashirama finds the notch Itama made to count the fish he caught. There is only one.':
+      'Hashirama comes back from the shallows with an armful of fishing poles. “There used to be enough room for all of us on that rock.”';
+    scene('sNames',H,'The fishing poles',grief+' '+seniority,
+      choice('sKeep','Carve a name on every handle.','He has to start his own name twice. You can feel the first attempt under your thumb.'),
+      choice('sRack','Build a rack low enough for a child to reach.','Hashirama kneels in the mud to judge the height. The first child to borrow one brings back an eel.'));
+  }
+  if(brother(H)&&y>=-15&&y<=-4){
+    const bond=f['riverbank.bondState'];
+    scene('sStones',H,'Flat on both sides',
+      'Hashirama asks you to pick a stone. “Madara showed me how to skip one all the way across.” '+
+      (dead('char_madara_uchiha')?'He lets his arm drop. “I miss him.”':
+       bond==='broken'?'“Now even if I got it across, he’d think I was throwing it at him.”':
+       bond==='secret_truce'?'“There’s a place we could still meet. I’d have to trust him.”':
+       bond==='strained'?'“We both walked away. I keep thinking I should have looked back.”':
+       '“When we met, we didn’t know each other’s names. I liked him.”'),
+      choice('sSkip','Try the throw as Madara taught it.','The stone sinks on the third bounce. Hashirama gets his feet wet looking for another one the same shape.'),
+      choice('sWeight','Ask what he would do if a scout followed him.','“Take the long way back. Keep the scout off our trail.” He puts the stone in your hand. “You sound like a sentry.”'));
+  }
+  if(brother(T)&&y>=-17&&y<=-4)scene('sMeasure',T,'A pace too far',
+    'Tobirama stretches a wet line across a ditch. “I can cross in one jump. You?” '+
+    (has('sDrag')?'He has picked the tree you used for your father’s sling.':has('sKnot')?'He has tied the same knot you spent a morning unpicking.':'He loosens the line. “Now do it carrying somebody.”'),
+    choice('sPulley','Rig a sling. Make him be the casualty.','He keeps one boot in the water to slow you down. When the sling reaches the bank he asks you to show him the hitch.',{lesson:'stamina'}),
+    choice('sFlood','Cut the line and let him show you his crossing.','He raises the water under your feet until you can step across. The far bank caves in. Neither of you can get back dry.',{lesson:'chakra_control'}));
+  if(brother(T)&&y>-14&&y<=-2)scene('sBank',T,'The far bank',
+    (has('sFlood')?'Tobirama has a plan to shore up the bank you washed away. ':has('sStand')?'Tobirama has measured how far a man can walk while one stick of incense burns. ':has('sFloat')?'Tobirama counts the lashings on a litter. ':'Tobirama draws two banks in the silt with a twig. ')+
+    (has('sSkip')?'“So you tried the Uchiha throw. Would you trust the man who taught it to keep watch?”':'“If the Uchiha put a sentry there and we put one here, who wakes the boats?”'),
+    choice('sBell','Run a single bell rope between both posts.','Tobirama jerks his end. You feel the tug before you hear the bell. “They could cut it,” he says. He asks for a second rope.'),
+    choice('sSeparate','Keep two watches. Trade signals at first light.','He flashes a piece of tin. You answer too early. “Good. You’ve just found the one thing we have to teach both sides.”'));
+  if(y>-6&&y<=-1){
+    const lead=[K,I,T,H].find(brother);
+    if(lead)scene('sCarry',lead,'The shoulder strap',
+      (dead(B)?'Your father’s pack has come down from the rafters. ': 'The old patrol pack is coming apart. ')+
+      (has('sKeep')?'There are names cut into the buckle too. ':has('sRack')?'Someone has hung it on the low rack. ':'A leather strap has snapped. ')+
+      'Your brother has enough hide to mend one strap or make two smaller ones. “How old were you when you first carried this?”',
+      choice('sAdult','Cut a strap long enough for an adult.','He fits it over his shoulder. You put the buckles out of a child’s reach.'),
+      choice('sSmall','Make two slings for the medicine baskets.','You stitch a red cross into each one. The first basket goes out with clean bandages, the second with food.'));
+  }
+  if(y>=-2&&y<=1&&(f['pact.resolved']||y>-2)){
+    const lead=[H,T,I,K].find(brother);
+    if(lead)scene('sPact',lead,'An island light',
+      (f['pact.uzushioDefenseGuaranteed']?'The island can call for fighters now. A light comes on across the strait for the first drill.':
+       f['pact.success']===false?'The talks broke up. An island boat has come for its last passengers.':
+       f['pact.type']==='partial'?'The pact covers trade. The island crew have to man their own watch.':
+       'A lamp on an island boat swings through the fog.')+
+      ' Your brother finds a child asleep in the coils of rope. “He wants to go with them.”',
+      choice('sLanding','Teach him to answer from the landing.',has('sBell')?'The second rope reaches the landing. He pulls until the boat answers.':'You give him a square of polished tin. At dawn a flash comes back.'),
+      choice('sShore','Walk him up to the sick tent. Ask where he can help.',has('sSmall')?'He finds the basket with the red cross and runs it down the line.':'The medic hands him the end of a bandage. He holds it very still.'));
+  }
+  if(y>=0&&y<=12){
+    const lead=[T,H,I,K].find(brother);
+    if(lead)scene('sSchool',lead,'The first lesson',
+      'Your brother has borrowed a room to teach in. '+
+      (has('sAdult')?'The old pack hangs high out of reach. ':has('sLanding')?'A child at the window is signalling with both hands. ':has('sShore')?'A child in the front row can already dress a wound. ':'A child has turned an upended bucket into a stool. ')+
+      (has('sSeparate')?'Two children from opposite banks have brought the same signal flags. ':'A boy with a fan on his collar waits outside. ')+
+      '“You take the first lesson. What do you need?”',
+      has('sStand')&&choice('sTime','Light one stick of incense. Give them that long to bring a partner home.','One pair stays behind to help a smaller child. Your brother turns the incense in the bowl so it burns a little slower.',{support:true}),
+      choice('sCrossing','Ask for a rope and a volunteer.',has('sPulley')?'The hitch holds. It takes the whole room to pull one pupil over the benches.':'The pupils try three knots before they can lift the bucket without spilling a drop.'),
+      choice('sSeats','Have them teach each other the walk home.','The smallest pupil knows a shortcut under the fence. By the time the lesson ends every child has someone to walk with.',{lesson:'speed'}));
+  }
+  return scenes;
+}
+
+// Home visits belong to the current player. The ledger owns relationships, promises
+// and life status. Combat and historical events keep their own clocks and outcomes.
+var FamilyLife=window.FamilyLife=(function(){
+  const W=window.WLEDGER;
+  const members=()=>[...(S.family||[]),...(S.kids||[]),S.partner].filter(Boolean);
+  const key=f=>Growth.key(f);
+  const kin=id=>id&&members().find(f=>key(f)===id||f.id===id);
+  const child=f=>S.kids?.includes(f);
+  const name=f=>f.name.split(' ')[0];
+  const age=f=>TL[key(f)]?curYear()-TL[key(f)][0]:f.age;
+  const busy=()=>!S?.alive||S.crisis?.active||S.ep?.cur||S.en?.cur||S.jin?.bk?.cur;
+  function home(){
+    return S.household??={done:{},choices:{},last:{},goals:{},tasks:{},archive:{}};
+  }
+  function dead(id){
+    const f=kin(id);
+    return f?.alive===false||W.isDead(id,curYear())||W.actorStatus(id,S).state==='dead';
+  }
+  function reason(f){
+    if(!f||age(f)<0)return 'Not born yet';
+    const id=key(f),a=W.actorStatus(id,S);
+    if(f.alive===false||a.state==='dead')return 'Deceased';
+    if(!a.available)return a.reason||'Unavailable';
+    if(f.dead)return 'Deceased';
+    if(f.captive||f.injured||f.missing)return 'Unavailable';
+    if(id!==f.id&&S.ledger?.status?.[f.id]&&!W.actorStatus(f.id,S).available)return 'Unavailable';
+    if(f.defected||f.exiled||S.npc?.[id]?.away||TL[id]&&(hxAway(id,curYear())||spExiled(id)))return 'Away from home';
+    return '';
+  }
+  const available=f=>!reason(f);
+  const has=k=>!!S.household?.choices?.[k];
+  const task=id=>S.household?.tasks?.[id];
+  const promise=id=>S.ledger?.promises?.[task(id)];
+  const refuses=id=>promise(id)?.state==='broken'&&!promise(id).repaired;
+  const trust=id=>refuses(id)?Math.min(30,kin(id)?.rel||0):Math.max(kin(id)?.rel||0,W.relation(id).trust);
+  const labels={train:'Train together',visit:'Spend time together',mission:'Return together from a mission'};
+  function relation(f,delta,comment){
+    const id=key(f);
+    if(!f||dead(id))return;
+    if(comment)W.relate(id,{trust:delta,friendship:delta},comment);
+    f.rel=clamp((f.rel||0)+delta,0,100);
+    if(f.charId){
+      const n=npc(id);
+      n.rel=f.rel;if(f.cc)f.sy=f.rel;
+      if(!n.mt){n.met=1;n.mt={how:'family',y:curYear()};}
+    }
+    const a=home().archive[id]??=[];
+    if(comment)a.push({y:curYear(),t:comment});
+    if(a.length>10)a.shift();
+  }
+  function pledge(f,offer){
+    const h=home(),id=key(f),k='home.'+S.myNode+'.'+id+'.'+(h.serial=(h.serial||0)+1);
+    if(!W.promise(k,id,offer.text))return false;
+    h.tasks[id]=k;
+    Object.assign(promise(id),offer,{due:curYear()+2});
+    return true;
+  }
+  function settle(f,act){
+    const id=key(f),p=promise(id);
+    if(!p||p.task!==act)return;
+    if(p.state==='open'&&W.settlePromise(task(id),true)){
+      relation(f,12);log('You kept your word to '+name(f)+'.','good');
+    }else if(refuses(id)){
+      p.repaired=true;p.repairYear=curYear();
+      relation(f,9,'You made amends. '+p.text);
+      log(name(f)+' agrees to help again.','good');
+    }
+  }
+  function expire(){
+    for(const [id,k] of Object.entries(home().tasks)){
+      const p=promise(id),f=kin(id);
+      if(!p||p.state!=='open')continue;
+      if(!f||dead(id)){p.state='closed';continue;}
+      if(!available(f)){p.due+=Math.max(0,curYear()-(p.checked??p.year));}
+      p.checked=curYear();
+      if(curYear()>p.due&&W.settlePromise(k,false)){
+        relation(f,-8);log(name(f)+' remembers your promise. '+p.repair,'bad');
+      }
+    }
+  }
+  const jobs={stamina:'defender',speed:'scout',chakra_control:'medic',ninjutsu:'technique specialist'};
+  function goal(f){
+    const h=home(),id=key(f);
+    if(h.goals[id])return h.goals[id];
+    let stat=({kind:'chakra_control',studious:'chakra_control',quiet:'speed',rebel:'speed',bold:'stamina',loyal:'stamina',ambitious:'ninjutsu'})[f.pers];
+    if(f.stats){
+      const score=k=>(f.stats[k]||0)+(stat===k?15:0)+(k==='ninjutsu'&&Object.keys(f.destiny||{}).length?10:0);
+      stat=Object.keys(jobs).sort((a,b)=>score(b)-score(a))[0];
+    }
+    return h.goals[id]=stat||Object.keys(jobs)[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%4];
+  }
+  function scenes(triggered='visit'){
+    const h=home();
+    return familyScenes({year:curYear(),age:S.age,role:uchihaKin(),kin,up:id=>available(kin(id)),dead,has,
+      done:id=>h.done[id]!=null,trust,flags:S.ledger?.flags||{},triggered,S});
+  }
+  function personal(f,why){
+    const id=key(f),who=name(f),h=home(),k=goal(f);
+    const scene={id:'home_'+id+'_'+why+'_'+curYear(),actor:id,choices:[]};
+    const pick=(label,result,extra={})=>scene.choices.push({label,result,...extra});
+    const offer=(act,text,repair)=>({promise:{text,task:act,repair}});
+    if(why==='loss'){
+      scene.title='The empty hook';
+      scene.text=who+' takes a coat off its peg. “Should I put this away?”';
+      pick('Fold it together.','There is sand in both cuffs. You tip it out on the step.');
+      pick('Leave it by the door for now.','You straighten the collar. '+who+' hangs it up again.');
+    }else if(why==='injury'){
+      scene.title='Fresh bandages';
+      scene.text=who+' watches you try to tie the knot with one hand. “How long were you going to keep that from me?”';
+      pick('Let them help and tell them what happened.','The second bandage holds. You finish the story before you stand up.',{rest:true});
+      pick('Promise to come back after the dressing is changed.','“I’ll leave the gate open.”',offer('visit','Come back to talk about the injury.','Visit and tell me how you’re healing.'));
+    }else if(why==='promotion'||why==='awakening'){
+      scene.title=why==='promotion'?'The first pair':'A cracked cup';
+      scene.text=why==='promotion'?who+' lays your first pair of sandals beside the new uniform. “You used to need help with the straps.”':
+        'A thin crack runs down the cup you were holding. '+who+' puts it in the basin. “What happened just before it started?”';
+      pick('Admit the part that frightened you.','“Good. Now I know what to look for.”',{support:true});
+      pick('Ask them to keep this evening free.','The two of you agree on a place to meet.',offer('visit','Spend an evening at home.','Come home and stay for a conversation.'));
+    }else if(why==='mission'&&f.sib&&age(f)>=6){
+      scene.title='The way back';
+      scene.text=who+' has drawn a fork in the road in the dust. “Which way would you take if you had to bring somebody back hurt?”';
+      pick('Trace the longer path beside the stream.','“Water and no climbing.” '+who+' smooths out a bend with a thumb.',{lesson:'stamina'});
+      pick('Mark a meeting place for a second team.','You agree on three short whistles. '+who+' makes you repeat them from the other side of the door.',{support:true});
+    }else if(child(f)&&age(f)>=5&&f.stats&&h.taught?.[id]){
+      const duty={stamina:'carry the litter',speed:'run ahead',chakra_control:'dress the wound',ninjutsu:'keep the path clear'}[k];
+      scene.title='The second drill';
+      scene.text=who+' has set up a course of overturned baskets. “This time I get to '+duty+'. You have to follow my orders.”';
+      pick('Let them lead.','You take the wrong turn twice. Both times '+who+' spots it before you reach the last basket.',{lesson:k});
+      pick('Switch jobs halfway through.','You finish the drill side by side. The two of you set up the baskets again.',{support:true});
+    }else if(child(f)&&age(f)>=5){
+      scene.title='A place on the team';
+      scene.text=who+' has drawn the same four people on three scraps of paper. “I want to be the '+jobs[k]+'. Will you show me how?”';
+      pick('Help them practise their chosen role.','You move the kitchen bench outside. It stays there all afternoon.',{lesson:k});
+      const other=k==='speed'?'chakra_control':'speed';
+      pick('Let them try the '+jobs[other]+'’s job too.','By supper the fourth drawing has a different formation.',{lesson:other});
+    }else if(f===S.partner){
+      scene.title='Two bowls';
+      scene.text='Your bowl is cold. '+who+' has waited up. “I heard about the assignment from the neighbours.”';
+      pick('Tell them where the next assignment takes you.','You mark your route together. Someone at home knows where to start looking.',{support:true});
+      pick('Set a night aside for the two of you.','“Then I’ll cook when you get here.”',offer('visit','Spend a night at home.','Sit down with me and talk without rushing away.'));
+    }else if(age(f)>=6&&S.age>=6&&f.sib){
+      scene.title='The spare target';
+      scene.text=who+' has dragged a second target into the yard. “I kept missing on the left. Come and watch my feet.”';
+      pick('Take turns calling out mistakes.','After the tenth throw you catch yourself making the same mistake.',{lesson:k});
+      pick('Promise a proper practice session.','“I’ll bring the wire. You bring the targets.”',offer('train','Practise together in the yard.','Come to the yard and finish the practice we missed.'));
+    }else if(age(f)<6){
+      scene.title='The long way round';
+      scene.text=who+' stops at every second stone on the way home. “Wait for me.”';
+      pick('Follow at their pace.','You come home with three pebbles in your pocket.');
+      pick('Carry them the last stretch.','They are asleep by the time you get there.');
+    }else{
+      if(why==='mission'){
+        scene.title='Mud on the step';
+        scene.text=who+' takes your pack. “I counted the sandals at the door. Did everybody get back?”';
+        pick('Tell them about your team.','You say each name slowly. '+who+' remembers them.',{support:true});
+        pick('Make time for a longer conversation.','“You know where to find me.”',offer('visit','Come back to finish the story.','Come and tell me how the mission ended.'));
+      }else{
+        scene.title='The old pack';
+        scene.text=who+' opens the bottom seam of a worn pack. A little roll of coins falls out. “My first pay. I’d forgotten where I put it.”';
+        pick('Ask about the first time they left home.','You learn who taught '+who+' to find water by watching the birds.',{support:true});
+        pick('Offer to mend the seam together tomorrow.','“Bring the heavy thread. The new stuff cuts through the cloth.”',offer('visit','Come back to mend the pack.','Bring the thread and spend an evening at home.'));
+      }
+    }
+    if(scene.choices.some(c=>c.promise)&&(refuses(id)||promise(id)?.state==='open'))
+      pick('Talk about what you agreed last time.',who+' remembers your exact words. “I’m still counting on you.”');
+    return scene;
+  }
+  function profile(id){
+    const f=kin(id);
+    if(!f)return '';
+    id=key(f);
+    const p=promise(id),h=home();
+    const status=p&&p.state!=='closed'?(p.repaired?'Made amends in Year '+p.repairYear:p.state==='open'?labels[p.task]+' by Year '+p.due:p.state==='kept'?'Kept in Year '+p.settled:'Trust broken. '+p.repair):'';
+    const memories=[...(h.archive[id]||[]),...W.memories(id)]
+      .filter((r,i,rows)=>rows.findIndex(a=>a.y===r.y&&a.t===r.t)===i).sort((a,b)=>a.y-b.y).slice(-5).reverse();
+    return '<div class="house-notes">'+(status?'<p><b>'+esc(p.text)+'</b><br>'+esc(status)+'</p>':'')+
+      (memories.length?'<h3>Shared memories</h3>'+memories.map(r=>'<p><small>Year '+r.y+'</small> '+esc(r.t)+'</p>').join(''):'')+'</div>';
+  }
+  function card(f){
+    if(!S.alive||age(f)<0||!key(f))return '';
+    const id=key(f),why=reason(f),p=promise(id);
+    const detail=why||[child(f)&&age(f)>=5?'Aspiring '+jobs[goal(f)]:'',age(f)>=6?Growth.read(id).xp+' XP':'',
+      refuses(id)?'Trust broken':p?.state==='open'?'Promise due in '+p.due:''].filter(Boolean).join(' · ');
+    return '<div class="house-row">'+(detail?'<div class="muted">'+esc(detail)+'</div>':'')+
+      (why&&!profile(id).includes('<p>')?'':'<button class="chip actchip" data-house="'+esc(id)+'">'+
+      (why?'Memories':S.age>=4?'Visit':'Family')+'</button>')+'</div>';
+  }
+  function train(f){
+    if(busy()||!available(f)||!Growth.canPractice(f)||!useTrain())return false;
+    const gain=Growth.practice(f);
+    if(!gain){S.tp++;return false;}
+    const stat=goal(f);
+    S.stats[stat]=Math.min(100,S.stats[stat]+(f.familyPractice>=8?3:2));
+    if(f.stats)f.stats[stat]=Math.min(100,(f.stats[stat]||0)+2);
+    relation(f,4,'You trained together in the yard.');settle(f,'train');
+    log(name(f)+' trained with you. +'+gain+' XP for '+name(f)+' · Your '+stat.replace('_',' ')+' improved.','good');
+    return true;
+  }
+  function options(scene){
+    const id=scene.actor;
+    if(!refuses(id)&&promise(id)?.state!=='open')return scene.choices;
+    return scene.choices.filter(c=>!c.promise);
+  }
+  function choose(scene,c,auto=false){
+    const f=kin(scene.actor),h=home();
+    if(busy()||!available(f)||h.done[scene.id]!=null||!options(scene).includes(c))return false;
+    if(!auto&&!useRel())return false;
+    h.done[scene.id]=curYear();
+    if(c.keep)h.choices[c.keep]=true;
+    if(c.rest)S.health=Math.min(100,S.health+4);
+    if(c.support)h.support=scene.actor;
+    if(c.lesson){
+      h.goals[scene.actor]=c.lesson;
+      (h.taught??={})[scene.actor]=true;
+      if(f.stats)f.stats[c.lesson]=Math.min(100,(f.stats[c.lesson]||0)+2);
+    }
+    relation(f,3,scene.title+' — '+c.label);
+    if(!auto)settle(f,'visit');
+    if(c.promise)pledge(f,c.promise);
+    log(name(f)+' · '+c.result,'info');
+    if(c.fx&&!HEADLESS)window.FoundingFX?.play(c.fx,age(f));
+    return true;
+  }
+  function show(scene,auto=false){
+    const f=kin(scene.actor);
+    if(!available(f)||busy())return;
+    const life=S;
+    queueModal({title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
+      choices:options(scene).map(c=>({text:c.label,fn:()=>{
+        if(S!==life||!choose(scene,c,auto))return;
+        queueModal({title:name(f),text:c.result+(c.promise?'\n\n'+labels[c.promise.task]+' by Year '+promise(scene.actor).due+'.':''),
+          choices:[{text:'Continue'}]});
+      }})).concat({text:'Later'})});
+  }
+  function visit(id){
+    const f=kin(id);
+    if(!f||!S.alive)return;
+    const h=home(),p=promise(id),choices=[],why=reason(f);
+    if(!why&&!busy()&&S.age>=4){
+      const privateScenes=scenes().filter(s=>s.actor===id);
+      for(const scene of privateScenes)choices.push({text:scene.title+' · 1 talk',fn:()=>show(scene)});
+      const quiet=personal(f,'visit');
+      if(h.done[quiet.id]==null)choices.push({text:quiet.title+' · 1 talk',fn:()=>show(quiet)});
+      if(p?.task==='visit'&&(refuses(id)||p.state==='open')){
+        choices.push({text:(refuses(id)?'Make amends':'Keep your promise')+' · 1 talk',fn:()=>{
+          if(busy()||!available(f)||!useRel())return;
+          settle(f,'visit');
+        }});
+      }
+      if(Growth.canPractice(f)&&(!refuses(id)||p.task==='train')){
+        choices.push({text:(refuses(id)?'Make amends in the yard':'Train together')+' · 1 training point',fn:()=>train(f)});
+      }
+      if(!refuses(id)&&age(f)>=7&&(trust(id)>=55||h.support===id)&&h.helpYear!==curYear()){
+        choices.push({text:'Ask for help with practice · 1 talk',fn:()=>{
+          if(busy()||!available(f)||refuses(id)||h.helpYear===curYear()||!useRel())return;
+          h.helpYear=curYear();delete h.support;S.tp=trainLeft()+1;
+          relation(f,2,'You asked for help. We made time to practise.');
+          log(name(f)+' cleared an afternoon for you. +1 training point.','good');
+        }});
+      }
+    }
+    const detail=[why,age(f)>=6&&!why?Growth.summary(id):'',refuses(id)?'“I’ll help when you keep your word.”':'',
+      !why&&f.sib&&S.sibYear===curYear()?'You already trained with a sibling this year.':''].filter(Boolean);
+    const face=typeof window._portraitHTML==='function'?window._portraitHTML(f,{size:'md',dead:dead(id)}):'';
+    queueModal({title:f.name,tag:f.role||(child(f)?'Child':'Partner'),html:face+detail.map(x=>'<p>'+esc(x)+'</p>').join('')+profile(id),
+      choices:choices.concat({text:'Close'})});
+  }
+  if(!HEADLESS)document.addEventListener('click',e=>{
+    const button=e.target.closest?.('[data-house]');if(button&&!modalOn)visit(button.dataset.house);
+  });
+
+  // Observe only committed activity. A pending approach waits for the game's own
+  // queue to drain. Never start a second event, or reroll a scene on load.
+  function trigger(why,ids=[]){
+    if(!S?.alive||S.age<4)return;
+    const h=home(),y=curYear();
+    if(h.pending&&h.pending.y!==y)delete h.pending;
+    if(h.last[why]===y||h.pending&&(!['loss','injury'].includes(why)||h.pending.why==='loss'))return;
+    const candidates=members().filter(f=>available(f)&&age(f)>=4&&key(f)&&h.last[key(f)]!==y);
+    const f=candidates.find(a=>ids.includes(key(a)))||
+      candidates.find(a=>why==='mission'?a.sib:why==='injury'?a===S.partner:/mother|father/i.test(a.role))||candidates[0];
+    if(f)h.pending={id:key(f),why,y};
+  }
+  function drain(){
+    if(!S?.alive||busy()||modalOn||modalQ.length||HEADLESS||window.SL_AUTO)return;
+    const h=home(),p=h.pending;
+    if(!p)return;
+    delete h.pending;
+    const f=kin(p.id);
+    if(!available(f)||p.y!==curYear())return;
+    const talks=p.why==='mission'?scenes(p.why).filter(a=>a.actor===p.id):[];
+    const scene=talks.find(a=>a.id==='uSecret'&&(has('uCover')||has('uSignal')))||talks[0]||personal(f,p.why);
+    h.last[p.id]=h.last[p.why]=p.y;
+    save();show(scene,true);
+  }
+  function check(){
+    if(!S?.alive||!S.family||!S.ledger||!S.stats)return;
+    const h=home(),prev=h.prev;
+    const now={year:curYear(),rank:S.rank,injuries:S.injuries?.length||0,health:S.health,
+      missions:Object.values(S.missions||{}).reduce((a,b)=>a+(Number(b)||0),0),
+      powers:Object.keys(S.kg||{}).filter(k=>S.kg[k]).length,lost:members().filter(f=>f.alive===false).length};
+    h.prev=now;
+    if(prev){
+      if(prev.year!==now.year||now.lost>prev.lost)expire();
+      if(now.lost>prev.lost)trigger('loss');
+      else if(now.injuries>prev.injuries||now.health<=prev.health-15)trigger('injury');
+      else if(now.powers>prev.powers)trigger('awakening');
+      else if(prev.rank!==now.rank)trigger('promotion');
+      else if(now.missions>prev.missions)trigger('mission');
+    }
+    if(h.pending&&!HEADLESS&&!window.SL_AUTO&&!busy()){
+      const life=S;
+      setTimeout(()=>{if(life===S)drain();},0);
+    }
+  }
+  const oldSave=save;
+  save=function(){check();return oldSave.apply(this,arguments);};
+  const mission=Growth.mission;
+  Growth.mission=function(team,rank,won){
+    const ids=mission.apply(this,arguments);
+    if(S?.alive)for(const id of ids){
+      const f=kin(id);if(!f||!available(f))continue;
+      relation(f,won?4:1,(won?'Completed':'Returned from')+' a '+rank+'-rank mission together.');
+      settle(f,'mission');
+    }
+    if(!busy()&&ids.length)trigger('mission',ids);
+    return ids;
+  };
+  return {available,reason,has,refuses,profile,card,visit,scenes,choose,train,check,trigger,settle};
+})();
+
+// Read a slot before fixTimeline can convert an undated family marker into a permanent death.
+// Work on a private copy. Nothing reaches the slot until the backup and all decisions are ready.
+window.FamilyRepair=(function(){
+  'use strict';
+  function inspect(s){
+    const changes=[],questions=[];
+    if(!s||s.v!==2||!CLAN[s.clan]||!Number.isFinite(s.age))return {changes,questions};
+    const year=(s.by??BIRTH_DEFAULT)+s.age, ledger=s.ledger||{};
+    const past=y=>Number.isFinite(y)&&y<=year;
+    const kin=new Map(),rescue=new Map();
+    for(const f of [...(s.family||[]),...(s.kids||[]),s.partner]){
+      const id=f?.charId||f?.growthId||f?.id;
+      if(!id)continue;
+      if(!kin.has(id))kin.set(id,[]);
+      kin.get(id).push(f);
+    }
+    for(const r of Object.values(ledger.savedCanon||{})){
+      if(!r?.saved||r.worldLedgerState!=='alive_saved'||!past(r.year))continue;
+      for(const id of r.keepAliveNpcIds||r.npcIds||[])if(CHAR[id])rescue.set(id,r.year);
+    }
+    for(const [id,rec] of Object.entries(s.saved||{})){
+      const y=rec?.saved===true?rec.year:rec;
+      if(CHAR[id]&&past(y))rescue.set(id,y);
+    }
+    const team=[s.team?.sensei,...(s.team?.mates||[])].filter(Boolean);
+    const memberId=m=>m.charId||m.cid||m.id;
+    const ids=new Set([...kin.keys(),...rescue.keys(),...team.map(memberId)]);
+    for(const id of ids){
+      if(!id||id===s.canonId)continue;
+      const family=kin.get(id)||[], n=s.npc?.[id], r=ledger.deaths?.[id]||
+        family.map(f=>ledger.deaths?.[f.id]).find(d=>d?.id===id);
+      const name=CHAR[id]?.name||family[0]?.name||r?.name||id;
+      const removed=family.filter(f=>f.alive===false);
+      const q=s.quests?.deadActors?.[id], b=s.bb?.e?.['c:'+id];
+      // A memorial can also mean "missing". Never turn one into a death on its own.
+      const date=[r?.year,s.killed?.[id],s.hx?.dead?.[id],s.warring?.earlyDeaths?.[id],
+        q?.year??q,b?.k==='kill'?b.y:null,n?.dead?n.deadYear:null,...removed.map(f=>f.deadYear)].find(past);
+      const confirmed=date!=null||r&&r.year==null||n?.dead||s.quests?.flags?.['dead.'+id]||
+        s.ledger?.flags?.['warring.dead.'+id]===true||
+        removed.some(f=>f.deadCause)||b?.k==='kill'&&b.y==null;
+      const conflict=family.some(f=>f.alive===true||s.tree?.[f.node]?.alive===true)||
+        team.some(m=>memberId(m)===id&&!m.dead)||s.saved?.[id]!=null;
+      if(confirmed&&conflict){
+        changes.push({id,name,alive:false,year:date??year});
+      }else if(!confirmed&&rescue.has(id)&&removed.length){
+        // No date, cause, kill, quest death or ledger record supports the mark.
+        questions.push({id,name,rescued:rescue.get(id),year});
+      }else if(!confirmed&&rescue.has(id)&&s.saved?.[id]==null&&!removed.length){
+        changes.push({id,name,alive:true,year:rescue.get(id)});
+      }else if(!confirmed&&!removed.length&&family.some(f=>f.alive&&s.tree?.[f.node]?.alive===false)){
+        changes.push({id,name,treeOnly:true});
+      }
+    }
+    return {changes,questions};
+  }
+  function apply(s,changes){
+    for(const row of changes){
+      const {id,year,alive}=row;
+      if(alive)(s.saved??={})[id]??=year;
+      else if(!row.treeOnly){
+        // Use the ordinary idempotent death path. No second grief reaction or reward.
+        const cause=(s.family||[]).find(f=>f&&(f.charId||f.growthId||f.id)===id)?.deadCause||s.npc?.[id]?.deadCause||'Deceased';
+        WLEDGER.recordDeath(id,{state:s,year,source:'legacy',killer:'unknown',cause,silent:true});
+        if(s.saved)delete s.saved[id];
+      }
+      for(const f of [...(s.family||[]),...(s.kids||[]),s.partner]){
+        if(!f||(f.charId||f.growthId||f.id)!==id)continue;
+        if(!row.treeOnly)f.alive=alive;
+        if(s.tree?.[f.node])s.tree[f.node].alive=f.alive;
+      }
+      if(!row.treeOnly&&!alive){
+        for(const m of [s.team?.sensei,...(s.team?.mates||[])])
+          if(m&&(m.charId||m.cid||m.id)===id)m.dead=1;
+      }
+    }
+  }
+  const needsReview=s=>{const r=inspect(s);return !!(r.changes.length||r.questions.length);};
+  const normalBoot=boot;
+  boot=function(){
+    if(HEADLESS)return normalBoot();
+    let raw,s,review;
+    try{
+      raw=localStorage.getItem(SAVE_KEY);
+      s=JSON.parse(raw);
+      review=inspect(s);
+    }catch(_){return normalBoot();} // Leave malformed data to the existing rescue screen.
+    const {changes,questions}=review;
+    if(!changes.length&&!questions.length)return normalBoot();
+    // Boot has not yet installed the ordinary modal queue. Closing the tab here leaves the slot untouched.
+    function prompt(title,message,buttons){
+      const box=$('mbox');
+      box.innerHTML='<h3>'+esc(title)+'</h3><div class="mt">'+esc(message)+'</div>';
+      for(const [label,fn] of buttons){
+        const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=fn;box.appendChild(b);
+      }
+      $('modal').classList.add('on');
+    }
+    function failed(){
+      prompt('Your original save is unchanged','Make room for a backup or save a copy of the original file. Reload after freeing browser storage.',[
+        ['Download original save',()=>{
+          const a=document.createElement('a');
+          a.download='shindai-slot-'+curSlot()+'.json';
+          a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        }],['Retry',()=>location.reload()]]);
+    }
+    function commit(){
+      try{
+        if(localStorage.getItem(SAVE_KEY)!==raw)return location.reload();
+        backupNow(true);
+        if(!backupList(curSlot()).some(b=>localStorage.getItem(b.k)===raw))return failed();
+        apply(s,changes);
+        localStorage.setItem(SAVE_KEY,JSON.stringify(s));
+      }catch(e){SLERR(e,'family-repair');if(window.SL_DEBUG)console.warn(e);return failed();}
+      $('modal').classList.remove('on');
+      normalBoot();
+      if(!S)return;
+      const lines=changes.map(c=>c.name+' · '+(c.treeOnly?'family tree updated':c.alive?'rescue preserved':'death confirmed'));
+      queueModal({title:'Family records restored',text:lines.join('\n')+'\n\nYour original save is under Save slots → Automatic backups.',choices:[{text:'Continue'}]});
+    }
+    function next(){
+      const q=questions.shift();
+      if(!q)return commit();
+      function decide(alive){changes.push({...q,alive,year:alive?q.rescued:q.year});next();}
+      prompt('Two records disagree',q.name+' was saved in Year '+q.rescued+'. A family entry lists a death without a date or cause. What happened after the rescue?',[
+        ['Survived',()=>decide(true)],['Died after the rescue',()=>decide(false)]]);
+    }
+    next();
+  };
+  return {needsReview};
 })();
 
 /* ---------- war-commanders.js: War rework Phase 4 — named commanders, recurring rivals, famous clashes ----------

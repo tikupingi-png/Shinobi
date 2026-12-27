@@ -19,3 +19,5 @@ For world-wide NPC progression, training and abilities and the Year 62 battle, r
 For the two Senju ambushes, Naori’s character book and the brothers’ techniques, see [The Second Knot](docs/naori.md).
 
 For the four connected books, childhood clues, Mito’s routes and family playthrough, read [Four lives at the founding](docs/brothers-of-the-founding.md).
+
+For visits, family encounters, promises, career identity and old saves, read [Living families and world consistency](docs/living-families.md).

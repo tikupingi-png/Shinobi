@@ -93,6 +93,10 @@
       if(his('nearlypeace')){X.add('wait',20);X.say('Somebody from the tower has been to look at the wall. He stood in front of it, wrote something down, and said good evening to a policeman. They’ve been talking about it for a week.');}
       if(his('hatch')){X.f.hatch=1;X.say('You walk past the Naka Shrine, and you have to think of a wet railing and two well-polished boots. Third lamp. You’ve never told anybody.');}
       if(mem('shoes'))X.say('In the window of the shoe shop stand five boxes with a double bow round them. The biggest pair would fit a grown man. You’ve walked past them every day since autumn.');
+      if(uchihaKin()&&X.up(IT)&&FamilyLife.has('uWitness')&&!FamilyLife.refuses(IT)){
+        X.f.asked=1;
+        X.say('Itachi catches your wrist before you turn away. “You said you’d stand beside me. I can give you until nine.”');
+      }
       if(noticed()&&X.up(IT)){X.f.know=1;X.f.asked=1;X.say('And suddenly, between two steps, it all comes together: the shoes, the questions, the way he looks at people. Nobody has told you anything. You’ve only been looking at him all these years. He’s been saying goodbye.','bad');}
       X.say('Somebody is grilling fish. Two women argue across the street about whose turn it is to sweep it.');},
 

@@ -3,6 +3,8 @@ var SUCCESSION=(function(){
   var previous=continueAs,card=childCard,can=chCan;
   chCan=function(id){
     var c=can(id);
+    if(c.ok&&!WLEDGER.actorStatus(Growth.key(chKid(id)),S,curYear()).available)
+      return {ok:false,why:'This child is unavailable.'};
     return c.ok&&(S.crisis?.active||S.ep?.cur||S.en?.cur||S.jin?.bk?.cur)?{ok:false,why:'Finish the current event before retiring.'}:c;
   };
   ChildSwitch.can=chCan;
@@ -12,7 +14,9 @@ var SUCCESSION=(function(){
     }).sort(function(a,b){return 'SABCD'.indexOf(D.techs[a].r)-'SABCD'.indexOf(D.techs[b].r);}).slice(0,5);
   }
   continueAs=function(id){
-    var p=S,k=chKid(id);if(!k||!k.alive)return false;
+    var p=S,k=chKid(id);if(!k||!k.alive||!WLEDGER.actorStatus(Growth.key(k),S,curYear()).available)return false;
+    const heirId=Growth.key(k),parentId=p.canonId||p.growthId||p.myNode;
+    const relatives=new Map((p.kids||[]).concat(p.partner||[]).filter(f=>f.node).map(f=>[f.node,f]));
     var book=lessons(),state={},retiring=!!chLiving;
     ['world','wmap','gw','wt','wars','ws'].forEach(function(key){
       if(p[key]!=null)state[key]=JSON.parse(JSON.stringify(p[key]));
@@ -21,6 +25,31 @@ var SUCCESSION=(function(){
     var r=previous.apply(this,arguments);
     if(!r||S===p)return r;
     Object.assign(S,state);
+    S.growthId=heirId;
+    // Carry the same earned levels shown in the former child’s ally profile.
+    S.level=Math.max(S.level,Math.min(44,(k.lv||1)+Growth.read(heirId).levels));
+    for(const f of S.family){
+      const source=relatives.get(f.node);
+      const actor=f.id==='f_p1'?parentId:source&&(source.charId||source.cid||source.pid||source.growthId||source.id);
+      if(actor&&!f.charId)f.growthId=actor;
+      if(f.sib&&source){
+        // A child is now the heir's sibling. Keep their own talents and progress,
+        // but calculate their relationship with the heir separately.
+        for(const field of ['pers','prodigy','pot','nature','clan','lv','rank','defected','growthId','talents','jutsu'])
+          if(source[field]!=null)f[field]=JSON.parse(JSON.stringify(source[field]));
+      }
+    }
+    // Preserve public history and current absences without giving the heir
+    // someone else's private memories, promise obligations or relationship.
+    const ledger=WLEDGER.ensure(S),old=p.ledger||{};
+    ledger.status=Object.assign({},JSON.parse(JSON.stringify(old.status||{})),ledger.status);
+    if(old.events?.length){
+      const prior=JSON.parse(JSON.stringify(old.events));
+      let seq=old.seq||0;
+      for(const row of ledger.events){row.seq=++seq;row.id='ev_'+seq;}
+      ledger.events=prior.concat(ledger.events).slice(-2000);
+      ledger.seq=seq;
+    }
     S.legacyDrill={name:p.name,stats:['stamina','speed','chakra_control'].map(function(s){return [s,clamp(Math.round((p.stats[s]||0)/15),2,7)];})};
     if(book.length){
       var notes=S.legacyNotes||(S.legacyNotes={shelf:{},work:{}});
@@ -33,6 +62,8 @@ var SUCCESSION=(function(){
     save();if(!HEADLESS)render();return r;
   };
   famAPI.continueAs=continueAs;
+  // The public API was created before the final succession wrappers loaded.
+  window.ShinobiLife.continueAs=function(){return continueAs.apply(this,arguments);};
   function drill(i){
     var d=S.legacyDrill,pair=d?.stats[i];if(!pair||d.choice||S.age<6||!S.alive||S.crisis?.active||S.stats[pair[0]]>=100||!useTrain())return false;
     d.choice=pair[0];S.stats[d.choice]=Math.min(100,S.stats[d.choice]+pair[1]);
@@ -53,36 +84,16 @@ var SUCCESSION=(function(){
   return {drill:drill,lessons:lessons};
 })();
 (function(){
- var advance=ageUp,people=peopleTab;
- function family(){return S.family.filter(function(f){return f.alive&&f.age>=0;});}
- function aim(f){return ['stamina','speed','chakra_control'][Array.from(f.name).reduce(function(n,c){return n+c.charCodeAt(0);},0)%3];}
- function role(f){return {stamina:'front-line defender',speed:'scout',chakra_control:'medic'}[aim(f)];}
+ var advance=ageUp;
  ageUp=function(){
-   var p=S,y=curYear(),rank=S.rank,kg=Object.keys(S.kg||{}),r=advance.apply(this,arguments);
+   var p=S,y=curYear(),r=advance.apply(this,arguments);
    if(S!==p||!S.alive||curYear()===y)return r;
-   var newGift=Object.keys(S.kg||{}).find(function(t){return !kg.includes(t);});
-   family().forEach(function(f){
-     if(f.sib&&f.age>=6)f.familyPractice=Math.min(10,(f.familyPractice||0)+1);
-     if(!/^(father|mother)$/i.test(f.role))return;
-     if(!newGift&&rank===S.rank)return;
-     var words=newGift?'“You frightened yourself a little, didn’t you? Show me how you brought it under control.”':'“I kept your first pair of sandals. Now look at you, '+rankTitle()+'. ”';
-     if(f.rel<40)words='“I heard the news from someone else. I wish you’d told me yourself.”';
-     log(f.name+' • '+words,'info');f.rel=Math.min(100,f.rel+2);
-   });save();return r;
+   // One automatic year of practice, separate from a joint training session.
+   S.family.forEach(function(f){
+     if(f.sib&&f.alive&&f.age>=6&&(Growth.read(f).year===curYear()||
+       (f.age===6&&WLEDGER.actorStatus(Growth.key(f)).available)))
+       f.familyPractice=Math.min(10,(f.familyPractice||0)+1);
+   });
+   save();return r;
  };
- peopleTab=function(){
-   var h=people.apply(this,arguments),siblings=family().filter(function(f){return f.sib&&f.age>=6;});
-   if(!siblings.length||S.age<6)return h;
-   return h+'<h3>Sibling training</h3>'+siblings.map(function(f){
-     return '<div class="card"><b>'+esc(f.name)+'</b> · Aspiring '+role(f)+' · Practice '+(f.familyPractice||0)+'/10<br>'+ (f.rel<45?'Rival':'Training partner')+' · '+aim(f).replace('_',' ')+'<button class="btn" data-sibling="'+esc(f.id)+'" '+(S.sibYear===curYear()||trainLeft()<1?'disabled':'')+'>Train together · 1 training point</button></div>';
-   }).join('');
- };
- if(!HEADLESS)document.addEventListener('click',function(e){
-   var b=e.target.closest('[data-sibling]');if(!b||S.sibYear===curYear()||S.crisis?.active)return;
-   var f=family().find(function(f){return f.sib&&f.id===b.dataset.sibling;});if(!f||!useTrain())return;
-   S.sibYear=curYear();f.familyPractice=Math.min(10,(f.familyPractice||0)+2);
-   var a=aim(f),gain=f.familyPractice>=8?3:2;
-   S.stats[a]=Math.min(100,S.stats[a]+gain);f.rel=Math.min(100,f.rel+5);
-   log('You work on '+a.replace('_',' ')+' with '+f.name+'. Your bond grows.','good');save();render();
- });
 })();

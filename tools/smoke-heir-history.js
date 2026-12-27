@@ -8,16 +8,17 @@ const APP=process.env.APPDIR||path.join(__dirname,'..'),fails=[];const fail=m=>{
 if(!pw){console.error('SMOKE-HEIR-HISTORY FAIL: playwright not found');process.exit(1);}
 const CANON_BAD=/(Sarutobi|Hiruzen) stepped down|(Sarutobi|Hiruzen)[^.]*is voted in as Third Hokage|becomes the (Third|Fourth|Fifth|Sixth) Hokage of Konoha|Minato Namikaze (becomes|is voted in as)( the)? Fourth Hokage|Nine-Tails attacks Konoha\. The Fourth Hokage|Third Hokage falls/;
 async function open(b){const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept().catch(()=>{}));
-  await pg.goto('file://'+path.join(APP,'index.html'));return {pg,errs};}
-async function dismiss(pg){const seen=[];for(let i=0;i<30;i++){if(!(await pg.$('#modal.on')))break;seen.push((await pg.$eval('#mbox',e=>e.innerText)).replace(/\n/g,' | '));
+  await pg.route('**/*',r=>r.request().resourceType()==='document'?r.fulfill({path:path.join(APP,'index.html')}):r.abort());await pg.addInitScript(()=>{localStorage.setItem('shindai.intro','off');localStorage.setItem('shindaiEyeFx','off')});
+  await pg.goto('http://127.0.0.1:8000/');return {pg,errs};}
+async function dismiss(pg){const seen=[];for(let i=0;i<30;i++){if(!(await pg.$('#modal.on'))||!await pg.evaluate(()=>ShinobiLife.state()?.alive))break;seen.push((await pg.$eval('#mbox',e=>e.innerText)).replace(/\n/g,' | '));
   let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}
-  if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(80);}return seen;}
+  if(!btn)break;await btn.evaluate(b=>b.click()).catch(()=>{});await pg.waitForTimeout(10);}return seen;}
 async function newLife(pg,name){await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(200);
   await pg.fill('#c-name',name);await pg.selectOption('#c-clan','clan_hyuga');await pg.selectOption('#c-era','found');await pg.click('#c-go');await pg.waitForTimeout(250);await dismiss(pg);}
 const snap=pg=>pg.evaluate(()=>{const S=ShinobiLife.state(),w=S.wh&&S.wh.vil&&S.wh.vil[S.village];return {y:ShinobiLife.curYear(),alive:S.alive,gen:S.gen,rank:S.rank,seat:S.pol&&S.pol.seat||null,
   line:w?w.line.map(e=>({t:e.t,n:e.n,num:e.num,from:e.from,to:e.to,player:!!e.player})):null,log:S.log.map(e=>e.t),world:ShinobiLife.worldLines(ShinobiLife.curYear()),met:Object.keys(S.npc||{}).filter(k=>S.npc[k].mt),kids:S.kids.filter(k=>k.alive).map(k=>({id:k.id,age:k.age}))};});
-async function year(pg){await pg.evaluate(()=>{const S=ShinobiLife.state();if(S.alive)ShinobiLife.ageUp();});await pg.waitForTimeout(60);const m=await dismiss(pg);
-  if(await pg.evaluate(()=>{let on=0;while(window.CRISIS&&CRISIS.active()){on=1;CRISIS.wait();}return on;}))m.push(...await dismiss(pg)); // v0.5.186: a crisis freezes the year; sit the night out so later years are still covered
+async function year(pg){await pg.evaluate(()=>{const S=ShinobiLife.state();if(S.alive)ShinobiLife.ageUp();});await pg.waitForTimeout(10);const m=await dismiss(pg);
+  if(await pg.evaluate(()=>{let on=0;while(window.CRISIS&&CRISIS.active()&&on<40){on++;if(!CRISIS.wait())break;}return on;}))m.push(...await dismiss(pg)); // v0.5.186: a crisis freezes the year; sit the night out so later years are still covered
   const s=await snap(pg);s.modal=m;return s;}
 async function growToKage(pg,diverged){ // Jōnin with children, then Third Hokage at year 40
   await pg.evaluate(()=>{const S=ShinobiLife.state();S.age=30;S.rank='jonin';S.level=40;S.rep=200;S.villageStanding=90;P4.ensure(S);ShinobiLife.fam.forceMarry(0);ShinobiLife.fam.birth();ShinobiLife.fam.birth();});
@@ -44,7 +45,7 @@ function checkHeir(tag,s,news,playerName){
   console.log(tag+': history = '+(s.line||[]).map(e=>e.t+' '+e.n+' ('+e.from+'–'+(e.to==null?'now':e.to)+')').join('; ')+' | seat now: '+(s.seat?s.seat.t+' '+s.seat.n:'none')+' | canon-news hits: '+bad.length);
 }
 (async()=>{
-  const b=await pw.chromium.launch();
+  const b=await pw.chromium.launch({executablePath:process.env.CHROMIUM || (require('fs').existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
   // ---- 1) die as Third Hokage, continue as child ----
   {const {pg,errs}=await open(b);await newLife(pg,'Hiashi');
    let s=await growToKage(pg);const playerName=await pg.evaluate(()=>ShinobiLife.state().name);

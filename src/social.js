@@ -155,6 +155,7 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
     queueModal({title:'🕯️ '+who.name,html:_dh,choices:[{text:'Close'}]});
     return;
   }
+  if(kind==='f'&&!FamilyLife.available(who)){toast(FamilyLife.reason(who));return;}
   var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
   var acts=SOC_ACTS.filter(function(a){if(a[0]==='duo')return kind==='c'&&!!window.DUO&&(!DUO.block(id)||!!DUO.S().k[id]);if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
   acts=acts.filter(function(a){if(a[0]==='kill')return !!(window.KS&&KS.canDuel(who));if(a[0]==='apologize')return rel<10;if(a[0]==='befriend')return n.st!=='friend';if(a[0]==='rival')return n.st!=='rival';return true;});
@@ -171,6 +172,7 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
+  h+=FamilyLife.profile(_deadKey);
   queueModal({title:'💬 '+who.name,html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-soc]'),function(b){b.onclick=function(){var a=b.getAttribute('data-soc');modalOn=false;$('modal').classList.remove('on');modalQ=[];socAct(kind,id,a);};});}});
 }
 function socCost(a){return a==='train'?'train':(a==='fight'||a==='kill'||a==='court'||a==='duo')?'none':'rel';}

@@ -1,6 +1,24 @@
 // Earned experience follows the person across family, team and command roles.
 var Growth=window.Growth=(function(){
-  function key(x){return typeof x==='string'?x:x&&(x.cid||x.charId||x.pid||x.id);}
+  // Generated relatives change their family slot on succession. Only resolve by
+  // recorded identifiers, never by a matching name or by the actor's current role.
+  function member(id){
+    if(!id||!S)return;
+    const same=f=>f&&(f.id===id||f.charId===id||f.cid===id||f.pid===id||f.growthId===id);
+    return S.family?.find(same)||S.kids?.find(same)||(same(S.partner)?S.partner:null);
+  }
+  function key(x){
+    const id=typeof x==='string'?x:x&&(x.charId||x.cid||x.pid||x.growthId||x.id);
+    if(!id||CHAR[id]||String(id).startsWith('sim:'))return id;
+    const f=member(id);
+    return f?.charId||f?.cid||f?.pid||f?.growthId||id;
+  }
+  function ready(k,f){
+    if(!k||k===S.canonId||!WLEDGER.actorStatus(k,S,curYear()).available)return false;
+    if(f&&(f.dead||f.alive===false||f.defected||f.missing||f.captive||f.injured||f.exiled))return false;
+    if(f&&f.id!==k&&S.ledger?.status?.[f.id]&&!WLEDGER.actorStatus(f.id,S,curYear()).available)return false;
+    return !NPCSIM.who(k)||NPCSIM.can(k).ok;
+  }
   function empty(){return {xp:0,levels:0,training:0,solo:0,missions:0};}
   function read(x){var k=key(x);return S&&S.growth&&S.growth[k]||empty();}
   function limit(k){return CHAR[k]?({D:8,C:10,B:13,A:17,S:22}[CHAR[k].tier]||12):8;}
@@ -10,29 +28,63 @@ var Growth=window.Growth=(function(){
   }
   function earn(k,amount,y,shared,solo){
     var map=S.growth||(S.growth={}),r=map[k]||(map[k]=empty()),old=r.levels;
-    if(shared)r.missions++;
+    if(shared==='practice')r.practice=(r.practice||0)+1;
+    else if(shared)r.missions++;
     else {r.year=y;r.training++;if(solo)r.solo++;}
     r.xp+=amount;r.levels=Math.min(limit(k),Math.floor(r.xp/100));
     if(Growth.promote)Growth.promote(k,r,y);
+    // Unnamed clan siblings have no slot in NPCSIM. Children retain the
+    // separate academy progression in heirs.js until the next generation.
+    if(!CHAR[k]&&!k.startsWith('sim:')&&!NPCSIM.who(k)){
+      const f=member(k),jobs=r.missions+r.solo;
+      if(f?.sib&&!f.defected&&!f.exiled){
+        const promote=rank=>{
+          if((RANK_IDX[f.rank]||0)>=(RANK_IDX[rank]||0))return;
+          f.rank=rank;r[rank+'Year']=y;
+        };
+        if(f.age>=10&&jobs>=1)promote('genin');
+        if(f.age>=13&&jobs>=3&&r.levels>=2)promote('chunin');
+        if(f.age>=17&&jobs>=8&&r.levels>=4)promote('jonin');
+      }
+    }
     Growth.study(k,r,y);
     return r.levels-old;
   }
+  function canPractice(x){
+    const k=key(x),f=member(k);
+    const age=CHAR[k]?charAgeIn(CHAR[k],curYear()):f?.age;
+    return !!(S?.alive&&S.age>=6&&f&&age>=6&&!S.crisis?.active&&
+      (!f.sib||S.sibYear!==curYear())&&ready(k,f));
+  }
+  function practice(x){
+    if(!canPractice(x))return 0;
+    const k=key(x),f=member(k);
+    if(f.sib){
+      S.sibYear=curYear();
+      f.familyPractice=Math.min(10,(f.familyPractice||0)+2);
+    }
+    earn(k,35,curYear(),'practice');
+    return 35;
+  }
   function mission(team,rank,won){
-    var seen={},amount=({D:20,C:32,B:50,A:75,S:100}[rank]||50);
+    var seen=Object.create(null),amount=({D:20,C:32,B:50,A:75,S:100}[rank]||50);
     if(!won)amount=Math.ceil(amount/3);
     team.forEach(function(m){
       var k=key(m);
-      if(!k||seen[k]||k===S.canonId||m.gen||m.dead||WLEDGER.isDead(k,curYear()))return;
+      if(!k||seen[k]||m.dead||m.alive===false||m.retired||m.raw?.gen||m.gen||/^sq_/.test(k))return;
+      const f=member(k);
+      if(f?.retired||!ready(k,f))return;
       seen[k]=true;
       var up=earn(k,amount,curYear(),true,false);
       log('🥋 '+(m.name||m.n||k)+' · +'+amount+' XP'+(up?' · Level up! +3 power':''),'good');
     });
+    return Object.keys(seen);
   }
   function year(){
     var y=curYear(),seen={};
     function train(x){
       var k=key(x);
-      if(!k||seen[k]||k===S.canonId||x.dead||x.alive===false||read(k).year>=y)return;
+      if(!k||seen[k]||k===S.canonId||x.dead||x.alive===false||x.retired||x.missing||x.captive||x.injured||read(k).year>=y)return;
       seen[k]=true;
       var p=NPCSIM.who(k),age=p?y-p.born:CHAR[k]?charAgeIn(CHAR[k],y):x.age;
       if(!(age>=7&&age<=68)||!WLEDGER.actorStatus(k,S,y).available)return;
@@ -60,9 +112,10 @@ var Growth=window.Growth=(function(){
   function summary(x){
     var k=key(x),r=read(k);
     return r.xp+' XP · '+(r.levels>=limit(k)?'Peak training':(100-r.xp%100)+' XP to next level')+
-      ' · '+r.missions+' together · '+r.solo+' solo missions · '+r.training+' years trained';
+      ' · '+r.missions+' together · '+r.solo+' solo missions · '+r.training+' years trained'+
+      (r.practice?' · '+r.practice+' family drills':'');
   }
-  return {read:read,power:power,year:year,mission:mission,summary:summary};
+  return {key,read,power,year,mission,summary,practice,canPractice};
 })();
 
 // Derived loadouts keep generated cohorts compact. Store only earned milestones.
@@ -121,6 +174,7 @@ var Growth=window.Growth=(function(){
   }
   G.brother=brother;
   function path(k){
+    k=G.key(k);
     const r=G.read(k),h=hash(k),c=clan(k),native=CHAR[k]?.techs||[];
     const el=brother(k)?.el||({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
       native.map(i=>D.techs[i]?.el).find(e=>paths[e])||Object.keys(paths)[h%5];
@@ -166,6 +220,7 @@ var Growth=window.Growth=(function(){
     }
   };
   G.details=function(k){
+    k=G.key(k);
     const r=G.read(k),own=brother(k);if(!r.xp&&!own)return '';
     const p=path(k),g=NPCSIM.get(k),a=NPCSIM.can(k),rank=g?.rank;
     const goal=g&&!g.alive?'Deceased':g&&!a.ok?a.why:rank==='genin'?'Earn Chūnin':rank==='chunin'||rank==='spjonin'?'Earn Jōnin':r.signature==null?'Develop a signature technique':'Master '+p.el+' release';

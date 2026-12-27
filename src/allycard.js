@@ -399,10 +399,10 @@
       role=(r154Role(o))+(o.pers?' · '+o.pers:'');
     }else if(kind==='k'){
       var kavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):30;
-      var krk=age<6?'student':age<12?'student':age<16?'genin':age<22?'chunin':'jonin';
+      var krk=o.rank||(age<12?'student':age<16?'genin':age<22?'chunin':'jonin');
       tier=age<12?'D':kavg>=65?'A':kavg>=48?'B':'C';
       rank=acRk(krk,acRk('student'));
-      level=age<6?1:Math.max(1,1+Math.floor((age-5)*1.8));
+      level=o.lv||(age<6?1:Math.max(1,1+Math.floor((age-5)*1.8)));
       sta=(o.stats&&o.stats.stamina)||kavg;res=(o.stats&&o.stats.chakra_reserve)||kavg;
       basePower=age<6?6:acBasePL({rank:krk==='student'?'genin':krk});
       if(age<12)basePower=Math.max(6,Math.round(basePower*0.5));
@@ -412,7 +412,7 @@
       var frk=o.rank||(age<12?'student':age<17?'genin':age<26?'chunin':'jonin');
       tier=frk==='kage'?'S':frk==='jonin'||frk==='anbu'?'A':frk==='spjonin'?'B':frk==='chunin'?'C':'D';
       rank=acRk(frk,acRk('chunin'));
-      level=age<6?1:Math.max(4,Math.min(72,Math.round((age-4)*1.35)));
+      level=age<6?1:Math.max(o.lv||0,4,Math.min(72,Math.round((age-4)*1.35)));
       sta=TIER_STAT[tier]||35;res=sta;
       basePower=age<12?10:acBasePL({rank:frk==='student'?'genin':frk});
       bond=typeof o.rel==='number'?o.rel:45;
@@ -698,6 +698,7 @@
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
+      FamilyLife.profile(prof.cid||prof.id)+
       (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+Growth.details(prof.cid||prof.id)+'</div>':'')+
       '<div class="ac-stats">'+
         '<div class="ac-stat"><span class="ac-slbl">Power</span><b class="ac-sval">⚡ '+prof.power+(prof.eyePowerBonus?' <small class="ac-bonus">+'+prof.eyePowerBonus+'</small>':'')+'</b></div>'+

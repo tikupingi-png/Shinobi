@@ -4,7 +4,7 @@ var HISTORY_GUARD=(function(){
   'use strict';
   const originalAlive=canonAlive,meet=charMeetable,field=fieldAvailable,away=hxAway;
   const idOf=x=>x?.id||x, year=y=>y??curYear();
-  function before(date,y){return date!=null&&date<=y;}
+  function before(date,y){if(date?.saved===true)date=date.year;return date!=null&&date<=y;}
   function accord(){return !!(S?.arc?.prev?.[70]||S?.arc?.f?.uchihaSafe||S?.ledger?.flags?.['world.uchiha_accord']);}
   function death(id,y){
     return before(S?.hx?.dead?.[id],y)||before(S?.passed?.[id],y)||before(S?.killed?.[id],y)||!!WLEDGER.isDead(id,y);

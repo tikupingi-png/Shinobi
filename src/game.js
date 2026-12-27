@@ -834,10 +834,14 @@ function ageUp(){
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
-      if(f.charId&&TL[f.charId])p=canonAlive(f.charId,curYear()+1)?0:1; // v0.3.0: canon family follow the canon timeline
+      if(f.charId&&TL[f.charId]){
+        // A scheduled death this year may still be prevented in the frozen event.
+        const st=WLEDGER.actorStatus(f.charId,S,curYear());
+        p=st.state==='dead'?1:0;
+      } // v0.3.0: canon family follow the canon timeline
       if(!(f.charId&&TL[f.charId])&&window.ENGINE)p=ENGINE.fate.risk(p);
       if(R()<p)famDeath(f);}
-    if(f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
+    if(f.alive&&f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
   });
   // health & ageing
   var hd=0; if(S.age>45)hd+=ri(0,2); if(S.age>60)hd+=ri(1,4); if(S.age>75)hd+=ri(2,6);
@@ -1053,9 +1057,10 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(pre?pre.fight:R()<cc){ // combat mission
     var en=pre&&pre.en?pre.en:genEnemy(rk);
-    var deployed=duUnit();
+    var deployed=duUnit(),settled=false;
     fight({kind:'mission',allies:deployed,title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
       onEnd:function(res){
+        if(settled)return;settled=true;
         if(S&&S.alive)Growth.mission(deployed,rk,res==='win');
         if(res==='win'){missionSuccess(rk);}
         else if(res==='flee'||res==='draw'){S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission abandoned.','bad');}
@@ -1201,7 +1206,7 @@ function fixTimeline(s){
       if(oldMet&&canonAlive(id,y))n.mt={how:'before the timeline update',y:y};
       if(!canonAlive(id,y)){var _drec=window.WLEDGER?window.WLEDGER.getDeath(id,s):null;if((n.mt||oldMet)&&((TL[id]&&y>TL[id][1])||_drec))s.passed[id]=s.passed[id]||{name:c.name,how:n.mt?n.mt.how:'before the timeline update',y:_drec?_drec.year:(n.mt?n.mt.y:y),rel:n.rel,cause:_drec?_drec.cause:''};delete s.npc[id];return;}
       if(!n.mt){delete s.npc[id];}});
-    var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
+    var p=s.partner; if(p&&p.charId&&WLEDGER.actorStatus(p.charId,s,y).state==='dead'&&p.alive){p.alive=false;p.status='widowed';}
     if(s.tlv!==1)s.tlv=1;
     if(typeof repairAcademyState==='function')repairAcademyState(s);
     if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);
@@ -1514,7 +1519,7 @@ function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return 
 function metLine(x){var n=S.npc[x.id];return n&&n.mt?'Met: '+n.mt.how+', Year '+n.mt.y:(isVillageKage(x)?'Your village’s '+kageOf(S.village,curYear()).title:'');}
 function peopleTab(){
   var c=CLAN[S.clan], h='<h2>👥 People</h2>'+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
-  S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+(S.alive&&f.alive&&S.age>=4?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
+  S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+FamilyLife.card(f)+(S.alive&&f.alive&&S.age>=4&&FamilyLife.available(f)?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
   h+=famPeopleHTML();
   var contacts=window._QUESTS_API?.contactCards?.(S);
   if(contacts)h+='<h3>Story contacts</h3>'+contacts;
@@ -1805,6 +1810,9 @@ if(typeof a3Last==='function')a3Last();
 /*__WAR-FRONTS__*/
 /*__WAR-ROLES__*/
 /*__WAR-FOURTH__*/
+/*__FAMILY-SCENES__*/
+/*__FAMILY-LIFE__*/
+/*__FAMILY-REPAIR__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

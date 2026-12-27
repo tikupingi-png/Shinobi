@@ -24,3 +24,6 @@ NPC training and abilities — smaller village cohorts, independent ranks, five 
 The Second Knot — ten Naori chapters, Years −14 to 0, plus Volcano and Typhoon combat moves. See docs/naori.md and tools/check-naori.js. No battlefield modules included.
 
 Four lives at the founding — see docs/brothers-of-the-founding.md. Four ten-chapter books for Kawarama, Itama, Hashirama and Mito, including alternate chapters for the founders’ child. They use King’s existing ambushes, civil war and pact. Five story effects, S-rank mastery and a silent reel in docs/founding-preview.mp4. Run tools/check-founding.js, tools/check-founding-mobile.py and tools/check-founding-fx.py on the built page.
+
+Living Families & World Consistency
+People → Family → Visit. All households receive visits, training and remembered commitments. Twelve Uchiha and twelve Senju family encounters use the existing world history. No additional frozen battles. Earlier rescues remain subject to later confirmed deaths. The slot loader preserves a verified backup before repairs. See docs/living-families.md for the state contract, exception handling and tests.
