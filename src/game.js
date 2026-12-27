@@ -1798,6 +1798,7 @@ if(typeof a3Last==='function')a3Last();
 /*__NINE-COMBAT__*/
 /*__SENJU-VFX__*/
 /*__TOBIRAMA-RUMOR__*/
+/*__KG-AWAKENINGS__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){
