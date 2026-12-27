@@ -7,7 +7,7 @@ M.random=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(
 function game(){
   const els={},store={};const ctx={console,Math:M,JSON,Date,setTimeout:()=>0,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}},navigator:{},location:{reload(){}},scrollTo(){},addEventListener(){}};
   ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;vm.createContext(ctx);
-  for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+  for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,ev=g.__ev,N=g.NPCSIM,W=g.WLEDGER,FIVE=['village_konoha','village_suna','village_kiri','village_iwa','village_kumo'];
 const ORD={child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:6},TL=ev('TL'),CHAR=ev('CHAR'),TERMS=ev('KAGE_TERMS');

@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');
 const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-sc[1]=sc[1].replace(/boot\(\);(\s*\}\)\(\);)/,'window.__ev=function(x){return eval(x)};boot();$1');
+sc[1]=sc[1].replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');
 function mkEl(){return {innerHTML:'',textContent:'',value:'',clientWidth:390,clientHeight:640,scrollHeight:1200,scrollTop:0,scrollLeft:0,style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
 const els={},store={};
 const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,innerWidth:390,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};

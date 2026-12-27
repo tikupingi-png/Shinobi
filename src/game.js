@@ -830,7 +830,7 @@ function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return R
 /* ---------- yearly loop ---------- */
 function ageUp(){
   if(!S||!S.alive||modalOn)return;
-  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); yearEvents();
+  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); Growth.year(); yearEvents();
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
@@ -1053,8 +1053,10 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(pre?pre.fight:R()<cc){ // combat mission
     var en=pre&&pre.en?pre.en:genEnemy(rk);
-    fight({kind:'mission',title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
+    var deployed=duUnit();
+    fight({kind:'mission',allies:deployed,title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
       onEnd:function(res){
+        if(S&&S.alive)Growth.mission(deployed,rk,res==='win');
         if(res==='win'){missionSuccess(rk);}
         else if(res==='flee'||res==='draw'){S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission abandoned.','bad');}
         else{S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission failed — you were beaten.','bad');}
@@ -1380,6 +1382,7 @@ function afterModalChoice(){
 /*__QUESTS__*/
 /*__QUEST-BRIDGE__*/
 /*__CRISIS__*/
+/*__NINE-DEFENSE__*/
 /*__CRISIS-KYUUBI__*/
 /*__CRISIS-KANNABI__*/
 /*__CRISIS-MASSACRE__*/
@@ -1784,6 +1787,9 @@ if(typeof a3Last==='function')a3Last();
 /*__UCHIHA-HEARING__*/
 /*__UCHIHA-CUP__*/
 /*__CRISIS-VALLEY__*/
+/*__GROWTH__*/
+/*__GROWTH-CAREER__*/
+/*__NINE-COMBAT__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

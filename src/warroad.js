@@ -61,7 +61,7 @@
         .concat([{text:'🔥 No time: go straight to the battle',fn:function(){w.s=3;AO.offer();}},{text:'⏳ Not yet (it waits on your board this year)',fn:function(){}}])};}
   function take(war,w,m,o){if(w.id!==m.id||w.y!==curYear())return;
     if(o[1]==='fight'){var r=roster(w),L=r.them.power.concat(r.them.men),foe=L.length?pickA(L.slice(0,4)):null,rk=wtRank(),en=foe&&foe.cid?stEnemy(foe.n,foe.cid,rk):genEnemy(rk,{generic:1});if(foe){en.name=foe.n;if(foe.key){en.wtKey=w.k+'|'+foe.key.id;en.tough=false;}}
-      var c=mate(w,r);wtFight({kind:'mission',rank:rk,title:m.i+' '+m.t+' — '+en.name,enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed on a war mission: '+m.t,allies:c?[{cid:c.cid,id:c.id,n:c.n}]:[],onEnd:function(res){if(S&&S.alive)end(war,w,m,o,res==='win');}});return;}
+      var c=mate(w,r);wtFight({kind:'mission',rank:rk,title:m.i+' '+m.t+' — '+en.name,enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed on a war mission: '+m.t,allies:c?[{cid:c.cid,id:c.id,n:c.n}]:[],onEnd:function(res){if(S&&S.alive){if(c)Growth.mission([c],rk,res==='win');end(war,w,m,o,res==='win');}}});return;}
     end(war,w,m,o,o[1]==='ok'||R()<skill(o[1]));}
   function end(war,w,m,o,ok){if(w.id!==m.id)return;var r=roster(w),e=r&&r.them.cmd,c=r&&mate(w,r),t=text(w,ok?o[2]:o[3]);w.seen[m.id]=1;w.id='';w.s++;w.g+=ok?1:-1;
     if(e&&o[4]&&(ok||o[4]<0)){w.foe[key(e)]=[o[4],curYear(),'“'+m.t+'”'];if(e.cid)WLEDGER.relate(e.cid,{friendship:o[4]*4},(o[4]>0?'You dealt fairly with them in the war: “':'You crossed them in the war: “')+m.t+'”.');}

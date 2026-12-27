@@ -421,7 +421,11 @@
 
     // rank and level of a named person come from the one record of their career (npcsim.js); strength keeps its own sums above
     var sim=(kind==='c'||kind==='m'||kind==='s'||(c&&kind!=='p'))&&window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(cid||id):null;
-    if(sim){rank=sim.rankName;if(kind==='c')level=sim.lv;}
+    var person=cid||id;
+    if(sim){rank=sim.rankName;level=sim.lv;}
+    else level=cid?level+Growth.read(person).levels:Math.min(44,level+Growth.read(person).levels);
+    if(Growth.title && Growth.title(person))role=Growth.title(person);
+    basePower=Growth.power(person,basePower);
 
     var baseHP=typeof hpFor==='function'?hpFor(level,sta):Math.round(120+level*24);
     var baseCh=typeof chFor==='function'?chFor(level,res):Math.round(80+level*16);
@@ -694,6 +698,7 @@
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
+      (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+'</div>':'')+
       '<div class="ac-stats">'+
         '<div class="ac-stat"><span class="ac-slbl">Power</span><b class="ac-sval">⚡ '+prof.power+(prof.eyePowerBonus?' <small class="ac-bonus">+'+prof.eyePowerBonus+'</small>':'')+'</b></div>'+
         '<div class="ac-stat"><span class="ac-slbl">HP</span><b class="ac-sval">❤️ '+fmt(prof.hp)+'</b></div>'+
@@ -913,6 +918,7 @@
   if(typeof tmPL==='function'&&!tmPL._ac){
     var _tmPLWrap=function(x){
       var base=_origTmPL(x);
+      if(x&&!x.pl&&(x.cid||x.mateId))base=Growth.power(x.cid||x.mateId,base);
       try{
         if(!S||!S.giftedEyes||!x)return base;
         var bonus=0;

@@ -3108,7 +3108,7 @@ function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return R
 /* ---------- yearly loop ---------- */
 function ageUp(){
   if(!S||!S.alive||modalOn)return;
-  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); yearEvents();
+  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); Growth.year(); yearEvents();
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
@@ -3331,8 +3331,10 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(pre?pre.fight:R()<cc){ // combat mission
     var en=pre&&pre.en?pre.en:genEnemy(rk);
-    fight({kind:'mission',title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
+    var deployed=duUnit();
+    fight({kind:'mission',allies:deployed,title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
       onEnd:function(res){
+        if(S&&S.alive)Growth.mission(deployed,rk,res==='win');
         if(res==='win'){missionSuccess(rk);}
         else if(res==='flee'||res==='draw'){S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission abandoned.','bad');}
         else{S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission failed — you were beaten.','bad');}
@@ -5756,12 +5758,21 @@ function whSeatTick(y){ // diverged village: the holder leaves only by death or 
   else if(st.until!=null&&y>st.until)verb=whDead({id:st.id},st.until+1)?'died':'stepped down';
   if(verb)whSucceed(y,st,verb);else p.kage=st.n;
 }
+// The ANBU can put forward its own qualified commander on an open ballot.
+// Consult the real shortlist so injuries, exile, death and the outgoing seat apply.
+function p4commandNominee(v,y,title,cands,names){
+  var id='char_itachi_uchiha';
+  if(v!=='village_konoha'||typeof Growth==='undefined'||!Growth?.eligible?.(id,'kage',y)||cands.some(c=>c.id===id))return;
+  var g=NPCSIM.candidates(v,'kage',{year:y,exclude:Object.keys(names)}).find(c=>c.id===id);
+  if(g)cands.push({id:id,n:g.name,t:title,v:0});
+}
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
   var c=p4canon(v,y);if(c&&(names[c.c.name]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
   if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
   p4people(S,Object.keys(names),n+2,y).filter(function(x){return !x.id||typeof hxAway!=='function'||!hxAway(x.id,y+2);}).slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4commandNominee(v,y,K,cands,names);
   return cands;
 }
 function whVote(cands){
@@ -5914,6 +5925,7 @@ function p4succeed(y,cur,old,forced){
   names[old.n]=1;if(target)names[target.c.name]=1;
   var ppl=p4people(S,Object.keys(names),target?2:n,y);if(target)ppl=[p4rival(ppl)];
   ppl.forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4commandNominee(v,y,K,cands,names);
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false};
   p.succ=(p.succ||0)+1;
   var who=verb==='died'?old.t:old.t+' '+old.n;   // a Kage who died is named by title only (tl2: no dead canon names in the log)
@@ -5946,8 +5958,8 @@ function p4resolve(T,myPick){
   }
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++)npcPick().v+=seat[1];});
   p4endorse(T).v+=P4_W.endorse;
-  // while history is untouched the elders do not leave the known successor to chance; only you can tip this vote
-  if(canon){var top=cands.filter(function(c){return !c.me&&!c.canon&&c.v>canon.v;})[0];if(top){var tv=top.v;top.v=canon.v;canon.v=tv;}}
+  // while history is untouched the elders do not leave the known successor to chance; your actions can also put a loyal Itachi on the ballot
+  if(canon){var top=cands.filter(function(c){return !c.me&&!c.canon&&c.id!=='char_itachi_uchiha'&&c.v>canon.v;})[0];if(top){var tv=top.v;top.v=canon.v;canon.v=tv;}}
   var w=S.alive?p4playerWeight(S):0;if(w>0&&myPick)myPick.v+=w;
   // winner; ties go to the canon successor, then the candidate with most support
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
@@ -5985,6 +5997,7 @@ function p4vacate(){ // the player dies in office: the seat opens and the Jōnin
   var n=target?1:2,names={};names[S.name]=1;if(target)names[target.c.name]=1;
   var ppl=p4people(S,Object.keys(names),2,y);if(target)ppl=[p4rival(ppl)];
   ppl.slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4commandNominee(v,y,K,cands,names);
   var canon=cands.filter(function(c){return c.canon;})[0];
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++){var pick;
     if(canon){if(R()<0.66)pick=canon;else{var o=cands.filter(function(c){return !c.canon;});pick=o.length?pickA(o):canon;}}else pick=pickA(cands);
@@ -12948,6 +12961,7 @@ function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[],hur
     var pa=Math.pow(a.pl,1.3),pb=Math.pow(b.pl,1.3),aw=R()<pa/(pa+pb);
     if(aw){if(beat.indexOf(b)<0)beat.push(b);our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
     else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){if(tmKnown(a)&&R()<0.8)tmHurt(a,hurt);else if(MSNEW.comrade(a))lines.push('🩸 The blow that was meant for '+a.n+' hits you instead');else{a.dead=1;fallen.push(a);if(tmKnown(a))tmFall(a);}}}}
+  Growth.mission(us,myFoe&&myFoe.tier||'B',our>their);
   return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,hurt:hurt,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
 function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,o){return s+o.pl;},0);};
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
@@ -18719,7 +18733,11 @@ var SJ={
 
     // rank and level of a named person come from the one record of their career (npcsim.js); strength keeps its own sums above
     var sim=(kind==='c'||kind==='m'||kind==='s'||(c&&kind!=='p'))&&window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(cid||id):null;
-    if(sim){rank=sim.rankName;if(kind==='c')level=sim.lv;}
+    var person=cid||id;
+    if(sim){rank=sim.rankName;level=sim.lv;}
+    else level=cid?level+Growth.read(person).levels:Math.min(44,level+Growth.read(person).levels);
+    if(Growth.title && Growth.title(person))role=Growth.title(person);
+    basePower=Growth.power(person,basePower);
 
     var baseHP=typeof hpFor==='function'?hpFor(level,sta):Math.round(120+level*24);
     var baseCh=typeof chFor==='function'?chFor(level,res):Math.round(80+level*16);
@@ -18992,6 +19010,7 @@ var SJ={
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
+      (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+'</div>':'')+
       '<div class="ac-stats">'+
         '<div class="ac-stat"><span class="ac-slbl">Power</span><b class="ac-sval">⚡ '+prof.power+(prof.eyePowerBonus?' <small class="ac-bonus">+'+prof.eyePowerBonus+'</small>':'')+'</b></div>'+
         '<div class="ac-stat"><span class="ac-slbl">HP</span><b class="ac-sval">❤️ '+fmt(prof.hp)+'</b></div>'+
@@ -19211,6 +19230,7 @@ var SJ={
   if(typeof tmPL==='function'&&!tmPL._ac){
     var _tmPLWrap=function(x){
       var base=_origTmPL(x);
+      if(x&&!x.pl&&(x.cid||x.mateId))base=Growth.power(x.cid||x.mateId,base);
       try{
         if(!S||!S.giftedEyes||!x)return base;
         var bonus=0;
@@ -19599,8 +19619,9 @@ function sqMemberPL(m) {
   } else {
     var rk = m.rank || (m.sensei ? 'jonin' : (S && S.rank === 'kage' ? 'jonin' : (S ? S.rank : 'chunin')));
     var rBase = (typeof TM_RANK !== 'undefined' && TM_RANK[rk]) || 45;
-    var lvScale = 0.68 + Math.max((S && S.level) || 10, m.anbu && m.raw && m.raw.lv || 0) / 110;
-    base = Math.round(rBase * lvScale + bond * 0.2);
+    var sim = NPCSIM.get(m.id);
+    var lvScale = 0.68 + Math.min(44, sim ? sim.lv - Growth.read(m.id).levels : (m.raw && m.raw.lv || 18)) / 110;
+    base = Growth.power(m.id, Math.round(rBase * lvScale + bond * 0.2));
   }
   var eye = sqGetEye(m);
   var eyeBonus = eye ? eye.bonus : 0;
@@ -20210,7 +20231,7 @@ function sqStartMission(missionId, opts) {
   var built = sqBuildEnemySquad(enemyVillage, m.rank, squadSize, opts.lead);
   var them = built.enemies;
   var foe = them[0];
-  var spent = false;
+  var settled = false, spent = false;
 
   function spendCost() {
     if (spent || opts.free) return;
@@ -20236,7 +20257,10 @@ function sqStartMission(missionId, opts) {
     deathCause: 'Killed on ' + m.rank + '-rank team mission (' + m.title + ')',
     onCancel: function() {},
     onDone: function(r) {
+      if (settled) return;
+      settled = true;
       spendCost();
+      Growth.mission(unit.members,m.rank,r && r.win);
       if (r && r.win) {
         var pay = ri(m.ryo[0], m.ryo[1]);
         var xp = m.xp + (r.carried ? Math.round(m.xp * 0.4) : 0);
@@ -40802,6 +40826,7 @@ var CRISIS=(function(){
         S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
         S.saved=Object.assign({},o.saved,S.saved);
         if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
+        if(o.growth)S.growth=JSON.parse(JSON.stringify(o.growth));
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
         Object.keys(P.status||{}).forEach(function(k){if(P.status[k].lost)L.status[k]=Object.assign({},P.status[k]);});
@@ -40819,6 +40844,105 @@ var CRISIS=(function(){
     settle:settle,skill:skill,html:html,chronicle:chronicle,abandon:abandon,autoplay:autoplay,install:install,past:function(id){return S?store().past[id]||null:null;}};
 })();
 window.CRISIS=CRISIS;
+
+/* Each turn is settled by the crisis clock. No timers or combat objects in the save. */
+var NineDefense=window.NineDefense=(function(){
+  'use strict';
+  var units=[
+    {id:'char_shikaku_nara',base:71},
+    {id:'char_choza_akimichi',base:74},
+    {id:'char_hiashi_hyuga',base:80}
+  ];
+  var labels={wall:'Hold the wall',hunt:'Intercept the mask',evac:'Clear the shelters'};
+  function formation(X,u){
+    var id=u.id,front=(X.f.orders||{})[id]||'wall';
+    if(X.f.free&&front==='hunt')front='wall';
+    var p=Growth.power(id,u.base);
+    var wounds=(X.f.wounds||{})[id]||0;
+    return {id:id,name:X.name(id),power:Math.max(1,Math.round(p*(1-wounds*.25))),front:front,wounds:wounds};
+  }
+  function available(X){
+    return units.filter(function(u){return X.up(u.id);}).map(function(u){return formation(X,u);});
+  }
+  function duty(X,id){
+    var a=available(X).find(function(v){return v.id===id;});
+    return a?labels[a.front]+' · '+a.power+' power'+(a.wounds?' · wounded':''):'';
+  }
+  function order(X,id,front){
+    X.f.orders=X.f.orders||{};X.f.orders[id]=front;
+    return X.name(id)+' signals back. '+labels[front]+'.';
+  }
+  function tick(X){
+    var summary={wall:0,evac:0,hunt:0};
+    available(X).forEach(function(a){
+      summary[a.front]+=a.power;
+      if(a.front!=='evac'&&X.m.defence<65&&X.roll()<.25){
+        var wounds=X.f.wounds=X.f.wounds||{};
+        wounds[a.id]=a.wounds+1;
+        if(wounds[a.id]>=2){delete wounds[a.id];X.hurtActor(a.id,a.name+' is carried off the line.');}
+        else X.say(a.name+' is limping. Their squad loses a quarter of its strength.','bad');
+      }
+    });
+    if(summary.hunt){var gain=Math.max(1,Math.round(summary.hunt/10));X.add('mask',gain);X.say('The rooftop squad cuts off his escape. Attacker repelled +'+gain+'.');}
+    if(summary.evac){var safe=Math.round(summary.evac/35);X.add('civ',safe);X.say('The shelter detail opens another street. People safe +'+safe+'.');}
+    return Math.round(summary.wall/70);
+  }
+  function rescue(X,id){
+    if(X.f.rescue)return false;
+    var a=available(X).find(function(v){return v.id===id;});
+    if(!a)return false;
+    X.f.rescue={kind:'send',id:id,power:a.power};
+    order(X,id,'evac');return true;
+  }
+  function respond(X,kind){if(X.f.rescue)return false;X.f.rescue={kind:kind};return true;}
+  function result(X,won){
+    var f=X.f,r=f.rescue,back=r&&r.kind==='withdraw',story='';
+    delete f.rescue;
+    if(r){
+      var saved=back||(r.kind==='send'?X.up(r.id)&&r.power>=60:won&&X.m.defence>=65);
+      X.add('civ',saved?6:-9);
+      story=saved?' The last family makes it out before the beams give way.':' The roof comes down before help arrives. The shelter is lost.';
+      if(!saved&&r.id)X.hurtActor(r.id,X.name(r.id)+' is caught in the collapse.');
+      f.shelterLost=f.shelterLost||!saved;f.shelterSaved=f.shelterSaved||saved;
+    }
+    if(!won||back){
+      f.retreats=(f.retreats||0)+1;
+      X.A.cur='evac';
+      X.add('defence',back?-4:-10);
+      if(!back)X.wound(18);
+      return (back?'You break away and reach the shelter.':'Your squad drags you back to the shelter. The line gives way.')+story;
+    }
+    return story;
+  }
+  function routes(){
+    var choices=[];
+    units.forEach(function(u,i){
+      Object.keys(labels).forEach(function(front){
+        choices.push({id:front+i,t:function(X){return X.name(u.id)+' · '+labels[front];},
+          hide:function(X){return !X.up(u.id)||formation(X,u).front===front||front==='hunt'&&X.f.free;},
+          ok:function(X){return order(X,u.id,front);}});
+      });
+    });
+    var orders={x:function(X){return 'A runner waits at the foot of the signal tower. Move one squad. Orders stand until changed. Once the mask flees, hunters return to the wall.\n\n'+available(X).map(function(a){return a.name+' · '+duty(X,a.id);}).join('\n');},ch:choices};
+    return [
+      {id:'orders',i:'🚩',t:'Redirect a squad',place:'Signal relay',at:'*',from:2,to:7,
+        why:function(X){return X.rank<3?'Needs Chūnin rank.':!available(X).length?'No squad can answer.':'';},
+        stages:Array(5).fill(orders)},
+      {id:'subdue',i:'🦊',t:'Face the Nine-Tails alone',place:'In the path of the fox',from:2,to:12,
+        why:function(X){return S.level<75?'Needs level 75. No sealing technique required.':'';},
+        stages:[{x:'One paw lands on either side of you. Beyond the trees, the road north is empty. Force the fox down and drive it into the wilderness before anyone has to take it inside them.',ch:[
+          {id:'overpower',t:'Break its charge and drive it north',fight:{name:'The Nine-Tails',tier:'S',adj:15,lv:95,title:'🦊 Nine tails against one'},
+           ok:function(X){var back=X.f.rescue&&X.f.rescue.kind==='withdraw',msg=result(X,true);if(back)return msg;X.f.subdued=1;X.f.free=1;X.m.fox=0;X.pts(12);return 'You turn its head at the last instant. A furrow opens from the gate to the river. The fox stays down until you step aside.'+msg;},
+           bad:function(X){return result(X,false);}}]}]},
+      {id:'laststand',i:'🔥',t:'Take the fatal blow',place:'The altar',from:10,to:12,at:'*',family:function(){return !HEADLESS||!!window.SL_CRISIS_MANUAL;},
+       why:function(X){return !X.f.near||!X.up('char_minato_namikaze')?'Reach Minato first.':'';},
+       stages:[{x:'Minato has a way to bind the fox to Naruto. Someone has to stand under the claw while he draws the seal. If you step in, you will die.',ch:[
+         {id:'save',t:'Sacrifice your life to save Minato (you die)',final:1,excl:'seal',ok:function(X){X.f.plan='sacrifice';X.f.claw=1;X.kill('Gave your life to shield Minato during the Nine-Tails attack');return 'The last stroke closes around Naruto’s navel. The claw never reaches his father.';}}]}]}
+    ];
+  }
+  return {routes:routes,units:units,duty:duty,tick:tick,result:result,available:available,rescue:rescue,
+    withdraw:function(X){return respond(X,'withdraw');},delay:function(X){return respond(X,'delay');}};
+})();
 
 /* ---------- crisis-kyuubi.js (v0.5.186): the night of the Nine-Tails (Year 62), first event on the crisis engine ----------
    Twelve moments of fifteen minutes. Left alone, the night ends as history tells it: Minato drives the masked man off, carries the fox
@@ -40887,6 +41011,7 @@ window.CRISIS=CRISIS;
       {id:DA,n:'Danzō',doing:function(X){return X.A.t<2?'Reading reports':X.f.police?'Taking notes on who disobeyed him':'Keeping the police away from the fox';}}],
 
     tick:function(t,X){
+      if(X.f.subdued||X.f.plan==="sacrifice")return;
       if(t===1&&!(X.f.guard>=2)){ // the chamber falls unless both stands there succeeded
         X.f.out=1;X.m.kushina=X.f.guard?65:50;
         X.say(X.f.guard?'The masked man slips past you at the last moment. The fox is torn free, but Kushina is still breathing.':'The guards at the chamber are dead before anyone hears them. The fox is torn out of Kushina.','bad');
@@ -40899,7 +41024,7 @@ window.CRISIS=CRISIS;
           if(X.up(MI))X.say('The fox gathers a blast at the Hokage monument. Minato makes it vanish and explode far beyond the wall.');
           else{X.add('defence',-22);X.add('civ',-16);X.say('Nobody can stop the blast. The upper terraces are gone.','bad');}}
         if((t===4||t===5)&&X.up(MI)&&X.m.mask<80){X.add('mask',42);X.say('Minato and the masked man trade blows faster than anyone can follow.');}
-        var hold=0;[HI,SK,CH,IN,TS,SH,HY].forEach(function(id){if(X.up(id))hold+=id===HI?4:1;});
+        var hold=NineDefense.tick(X);[HI,IN,TS,SH].forEach(function(id){if(X.up(id))hold+=id===HI?4:1;});
         X.add('defence',-Math.max(3,18-hold-(X.f.command?4:0)-(X.f.line||0)*3-(X.m.mask>=80?4:0)));
         X.add('civ',-Math.max(1,10-(X.f.police?4:0)-(X.f.evac||0)*2-(X.up(TS)?1:0)-(X.m.defence>40?2:0)));
         if(t===4&&!X.f.police)X.say('The council orders the Uchiha police to stay away from the fox. In the shelters people start asking where they are.','bad');
@@ -40916,7 +41041,7 @@ window.CRISIS=CRISIS;
       if(X.m.kushina<=0&&!X.f.ku_down&&X.alive(KU)){X.f.ku_down=1;X.say('Kushina’s chains flicker out.','bad');}
       if(t===10)X.say(sealer(X)===MI?'Minato looks at his son, then at his own hands.':sealer(X)===HI?'Hiruzen begins the seals for a technique he swore never to use.':'There is nobody left here who knows how to end this.');
     },
-    over:function(X){return X.f.guard>=2&&X.A.t>=2;},
+    over:function(X){return X.f.subdued||X.f.plan==='sacrifice'||X.f.guard>=2&&X.A.t>=2;},
 
     routes:[
       /* ---- the child of the house ---- */
@@ -40968,7 +41093,7 @@ window.CRISIS=CRISIS;
             {id:'door',t:'Stand in the doorway',stat:'perception',dc:42,ok:function(X){X.f.guard=1;X.pts(2);return 'You see the air twist before the man steps out of it. Your kunai is already moving.';},bad:function(X){X.wound(15);return 'He walks through you as if you were smoke, and something hits you from behind.';}}]},
           {x:function(X){return X.f.guard?'The masked man stands in the chamber with one red eye fixed on Kushina. He seems surprised to find you still on your feet.':'You wake on the stone floor. The masked man already has the newborn in one hand.';},ch:[
             {id:'fight',t:'Drive him out of the chamber',fight:{name:'The masked man',tier:'S',adj:4,lv:78,title:'🌀 The masked man'},ok:function(X){X.f.guard=(X.f.guard||0)+1;X.m.mask=100;X.f.free=1;X.pts(9);X.relate(MI,{friendship:15,trust:25,respect:20},'You stopped the masked man at the chamber door.');X.relate(KU,{friendship:20,trust:25},'You stopped the masked man at the chamber door.');
-              return X.f.guard>=2?'He touches the mask, finds it cracked, and folds away into nothing. Minato’s hands close the seal. The fox stays where it is.':'You beat him back into the dark, but the seal is already open.';},bad:function(X){X.pts(3);X.wound(20);return 'You buy a few breaths. It is not enough, but it is not nothing.';}},
+              return X.f.guard>=2?'He touches the mask, finds it cracked, and folds away into nothing. Minato’s hands close the seal. The fox stays where it is.':'You beat him back into the dark, but the seal is already open.';},bad:function(X){return NineDefense.result(X,false);}},
             {id:'child',t:'Get the baby out',stat:'speed',dc:45,ok:function(X){X.f.near=1;X.pts(4);X.relate(MI,{friendship:12,trust:18},'You carried his son out of the chamber.');return 'You take the child and do not stop running until Minato appears in front of you.';},bad:function(X){X.f.near=1;X.pts(1);return 'Minato gets there first, in a flash of yellow. “Go,” he says. “Warn them.”';}}]}]},
 
       {id:'patrol',i:'🏮',t:'Find out why the night feels wrong',place:'The market street',from:0,to:2,stages:[
@@ -41006,9 +41131,9 @@ window.CRISIS=CRISIS;
           {id:'stay',t:'Stay with the children',ok:function(X){X.add('civ',3);X.pts(2);return 'You stay until every one of them has fallen asleep on someone else’s shoulder.';}}]}]},
 
       {id:'hunt',i:'🌀',t:'Hunt the masked man',place:'The rooftops',from:2,to:7,
-        why:function(X){return X.f.free?'He is already gone.':X.rank<3?'Needs Chūnin rank or higher.':S.level<35?'Needs level 35. He would kill you.':'';},stages:[
+        why:function(X){return X.f.free?'He is already gone.':X.rank<3?'Needs Chūnin rank or higher.':S.level<35?'Needs level 35 to face him alone.':'';},stages:[
         {x:'Someone is directing the fox. You can see it in how it moves. On a rooftop a single red eye watches the village burn.',ch:[
-          {id:'duel',t:'Attack him head-on',fight:{name:'The masked man',tier:'S',adj:0,lv:72,title:'🌀 The masked man'},ok:function(X){X.add('mask',70);X.pts(7);X.relate(MI,{respect:15,trust:8},'You fought the masked man on the rooftops.');return 'His arm hangs wrong and the fox stumbles. Whatever joins them is close to breaking.';},bad:function(X){X.add('mask',12);X.pts(3);X.wound(18);return 'Your blade passes through him every time but one. That one makes him careful.';}},
+          {id:'duel',t:'Attack him head-on',fight:{name:'The masked man',tier:'S',adj:0,lv:72,title:'🌀 The masked man'},ok:function(X){X.add('mask',70);X.pts(7);X.relate(MI,{respect:15,trust:8},'You fought the masked man on the rooftops.');return 'His arm hangs wrong and the fox stumbles. Whatever joins them is close to breaking.'+NineDefense.result(X,true);},bad:function(X){return NineDefense.result(X,false);}},
           {id:'study',t:'Watch him first and learn the trick',stat:'intelligence',dc:44,ok:function(X){X.add('mask',45);X.pts(5);return 'He has to become solid to touch anything. You send the word on, and everyone who meets him tonight will strike second.';},bad:function(X){X.add('mask',8);X.pts(1);return 'He notices you noticing, and is gone.';}}]},
         {x:'He has moved to the water tower, breathing hard. He has not looked back yet.',ch:[
           {id:'break',t:'Break his hold on the fox with a seal',why:function(X){return X.skill('seal')?'':'Needs a sealing technique';},ok:function(X){X.add('mask',60);X.pts(6);return 'The tag lands between his shoulders. Across the village the fox’s eyes turn back to their own colour.';}},
@@ -41070,6 +41195,8 @@ window.CRISIS=CRISIS;
       var f=X.f,m=X.m,T=[],end,title,mi=X.up(MI),ku=X.alive(KU),host={host:'Naruto Uzumaki',cid:NA,vil:KON},plan=f.plan,dead=[];
       if(f.guard>=2){end='foiled';title='🌙 The fox never woke';host={host:'Kushina Uzumaki',cid:KU,vil:KON};
         T.push('🌙 The masked man never reached the seal. Naruto was born a little before ten, loudly. By morning most of Konoha had slept through the most dangerous night of its history.');}
+      else if(f.subdued){end='subdued';title='🦊 The road north';host={wild:1};T.push('The Nine-Tails fled north on its own feet. No one had to carry it. Naruto slept through the first quiet hour of his life.');}
+      else if(plan==='sacrifice'){end='sacrifice';title='The last stroke';T.push('Minato completed the seal. Naruto carries the Nine-Tails. The Fourth lived because you took his place beneath the claw.');}
       else if(plan==='anchor'){end='shared';title='🤝 A seal held by two';T.push('🤝 The seal was split between two pairs of hands, and nobody had to die for it. Naruto carries the fox, and his '+(mi&&ku&&m.kushina>=15?'parents carry':'family carries')+' Naruto.');}
       else if(plan==='home'){end='returned';title='⛓️ The fox goes home';host={host:'Kushina Uzumaki',cid:KU,vil:KON};T.push('⛓️ Kushina took the fox back. She slept for nine days, woke up hungry, and asked who had been feeding her son.');}
       else if(plan==='me'&&!S.jin){end='vessel';title='🫀 The one who carried it';host=null;T.push(own()?'🫀 The guest has moved. Your brother Naruto will grow up without him, as an ordinary, very noisy child. And you wake up two days later with a tummy as hot as a stove, and nobody will quite look you in the eye.':'🫀 The Nine-Tails was sealed into you. Naruto Uzumaki will grow up as an ordinary, very noisy child, and will never know what you took from him.');}
@@ -41095,6 +41222,9 @@ window.CRISIS=CRISIS;
         if(f.there)CCHILD.mark('n_there');if(f.moved)CCHILD.mark('n_moved');CCHILD.mark('n_'+end);
         if(end!=='foiled')T.push(gone[MI]&&gone[KU]?'🍚 On the kitchen table there are three bowls. '+(f.plates?'The plates are on them. You did that yourself.':'Nobody moves them for three days.')+' There’s a baby in a basket next to them, and he is hungry.':
           gone[MI]?'🍚 Your mother comes home on a stretcher, with a baby on top. There’s a bowl left over on the table.':gone[KU]?'🍚 Your father comes home at six o’clock. It’s the first time ever. He’s got a baby on his arm, and there’s nobody behind him.':'🍚 At six in the morning everybody’s home. You count them. You count them again.');}
+      if(f.shelterSaved)T.push('Families from the shelter spent the night together under the awning of the noodle shop.');
+      if(f.shelterLost)T.push('The rescue crews were still digging through the shelter roof at dawn.');
+      if(f.retreats)T.push('The front gave ground while you fell back. Your squad remembers the cost.');
       var lost=100-m.civ;
       if(end!=='foiled'){
         T.push(lost<=25?'🏘️ The shelters held. Konoha counted its dead on one page.':lost<=55?'🏘️ Whole streets are gone, and the list of names on the memorial stone took a mason eleven days.':'🏘️ Half the village is ash. For months people slept in the Academy, in rows.');
@@ -41109,7 +41239,7 @@ window.CRISIS=CRISIS;
         T.push(f.umino?'🎒 You told Iruka what his mother said, word for word. He asked you to say it again.':'🎒 You never went to look for Iruka’s parents. He does not ask you about it. He remembers, though.');}
 
       var leads=!gone[MI]&&X.alive(MI);if(leads)keepHokage(X);
-      facts({attack:end!=='foiled',minato_alive:leads,kushina_alive:X.alive(KU),hiruzen_alive:X.alive(HI),uchiha_cleared:clear,uchiha_blamed:end!=='foiled'&&!clear&&X.alive(FU),promise_iruka:!!f.umino,village_ruined:lost>55&&end!=='foiled'});
+      facts({subdued:!!f.subdued,sacrifice:end==='sacrifice',shelter_lost:!!f.shelterLost,shelter_saved:!!f.shelterSaved,retreated:!!f.retreats,attack:end!=='foiled',minato_alive:leads,kushina_alive:X.alive(KU),hiruzen_alive:X.alive(HI),uchiha_cleared:clear,uchiha_blamed:end!=='foiled'&&!clear&&X.alive(FU),promise_iruka:!!f.umino,village_ruined:lost>55&&end!=='foiled'});
       if(!X.A.absent)[leads?MI:HI,FU,KU].forEach(function(id){if(X.alive(id))X.relate(id,{});});
       return {id:end,title:title,text:T};}
   });
@@ -41126,6 +41256,12 @@ window.CRISIS=CRISIS;
     WLEDGER.recordEvent({type:'leadership',summary:'Minato Namikaze remains Fourth Hokage.',village:KON,dedupKey:'kyuubi_fourth_stays'},{silent:true});}
 
   /* the places of the child of the house are only there for that child, and the others are not for somebody of three to seven */
+  CRISIS.defs.kyuubi.routes.unshift.apply(CRISIS.defs.kyuubi.routes,NineDefense.routes());
+  CRISIS.defs.kyuubi.actors.forEach(function(a){
+    if(!NineDefense.units.some(function(u){return u.id===a.id;}))return;
+    var old=a.doing;
+    a.doing=function(X){return X.t>=2&&X.t<7?NineDefense.duty(X,a.id):old(X);};
+  });
   CRISIS.defs.kyuubi.routes.forEach(function(r){
     var cc=/^cc_/.test(r.id),why=r.why,sec=r.secret;if(r.id==='rite')return;
     r.why=function(X){return cc?(own()?why?why(X):'':'This belongs to somebody else.'):own()&&!(S.age>=6&&/^(evac|academy)$/.test(r.id)&&!X.f.there)?'You are too small for that.':why?why(X):'';};
@@ -41139,6 +41275,7 @@ window.CRISIS=CRISIS;
   /* what people remember a year later depends on what the police were allowed to do */
   var news=erNewsYear;erNewsYear=function(y){
     if(y===63&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['kyuubi.attack']!=null){
+      if(S.ledger.flags['kyuubi.subdued'])return 'Patrols find the Nine-Tails’ tracks far north of Konoha. The village marks one year since it was driven away.';
       return S.ledger.flags['kyuubi.uchiha_cleared']?'The Uchiha police are thanked in public for the night of the fox. The council thanks them rather briefly.':S.ledger.flags['kyuubi.attack']?news(y):null;}
     return news(y);};
 
@@ -54517,7 +54654,7 @@ ENGINE.pack('your own jutsu',K);
         .concat([{text:'🔥 No time: go straight to the battle',fn:function(){w.s=3;AO.offer();}},{text:'⏳ Not yet (it waits on your board this year)',fn:function(){}}])};}
   function take(war,w,m,o){if(w.id!==m.id||w.y!==curYear())return;
     if(o[1]==='fight'){var r=roster(w),L=r.them.power.concat(r.them.men),foe=L.length?pickA(L.slice(0,4)):null,rk=wtRank(),en=foe&&foe.cid?stEnemy(foe.n,foe.cid,rk):genEnemy(rk,{generic:1});if(foe){en.name=foe.n;if(foe.key){en.wtKey=w.k+'|'+foe.key.id;en.tough=false;}}
-      var c=mate(w,r);wtFight({kind:'mission',rank:rk,title:m.i+' '+m.t+' — '+en.name,enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed on a war mission: '+m.t,allies:c?[{cid:c.cid,id:c.id,n:c.n}]:[],onEnd:function(res){if(S&&S.alive)end(war,w,m,o,res==='win');}});return;}
+      var c=mate(w,r);wtFight({kind:'mission',rank:rk,title:m.i+' '+m.t+' — '+en.name,enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed on a war mission: '+m.t,allies:c?[{cid:c.cid,id:c.id,n:c.n}]:[],onEnd:function(res){if(S&&S.alive){if(c)Growth.mission([c],rk,res==='win');end(war,w,m,o,res==='win');}}});return;}
     end(war,w,m,o,o[1]==='ok'||R()<skill(o[1]));}
   function end(war,w,m,o,ok){if(w.id!==m.id)return;var r=roster(w),e=r&&r.them.cmd,c=r&&mate(w,r),t=text(w,ok?o[2]:o[3]);w.seen[m.id]=1;w.id='';w.s++;w.g+=ok?1:-1;
     if(e&&o[4]&&(ok||o[4]<0)){w.foe[key(e)]=[o[4],curYear(),'“'+m.t+'”'];if(e.cid)WLEDGER.relate(e.cid,{friendship:o[4]*4},(o[4]>0?'You dealt fairly with them in the war: “':'You crossed them in the war: “')+m.t+'”.');}
@@ -54686,14 +54823,21 @@ var NPCSIM=(function(){
     else{k=career(P);r=y>=k.j?'jonin':y>=k.s?'spjonin':y>=k.c?'chunin':y>=k.g?'genin':'student';}
     if(P.sensei&&a>=22)r='jonin';if(P.mate&&IDX[r]<2&&P.from!=null&&y>=P.from)r='genin';
     d=delta(P.id);if(d&&d.rk&&y>=d.rk[1]&&IDX[d.rk[0]]>IDX[r])r=d.rk[0];
+    if(P.id==='char_itachi_uchiha'&&typeof Growth!=='undefined'&&Growth?.rank){
+      var earned=Growth.rank(P.id,y);if(IDX[earned]>IDX[r])r=earned;
+    }
     return r;}
   function agent(P){return P.canon||/^(sim|anb):/.test(P.id)?agentOf(P.id):null;}
   function lvOf(P,y,ag){
-    if(ag&&typeof ag.lv==='number')return ag.lv;                                      // ANBU work with their own record
-    if(P.mate)return Math.max(4,Math.round((S.level||6)*0.92));if(P.sensei)return Math.max(36,Math.round((S.level||10)+18)); // the team trains with you
-    var a=y-P.born,t=P.tier,i;if(a<0)return 1;
-    i=Math.min('DCBAS'.indexOf(t),CA_CAP[caStageAt(a,t)]);var d=delta(P.id);
-    return Math.max(1,Math.round((TIER_LV['DCBAS'.charAt(Math.max(0,i))]||20)*clamp(caCurve(a),0.3,1))+(d&&d.dl||0));}
+    var a=y-P.born,t=P.tier;if(a<0)return 1;
+    var i=Math.min('DCBAS'.indexOf(t),CA_CAP[caStageAt(a,t)]),d=delta(P.id);
+    var base=Math.max(1,Math.round((TIER_LV['DCBAS'.charAt(Math.max(0,i))]||20)*clamp(caCurve(a),0.3,1))+(d&&d.dl||0));
+    if(P.sensei)base=Math.max(32,base);
+    if(P.mate)base=Math.max(4,base);
+    var earned=typeof Growth!=='undefined'&&Growth?.read?Growth.read(P.id)?.levels||0:0;
+    var lv=(P.canon?base:Math.min(36,base))+earned;
+    if(ag&&typeof ag.lv==='number')lv=Math.max(lv,ag.lv); // ANBU levels already include the recruit's starting strength
+    return P.canon?lv:Math.min(44,lv);}
   function alive(P,y){y=y==null?curYear():y;if(P.canon)return canonAlive(P.id,y);return y>=P.born&&y<=P.dies&&!WLEDGER.isDead(P.id,y);}
   function retired(P,y){return !P.canon&&y>=P.ret;}
   function seatId(v,y){ // who sits in the Kage's chair of this village
@@ -54725,6 +54869,8 @@ var NPCSIM=(function(){
   function cast(v,y,lo,hi,tmin){var L=[],n=v.slice(8),b,i,P;if(FIVE.indexOf(v)<0&&v!==(S&&S.village))return L;for(b=y-hi;b<=y-lo;b++)for(i=0;i<SLOTS;i++){P=castP('sim:'+n+':'+b+':'+i);if(P&&P.tal>=tmin&&y<=P.dies)L.push(P);}return L;}
   function merit(P,y,post){
     var d=delta(P.id)||{},a=y-P.born,s=lvOf(P,y)*0.7+P.tal*18+(d.mr||0)*2.5+dice(P.id,post,'fit')*14,m=S.sim.post[P.village]||{};
+    // Earned command experience counts against seniority like a scheduled OPEN appointment.
+    if(P.id==='char_itachi_uchiha'&&post==='anbu_cmdr'&&eligible(P,post,y))s+=40;
     if(/elder/.test(post))return s*0.4+Math.min(a,78)*0.5;
     s-=Math.max(0,a-50)*0.8+Math.max(0,30-a)*0.8;if(P.canon)s+=6;
     ties(P.id,y).forEach(function(t){if(t.kind!=='rival')for(var k in m)if(m[k]&&m[k].i===t.id)s+=3;});                   // friends in office open doors
@@ -54739,19 +54885,23 @@ var NPCSIM=(function(){
     if((KAGE_TERMS[P.village]||[]).some(function(t){return t[3]?t[3]===P.id:String(CHAR[P.id].role).indexOf(t[0])>=0;}))return false;
     return !CPOST.some(function(c){return c[4]===id&&c[3]>=y&&c[2]<=y+12;});}
   var FITROLE={jonin_cmdr:/command|captain|general|jōnin|jonin/i,anbu_cmdr:/anbu|root|hunter|captain|command/i,med_head:/medic|heal|poison/i,intel_head:/intel|sensor|interrog|track|mind/i};
+  function eligible(P,post,y){return P.id!=='char_itachi_uchiha'||(typeof Growth!=='undefined'&&Growth?.eligible?.(P.id,post,y));}
   function contenders(v,post,y){
     var el=/elder/.test(post),L=cast(v,y,el?57:26,el?80:56,el?0.55:/med|intel/.test(post)?0.55:0.72).filter(function(P){return IDX[rankOf(P,y)]>=(el||/med|intel/.test(post)?4:5)&&(el||y<P.ret-2)&&!agent(P);});
     Object.keys(OPEN).forEach(function(k){var o=OPEN[k];if(o[0]===post&&y>=o[1]&&y<=o[2]){var P=who('char_'+k);if(P&&P.village===v&&P.id!==S.canonId&&!agent(P))L.push(P);}});
     D.chars.forEach(function(c){if(c.village===v&&S.saved&&S.saved[c.id]!=null&&TL[c.id]&&y>TL[c.id][1]){var P=canonP(c),a=y-P.born;if(el?a>=60:a>=26&&a<=60&&P.tal>=0.7)L.push(P);}});              // people you saved go on living, and working
     if(!el)D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||c.id===S.canonId)return;var P=canonP(c);if(L.indexOf(P)<0&&IDX[rankOf(P,y)]>=(/med|intel/.test(post)?4:5)&&(post!=='med_head'||FITROLE.med_head.test(c.role||''))&&!agent(P)&&canonFree(P,post,y))L.push(P);});
-    return L.filter(function(P){return !postOf(P,y)&&fit(P,y);}).map(function(P){var m=merit(P,y,post);if(P.canon&&!el)m+=30+(OPEN[P.id.slice(5)]&&OPEN[P.id.slice(5)][0]===post?40:0)+(FITROLE[post].test(CHAR[P.id].role||'')?12:0)-(P.tier==='S'?10:0);return [m,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
+    if(v==='village_konoha'&&post==='anbu_cmdr'&&typeof Growth!=='undefined'&&Growth?.eligible?.('char_itachi_uchiha',post,y)){
+      var it=who('char_itachi_uchiha');if(it&&!agent(it)&&!L.includes(it))L.push(it);
+    }
+    return L.filter(function(P){return !postOf(P,y)&&fit(P,y)&&eligible(P,post,y);}).map(function(P){var m=merit(P,y,post);if(P.canon&&!el)m+=30+(OPEN[P.id.slice(5)]&&OPEN[P.id.slice(5)][0]===post?40:0)+(FITROLE[post].test(CHAR[P.id].role||'')?12:0)-(P.tier==='S'?10:0);return [m,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
   /* people the council could really choose. kind 'kage': the strongest living jōnin of the village, best first */
   function candidates(v,kind,o){
     o=o||{};var y=o.year!=null?o.year:curYear(),ex={},L=[];mem();(o.exclude||[]).forEach(function(x){if(x)ex[x]=1;});
     if(kind!=='kage')L=contenders(v,kind,y);
     else{
       D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||y<TL[c.id][0]+20)return;var P=canonP(c),a=y-P.born;if(a<=68&&P.tal>=0.85)L.push(P);});
-      L=L.concat(cast(v,y,27,60,0.84)).filter(function(P){return P.id!==S.canonId&&IDX[rankOf(P,y)]>=5&&!retired(P,y+3)&&!away(P,y)&&fit(P,y);})
+      L=L.concat(cast(v,y,27,60,0.84)).filter(function(P){return P.id!==S.canonId&&IDX[rankOf(P,y)]>=5&&!retired(P,y+3)&&!away(P,y)&&fit(P,y)&&eligible(P,kind,y);})
         .map(function(P){var p=postOf(P,y);return [lvOf(P,y)*0.6+(delta(P.id)&&delta(P.id).mr||0)*2+(p?9:0)+(P.canon?10:0)-Math.max(0,y-P.born-52)*0.8+dice(P.id,y,'seat')*16,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
     L=L.filter(function(P){return !ex[P.id]&&!ex[P.name];});if(o.count)L=L.slice(0,o.count);
     return L.map(function(P){return get(P.id,y);});}
@@ -54795,11 +54945,12 @@ var NPCSIM=(function(){
     if(o==null&&/[fvaw]/.test(h[1]))return '';
     return fill(pick(L,hash(id+h[0]+h[1])/4294967296),{o:h[1]==='Q'&&!o?'somebody younger':o&&o.name,p:h[1]==='R'?RNAME[h[2]]:p?POSTS[p]||p:''});}
   function history(id,o){
-    var P=who(id);if(!P)return [];mem();o=o||{};var y=o.year!=null?o.year:curYear(),gone=WLEDGER.getDeath(P.id),end=Math.min(y,P.dies,gone&&gone.year!=null?gone.year:9999),k=career(P),L=[],d=delta(P.id)||{};
+    var P=who(id);if(!P)return [];mem();o=o||{};var y=o.year!=null?o.year:curYear(),gone=WLEDGER.getDeath(P.id),end=Math.min(y,S.saved?.[P.id]!=null?P.born+85:P.dies,gone&&gone.year!=null?gone.year:9999),k=career(P),L=[],d=delta(P.id)||{};
     function add(yy,t){if(yy!=null&&yy<=end&&t)L.push({y:yy,t:t.charAt(0).toUpperCase()+t.slice(1)+'.'});}
     if(P.peer)(P.peer.promotions||[]).forEach(function(x){add(x.year,'made '+RNAME[x.rank].toLowerCase()+' at '+(x.year-P.born));});
     else if(!P.sensei){
       var last=9999;[['j','jonin'],['s','spjonin'],['c','chunin'],['g','genin']].forEach(function(x){var yy=k[x[0]];if(yy<last&&!(k.free&&x[0]!=='g')){last=yy;if(P.mate&&x[0]==='g')yy=Math.min(yy,P.from);if(!(ws()&&yy<0))add(yy,(x[0]==='g'?'became a genin':'made '+RNAME[x[1]].toLowerCase())+' at '+(yy-P.born));}});}
+    if(id==='char_itachi_uchiha'&&typeof Growth!=='undefined')add(Growth?.read?.(id)?.joninYear,'earned the rank of Jōnin');
     if(k.an){add(k.an[0],TXT.A[0]);if(k.an[1]<end)add(k.an[1],TXT.B[0]);}
     if(k.nin&&!k.free&&nin(P,k.nin[0])&&k.nin[0]>0)add(k.nin[0],'left the village and became a missing-nin');
     if(P.canon){CPOST.forEach(function(c){if('char_'+c[4]===P.id&&!(d.h||[]).some(function(h){return h[1]==='p';}))add(c[2],'became '+POSTS[c[1]]);});(kageTerms(P.village)||[]).forEach(function(t){if((t[3]?t[3]===P.id:String(CHAR[P.id].role).indexOf(t[0])>=0)&&!(window.P4&&P4.wh.diverged(P.village)&&S.wh.vil[P.village].since<=t[1]))add(t[1],'became '+t[0]);});
@@ -54835,7 +54986,7 @@ var NPCSIM=(function(){
         if(!why)return;}
       if(!next)next=(L||contenders(v,post,y))[0]||null;
       if(!next){delete m[post];return;}
-      m[post]={i:next.id,f:first?y-Math.floor(dice(v,post,'since')*6):y};
+      m[post]={i:next.id,f:first&&next.id!=='char_itachi_uchiha'?y-Math.floor(dice(v,post,'since')*6):y};
       if(first)return;
       note(next.id,y,'p',post);if(old&&why!=='died')note(old.id,y,why==='merit'?'Q':'q',why==='merit'?next.id+'+'+post:post);
       if(why==='merit'&&old){var kk=[old.id,next.id].sort().join('|');if(!(old.canon&&next.canon))S.sim.r[kk]=['rival',y];}
@@ -54897,7 +55048,7 @@ var NPCSIM=(function(){
     var P=who(id);if(!P||IDX[rank]==null||rank==='kage'||!alive(P)||IDX[rankOf(P,curYear())]>=IDX[rank])return false;
     note(P.id,curYear(),'R',rank).rk=[rank,curYear()];feel(P.id,{respect:6,loyalty:8,trust:4},'You promoted them to '+RNAME[rank].toLowerCase()+'.');return true;}
   function appoint(v,post,id){
-    var P=who(id),m=mem(),c,old,y=curYear();if(!P||!POSTS[post]||!fit(P,y)||mine(v,post))return false;m.post[v]=m.post[v]||{};c=m.post[v][post];if(c&&c.i===P.id)return false;
+    var P=who(id),m=mem(),c,old,y=curYear();if(!P||!POSTS[post]||!fit(P,y)||mine(v,post)||!eligible(P,post,y))return false;m.post[v]=m.post[v]||{};c=m.post[v][post];if(c&&c.i===P.id)return false;
     old=c&&c.i!=='me'?who(c.i):null;var was=postOf(P,y);if(was&&POSTS[was])delete m.post[v][was];
     m.post[v][post]={i:P.id,f:y,pl:1};note(P.id,y,'p',post);feel(P.id,{respect:5,loyalty:12,trust:8},'You named them '+POSTS[post]+'.');
     if(old){note(old.id,y,'Q',P.id+'+'+post);feel(old.id,{resentment:16,trust:-10},'You gave the post of '+POSTS[post]+' to '+P.name+'.');if(!(old.canon&&P.canon))m.r[[old.id,P.id].sort().join('|')]=['rival',y];}
@@ -59388,6 +59539,252 @@ function uchihaEnemy(id,y){
       ]};
     }
   });
+})();
+
+// Earned experience follows the person across family, team and command roles.
+var Growth=window.Growth=(function(){
+  function key(x){return typeof x==='string'?x:x&&(x.cid||x.charId||x.pid||x.id);}
+  function empty(){return {xp:0,levels:0,training:0,solo:0,missions:0};}
+  function read(x){var k=key(x);return S&&S.growth&&S.growth[k]||empty();}
+  function limit(k){return CHAR[k]?({D:8,C:10,B:13,A:17,S:22}[CHAR[k].tier]||12):8;}
+  function power(x,base){
+    var k=key(x),p=base+read(k).levels*3;
+    return CHAR[k]?p:Math.min(145,p);
+  }
+  function earn(k,amount,y,shared,solo){
+    var map=S.growth||(S.growth={}),r=map[k]||(map[k]=empty()),old=r.levels;
+    if(shared)r.missions++;
+    else {r.year=y;r.training++;if(solo)r.solo++;}
+    r.xp+=amount;r.levels=Math.min(limit(k),Math.floor(r.xp/100));
+    if(Growth.promote)Growth.promote(k,r,y);
+    return r.levels-old;
+  }
+  function mission(team,rank,won){
+    var seen={},amount=({D:20,C:32,B:50,A:75,S:100}[rank]||50);
+    if(!won)amount=Math.ceil(amount/3);
+    team.forEach(function(m){
+      var k=key(m);
+      if(!k||seen[k]||k===S.canonId||m.gen||m.dead||WLEDGER.isDead(k,curYear()))return;
+      seen[k]=true;
+      var up=earn(k,amount,curYear(),true,false);
+      log('🥋 '+(m.name||m.n||k)+' · +'+amount+' XP'+(up?' · Level up! +3 power':''),'good');
+    });
+  }
+  function year(){
+    var y=curYear(),seen={};
+    function train(x){
+      var k=key(x);
+      if(!k||seen[k]||k===S.canonId||x.dead||x.alive===false||read(k).year>=y)return;
+      seen[k]=true;
+      var p=NPCSIM.who(k),age=p?y-p.born:CHAR[k]?charAgeIn(CHAR[k],y):x.age;
+      if(!(age>=7&&age<=68)||!WLEDGER.actorStatus(k,S,y).available)return;
+      if(p&&(!NPCSIM.alive(k,y)||!NPCSIM.can(k,y).ok))return;
+      var talent=p?p.tal:0.5;
+      var solo=age>=10&&(talent>=.8||(y+k.length)%3!==0);
+      var xp=12+Math.round(10*(talent||.5))+(solo?18:0);
+      earn(k,xp,y,false,solo);
+    }
+    D.chars.forEach(train);
+    NPCSIM.near().forEach(train);
+    (S.family||[]).forEach(train);
+    if(S.team){train(S.team.sensei);(S.team.mates||[]).forEach(train);}
+    (S.early&&S.early.school&&S.early.school.rows||[]).forEach(train);
+    Object.keys(Object.assign({},S.sim&&S.sim.p,S.growth,S.ledger&&S.ledger.folk)).forEach(function(k){
+      if(!seen[k]&&NPCSIM.who(k))train(k);
+    });
+  }
+  function summary(x){
+    var k=key(x),r=read(k);
+    return r.xp+' XP · '+(r.levels>=limit(k)?'Peak training':(100-r.xp%100)+' XP to next level')+
+      ' · '+r.missions+' together · '+r.solo+' solo missions · '+r.training+' years trained';
+  }
+  return {read:read,power:power,year:year,mission:mission,summary:summary};
+})();
+
+// Earned ranks live with experience. NPCSIM still owns appointments and the
+// council still decides who succeeds an outgoing Hokage.
+(function(){
+  if(typeof Growth==='undefined')return;
+  const IT='char_itachi_uchiha',LEAF='village_konoha';
+  const jobs=r=>(r.solo||0)+(r.missions||0);
+  function serves(y){
+    return S.canonId!==IT && uchihaHome(IT,y)===true && canonAlive(IT,y) &&
+      !spExiled(IT) && !S.ledger?.flags?.['massacre.in_hiding'];
+  }
+  Growth.promote=function(id,r,y){
+    if(id!==IT||y<72||!serves(y)||!WLEDGER.actorStatus(id,S,y).available)return;
+    if(!r.joninYear && r.levels>=2 && jobs(r)>=3){
+      r.joninYear=y;
+      if(S.village===LEAF)log('🍃 Itachi Uchiha earns his Jōnin vest after '+jobs(r)+' missions.','good');
+    }
+    const post=S.sim?.post?.[LEAF]?.anbu_cmdr;
+    if(post?.i===IT && r.joninYear && !r.commandYear)r.commandYear=Math.max(r.joninYear,post.f??y);
+  };
+  Growth.rank=function(id,y=curYear()){
+    if(id!==IT||!serves(y))return '';
+    if(S.pol?.seat?.id===id && S.village===LEAF)return 'kage';
+    return Growth.read(id)?.joninYear<=y?'jonin':'';
+  };
+  Growth.title=function(id){
+    if(id!==IT||!serves(curYear()))return '';
+    const g=NPCSIM.get(id);
+    return g?.title||'Leaf shinobi';
+  };
+  Growth.eligible=function(id,post,y){
+    if(id!==IT)return true;
+    const r=Growth.read(id);
+    if(!(r?.joninYear<y)||!serves(y)||!WLEDGER.actorStatus(id,S,y).available)return false;
+    if(post==='anbu_cmdr')return y>=74&&r.levels>=4&&jobs(r)>=6;
+    if(post==='kage'){
+      const cmd=S.sim?.post?.[LEAF]?.anbu_cmdr;
+      const since=r.commandYear??(cmd?.i===IT?cmd.f:null);
+      return y>=77&&since!=null&&since<y&&r.levels>=6&&jobs(r)>=9;
+    }
+    return false;
+  };
+})();
+
+// The crisis owns the interruption and the saved duel. Rebuild callbacks from
+// fightNow on reload, retaining the exact combatants, cooldowns and timing.
+var NineCombat=(function(){
+  function pending(){
+    const a=CRISIS.active();
+    return a?.id==='kyuubi' && a.pend && ['chamber','hunt','subdue'].includes(a.pend.r) ? a.pend : null;
+  }
+  function checkpoint(c,p){
+    const {spec,manualCast,...state}=c;
+    // Technique paths contain a cycle through their steps. Keep the identity only.
+    p.battle=JSON.parse(JSON.stringify(state,(k,v)=>k==='path'&&v?.steps?{id:v.id,clan:v.clan}:v));
+    save();
+  }
+  const create=newCombat,act=doAction,hit=dealDamage,advance=step,auto=autoResolve,display=showCombat;
+  // A fixed anonymous opponent keeps the masked man's identity secret and
+  // prevents the ordinary enemy generator assigning him a rookie variant.
+  const health=cbEnemyHP;
+  cbEnemyHP=function(en,e){return en?.nightMask?4200:health.apply(this,arguments);};
+  newCombat=function(spec){
+    const p=pending();
+    if(p?.r==='subdue'){
+      // Use the physical beast, not a random S-rank human from stEnemy.
+      if(!p.fox){
+        p.fox=bjBeastFoe('kurama');
+        p.fox.lv=95;
+        p.fox.techs=['tq_bijuu_bomb'];
+        p.fox.hpX*=Math.max(.4,CRISIS.active().m.fox/100);
+      }
+      spec.enemy={...p.fox};
+    }
+    if(p&&p.r!=='subdue'){
+      spec.enemy={nightMask:true,name:'The masked man',tier:'S',lv:64,base:70,techs:['tq_uchiha_great_fireball'],kg:[]};
+    }
+    const c=create.apply(this,arguments);
+    if(!p)return c;
+    if(p.battle){
+      const state=JSON.parse(JSON.stringify(p.battle));
+      // Keep live eye mastery functions and the replay recorder.
+      state.p.eyes=c.p.eyes;
+      for(const key of ['log','full']){
+        c[key].splice(0,c[key].length,...state[key]);
+        delete state[key];
+      }
+      Object.assign(c,state);
+    }else{
+      c.night={mask:p.r!=='subdue',specialist:CRISIS.skill('space')||(!S.blind&&(!!eyeSight(c.p)||CRISIS.skill('sense')))};
+      checkpoint(c,p);
+    }
+    return c;
+  };
+  // Each attack requires a solid hand. Guarding through his approach buys
+  // a guaranteed opening on the next beat, even without a dōjutsu.
+  function cue(c){
+    if(!c.night?.mask)return '';
+    const read=c.night.specialist||CRISIS.active()?.f.maskRead;
+    if(!read)return 'Rain falls through his sleeve. Watch his hand as he reaches for you.';
+    if(c.turn%2)return 'Solid · His fingers close around the chain. Strike now before he slips away.';
+    return 'Phasing · Your strike will pass through. Guard or gather chakra. He’ll be solid next turn.';
+  }
+  doAction=function(c,f,o,id){
+    if(!c.night?.mask||f!==c.p||c.turn%2===0)return act.apply(this,arguments);
+    if(FIGHT_END[id.slice(2)]){
+      const move=f.moves.find(m=>m.id===id);
+      if(move){f.ch-=move.cost;f.cds[id]=move.cd;}
+      c.log.push('🌀 Your seal passes through his coat and burns out.');
+      return;
+    }
+    const phase=o.phase;
+    o.phase=1;
+    try{return act.apply(this,arguments);}finally{o.phase=phase||0;}
+  };
+  dealDamage=function(c,f,o,power,scale,sure){
+    if(!c.night?.mask||f!==c.p||o!==c.e)return hit.apply(this,arguments);
+    if(c.turn%2){o.phasedHit=true;return {dmg:0,dodged:true,phased:true};}
+    return hit.call(this,c,f,o,power,scale,true);
+  };
+  step=function(c,id){
+    const p=c.night&&pending();
+    if(!p||c.over)return advance.apply(this,arguments);
+    if(p.alert)return c;
+    const result=advance.apply(this,arguments);
+    if(c.over)return result;
+    const X=CRISIS.ctx();
+    if(c.night.mask&&!X.f.maskRead){
+      X.f.maskRead=1;
+      c.log.push('🌀 The chain goes taut. He has to become solid to grab you.');
+    }
+    if(c.turn===1&&p.r!=='chamber'&&!X.f.rescue&&!X.f.shelterSaved&&!X.f.shelterLost)p.alert=true;
+    checkpoint(c,p);
+    return result;
+  };
+  // Auto-battle must also stop for the player's decision.
+  autoResolve=function(c){
+    const p=c.night&&pending();
+    if(!p||p.r==='chamber'||CRISIS.active().f.rescue||CRISIS.active().f.shelterSaved||CRISIS.active().f.shelterLost)return auto.apply(this,arguments);
+    if(!c.over&&!p.alert)step(c,c.night.mask?'guard':aiPick(c,c.p,c.e,true));
+    return c;
+  };
+  function answer(c,kind,id){
+    const p=pending(),X=CRISIS.ctx();
+    if(!c.night||c.over||!p?.alert||X.f.rescue)return false;
+    if(kind==='send'){if(!NineDefense.rescue(X,id))return false;}
+    else if(kind==='withdraw')NineDefense.withdraw(X);
+    else if(kind==='delay')NineDefense.delay(X);
+    else return false;
+    delete p.alert;
+    if(kind==='withdraw')finish(c,'flee');
+    else{
+      checkpoint(c,p);
+      if(S.autoCombat)autoResolve(c);
+    }
+    return true;
+  }
+  function alertCard(X){
+    const allies=NineDefense.available(X);
+    let html='<h3>Three knocks from below</h3><div class="card">A runner skids to a stop. “The shelter stairs came down. I heard a child knocking through the floor. Her family’s still down there.”</div>'+
+      '<button class="btn pri" data-aid="withdraw">Leave the fight and dig them out</button>';
+    html+='<h4>Send an ally · 60 power needed</h4>';
+    for(const a of allies)html+='<button class="btn" data-aid="send" data-ally="'+esc(a.id)+'">'+esc(a.name)+' · '+a.power+' power'+(a.front==='hunt'?' · leaves the rooftops':a.front==='wall'?' · leaves the wall':' · already nearby')+'</button>';
+    if(!allies.length)html+='<p>No one can break away.</p>';
+    return html+'<button class="btn" data-aid="delay">Finish the fight first · risk losing the family</button><div class="muted">Requires victory and 65% defences. Now '+Math.round(X.m.defence)+'%.</div>';
+  }
+  showCombat=function(c){
+    const p=!c.over&&c.night&&pending();
+    if(p?.alert&&!HEADLESS){
+      const box=$('mbox');
+      box.innerHTML=alertCard(CRISIS.ctx());
+      $('modal').classList.add('on');
+      box.scrollTop=0;
+      box.querySelectorAll('[data-aid]').forEach(b=>b.onclick=function(){
+        answer(c,b.getAttribute('data-aid'),b.getAttribute('data-ally'));
+        showCombat(c);
+      });
+      return;
+    }
+    const result=display.apply(this,arguments);
+    if(p&&c.night.mask&&!HEADLESS)$('mbox').querySelector('.cb-bars')?.insertAdjacentHTML('afterend','<div class="cb-warn">'+cue(c)+'</div>');
+    return result;
+  };
+  Object.assign(combatAPI,{newCombat,step,autoResolve,doAction});
+  return {cue,answer,alertCard};
 })();
 
 ENGINE.seal(); // all content is registered: check it together

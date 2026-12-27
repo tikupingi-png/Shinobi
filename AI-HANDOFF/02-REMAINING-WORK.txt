@@ -2,9 +2,6 @@ Remaining roadmap — proposals, not a record of shipped work
 
 Founding books and valley now implemented. See 01 and verify the current release before extending them.
 
-Next continuation — approved design, awaiting implementation
-Read docs/progression-and-nine-tails.md. Reproduce the Itachi twin shared-mission XP issue. Give all recurring shinobi independent development and shared mission XP. Use that strength on unattended fronts during the Year 62 attack. Preserve the three emergency responses, forced retreat on defeat, deliberate player sacrifice, learnable phasing and strength-only victory over Kurama. Keep open questions separate.
-
 Later battlefield audit
 Audit existing Nine-Tails (62), massacre (70), Pain (79) and Fourth War routes. Keep current prevention, rescue and alternate outcomes. Test whether a full fighting route actually works with the player’s own jutsu and persists across saves. Replace weak objectives with tactical combat choices where appropriate. Quiet rescues can remain an alternative. Do not schedule a second version of a shared crisis.
 Test Jiraiya rescued versus lost, and Pain prevented versus active. The five-chapter Page One Is Always Bad is a side story. The main Jiraiya book has ten chapters. Keep both.

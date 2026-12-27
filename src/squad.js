@@ -262,8 +262,9 @@ function sqMemberPL(m) {
   } else {
     var rk = m.rank || (m.sensei ? 'jonin' : (S && S.rank === 'kage' ? 'jonin' : (S ? S.rank : 'chunin')));
     var rBase = (typeof TM_RANK !== 'undefined' && TM_RANK[rk]) || 45;
-    var lvScale = 0.68 + Math.max((S && S.level) || 10, m.anbu && m.raw && m.raw.lv || 0) / 110;
-    base = Math.round(rBase * lvScale + bond * 0.2);
+    var sim = NPCSIM.get(m.id);
+    var lvScale = 0.68 + Math.min(44, sim ? sim.lv - Growth.read(m.id).levels : (m.raw && m.raw.lv || 18)) / 110;
+    base = Growth.power(m.id, Math.round(rBase * lvScale + bond * 0.2));
   }
   var eye = sqGetEye(m);
   var eyeBonus = eye ? eye.bonus : 0;
@@ -873,7 +874,7 @@ function sqStartMission(missionId, opts) {
   var built = sqBuildEnemySquad(enemyVillage, m.rank, squadSize, opts.lead);
   var them = built.enemies;
   var foe = them[0];
-  var spent = false;
+  var settled = false, spent = false;
 
   function spendCost() {
     if (spent || opts.free) return;
@@ -899,7 +900,10 @@ function sqStartMission(missionId, opts) {
     deathCause: 'Killed on ' + m.rank + '-rank team mission (' + m.title + ')',
     onCancel: function() {},
     onDone: function(r) {
+      if (settled) return;
+      settled = true;
       spendCost();
+      Growth.mission(unit.members,m.rank,r && r.win);
       if (r && r.win) {
         var pay = ri(m.ryo[0], m.ryo[1]);
         var xp = m.xp + (r.carried ? Math.round(m.xp * 0.4) : 0);

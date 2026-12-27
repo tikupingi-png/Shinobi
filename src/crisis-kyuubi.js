@@ -65,6 +65,7 @@
       {id:DA,n:'Danzō',doing:function(X){return X.A.t<2?'Reading reports':X.f.police?'Taking notes on who disobeyed him':'Keeping the police away from the fox';}}],
 
     tick:function(t,X){
+      if(X.f.subdued||X.f.plan==="sacrifice")return;
       if(t===1&&!(X.f.guard>=2)){ // the chamber falls unless both stands there succeeded
         X.f.out=1;X.m.kushina=X.f.guard?65:50;
         X.say(X.f.guard?'The masked man slips past you at the last moment. The fox is torn free, but Kushina is still breathing.':'The guards at the chamber are dead before anyone hears them. The fox is torn out of Kushina.','bad');
@@ -77,7 +78,7 @@
           if(X.up(MI))X.say('The fox gathers a blast at the Hokage monument. Minato makes it vanish and explode far beyond the wall.');
           else{X.add('defence',-22);X.add('civ',-16);X.say('Nobody can stop the blast. The upper terraces are gone.','bad');}}
         if((t===4||t===5)&&X.up(MI)&&X.m.mask<80){X.add('mask',42);X.say('Minato and the masked man trade blows faster than anyone can follow.');}
-        var hold=0;[HI,SK,CH,IN,TS,SH,HY].forEach(function(id){if(X.up(id))hold+=id===HI?4:1;});
+        var hold=NineDefense.tick(X);[HI,IN,TS,SH].forEach(function(id){if(X.up(id))hold+=id===HI?4:1;});
         X.add('defence',-Math.max(3,18-hold-(X.f.command?4:0)-(X.f.line||0)*3-(X.m.mask>=80?4:0)));
         X.add('civ',-Math.max(1,10-(X.f.police?4:0)-(X.f.evac||0)*2-(X.up(TS)?1:0)-(X.m.defence>40?2:0)));
         if(t===4&&!X.f.police)X.say('The council orders the Uchiha police to stay away from the fox. In the shelters people start asking where they are.','bad');
@@ -94,7 +95,7 @@
       if(X.m.kushina<=0&&!X.f.ku_down&&X.alive(KU)){X.f.ku_down=1;X.say('Kushina’s chains flicker out.','bad');}
       if(t===10)X.say(sealer(X)===MI?'Minato looks at his son, then at his own hands.':sealer(X)===HI?'Hiruzen begins the seals for a technique he swore never to use.':'There is nobody left here who knows how to end this.');
     },
-    over:function(X){return X.f.guard>=2&&X.A.t>=2;},
+    over:function(X){return X.f.subdued||X.f.plan==='sacrifice'||X.f.guard>=2&&X.A.t>=2;},
 
     routes:[
       /* ---- the child of the house ---- */
@@ -146,7 +147,7 @@
             {id:'door',t:'Stand in the doorway',stat:'perception',dc:42,ok:function(X){X.f.guard=1;X.pts(2);return 'You see the air twist before the man steps out of it. Your kunai is already moving.';},bad:function(X){X.wound(15);return 'He walks through you as if you were smoke, and something hits you from behind.';}}]},
           {x:function(X){return X.f.guard?'The masked man stands in the chamber with one red eye fixed on Kushina. He seems surprised to find you still on your feet.':'You wake on the stone floor. The masked man already has the newborn in one hand.';},ch:[
             {id:'fight',t:'Drive him out of the chamber',fight:{name:'The masked man',tier:'S',adj:4,lv:78,title:'🌀 The masked man'},ok:function(X){X.f.guard=(X.f.guard||0)+1;X.m.mask=100;X.f.free=1;X.pts(9);X.relate(MI,{friendship:15,trust:25,respect:20},'You stopped the masked man at the chamber door.');X.relate(KU,{friendship:20,trust:25},'You stopped the masked man at the chamber door.');
-              return X.f.guard>=2?'He touches the mask, finds it cracked, and folds away into nothing. Minato’s hands close the seal. The fox stays where it is.':'You beat him back into the dark, but the seal is already open.';},bad:function(X){X.pts(3);X.wound(20);return 'You buy a few breaths. It is not enough, but it is not nothing.';}},
+              return X.f.guard>=2?'He touches the mask, finds it cracked, and folds away into nothing. Minato’s hands close the seal. The fox stays where it is.':'You beat him back into the dark, but the seal is already open.';},bad:function(X){return NineDefense.result(X,false);}},
             {id:'child',t:'Get the baby out',stat:'speed',dc:45,ok:function(X){X.f.near=1;X.pts(4);X.relate(MI,{friendship:12,trust:18},'You carried his son out of the chamber.');return 'You take the child and do not stop running until Minato appears in front of you.';},bad:function(X){X.f.near=1;X.pts(1);return 'Minato gets there first, in a flash of yellow. “Go,” he says. “Warn them.”';}}]}]},
 
       {id:'patrol',i:'🏮',t:'Find out why the night feels wrong',place:'The market street',from:0,to:2,stages:[
@@ -184,9 +185,9 @@
           {id:'stay',t:'Stay with the children',ok:function(X){X.add('civ',3);X.pts(2);return 'You stay until every one of them has fallen asleep on someone else’s shoulder.';}}]}]},
 
       {id:'hunt',i:'🌀',t:'Hunt the masked man',place:'The rooftops',from:2,to:7,
-        why:function(X){return X.f.free?'He is already gone.':X.rank<3?'Needs Chūnin rank or higher.':S.level<35?'Needs level 35. He would kill you.':'';},stages:[
+        why:function(X){return X.f.free?'He is already gone.':X.rank<3?'Needs Chūnin rank or higher.':S.level<35?'Needs level 35 to face him alone.':'';},stages:[
         {x:'Someone is directing the fox. You can see it in how it moves. On a rooftop a single red eye watches the village burn.',ch:[
-          {id:'duel',t:'Attack him head-on',fight:{name:'The masked man',tier:'S',adj:0,lv:72,title:'🌀 The masked man'},ok:function(X){X.add('mask',70);X.pts(7);X.relate(MI,{respect:15,trust:8},'You fought the masked man on the rooftops.');return 'His arm hangs wrong and the fox stumbles. Whatever joins them is close to breaking.';},bad:function(X){X.add('mask',12);X.pts(3);X.wound(18);return 'Your blade passes through him every time but one. That one makes him careful.';}},
+          {id:'duel',t:'Attack him head-on',fight:{name:'The masked man',tier:'S',adj:0,lv:72,title:'🌀 The masked man'},ok:function(X){X.add('mask',70);X.pts(7);X.relate(MI,{respect:15,trust:8},'You fought the masked man on the rooftops.');return 'His arm hangs wrong and the fox stumbles. Whatever joins them is close to breaking.'+NineDefense.result(X,true);},bad:function(X){return NineDefense.result(X,false);}},
           {id:'study',t:'Watch him first and learn the trick',stat:'intelligence',dc:44,ok:function(X){X.add('mask',45);X.pts(5);return 'He has to become solid to touch anything. You send the word on, and everyone who meets him tonight will strike second.';},bad:function(X){X.add('mask',8);X.pts(1);return 'He notices you noticing, and is gone.';}}]},
         {x:'He has moved to the water tower, breathing hard. He has not looked back yet.',ch:[
           {id:'break',t:'Break his hold on the fox with a seal',why:function(X){return X.skill('seal')?'':'Needs a sealing technique';},ok:function(X){X.add('mask',60);X.pts(6);return 'The tag lands between his shoulders. Across the village the fox’s eyes turn back to their own colour.';}},
@@ -248,6 +249,8 @@
       var f=X.f,m=X.m,T=[],end,title,mi=X.up(MI),ku=X.alive(KU),host={host:'Naruto Uzumaki',cid:NA,vil:KON},plan=f.plan,dead=[];
       if(f.guard>=2){end='foiled';title='🌙 The fox never woke';host={host:'Kushina Uzumaki',cid:KU,vil:KON};
         T.push('🌙 The masked man never reached the seal. Naruto was born a little before ten, loudly. By morning most of Konoha had slept through the most dangerous night of its history.');}
+      else if(f.subdued){end='subdued';title='🦊 The road north';host={wild:1};T.push('The Nine-Tails fled north on its own feet. No one had to carry it. Naruto slept through the first quiet hour of his life.');}
+      else if(plan==='sacrifice'){end='sacrifice';title='The last stroke';T.push('Minato completed the seal. Naruto carries the Nine-Tails. The Fourth lived because you took his place beneath the claw.');}
       else if(plan==='anchor'){end='shared';title='🤝 A seal held by two';T.push('🤝 The seal was split between two pairs of hands, and nobody had to die for it. Naruto carries the fox, and his '+(mi&&ku&&m.kushina>=15?'parents carry':'family carries')+' Naruto.');}
       else if(plan==='home'){end='returned';title='⛓️ The fox goes home';host={host:'Kushina Uzumaki',cid:KU,vil:KON};T.push('⛓️ Kushina took the fox back. She slept for nine days, woke up hungry, and asked who had been feeding her son.');}
       else if(plan==='me'&&!S.jin){end='vessel';title='🫀 The one who carried it';host=null;T.push(own()?'🫀 The guest has moved. Your brother Naruto will grow up without him, as an ordinary, very noisy child. And you wake up two days later with a tummy as hot as a stove, and nobody will quite look you in the eye.':'🫀 The Nine-Tails was sealed into you. Naruto Uzumaki will grow up as an ordinary, very noisy child, and will never know what you took from him.');}
@@ -273,6 +276,9 @@
         if(f.there)CCHILD.mark('n_there');if(f.moved)CCHILD.mark('n_moved');CCHILD.mark('n_'+end);
         if(end!=='foiled')T.push(gone[MI]&&gone[KU]?'🍚 On the kitchen table there are three bowls. '+(f.plates?'The plates are on them. You did that yourself.':'Nobody moves them for three days.')+' There’s a baby in a basket next to them, and he is hungry.':
           gone[MI]?'🍚 Your mother comes home on a stretcher, with a baby on top. There’s a bowl left over on the table.':gone[KU]?'🍚 Your father comes home at six o’clock. It’s the first time ever. He’s got a baby on his arm, and there’s nobody behind him.':'🍚 At six in the morning everybody’s home. You count them. You count them again.');}
+      if(f.shelterSaved)T.push('Families from the shelter spent the night together under the awning of the noodle shop.');
+      if(f.shelterLost)T.push('The rescue crews were still digging through the shelter roof at dawn.');
+      if(f.retreats)T.push('The front gave ground while you fell back. Your squad remembers the cost.');
       var lost=100-m.civ;
       if(end!=='foiled'){
         T.push(lost<=25?'🏘️ The shelters held. Konoha counted its dead on one page.':lost<=55?'🏘️ Whole streets are gone, and the list of names on the memorial stone took a mason eleven days.':'🏘️ Half the village is ash. For months people slept in the Academy, in rows.');
@@ -287,7 +293,7 @@
         T.push(f.umino?'🎒 You told Iruka what his mother said, word for word. He asked you to say it again.':'🎒 You never went to look for Iruka’s parents. He does not ask you about it. He remembers, though.');}
 
       var leads=!gone[MI]&&X.alive(MI);if(leads)keepHokage(X);
-      facts({attack:end!=='foiled',minato_alive:leads,kushina_alive:X.alive(KU),hiruzen_alive:X.alive(HI),uchiha_cleared:clear,uchiha_blamed:end!=='foiled'&&!clear&&X.alive(FU),promise_iruka:!!f.umino,village_ruined:lost>55&&end!=='foiled'});
+      facts({subdued:!!f.subdued,sacrifice:end==='sacrifice',shelter_lost:!!f.shelterLost,shelter_saved:!!f.shelterSaved,retreated:!!f.retreats,attack:end!=='foiled',minato_alive:leads,kushina_alive:X.alive(KU),hiruzen_alive:X.alive(HI),uchiha_cleared:clear,uchiha_blamed:end!=='foiled'&&!clear&&X.alive(FU),promise_iruka:!!f.umino,village_ruined:lost>55&&end!=='foiled'});
       if(!X.A.absent)[leads?MI:HI,FU,KU].forEach(function(id){if(X.alive(id))X.relate(id,{});});
       return {id:end,title:title,text:T};}
   });
@@ -304,6 +310,12 @@
     WLEDGER.recordEvent({type:'leadership',summary:'Minato Namikaze remains Fourth Hokage.',village:KON,dedupKey:'kyuubi_fourth_stays'},{silent:true});}
 
   /* the places of the child of the house are only there for that child, and the others are not for somebody of three to seven */
+  CRISIS.defs.kyuubi.routes.unshift.apply(CRISIS.defs.kyuubi.routes,NineDefense.routes());
+  CRISIS.defs.kyuubi.actors.forEach(function(a){
+    if(!NineDefense.units.some(function(u){return u.id===a.id;}))return;
+    var old=a.doing;
+    a.doing=function(X){return X.t>=2&&X.t<7?NineDefense.duty(X,a.id):old(X);};
+  });
   CRISIS.defs.kyuubi.routes.forEach(function(r){
     var cc=/^cc_/.test(r.id),why=r.why,sec=r.secret;if(r.id==='rite')return;
     r.why=function(X){return cc?(own()?why?why(X):'':'This belongs to somebody else.'):own()&&!(S.age>=6&&/^(evac|academy)$/.test(r.id)&&!X.f.there)?'You are too small for that.':why?why(X):'';};
@@ -317,6 +329,7 @@
   /* what people remember a year later depends on what the police were allowed to do */
   var news=erNewsYear;erNewsYear=function(y){
     if(y===63&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['kyuubi.attack']!=null){
+      if(S.ledger.flags['kyuubi.subdued'])return 'Patrols find the Nine-Tails’ tracks far north of Konoha. The village marks one year since it was driven away.';
       return S.ledger.flags['kyuubi.uchiha_cleared']?'The Uchiha police are thanked in public for the night of the fox. The council thanks them rather briefly.':S.ledger.flags['kyuubi.attack']?news(y):null;}
     return news(y);};
 

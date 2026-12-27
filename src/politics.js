@@ -261,12 +261,21 @@ function whSeatTick(y){ // diverged village: the holder leaves only by death or 
   else if(st.until!=null&&y>st.until)verb=whDead({id:st.id},st.until+1)?'died':'stepped down';
   if(verb)whSucceed(y,st,verb);else p.kage=st.n;
 }
+// The ANBU can put forward its own qualified commander on an open ballot.
+// Consult the real shortlist so injuries, exile, death and the outgoing seat apply.
+function p4commandNominee(v,y,title,cands,names){
+  var id='char_itachi_uchiha';
+  if(v!=='village_konoha'||typeof Growth==='undefined'||!Growth?.eligible?.(id,'kage',y)||cands.some(c=>c.id===id))return;
+  var g=NPCSIM.candidates(v,'kage',{year:y,exclude:Object.keys(names)}).find(c=>c.id===id);
+  if(g)cands.push({id:id,n:g.name,t:title,v:0});
+}
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
   var c=p4canon(v,y);if(c&&(names[c.c.name]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
   if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
   p4people(S,Object.keys(names),n+2,y).filter(function(x){return !x.id||typeof hxAway!=='function'||!hxAway(x.id,y+2);}).slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4commandNominee(v,y,K,cands,names);
   return cands;
 }
 function whVote(cands){
@@ -419,6 +428,7 @@ function p4succeed(y,cur,old,forced){
   names[old.n]=1;if(target)names[target.c.name]=1;
   var ppl=p4people(S,Object.keys(names),target?2:n,y);if(target)ppl=[p4rival(ppl)];
   ppl.forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4commandNominee(v,y,K,cands,names);
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false};
   p.succ=(p.succ||0)+1;
   var who=verb==='died'?old.t:old.t+' '+old.n;   // a Kage who died is named by title only (tl2: no dead canon names in the log)
@@ -451,8 +461,8 @@ function p4resolve(T,myPick){
   }
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++)npcPick().v+=seat[1];});
   p4endorse(T).v+=P4_W.endorse;
-  // while history is untouched the elders do not leave the known successor to chance; only you can tip this vote
-  if(canon){var top=cands.filter(function(c){return !c.me&&!c.canon&&c.v>canon.v;})[0];if(top){var tv=top.v;top.v=canon.v;canon.v=tv;}}
+  // while history is untouched the elders do not leave the known successor to chance; your actions can also put a loyal Itachi on the ballot
+  if(canon){var top=cands.filter(function(c){return !c.me&&!c.canon&&c.id!=='char_itachi_uchiha'&&c.v>canon.v;})[0];if(top){var tv=top.v;top.v=canon.v;canon.v=tv;}}
   var w=S.alive?p4playerWeight(S):0;if(w>0&&myPick)myPick.v+=w;
   // winner; ties go to the canon successor, then the candidate with most support
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
@@ -490,6 +500,7 @@ function p4vacate(){ // the player dies in office: the seat opens and the Jōnin
   var n=target?1:2,names={};names[S.name]=1;if(target)names[target.c.name]=1;
   var ppl=p4people(S,Object.keys(names),2,y);if(target)ppl=[p4rival(ppl)];
   ppl.slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4commandNominee(v,y,K,cands,names);
   var canon=cands.filter(function(c){return c.canon;})[0];
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++){var pick;
     if(canon){if(R()<0.66)pick=canon;else{var o=cands.filter(function(c){return !c.canon;});pick=o.length?pickA(o):canon;}}else pick=pickA(cands);

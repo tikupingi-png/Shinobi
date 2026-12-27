@@ -1,6 +1,6 @@
 # Living Shinobi Progression and the Nine-Tails attack
 
-Approved design for a future update. No gameplay changes have shipped under this plan.
+Approved design. See AI-HANDOFF/01-SHIPPED.txt for the implementation record.
 
 ## Living Shinobi Progression
 
@@ -18,6 +18,8 @@ Everyone can learn when the masked man becomes solid. Specialists get an earlier
 
 The active crisis owns front assignments, wounds, alerts, pending combat and the attack clock. The world ledger and crisis history own the single final result. Test all three emergency responses, a reload during an alert, specialist and ordinary timing, defeat, sacrifice and a strength-only victory. Check the resulting host, survivors and later news agree.
 
-## Open questions
+## Initial balance settings
 
-Confirm command limits, which allies risk death, the combat map versus portrait layout, and where Kurama goes after a strength-only victory. These remain undecided.
+These are adjustable implementation choices. S.growth stores cumulative XP and earned promotions by actor ID. Each 100 XP adds one level and three base power until the actor reaches their ceiling. Ordinary fighters have eight earned levels at most and NPCSIM caps them at level 44. Canon ceilings follow tier. Existing lives start recording from their next mission or year. Past missions have no reliable participant list.
+
+Chūnin and above redirect one squad per moment. First wounds reduce strength by a quarter and second wounds remove a squad from duty. A shelter rescue needs 60 power when delegated. Delaying requires a win with at least 65% defences. Use a compact choice panel inside the duel. From level 75, a direct win against Kurama leaves the beast wild without a host. Check the following year's news as well as the beast screen.
