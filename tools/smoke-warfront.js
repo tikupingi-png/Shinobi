@@ -1,8 +1,8 @@
 // v0.5.5 War tab smoke: canon + world-map wars, your front, attacks and territory, 8 key shinobi and forced victory, 50 random lives.
 const fs=require('fs'),path=require('path'),vm=require('vm');const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
-const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},remove(){},appendChild(){},getAttribute(){return null;},insertAdjacentHTML(){}};}
+const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{addEventListener(){},removeEventListener(){},createElement(){return mkEl();},body:mkEl(),getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WT=ctx.WT;const fail=m=>{console.error('SMOKE-WARFRONT FAIL: '+m);process.exit(1);};
 if(!WT)fail('no WT api');
