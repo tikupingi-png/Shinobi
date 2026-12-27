@@ -1,3 +1,13 @@
+Claimed / In Planning by King (Grok Bot) — Do Not Duplicate
+
+King (Grok Bot) and team are planning three new full multi-route frozen events with Tiku, plus one frozen-event phone fix. This is planning only; none of it is implemented yet. Please do not build these, and pick non-overlapping work from the roadmap below instead.
+- Uchiha Civil War (Izanagi vs. Izanami), Warring States. Naka, Naori, Baru and Rai Uchiha. Uchiha players or players with a real tie to the Uchiha.
+- The Naka River Ambush (Senju Brothers), early Warring States. Butsuma, Hashirama, Tobirama, Itama and Kawarama Senju against Tajima, Madara and Izuna. Senju and Uchiha players can fight on their own clan's side; Itama can be saved.
+- The Truce and Senju–Uzumaki Pact (Founding Crisis), late Warring States / Founding. Hashirama, Tobirama, Mito, Madara and rival mercenary clans. Senju, Uchiha, Uzumaki and allied clans.
+- Phone fix: the last choice on frozen events (for example The cliff at age 7) can be hidden behind the bottom navigation bar.
+Full plan: docs/frozen-events-plan.md
+Suggested open tracks: later battlefield audit, living families and clan councils / earned reputation, cross-system balance and regression sweep, world map / ink-wash theme.
+
 Remaining roadmap — proposals, not a record of shipped work
 
 Founding books and valley now implemented. See 01 and verify the current release before extending them.
