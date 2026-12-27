@@ -356,6 +356,11 @@ function khCoupClanHeadFallback(v,usedNames,roleSuffix){
 }
 function khCoupSittingKage(v,y){
   var K=(VILLAGES[v]&&VILLAGES[v].kage)||'Kage';
+  if(S&&S.village===v&&(S.rank==='kage'||(S.pol&&S.pol.seat&&S.pol.seat.player))){
+    var stP=S.pol&&S.pol.seat,akP=window.VLEAD&&VLEAD.getActiveKage?VLEAD.getActiveKage(v,y):null;
+    var tP=(stP&&stP.t&&stP.t!=='x')?stP.t:(akP?akP.title:K);
+    return {id:'player',cid:null,name:S.name||'You',title:tP,label:p4tn(tP,S.name||'You'),v:v,role:tP,tier:'S',nat:[],clan:S.clan||'',canon:0,player:1};
+  }
   var seat=S&&S.pol&&S.pol.seat&&!S.pol.seat.player?S.pol.seat:null;
   var seatReal=!!(seat&&seat.n&&(seat.c||seat.w||seat.d||seat.wh));
   // 1. Live save seat if canon or council-elected/diverged (e.g. "Hina Uzumaki"); skip un-elected gap-year fillers when a canon Kage exists

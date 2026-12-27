@@ -272,8 +272,9 @@ function p4commandNominee(v,y,title,cands,names){
 }
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
-  var c=p4canon(v,y);if(c&&(names[c.c.name]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
-  if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
+  if(window.VLEAD&&VLEAD.getDisplacedCanonKage){VLEAD.getDisplacedCanonKage(v,y).ids.forEach(function(id){names[id]=1;if(CHAR[id])names[CHAR[id].name]=1;});}
+  var c=p4canon(v,y);if(c&&(names[c.c.name]||names[c.c.id]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
+  if(c&&!names[c.c.name]&&!names[c.c.id]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
   p4people(S,Object.keys(names),n+2,y).filter(function(x){return !x.id||typeof hxAway!=='function'||!hxAway(x.id,y+2);}).slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   p4commandNominee(v,y,K,cands,names);
@@ -494,11 +495,14 @@ function p4stepDown(){ // the player steps down: the seat opens and the council 
   S.rank='jonin';S.posts=S.posts.filter(function(x){return x!=='kage';});S.pol.override=0;S.pol.noOffer=y+10;   // the one who stepped down does not stand in this council vote
   p4succeed(y,p4canon(v,y),old,'stepped down');p4refresh();}
 function p4vacate(){ // the player dies in office: the seat opens and the Jōnin council votes (NPC council only); the heir's new life picks up the result
-  var y=curYear(),v=S.village,K=VILLAGES[v].kage,cur=p4canon(v,y);
-  var target=cur?{c:cur.c,title:cur.title}:p4canonNext(v,y),pre=null;
+  var y=curYear(),v=S.village,K=VILLAGES[v].kage,cur=p4canon(v,y),names={};names[S.name]=1;
+  if(window.VLEAD&&VLEAD.getDisplacedCanonKage){VLEAD.getDisplacedCanonKage(v,y).ids.forEach(function(id){names[id]=1;if(CHAR[id])names[CHAR[id].name]=1;});}
+  if(cur&&cur.c&&(names[cur.c.id]||names[cur.c.name]))cur=null;
+  var nxt=p4canonNext(v,y);if(nxt&&nxt.c&&(names[nxt.c.id]||names[nxt.c.name]))nxt=null;
+  var target=cur?{c:cur.c,title:cur.title}:nxt,pre=null;
   if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t};}
   var cands=[];if(target)cands.push({id:target.c.id,n:target.c.name,t:target.title,canon:1,pre:pre,v:0});
-  var n=target?1:2,names={};names[S.name]=1;if(target)names[target.c.name]=1;
+  var n=target?1:2;if(target)names[target.c.name]=1;
   var ppl=p4people(S,Object.keys(names),2,y);if(target)ppl=[p4rival(ppl)];
   ppl.slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   p4commandNominee(v,y,K,cands,names);
@@ -563,7 +567,7 @@ function politicsCard(){
   if(S.anbu)bits.push(p4mask(S.anbu.mask)+' '+esc(S.anbu.codename)+' · '+P4_ANBU_RANKS[S.anbu.rank]);
   S.posts.forEach(function(id){if(P4_POSTS[id])bits.push('🏛️ '+P4_POSTS[id].n);});
   return '<h3>Village & clan</h3><div class="card">'+p4bar('🏯 Village standing',S.villageStanding,'var(--accent2)')+(S.clan!=='clanless'?p4bar('🏮 Clan standing',S.clanStanding,'var(--gold)'):'')+
-    (bits.length?'<div class="muted" style="margin-top:6px">'+bits.join(' · ')+'</div>':'')+'</div>'+p4btn('open','🏛️ Ranks & politics','ANBU, posts, Kage succession, clan head, council');
+    (bits.length?'<div class="muted" style="margin-top:6px">'+bits.join(' · ')+'</div>':'')+'</div>'+p4btn('open','🏛️ Leadership','Overview, Kage office, commanders, village roster &amp; council');
 }
 /* ---- Current Kage of the five great villages (King's addition) ---- */
 var P4_FIVE=[['village_konoha','Hokage'],['village_suna','Kazekage'],['village_kiri','Mizukage'],['village_kumo','Raikage'],['village_iwa','Tsuchikage']];
@@ -578,6 +582,7 @@ var P4_STATIC_KAGE={
   village_iwa:[['First Tsuchikage',0,16,'Ishikawa','char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'Mū','char_mu_tsuchikage'],['Third Tsuchikage',33,95,'Ōnoki','char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'Kurotsuchi','char_kurotsuchi']]};
 function p4aliveAt(id,y){if(!id)return true;if(p4tl2())return canonAlive(id,y);var t=typeof TL!=='undefined'&&TL[id];return t?y>=t[0]&&y<=t[1]:true;}
 function p4kageNow(v,y){ // {t,n,since} or null (vacant)
+  if(S&&S.village===v&&(S.rank==='kage'||(S.pol&&S.pol.seat&&S.pol.seat.player))){var stP=S.pol&&S.pol.seat,akP=window.VLEAD&&VLEAD.getActiveKage?VLEAD.getActiveKage(v,y):null;return {t:(stP&&stP.t&&stP.t!=='x')?stP.t:(akP?akP.title:((VILLAGES[v]&&VILLAGES[v].kage)||'Kage')),n:S.name,since:S.pol&&S.pol.kageFrom!=null?S.pol.kageFrom:y,player:1};}
   if(p4tl2()&&typeof KAGE_TERMS!=='undefined'&&KAGE_TERMS[v]){var k=p4canon(v,y);return k?{t:k.title,n:k.c.name,since:k.start}:null;}
   var L=P4_STATIC_KAGE[v]||[],hit=null;L.forEach(function(r){if(y>=r[1]&&y<=r[2]&&p4aliveAt(r[4],y))hit=r;});
   return hit?{t:hit[0],n:hit[3],since:hit[1]}:null;}

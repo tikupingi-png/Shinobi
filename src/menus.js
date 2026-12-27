@@ -26,7 +26,7 @@ function mnNinja(){var m=$('main');if(!m||!m.querySelector||tab!=='ninja'||!S)re
     if(/^Jutsu mastery:/.test(tx)){top.push(e);return;}
     if(id==='ch-card'||id==='mb-card'||id==='wd-kage'||id==='anbu-panel'||e.classList.contains('anbu-panel'))k='vil';
     else if(e.classList.contains('nat-chip'))k='train';
-    else if(/Ranks & politics|Clan politics|ANBU roster/.test(tx))k='vil';
+    else if(/Ranks & politics|Leadership|Clan politics|ANBU roster/.test(tx))k='vil';
     G[k||cur].push(e);});
   var has=MN.GROUPS.filter(function(g){return G[g[0]].some(function(e){return e.style.display!=='none';});});
   if(!has.length)return;

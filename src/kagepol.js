@@ -133,7 +133,7 @@ function kpClose(){var el=$('kpscr');if(el){el.classList.remove('on');el.innerHT
 function kpRefresh(){if(HEADLESS)return;var el=$('kpscr');if(el&&el.classList.contains('on'))el.innerHTML=kpScreenHTML();}
 function kpEntry(){if(!S||!S.alive||!kpList(S).length)return '';var rk=S.rank;if(!(rk==='kage'||rk==='jonin'||rk==='spjonin'||(window.P4&&P4.council&&P4.council(S))))return '';
   var n=kpCounts(S);return '<button class="btn" data-kp="open"><span>👑 Clan politics<small>'+(rk==='kage'?'':'(read-only) ')+n.b+' backing · '+n.n+' neutral · '+n.o+' opposed</small></span></button>';}
-if(typeof politicsCard==='function'&&!politicsCard.kp){var kpPC=politicsCard;politicsCard=function(){return kpPC.apply(this,arguments)+(kpGuard(kpEntry)()||'');};politicsCard.kp=1;window.politicsCard=politicsCard;}
+/* Clan politics entry is consolidated inside the unified Leadership hub (village-roster.js) and Clan tab. */
 if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-kp]'):null;if(!t||!S)return;var a=t.getAttribute('data-kp'),id=t.getAttribute('data-id');
     if(a==='open')kpOpen();else if(a==='close')kpClose();

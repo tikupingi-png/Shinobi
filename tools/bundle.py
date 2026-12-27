@@ -189,6 +189,18 @@ def write_index(js, meta):
     if os.path.exists(os.path.join(src, 'war-peace.js')):
         if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
         game = game.replace('ENGINE.seal();', js_src('war-peace.js') + '\nENGINE.seal();', 1)
+    # Real Village Leadership Phase 1A: unified leadership hub, village roster & duplicate canon Kage fix.
+    if os.path.exists(os.path.join(src, 'village-roster.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('village-roster.js') + '\nENGINE.seal();', 1)
+    # Real Village Leadership Phase 2: ANBU recruitment & noble clan prodigy negotiations (self-contained, before ENGINE.seal()).
+    if os.path.exists(os.path.join(src, 'anbu-recruit.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('anbu-recruit.js') + '\nENGINE.seal();', 1)
+    # Real Village Leadership Phase 3: Kage & Jonin Commander executive decisions (self-contained, before ENGINE.seal).
+    if os.path.exists(os.path.join(src, 'village-exec.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('village-exec.js') + '\nENGINE.seal();', 1)
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')

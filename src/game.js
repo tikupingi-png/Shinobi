@@ -1104,7 +1104,7 @@ function pickCanon(opts){
   if(Array.isArray(opts.excludeIds))opts.excludeIds.forEach(function(id){if(id)ex[id]=1;});
   if(S&&S.canonId)ex[S.canonId]=1;
   var kageIds={};
-  if(!allowKage){Object.keys(KAGE_TERMS).forEach(function(v){try{var k=kageOf(v,y);if(k&&k.c&&k.c.id)kageIds[k.c.id]=1;}catch(e){}});}
+  if(!allowKage){Object.keys(KAGE_TERMS).forEach(function(v){try{var k=kageOf(v,y);if(k&&k.c&&k.c.id)kageIds[k.c.id]=1;}catch(e){}try{if(window.VLEAD&&VLEAD.getDisplacedCanonKage){VLEAD.getDisplacedCanonKage(v,y).ids.forEach(function(id){kageIds[id]=1;});}}catch(e){}});}
   var minT=opts.minTier!=null?PC_TIER_ORD[opts.minTier]:null;
   var maxT=opts.maxTier!=null?PC_TIER_ORD[opts.maxTier]:null;
   var roleRx=opts.role?(opts.role instanceof RegExp?opts.role:new RegExp(String(opts.role),'i')):null;
@@ -1507,7 +1507,7 @@ function bloodTab(){
   return h;
 }
 function relBarPos(v){return '<div class="bar"><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:var(--gold)"></div></div></div>';}
-function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);}),c=CLAN[S.clan];
+function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);}).map(function(x){if(window.VLEAD&&VLEAD.isDisplacedCanonKage(x.id,x.village,yr)){var cp=Object.assign({},x);cp.role=VLEAD.neutralRole(x,x.village,yr);return cp;}return x;}),c=CLAN[S.clan];
   var list=alive.filter(function(x){return x.village===S.village||x.clan===S.clan||(c.rival&&x.clan===c.rival.clan);});
   if(list.length<6)list=list.concat(alive.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
   return {alive:alive,list:list,known:alive.filter(function(x){return isMet(x);}),unknown:alive.filter(function(x){return !isMet(x);})};}
@@ -1528,7 +1528,7 @@ function peopleTab(){
   known.forEach(function(x){if(window.WLEDGER&&window.WLEDGER.isDead(x.id))return;var n=S.npc[x.id]||{rel:0,st:''};
     var _wlV=S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[x.id]&&S.ledger.vendettas[x.id].active?S.ledger.vendettas[x.id]:null;
     var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(x.id):[];var _wlLast=_wlRx.length?_wlRx[_wlRx.length-1]:null;
-    var xc=socCardFace('c',{cid:x.id,rel:n.rel,emo:n.emo});h+='<div class="card pcard">'+xc.face+'<div class="grow"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(_wlV?'<span class="chip no">🩸 Vendetta</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+(_wlLast?'<div class="muted" style="font-size:11.5px;color:var(--bad)">📜 '+esc(_wlLast.line)+'</div>':'')+MKU.charLine(x.id)+'<div>'+xc.chip+(n.crush?'<span class="chip">💘 crush</span>':'')+'</div>'+relBar(n.rel)+
+    var xc=socCardFace('c',{cid:x.id,rel:n.rel,emo:n.emo});h+='<div class="card pcard">'+xc.face+'<div class="grow"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(_wlV?'<span class="chip no">🩸 Vendetta</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(window.VLEAD?VLEAD.neutralRole(x,x.village,yr):x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+(_wlLast?'<div class="muted" style="font-size:11.5px;color:var(--bad)">📜 '+esc(_wlLast.line)+'</div>':'')+MKU.charLine(x.id)+'<div>'+xc.chip+(n.crush?'<span class="chip">💘 crush</span>':'')+'</div>'+relBar(n.rel)+
       (S.alive&&S.age>=5?'<button class="chip actchip" data-a="soc" data-g="c|'+x.id+'">💬 Interact</button>':'')+'</div></div>';});
   var pa=Object.keys(S.passed||{});var wlDead=(S.ledger&&S.ledger.deaths)?Object.keys(S.ledger.deaths).filter(function(k){return k.indexOf('char_')===0&&!S.passed[k]&&S.npc&&S.npc[k]&&S.npc[k].mt;}):[];
   if(pa.length||wlDead.length)h+='<div class="card muted">🕯️ Deceased &amp; Remembered: '+pa.map(function(i){var q=S.passed[i];return esc(q.name)+' ('+(q.cause?esc(q.cause)+', ':'')+'Year '+q.y+')';}).concat(wlDead.map(function(i){var d=S.ledger.deaths[i];return esc(d.name)+' ('+esc(d.cause||'Deceased')+', Year '+d.year+')';})).join(' · ')+'</div>';
@@ -1699,7 +1699,7 @@ function fieldRoster(v){
   D.chars.forEach(function(c){
     if((wsOn()?c.clan===S.clan:c.village===v)&&['A','S'].includes(c.tier)&&charMeetable(c,curYear())&&
       !(S.family||[]).some(function(f){return f.charId===c.id&&!f.alive;}))
-      add(c.id,c.name,charAgeIn(c,curYear()),c.tier,'Shinobi');
+      add(c.id,c.name,charAgeIn(c,curYear()),c.tier,(window.VLEAD&&VLEAD.isDisplacedCanonKage(c.id,v,curYear()))?'Senior Jōnin':'Shinobi');
   });
   localShinobi(v).forEach(function(p){
     if(p.alive&&(!wsOn()||p.clan===S.clan))add(p.id,p.name,p.age,p.tier,'Local shinobi');
