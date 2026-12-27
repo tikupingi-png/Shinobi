@@ -1124,7 +1124,7 @@ if (typeof tmBattle === 'function') {
           }
         }
         log('⚔️ ' + o.title + ': ' + (r.win ? 'your side wins' : 'your side loses') + (res === 'win' && !r.win ? ' even though you won your duel' : res !== 'win' && r.win ? ' even though you lost your duel' : '') + '.', r.win ? 'good' : 'bad');
-        if (!HEADLESS && !o.noReport) wtQ({ title: (r.win ? '🏆 ' : '💀 ') + o.title, html: tmReportHTML(o.us, o.them, r), choices: [{ text: 'Continue' }] });
+        if (!HEADLESS && !o.noReport) wtQ({ title: (r.win ? '🏆 ' : '💀 ') + o.title, html: tmReportHTML(o.us, o.them, r), choices: [{ text: '🩹 Help carry the wounded off the field', fn: function(){ S.rep = (S.rep || 0) + 1; S.happiness = clamp((S.happiness || 50) + 2, 0, 100); } }, { text: '🏕️ Rest and count who came back', fn: function(){ S.health = clamp((S.health || 50) + 4, 0, 100); } }] });
         try { if (o.onDone) o.onDone(r); } catch (e) { if (window.SL_DEBUG) throw e; }
         save();
       }

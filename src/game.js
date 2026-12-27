@@ -1801,6 +1801,10 @@ if(typeof a3Last==='function')a3Last();
 /*__KG-AWAKENINGS__*/
 /*__FOUNDING-FX__*/
 /*__FOUNDING-LINKS__*/
+/*__WAR-YEAR__*/
+/*__WAR-FRONTS__*/
+/*__WAR-ROLES__*/
+/*__WAR-FOURTH__*/
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

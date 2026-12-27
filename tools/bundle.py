@@ -174,12 +174,21 @@ def write_index(js, meta):
     for name in (
         'beast-east', 'beast-west', 'nine-paths', 'legacy-notes', 'legendfamilies',
         'continuity', 'madara', 'battlecraft', 'campaign', 'frontiers',
-        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments', 'fordeyes', 'crisis-ford', 'ford-history', 'crisis-kawarama', 'crisis-itama', 'crisis-riverbank', 'crisis-civilwar', 'crisis-pact', 'warring-history', 'fate-events', 'uchiha-legacy', 'uchiha-hearing', 'uchiha-cup', 'crisis-valley', 'growth', 'growth-career', 'nine-defense', 'nine-combat', 'senju-vfx', 'tobirama-rumor', 'kg-awakenings', 'founding-fx', 'founding-links',
+        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments', 'fordeyes', 'crisis-ford', 'ford-history', 'crisis-kawarama', 'crisis-itama', 'crisis-riverbank', 'crisis-civilwar', 'crisis-pact', 'warring-history', 'fate-events', 'uchiha-legacy', 'uchiha-hearing', 'uchiha-cup', 'crisis-valley', 'growth', 'growth-career', 'nine-defense', 'nine-combat', 'senju-vfx', 'tobirama-rumor', 'kg-awakenings', 'founding-fx', 'founding-links', 'war-year', 'war-fronts', 'war-roles', 'war-fourth',
     ):
         marker = '/*__' + name.upper() + '__*/'
         if game.count(marker) != 1 or game.index(marker) >= game.index('ENGINE.seal();'):
             raise ValueError(f'Expected exactly one {marker} before ENGINE.seal()')
         game = game.replace(marker, js_src(name + '.js'))
+    # War rework Phase 4: named commanders, rivals and famous clashes (self-contained, runs before registration closes).
+    if os.path.exists(os.path.join(src, 'war-commanders.js')):
+        if game.count('ENGINE.seal();') != 1:
+            raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('war-commanders.js') + '\nENGINE.seal();', 1)
+    # War rework Phase 5A: peace talks, prisoners, aftermath and rogues (self-contained, after every other module).
+    if os.path.exists(os.path.join(src, 'war-peace.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('war-peace.js') + '\nENGINE.seal();', 1)
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')
