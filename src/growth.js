@@ -14,6 +14,7 @@ var Growth=window.Growth=(function(){
     else {r.year=y;r.training++;if(solo)r.solo++;}
     r.xp+=amount;r.levels=Math.min(limit(k),Math.floor(r.xp/100));
     if(Growth.promote)Growth.promote(k,r,y);
+    Growth.study(k,r,y);
     return r.levels-old;
   }
   function mission(team,rank,won){
@@ -63,3 +64,102 @@ var Growth=window.Growth=(function(){
   }
   return {read:read,power:power,year:year,mission:mission,summary:summary};
 })();
+
+// Derived loadouts keep generated cohorts compact. Store only earned milestones.
+(function(G){
+  const paths={
+    fire:['fire_flame_bullet','fire_running_fire','fire_great_dragon_fire'],
+    water:['water_spray','water_whip','water_vortex'],
+    wind:['wind_breath','wind_blade','wind_cutter'],
+    earth:['earth_pebble','earth_spikes','earth_rampart'],
+    lightning:['lightning_spark','lightning_needle','lightning_ball']
+  };
+  const inherit={
+    uchiha:['Sharingan','uchiha_sharingan_foresight'],
+    hyuga:['Byakugan','hyuga_chakra_strike'],
+    kaguya:['Bone Pulse','kaguya_bone_blade'],
+    yuki:['Ice Release','yuki_ice_needles']
+  };
+  function hash(k){let h=17;for(const c of k)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h;}
+  function host(k){
+    if(!CHAR[k]||typeof BJ_D==='undefined')return '';
+    return Object.keys(BJ_D).find(b=>bjWho(b).cid===k)||'';
+  }
+  function eyesGone(k){
+    const n=S.npc?.[k],st=S.ledger?.status?.[k];
+    return n?.blind||n?.eyesTaken||st?.blind||st?.lost||S.ford?.eyeOwner&&k==='char_izuna_uchiha';
+  }
+  function clan(k){return (CHAR[k]?.clan||NPCSIM.who(k)?.clan||'').replace(/^clan_/,'');}
+  G.study=function(k,r,y){
+    if(r.levels<1)return;
+    const c=clan(k),p=NPCSIM.who(k);
+    if(inherit[c]&&!eyesGone(k)&&r.awoke==null&&r.levels>=2&&r.solo+r.missions>=3&&
+        (CHAR[k]||p?.tal>.72))r.awoke=y;
+    if(c==='uchiha'&&r.awoke!=null&&!eyesGone(k)&&r.levels>=5&&r.msYear==null){
+      const lost=NPCSIM.ties(k,y).find(t=>{
+        const d=WLEDGER.getDeath(t.id);
+        return t.kind!=='rival'&&d&&d.year>=Math.max(t.since,r.awoke)&&d.year<=y;
+      });
+      if(lost){r.msYear=y;r.loss=lost.id;}
+    }
+    if(r.levels>=5&&r.solo+r.missions>=8&&r.signature==null)r.signature=y;
+    const b=host(k);
+    if(b){if(r.beast!==b){r.beast=b;r.bond=0;}r.bond=Math.min(100,r.bond+5);}
+  };
+  function path(k){
+    const r=G.read(k),h=hash(k),c=clan(k),native=CHAR[k]?.techs||[];
+    const el=({uchiha:'fire',yuki:'water',sarutobi:'fire'})[c]||
+      native.map(i=>D.techs[i]?.el).find(e=>paths[e])||Object.keys(paths)[h%5];
+    const moves=paths[el].slice(0,Math.min(3,Math.ceil(r.levels/2))).map(t=>'tq_lib_'+t);
+    let gift='';
+    if(inherit[c]&&r.awoke!=null&&!eyesGone(k)){
+      gift=inherit[c][0];moves.push('tq_'+inherit[c][1]);
+      if(r.msYear!=null){gift='Mangekyō Sharingan';moves.push('tq_uchiha_mind_rend');}
+      if(c==='yuki'&&r.levels>=6)moves.push('tq_yuki_crystal_mirrors');
+    }
+    const bond=r.beast&&host(k)===r.beast?r.bond:0;
+    if(bond>=80)moves.push('tq_bijuu_bomb');
+    const spec=['taijutsu','ninjutsu','genjutsu'][h%3],stats={};
+    for(const a of ['taijutsu','ninjutsu','genjutsu','stamina','chakra_reserve'])
+      stats[a]=Math.floor(r.levels*(a===spec?1:.5))+(a==='chakra_reserve'?Math.floor(bond/10):0);
+    const signature=r.signature==null?'':el.toUpperCase()+' · '+['Hollow','Silver','Dawn','Silent','Split','Crimson'][h%6]+' '+['Heron','Fang','Spiral','Tide','Crescent','Viper','Lotus'][Math.floor(h/7)%7];
+    return {moves:moves.filter(t=>D.techs[t]),gift,signature,stats,bond,spec,el,mastery:Math.min(3,1+Math.floor(r.levels/3))};
+  }
+  G.path=path;
+  G.prepare=function(k,en){
+    const r=G.read(k);if(!r.levels)return en;
+    const p=path(k),bias={...en.statBias},stats=en.stats&&{...en.stats};
+    for(const a in p.stats){bias[a]=(bias[a]||0)+p.stats[a];if(stats?.[a]!=null)stats[a]=Math.min(100,stats[a]+p.stats[a]);}
+    return {...en,stats,statBias:bias,lv:Math.max(en.lv||1,NPCSIM.get(k)?.lv||1)};
+  };
+  G.equip=function(k,f){
+    if(!G.read(k).levels)return;
+    const p=path(k);
+    for(const tid of p.moves){
+      if(!CHAR[k]&&D.techs[tid].r==='S')continue;
+      const m=mkMove(tid);if(!m)continue;
+      m.cost=Math.max(1,m.cost-2*(p.mastery-1));
+      m.fx=m.fx.map(x=>x.k==='d'?{...x,p:Math.round(x.p*(1+.05*(p.mastery-1)))}:x);
+      const idx=f.moves.findIndex(a=>a.tid===tid);
+      if(idx>=0)f.moves[idx]=m;else f.moves.push(m);
+    }
+    if(p.signature){
+      const m=mkMove(p.moves[0]);if(!m)return;
+      m.name=p.signature;m.id='t:signature:'+k;m.cd=4;m.cost+=6;
+      m.fx=[{k:'d',p:CHAR[k]?98:72,s:p.spec},{k:'d',p:22,s:'ninjutsu'}];
+      f.moves.unshift(m);
+    }
+  };
+  G.details=function(k){
+    const r=G.read(k);if(!r.xp)return '';
+    const p=path(k),g=NPCSIM.get(k),a=NPCSIM.can(k),rank=g?.rank;
+    const goal=g&&!g.alive?'Deceased':g&&!a.ok?a.why:rank==='genin'?'Earn Chūnin':rank==='chunin'||rank==='spjonin'?'Earn Jōnin':r.signature==null?'Develop a signature technique':'Master '+p.el+' release';
+    const rows=[(g?[g.rankName,g.title].filter(Boolean).join(' · '):'')+' · '+r.xp+' XP',
+      'Goal · '+goal,Object.entries(p.stats).map(([s,n])=>s.replace('_',' ')+' +'+n).join(' · '),
+      ...p.moves.map(t=>D.techs[t].n+' · Lv '+p.mastery),
+      p.gift&&p.gift+' · Year '+(r.msYear??r.awoke),p.signature&&p.signature+' · Year '+r.signature,
+      p.bond>0&&r.beast+' bond · '+p.bond+'/100',
+      ...['chuninYear','joninYear','commandYear'].filter(t=>r[t]!=null).map(t=>r[t]+' · '+t.replace('Year',''))];
+    return '<details style="margin:8px 0;overflow-wrap:anywhere"><summary>Training & career · '+esc(p.el)+'</summary>'+rows.filter(Boolean).map(t=>'<div style="padding:4px 0">'+esc(t)+'</div>').join('')+'</details>';
+  };
+})(Growth);

@@ -18,3 +18,5 @@ Two ten-chapter books for Izuna and Madara connect the ford to The last ferry in
 
 Living Shinobi and the Nine-Tails
 See docs/progression-and-nine-tails.md. Shared mission XP and annual training feed ally cards, battle power and the NPC simulation. Loyal Itachi has the first bespoke promotion route through Jōnin, ANBU command and council nomination. Other canon fighters retain their existing career paths. The Year 62 attack now has squad orders, wounds, a resumable rescue interruption, phasing, retreat, deliberate sacrifice and direct combat against Kurama. Run tools/check-growth.js, check-growth-career.js, check-nine-defense.js and check-nine-combat.js with Node after bundling.
+
+NPC training and abilities — smaller village cohorts, independent ranks, five elemental paths, four initial inheritance paths, host bond and signature moves. See docs/progression-and-nine-tails.md. Frozen event plans remain separate.

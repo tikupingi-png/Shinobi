@@ -141,6 +141,8 @@ function worldOpponent(en,rank){
   return en;
 }
 function enemyFighter(en){
+  var pupil=en.cid||en.id||en.pid;
+  if(pupil&&window.Growth)en=Growth.prepare(pupil,en);
   worldOpponent(en);
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
   if(en.stats)STATS.forEach(function(k){if(en.stats[k]!=null)st[k]=en.stats[k];});
@@ -151,6 +153,7 @@ function enemyFighter(en){
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
   f.impact154=!!seen.tq_sg_strength||en.cid==='char_tsunade_senju';dbvEnemy(f,en,rk);
+  if(pupil&&window.Growth)Growth.equip(pupil,f);
   if(en.mku&&en.mku.length)f.mku=en.mku.slice(); // p2e: canon Mangekyō owners fight with their canon powers
   return f;
 }

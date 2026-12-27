@@ -26,6 +26,12 @@ Chūnin and above redirect one squad per moment. First wounds reduce strength by
 
 ## World roster
 
-Every persistent shinobi can develop before meeting the player. S.growth tracks generated cohorts across the five great villages and the player's home, named fighters, household and recurring contacts. Missing-nin train independently but cannot earn village promotions while away. Temporary opponents without permanent IDs have no saved career. Preserve established canon ranks until shared missions or rescue change that path. Earned Chūnin and Jōnin ranks feed real command vacancies and experienced commanders can enter succession ballots. Rank does not remove the ordinary fighter level cap.
+Every persistent shinobi can develop before meeting the player. S.growth tracks generated cohorts across all registered villages, named fighters, household and recurring contacts. Missing-nin train independently but cannot earn village promotions while away. Temporary opponents without permanent IDs have no saved career. Allow earned promotions independently while keeping major story outcomes separate. Earned Chūnin and Jōnin ranks feed real command vacancies and experienced commanders can enter succession ballots. Rank does not remove the ordinary fighter level cap.
 
 Play a year, inspect an unfamiliar village fighter, recruit them for missions and reload after a promotion. Check the same rank and one training credit for that year. Run tools/check-world-growth.js.
+
+## NPC training and abilities
+
+S.growth keeps training, awakening, signature and host milestones by actor. Derive elemental moves and stat bonuses from the same actor for profiles and combat. One generated cohort slot per birth year in smaller villages limits save growth. Keep anonymous one-off enemies out. A promotion alone cannot rewrite a crisis. Respect death, loss of eligibility and host transfers.
+
+First supported inheritance paths are Uchiha, Hyūga, Kaguya and Yuki. A recorded close loss after Sharingan can unlock Mangekyō. An eligible host trains only with the currently recorded beast. Signatures are personal two-hit variants. Verify the Training & career section on a phone, then face the trained actor in combat and check chakra cost and cooldown. Run tools/check-paths.js on the bundle.

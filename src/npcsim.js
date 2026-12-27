@@ -196,7 +196,7 @@ var NPCSIM=(function(){
   function canonPost(v,post,y){
     for(var i=0;i<CPOST.length;i++){var c=CPOST[i];if(c[0]===v&&c[1]===post&&y>=c[2]&&y<=c[3]){var P=who('char_'+c[4]);if(P&&P.id!==S.canonId&&fit(P,y))return P;}}return null;}
   function fit(P,y){return alive(P,y)&&!nin(P,y)&&seatId(P.village,y)!==P.id&&/available|injured/.test(WLEDGER.actorStatus(P.id,S,y).state);}
-  function cast(v,y,lo,hi,tmin){var L=[],n=v.slice(8),b,i,P;if(FIVE.indexOf(v)<0&&v!==(S&&S.village))return L;for(b=y-hi;b<=y-lo;b++)for(i=0;i<SLOTS;i++){P=castP('sim:'+n+':'+b+':'+i);if(P&&P.tal>=tmin&&y<=P.dies)L.push(P);}return L;}
+  function cast(v,y,lo,hi,tmin){var L=[],n=v.slice(8),b,i,P;if(!VILLAGES[v]||v==='village_none')return L;for(b=y-hi;b<=y-lo;b++)for(i=0;i<(FIVE.includes(v)?SLOTS:1);i++){P=castP('sim:'+n+':'+b+':'+i);if(P&&P.tal>=tmin&&y<=P.dies)L.push(P);}return L;}
   function merit(P,y,post){
     var d=delta(P.id)||{},a=y-P.born,s=lvOf(P,y)*0.7+P.tal*18+(d.mr||0)*2.5+dice(P.id,post,'fit')*14,m=S.sim.post[P.village]||{};
     // Earned command experience counts against seniority like a scheduled OPEN appointment.
@@ -241,7 +241,7 @@ var NPCSIM=(function(){
     return L.map(function(P){return get(P.id,y);});}
   /* chūnin and jōnin of the cast who could still be asked to join a unit (the ANBU, a squad) */
   function trainRoster(y,visit){
-    var villages=FIVE.slice();
+    var villages=Object.keys(VILLAGES).filter(v=>v.startsWith('village_')&&v!=='village_none');
     if(S.village&&S.village!=='village_none'&&!villages.includes(S.village))villages.push(S.village);
     villages.forEach(function(v){cast(v,y,7,68,0).forEach(visit);});
   }
@@ -408,6 +408,7 @@ var NPCSIM=(function(){
   function cardHTML(id,o){
     var g=get(id);if(!g)return '';o=o||{};var st=standing(id),H=history(id,{last:o.last||4}),T=g.alive?ties(id).slice(0,4):[],M=WLEDGER.memories(id).slice(-3).reverse(),a=can(id),h='<div class="ns-box">';
     if(o.head!==false)h+='<div class="ns-top"><b>'+esc(line(id))+'</b>'+(g.alive&&!a.ok&&/captive|missing|injured/.test(a.st||'')?' <span class="ns-f bad">'+esc(a.why)+'</span>':'')+'</div>';
+    if(window.Growth)h+=Growth.details(id);
     if(st.length)h+='<div class="ns-h">How they stand with you</div><div class="ns-row">'+st.map(function(x){return '<span class="ns-f '+x.c+'">'+x.n+' '+x.v+'</span>';}).join('')+'</div>';
     if(M.length)h+='<div class="ns-h">What they remember</div><ul class="ns-l">'+M.map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';
     if(H.length)h+='<div class="ns-h">What they did</div><ul class="ns-l">'+H.reverse().map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';

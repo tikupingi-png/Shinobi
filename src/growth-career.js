@@ -15,7 +15,7 @@
       const age=y-p.born,rank=NPCSIM.rank(id,y),k=p.k||{};
       const post=S.sim?.post?.[p.village]?.anbu_cmdr;
       if(post?.i===id&&r.commandYear==null)r.commandYear=post.f??y;
-      if(k.free||(p.canon&&!r.missions&&!(S.saved&&S.saved[id]!=null)))return;
+      if(k.free)return;
       if(rank==='genin'&&age>=13&&jobs(r)>=3&&r.levels>=2&&!r.chuninYear)r.chuninYear=y;
       if(['chunin','spjonin'].includes(rank)&&age>=17&&jobs(r)>=8&&r.levels>=4&&!r.joninYear)r.joninYear=y;
       return;

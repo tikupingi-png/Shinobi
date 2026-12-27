@@ -698,7 +698,7 @@
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
-      (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+'</div>':'')+
+      (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+Growth.details(prof.cid||prof.id)+'</div>':'')+
       '<div class="ac-stats">'+
         '<div class="ac-stat"><span class="ac-slbl">Power</span><b class="ac-sval">⚡ '+prof.power+(prof.eyePowerBonus?' <small class="ac-bonus">+'+prof.eyePowerBonus+'</small>':'')+'</b></div>'+
         '<div class="ac-stat"><span class="ac-slbl">HP</span><b class="ac-sval">❤️ '+fmt(prof.hp)+'</b></div>'+
