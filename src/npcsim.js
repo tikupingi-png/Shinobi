@@ -253,7 +253,8 @@ var NPCSIM=(function(){
   function get(id,year){
     var P=who(id);if(!P)return null;mem();var y=year==null?curYear():year,ag=agent(P),r=rankOf(P,y),po=postOf(P,y),d=delta(P.id)||{},al=alive(P,y),ni=nin(P,y),re=retired(P,y),k=career(P),t=null;
     if(po==='kage')r='kage';
-    if(po)t=postName(po,P.village);else if(ag&&S.anbuCmd)t='ANBU '+(ag.rank||'Agent');else if(k.an&&y>=k.an[0]&&y<=k.an[1]&&!ni)t='ANBU';else t=titleOf(P,y);
+    const an=window.Letters?Letters.service(id,y,k.an):k.an;
+    if(po)t=postName(po,P.village);else if(ag&&S.anbuCmd)t='ANBU '+(ag.rank||'Agent');else if(an&&y>=an[0]&&y<=an[1]&&!ni)t='ANBU';else t=titleOf(P,y);
     return {id:P.id,name:P.name,rank:r,rankName:k.free&&y>=k.g+4||(k.free&&ni)?k.free:ni?'Missing-nin':ws()?rankLabel(IDX[r]):(re?'Retired ':'')+(po==='kage'?postName('kage',P.village):RNAME[r]),lv:lvOf(P,y,ag),village:P.village,clan:P.clan,post:po,title:t,age:y-P.born,sex:P.sex,tier:P.tier,
       merit:d.mr||0,alive:al,retired:re,nin:ni,canon:!!P.canon};}
   function isNear(id){var n=S.npc&&S.npc[id],t=S.team;return !!((n&&(n.mt||n.bf||n.mem))||(S.ledger&&S.ledger.folk&&S.ledger.folk[id])||(t&&((t.sensei&&t.sensei.id===id)||(t.mates||[]).some(function(m){return m.id===id;})))||/^riv:/.test(id));}
@@ -291,7 +292,8 @@ var NPCSIM=(function(){
       var last=9999;[['j','jonin'],['s','spjonin'],['c','chunin'],['g','genin']].forEach(function(x){var yy=k[x[0]];if(yy<last&&!(k.free&&x[0]!=='g')){last=yy;if(P.mate&&x[0]==='g')yy=Math.min(yy,P.from);if(!(ws()&&yy<0))add(yy,(x[0]==='g'?'became a genin':'made '+RNAME[x[1]].toLowerCase())+' at '+(yy-P.born));}});}
     if(typeof Growth!=='undefined')add(Growth?.read?.(id)?.chuninYear,'earned the rank of Chūnin');
     if(typeof Growth!=='undefined')add(Growth?.read?.(id)?.joninYear,'earned the rank of Jōnin');
-    if(k.an){add(k.an[0],TXT.A[0]);if(k.an[1]<end)add(k.an[1],TXT.B[0]);}
+    const an=window.Letters?Letters.service(id,y,k.an):k.an;
+    if(an){add(an[0],TXT.A[0]);if(an[1]<end)add(an[1],TXT.B[0]);}
     if(k.nin&&!k.free&&nin(P,k.nin[0])&&k.nin[0]>0)add(k.nin[0],'left the village and became a missing-nin');
     if(P.canon){CPOST.forEach(function(c){if('char_'+c[4]===P.id&&!(d.h||[]).some(function(h){return h[1]==='p';}))add(c[2],'became '+POSTS[c[1]]);});(kageTerms(P.village)||[]).forEach(function(t){if((t[3]?t[3]===P.id:String(CHAR[P.id].role).indexOf(t[0])>=0)&&!(window.P4&&P4.wh.diverged(P.village)&&S.wh.vil[P.village].since<=t[1]))add(t[1],'became '+t[0]);});
       TIES.forEach(function(t){if(t[2]!=='ally'&&('char_'+t[0]===P.id||'char_'+t[1]===P.id)&&t[3]>=P.born+5){var q=who('char_'+(('char_'+t[0]===P.id)?t[1]:t[0]));if(q&&alive(q,t[3]))add(t[3],fill(TXT[t[2]==='rival'?'Tv':'Tf'][0],{o:q.name}));}});}

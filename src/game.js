@@ -832,7 +832,7 @@ function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return R
 function ageUp(){
   if(!S||!S.alive||modalOn)return;
   if(S.vlead?.succ?.open&&S.vlead.succ.ballot){Vote.open();return;}
-  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); Growth.year(); yearEvents();
+  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); Growth.year(); Letters.year(); yearEvents();
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
@@ -1261,6 +1261,7 @@ function queueModal(m){modalQ.push(m);if(!modalOn)nextModal();}
 function nextModal(){
   var m=modalQ.shift(); if(m&&m.build)m=m.build(); if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
   modalOn=true;
+  if(m.fieldSpec)return Field.run(m.fieldSpec);
   if(m.combatSpec)return runCombat(m.combatSpec);
   if(HEADLESS||window.SL_AUTO){var ch=pickA(m.choices||[{}]);if(ch&&ch.fn&&!(window.SL_NO_NEWLIFE&&/New Life/.test(ch.text)))ch.fn();afterModalChoice();return nextModal();}
   var h='';
@@ -1447,7 +1448,7 @@ function render(){
   $('bars').innerHTML+=xpBarHTML(); var _sp=$('xp-sp'); if(_sp)_sp.onclick=function(){mtModal();};
   $('age-btn').innerHTML=S.alive?'AGE<br>+1':(S.kids.some(function(k){return k.alive;})?'NEXT<br>GEN':'NEW<br>LIFE');
   var h=''; var mn=$('main'); mn.className=(tab==='skills')?'tree':'';
-  if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';});mn.innerHTML=h+Scars.self();mn.scrollTop=mn.scrollHeight;return;}
+  if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';});mn.innerHTML=h+Scars.self()+Letters.notice();mn.scrollTop=mn.scrollHeight;return;}
   if(tab==='ninja')h=ninjaTab(); if(tab==='skills')h=skillsTab(); if(tab==='blood')h=bloodTab(); if(tab==='people')h=peopleTab();
   mn.innerHTML=h; bindMain();
 }
@@ -1464,7 +1465,7 @@ function ninjaTab(){
   var _rgTitle=_isRg?(typeof rgRankInfo==='function'?rgRankInfo(S.rogue.rank).label:'Missing-Nin'):rankTitle();
   var h='<h2>'+(_isRg?'🩸 ':'🥷 ')+esc(_rgTitle)+' · Level '+S.level+'</h2>'+(window.anbuPanel?anbuPanel():'')+'<div class="card"><div class="muted">Jutsu mastery: <b>'+mtSum()+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
-  h+=cbVitalityCard();
+  h+=cbVitalityCard()+FieldIntel.panel();
   if(window.politicsCard)h+=politicsCard();
   if(window.childCard)h+=childCard();
   if(window.earlyCard)h+=earlyCard();
@@ -1523,7 +1524,7 @@ function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return 
   return {alive:alive,list:list,known:alive.filter(function(x){return isMet(x);}),unknown:alive.filter(function(x){return !isMet(x);})};}
 function metLine(x){var n=S.npc[x.id];return n&&n.mt?'Met: '+n.mt.how+', Year '+n.mt.y:(isVillageKage(x)?'Your village’s '+kageOf(S.village,curYear()).title:'');}
 function peopleTab(){
-  var c=CLAN[S.clan], h='<h2>👥 People</h2>'+Scars.roster(false)+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
+  var c=CLAN[S.clan], h='<h2>👥 People</h2>'+Letters.panel()+Crow.panel()+Scars.roster(false)+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
   S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+FamilyLife.card(f)+(S.alive&&f.alive&&S.age>=4&&FamilyLife.available(f)?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
   h+=famPeopleHTML();
   var contacts=window._QUESTS_API?.contactCards?.(S);

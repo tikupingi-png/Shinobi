@@ -1090,3 +1090,25 @@ header{gap:8px}
 .bp-ready{border-color:#c99541;background:#cd994914}
 .bp-step small{font-weight:bold;letter-spacing:1px}
 .bp button.btn{min-height:44px;white-space:normal;margin-top:8px}
+/* Squad battle */
+#mbox .sf{position:relative;font-size:13px;overflow-wrap:anywhere;color:#f5e6ca;background:#19191d;padding:8px;border-radius:9px}
+.sf-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+#mbox .sf button,.sf select{border:1px solid #736146;background:#27262a;color:#fff4db;font:inherit;border-radius:6px;max-width:100%;padding:6px 4px;cursor:pointer;min-height:36px}
+#mbox .sf-board button{display:block;width:100%;border-color:#407269;background:#183331;text-align:left;margin:3px 0;font-size:12px}
+#mbox .sf-foes button{background:#381f24;border-color:#82403d}
+.sf-board img{float:left;width:21px;height:24px;object-fit:cover;border-radius:4px;margin-right:3px}
+.sf-board :is(span,strong,small,i,b){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-board span{font-size:11px;color:#edddbd}
+.sf-board b,.sf p{color:#ffd172}
+.sf-board i{height:3px;clear:both;margin:3px 0;background:#88d0af}
+.sf-foes i{background:#f68274}
+.sf-board center{color:#d8b576;font: bold 13px Georgia;padding:4px 0}
+.sf-board center small{height:14px}
+.sf-row{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.sf-row button{flex:1 1 auto}
+#mbox .sf button[aria-pressed=true]{border-color:#ffce6d;box-shadow:inset 0 0 0 1px #ffce6d}
+#mbox .sf [data-go]{background:#e2bb79;color:#201811;font-weight:bold}
+.sf select{width:100%;font-size:16px}
+.sf details{line-height:1.55}
+#mbox .sf .sf-flash{position:absolute;top:24%;left:10%;width:80%;background:radial-gradient(ellipse,#fff5c9,#92cee8 50%,transparent 72%);color:#152329;text-transform:uppercase;letter-spacing:2px;font-weight:bold;border:0;animation:sfBurst .85s both}
+@keyframes sfBurst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;visibility:hidden;transform:scale(1.18)}}

@@ -94,7 +94,10 @@ var Growth=window.Growth=(function(){
       }
       var talent=p?p.tal:0.5;
       var solo=age>=10&&(talent>=.8||(y+k.length)%3!==0);
+      const plan=S.letters?.plans[k];
+      if(plan?.year===y&&plan.field)solo=true;
       var xp=12+Math.round(10*(talent||.5))+(solo?18:0);
+      if(plan?.year===y)xp+=plan.xp;
       earn(k,xp,y,false,solo);
     }
     D.chars.forEach(train);

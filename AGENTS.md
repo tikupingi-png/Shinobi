@@ -25,3 +25,5 @@ For visits, family encounters, promises, career identity and old saves, read [Li
 For the Leadership hub, real vacancies and weighted ballots, read [Village Leadership](docs/village-leadership-plan.md). For player Senju releases see [The Second Knot](docs/naori.md). See the [quest standard](docs/quest-standard.md) for the inn and Mangekyō triggers.
 
 For inherited combat paths, emotional awakenings and injury recovery, read [Bloodlines & Scars](docs/bloodlines-and-scars.md).
+
+For squad battles, village intelligence, private advice, The Loyal Crow and joint candidacies, read [The Living World](docs/living-world.md).

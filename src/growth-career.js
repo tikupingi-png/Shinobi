@@ -56,7 +56,7 @@
   Growth.eligible=function(id,post,y){
     if(id!==IT)return true;
     const r=Growth.read(id);
-    if(!(r?.joninYear<y)||!serves(y)||!WLEDGER.actorStatus(id,S,y).available)return false;
+    if(window.Letters?.barred(y)||!(r?.joninYear<y)||!serves(y)||!WLEDGER.actorStatus(id,S,y).available)return false;
     if(post==='anbu_cmdr')return y>=74&&r.levels>=4&&jobs(r)>=6;
     if(post==='kage'){
       const cmd=S.sim?.post?.[LEAF]?.anbu_cmdr;

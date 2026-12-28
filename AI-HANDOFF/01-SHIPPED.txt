@@ -31,3 +31,6 @@ People → Family → Visit. All households receive visits, training and remembe
 Village Leadership integration — Ninja → Leadership, roster filters, ANBU recruitment, duties, promotions, clan negotiations, executive decisions and saved weighted succession. Test with tools/smoke-leadership-p1.js through p4, lore and visual-qa. Playable Senju Volcano and Typhoon, higher MS trigger odds and Shisui chapter four ancestry fix. Run tools/check-quest-awakening.cjs and tools/check-shisui-story.cjs on the built game. No reroll of prior lives or replay of resolved AWK-01.
 
 Bloodlines & Scars — Skills and Clan → Bloodline. See docs/bloodlines-and-scars.md. Preserve S.kg path progress and existing eye sockets. Run tools/smoke-blood-paths.js, tools/smoke-shock.js, tools/smoke-scars.js and tools/check-blood-mobile.js. Normal battles resume after playback in memory. Reloading an ordinary fight is not a combat checkpoint.
+
+The Living World
+Team missions and direct tmBattle encounters use src/field.js. Preserve the existing solo and crisis routes. Village reports, letters, Itachi's ten-page alternate service book, the Root night and the shared council vote are connected. See docs/living-world.md for ownership, eligibility and acceptance cases. Ordinary squad encounters have no mid-round save.

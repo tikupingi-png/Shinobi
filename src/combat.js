@@ -306,7 +306,7 @@ function finish(c,res){
   S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind&&!c._msBlindRolled){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
   var lost=Math.max(0,p.start-p.hp)/p.maxhp, hl=Math.round(lost*40);
   var out=[],xp=0;
-  if(res==='win'){S.combats.w++;xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar){S.kills++;}}
+  if(res==='win'){S.combats.w++;xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar&&(!c.fieldBattle||!sp.noKS)){S.kills++;}}
   else if(res==='flee'){S.combats.f++;S.rep=Math.max(0,S.rep-1);out.push('You escaped.');}
   else if(res==='draw'){out.push('The fight ends in a stalemate.');}
   else{S.combats.l++;out.push('You were defeated.');hl=Math.max(hl,10);}
@@ -376,6 +376,7 @@ function showCombat(c){
     '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(c.over?-8:-6).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
   if(c.over){h+='<div class="card"><b>'+(c.res==='win'?'🏆 Victory':c.res==='lose'?'💀 Defeat':c.res==='flee'?'🏃 Escaped':'🤝 Stalemate')+'</b><div class="muted">'+esc(c.summary||'')+'</div></div>'+rewardsHTML(c)+'<button class="btn pri" id="cb-done">Continue</button>';}
   else{
+    h+=window.Letters?.notice()||"";
     h+=frBody(c); // fightread.js: everything you know, sorted by what it is for
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');

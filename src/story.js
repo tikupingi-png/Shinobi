@@ -67,7 +67,7 @@ var ST_EV=[
   {text:'📜 Report to the Hokage',fn:function(){S.rep+=6;stAddRel('char_hiruzen_sarutobi',10);stOk('🐍 The Third listens quietly. He looks older than ever.');}},
   {text:'⚡ Accept his offer of power',fn:function(){S.arc.f.curseMark=1;gainXP(900,'story');S.rep-=10;S.health=clamp(S.health-15,1,100);stOk('🐍 Orochimaru marks your neck. Power burns through you.','info');}}]);}},
 {id:'root',t:'Root wants you',y:[50,78],p:0.12,
- pre:function(){return stKonoha()&&stRk()>=3&&stAlive('char_danzo_shimura')&&S.age>=15;},
+ pre:function(){return stKonoha()&&stRk()>=3&&WLEDGER.actorStatus('char_danzo_shimura').available&&S.age>=15;},
  run:function(){stModal('🌑 Root','Danzō Shimura invites you to Root: no name, no feelings, only the village.',[
   {text:'🌑 Join Root',fn:function(){S.arc.f.root=1;gainXP(600,'story');S.happiness=clamp(S.happiness-12,0,100);stAddRel('char_danzo_shimura',20);stOk('🌑 You take the cursed tongue seal and vanish into Root.','info');}},
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
@@ -77,9 +77,9 @@ var ST_EV=[
  run:function(){CRISIS.start('pain');}},
 {id:'summit',t:'The Five Kage Summit',y:[79,79],p:1,
  pre:function(){return S.village!=='village_none'&&(S.rank==='kage'||((stRk()>=5||S.anbu)&&R()<0.5));},
- run:function(){if(SUMMIT.iron())return;var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught '+(S.ledger?.flags?.['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']?'with a hidden seal, trying to force the hand of Mifune, who leads the talks.':'using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.'),[
+ run:function(){if(SUMMIT.iron())return;if(!WLEDGER.actorStatus('char_danzo_shimura').available){stOk('The Five Kage Summit opens without Danzō.');return;}var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught '+(S.ledger?.flags?.['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']?'with a hidden seal, trying to force the hand of Mifune, who leads the talks.':'using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.'),[
   {text:'🤝 Push for an alliance',fn:function(){S.rep+=15;S.arc.f.alliance=1;stOk('🏔️ The Allied Shinobi Forces are born.');}},
-  stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
+  stKonoha()&&WLEDGER.actorStatus('char_danzo_shimura').available?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
   {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
 {id:'ww4_edo',t:'The reanimated dead',y:[79,79],p:0.9,
  pre:function(){return S.village!=='village_none'&&S.age>=16&&stRk()>=2;},

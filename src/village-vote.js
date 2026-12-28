@@ -1,19 +1,23 @@
 // The council owns membership. Only a snapshot of the current ballot lives here.
 var Vote=window.Vote=(function(){
+  const IT='char_itachi_uchiha';
+  const pledge=()=>S.ledger?.flags?.['crow.support'];
   function state(){return VLEAD.ensureState(S).succ;}
   function snapshot(t){
     const council=cvEnsure(), old=t.old||{};
     const eligible=NPCSIM.candidates(S.village,'kage',{year:t.y});
     for(const p of eligible){
-      if(['anbu_cmdr','jonin_cmdr'].includes(p.post))t.cands.push({id:p.id,n:p.name,t:t.K,v:0});
+      if(p.id===IT||['anbu_cmdr','jonin_cmdr'].includes(p.post))t.cands.push({id:p.id,n:p.name,t:t.K,v:0});
     }
     const seen=new Set([old.id,old.n].filter(Boolean));
     t.cands=t.cands.filter(c=>{
+      if(c.id===IT&&!eligible.some(p=>p.id===IT))return false;
       if(seen.has(c.n)||c.id&&seen.has(c.id))return false;
       if(c.id&&!c.me&&(whDead(c,t.y)||hxAway(c.id,t.y)||VLEAD.isDisplacedCanonKage(c.id,S.village,t.y)))return false;
       seen.add(c.n);if(c.id)seen.add(c.id);
       return true;
     });
+    t.crow=t.cands.some(c=>c.id===IT);
     if(!t.cands.length)t.cands.push({id:null,n:p4npc(S),t:t.K,v:0});
     t.members=council.m.filter(m=>m.role!=='kage'&&m.n!==old.n&&(!m.cid||
       (m.cid!==old.id&&!whDead({id:m.cid},t.y)&&!hxAway(m.cid,t.y)))).map(m=>{
@@ -64,6 +68,23 @@ var Vote=window.Vote=(function(){
       action('Do not stand · hear the candidates',()=>{u.declined=1;});
     }else{
       if(t.stand){
+        const it=t.cands.find(c=>c.id===IT);
+        if(it){
+          action('Withdraw and endorse Itachi',()=>{
+            t.cands=t.cands.filter(c=>!c.me);
+            t.stand=false;u.declined=1;t.yielded=true;
+            finish(it);
+          });
+          if(!t.appeal)action('Ask Itachi to withdraw and endorse you',()=>{
+            if(pledge()==='back'||u.deals.length||Letters.bond(IT)<70||FamilyLife.refuses(IT)){
+              t.appeal=pledge()==='back'?'“You said you’d back me. I’m staying in.”':u.deals.length?'“You’ve already sold part of the office.”':'“I trust my record. Let the council compare us.”';
+              return;
+            }
+            const i=t.cands.indexOf(it);
+            t.cands.splice(i,1);t.members.forEach(m=>m.roll.splice(i,1));
+            t.endorsed=true;t.appeal='“You have my support. Leave the appointments open.”';
+          });
+        }
         if(!u.camp){
           action('Speak to the council · appeal to undecided voters',()=>{u.camp=1;});
           if(S.ryo>=3000)action('Fund village repairs · 3,000 ryō',()=>{S.ryo-=3000;p4fx({v:3});u.camp=2;});
@@ -81,6 +102,7 @@ var Vote=window.Vote=(function(){
     }
     return {title:'Jōnin council succession',tag:'Year '+t.y+' · '+t.K,
       text:t.old.n+' '+t.verb+'. Candidates: '+t.cands.map(c=>c.n).join(', ')+'. Your vote carries '+p4playerWeight(S)+'.'+
+        (t.appeal?' Itachi: '+t.appeal:t.crow?' Itachi campaigns on his record in command.':'')+
         (u.camp?' Campaign: '+(u.camp===1?'speech':'repairs')+'.':'')+(u.deals.length?' Deal: '+u.deals[0]+'.':''),
       html:'<style>#mbox:has([data-succession-view]) .btn{min-height:44px;white-space:normal;overflow-wrap:anywhere}</style><div data-succession-view></div>',choices};
   }
@@ -92,16 +114,26 @@ var Vote=window.Vote=(function(){
     function add(name,w,c,why){c.v+=w;rows.push(name+' · '+w+' → '+c.n+' · '+why);}
     for(const c of t.cands)if(c.v)rows.push('Nomination · '+c.v+' → '+c.n);
     const active=u.ballot===t, deals=active?u.deals:[];
+    if(t.crow&&active&&S.alive&&!WLEDGER.isDead(IT,t.y)){
+      const backing=pick?.id===IT;
+      const d=backing?(t.yielded?9:5):pledge()==='back'?-12:t.endorsed&&deals.length?-8:t.stand&&u.camp===2?3:0;
+      if(d){
+        Letters.change(IT,d,backing?'You backed my candidacy.':d<0?'I remember what you promised before the vote.':'You paid for the village repairs.');
+        rows.push('Itachi · bond '+(d>0?'+':'')+d);
+      }
+    }
     for(const m of t.members){
       let best=-Infinity,winner,reason;
       t.cands.forEach((c,i)=>{
         const same=m.clan&&m.clan!=='clanless'&&m.clan===(c.me?S.clan:CHAR[c.id]?.clan);
-        let score=(m.roll[i]||0)+(c.canon?(t.stand||pick&&!pick.canon?15:45):0);
+        let score=(m.roll[i]||0)+(c.canon?(t.crow||t.stand||pick&&!pick.canon?15:45):0);
         let why=c.canon?'continuity':'service record';
+        if(c.id===IT){score+=18;why='ANBU command record';}
         if(same){score+=7;why='clan ties';}
         if(c.me){
           score=m.trust+(m.op-50)*.3+(S.villageStanding-80)*.35+(S.rep-80)*.15+(p4lead(S)?4:0)+(same?7:0)+(window.KP?.voteMod?.(S)||0)*100;
           why='standing';
+          if(t.endorsed&&!deals.length){score+=12;why='Itachi’s endorsement';}
           if(active&&u.camp){score+=u.camp===1?8:12;why=u.camp===1?'speech':'repairs';}
           if((same&&deals.includes('clan'))||(deals.includes('favour')&&m.f===u.f)||(deals.includes('post')&&m.f==='hawk')){score+=35;why='deal';}
         }else if(c===pick){score+=8;why='your backing';}

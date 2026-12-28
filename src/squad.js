@@ -3,9 +3,7 @@
    - Active unit resolver (SQUAD.getUnit): Genin 3-man cell, Chūnin/Jōnin strike squad, and ANBU cell (filters dead/killed).
    - Teammate real combat power + dōjutsu / giftedEye bonus (supports giftedEye, eyeKG, dojutsu, eyes, S.npcGiftedEyes, S.giftedEyes).
    - Real Team Missions (B / A / S-rank squad operations) with Squad Matchup modal and real living canon shinobi enemies via pickCanon.
-   - Unified Squad Battle Engine + THE CLUTCH CARRY RULE (used by BOTH Team Missions AND War team battles via tmBattle):
-     if your teammates lose while YOU win your duel, you NEVER auto-lose — you choose to solo the remaining enemies back-to-back
-     (carrying over your HP & chakra) to clutch-carry the battle, or grab your wounded teammates and retreat safely!
+   - Field resolves all direct engagements, including last stands with no allies left.
    State: S.sq = { y, used, carries, wins, retreats, anbuCell, strike }. window.SQUAD = API. */
 var SQ_MAX_YEAR = 2;
 var SQ_EYE_BONUS = {
@@ -617,10 +615,10 @@ function sqMatchupHTML(unitLabel, us, them, foe, mission) {
   h += '</div>';
   h += '<div class="sq-col"><div class="sq-hdr"><b>Enemy Squad</b> <span class="chip pl">⚡ ' + theirTotal + '</span></div>';
   (them || []).forEach(function(e) {
-    h += '<div class="sq-row' + (e === foe ? ' sq-lead' : '') + '"><div><span>' + (e.canon ? '⭐ ' : '') + '<b>' + esc(e.n) + '</b></span>' + (e === foe ? ' <span class="chip d">Your Duel</span>' : '') + '</div><span class="chip pl">⚡ ' + (e.pl || 0) + '</span></div>';
+    h += '<div class="sq-row' + (e === foe ? ' sq-lead' : '') + '"><div><span>' + (e.canon ? '⭐ ' : '') + '<b>' + esc(e.n) + '</b></span>' + (e === foe ? ' <span class="chip d">First target</span>' : '') + '</div><span class="chip pl">⚡ ' + (e.pl || 0) + '</span></div>';
   });
   h += '</div></div>';
-  h += '<div class="muted" style="font-size:12px;margin-top:8px">You duel <b>' + esc(foe ? foe.n : 'the enemy leader') + '</b> while your teammates fight the rest. If your teammates fall while you win, you can step in and solo the rest yourself!</div>';
+  h += '<div class="muted" style="font-size:12px;margin-top:8px">Tap an enemy to target them or an ally to issue an order. Fast strikes can interrupt long techniques.</div>';
   return h;
 }
 
@@ -634,195 +632,12 @@ function sqClutchHTML(title, r, rem, hp, maxHp, ch, maxCh) {
   return h;
 }
 
-function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
-  if (!S || !S.alive) {
-    if (opts.onDone) opts.onDone(Object.assign({}, r, { win: false, carried: false }));
-    return;
-  }
-  if (idx >= rem.length) {
-    // CLUTCH CARRY VICTORY!
-    var q = sqS();
-    if (q) { q.carries++; q.wins++; }
-    var names = defeated.map(function(e) { return e.n; }).join(', ');
-    var extraRep = opts.isWar ? 10 : 8;
-    S.rep = (S.rep || 0) + extraRep;
-    if (typeof S.villageStanding === 'number') S.villageStanding = clamp(S.villageStanding + 5, 0, 100);
-    if (window.FM && typeof FM.add === 'function') { try { FM.add(6, 'Solo-carried your squad'); } catch (e) {} }
-    (opts.us || []).forEach(function(m) { sqAddBond(m, 12, 'You stood alone between them and ' + (defeated.length === 1 ? defeated[0].n : defeated.length + ' enemies') + '.'); });
-    var carryLog = '🔥 CLUTCH CARRY! Your squad went down, so ' + S.name + ' stepped forward and soloed the remaining ' + defeated.length + ' enemy shinobi (' + names + ') to win ' + opts.title + '! (+' + extraRep + ' rep, +12 squad bond)';
-    log(carryLog, 'good');
-    var finalR = Object.assign({}, r, {
-      win: true,
-      carried: true,
-      soloed: defeated,
-      fallen: [],
-      lines: r.lines.concat(defeated.map(function(e) { return '🔥 Clutch Carry: You soloed ' + (e.canon ? '⭐ ' : '') + e.n + ' (⚡ ' + (e.pl || 0) + ')!'; }))
-    });
-    if (!HEADLESS && !opts.noReport) {
-      queueModal({
-        title: '🔥 Clutch Carry Victory!',
-        tag: opts.title,
-        html: '<div class="sq-clutch-banner sq-win">🏆 You carried the whole squad on your back!</div>' +
-          '<div class="sq-lines">' + finalR.lines.map(function(l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
-          '<div class="card" style="margin-top:8px"><div>⭐ <b>+' + extraRep + ' Reputation</b> · 🏛️ <b>+5 Village Standing</b></div><div>🤝 <b>+12 Squad Bond</b> with every teammate</div></div>',
-        choices: [{ text: 'Continue' }]
-      });
-    }
-    try { if (opts.onDone) opts.onDone(finalR); } catch (e) { if (window.SL_DEBUG) throw e; }
-    save();
-    return;
-  }
-
-  var target = rem[idx];
-  var en = sqMakeEnemyFighter(target, opts.rank || target.tier || 'B', 6);
-  var fightFn = opts.isWar && typeof wtFight === 'function' ? wtFight : fight;
-  var boutTitle = '🔥 Clutch Carry (' + (idx + 1) + '/' + rem.length + ') — vs ' + target.n;
-  var intro = '🔥 Clutch Carry bout ' + (idx + 1) + '/' + rem.length + ': carrying over ' + hp + '/' + maxHp + ' HP & ' + ch + '/' + maxCh + ' Chakra!';
-
-  fightFn({
-    kind: 'mission',
-    rank: opts.rank || target.tier || 'B',
-    title: boutTitle,
-    enemy: en,
-    lethal: opts.lethal !== false,
-    deathChance: Math.min(opts.deathChance || 0.03, 0.03),
-    deathCause: opts.deathCause || ('Fell carrying your squad in ' + opts.title),
-    noKS: opts.noKS,
-    allies: [], // your squad is down: nobody left for a combo jutsu
-    carryHp: hp,
-    carryCh: ch,
-    introNote: intro,
-    onEnd: function(res, c) {
-      if (!S || !S.alive) return;
-      if (res === 'win') {
-        var nextHp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(hp * 0.8));
-        var nextCh = c && c.p ? Math.max(0, Math.round(c.p.ch)) : Math.max(0, Math.round(ch * 0.8));
-        var nextMaxHp = c && c.p ? c.p.maxhp : maxHp;
-        var nextMaxCh = c && c.p ? c.p.maxch : maxCh;
-        defeated.push(target);
-        sqRunCarryChain(opts, r, rem, idx + 1, nextHp, nextCh, nextMaxHp, nextMaxCh, defeated);
-      } else {
-        log('💀 Clutch Carry stopped against ' + target.n + '. You and your wounded squad fall back.', 'bad');
-        var failR = Object.assign({}, r, { win: false, carried: false, soloed: defeated });
-        if (!HEADLESS && !opts.noReport) {
-          queueModal({
-            title: '💀 Overwhelmed in the Carry',
-            tag: opts.title,
-            text: 'You fought through ' + defeated.length + ' of ' + rem.length + ' remaining enemies before ' + target.n + ' forced you back. Your wounded squad regroups at the extraction point.',
-            choices: [{ text: 'Continue' }]
-          });
-        }
-        try { if (opts.onDone) opts.onDone(failR); } catch (e) { if (window.SL_DEBUG) throw e; }
-        save();
-      }
-    }
-  });
-}
-
-function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
-  var cappedRem = rem.slice(0, opts.maxClutch || 5);
-  var fled = rem.length - cappedRem.length;
-  function doCarry() {
-    sqRunCarryChain(opts, r, cappedRem, 0, hp, ch, maxHp, maxCh, []);
-  }
-  function doRetreat() {
-    var q = sqS();
-    if (q) q.retreats++;
-    (opts.us || []).forEach(function(m) { sqAddBond(m, 6, r.downedAllies && r.downedAllies.indexOf(m) >= 0 ? 'You carried them out when the fight was lost.' : ''); });
-    var partialXp = opts.mission ? Math.round((opts.mission.xp || 100) * 0.25) : 35;
-    if (typeof gainXP === 'function') gainXP(partialXp, 'tactical squad extraction');
-    log('💨 Tactical retreat: you grabbed your wounded teammates and pulled out of ' + opts.title + ' safely. (+6 squad bond, +' + partialXp + ' XP)', 'info');
-    var retR = Object.assign({}, r, { win: false, retreated: true, fallen: [] });
-    try { if (opts.onDone) opts.onDone(retR); } catch (e) { if (window.SL_DEBUG) throw e; }
-    save();
-  }
-
-  // Deterministic choice hook for headless smoke tests
-  if (HEADLESS && window.SL_SQUAD_CHOICE) {
-    if (window.SL_SQUAD_CHOICE === 'carry') return doCarry();
-    if (window.SL_SQUAD_CHOICE === 'retreat') return doRetreat();
-  }
-
-  var choices = [
-    { text: '⚔️ Fight the remaining ' + (cappedRem.length === 1 ? 'enemy' : cappedRem.length + ' enemies') + ' yourself', fn: doCarry },
-    { text: '💨 Grab your wounded teammates & retreat', fn: doRetreat }
-  ];
-
-  const rescue=Scars.shield(r,doCarry);if(rescue)choices.push(rescue);
-  var mSpec = {
-    title: '🔥 Your Squad Went Down — Clutch Carry?',
-    tag: opts.title,
-    html: sqClutchHTML(opts.title, r, cappedRem, hp, maxHp, ch, maxCh) + (fled > 0 ? '<div class="muted" style="font-size:12px;margin-top:4px">Beat their ' + cappedRem.length + ' strongest and the other ' + fled + ' break and flee.</div>' : ''),
-    choices: choices
-  };
-  if (opts.isWar && typeof wtQ === 'function') wtQ(mSpec);
-  else queueModal(mSpec);
-}
-
 function sqBattle(opts) {
   opts = opts || {};
   var foe = opts.foe || (opts.them && opts.them[0]);
   if (!foe) return;
 
-  function launchFight() {
-    var en = opts.enemy || sqMakeEnemyFighter(foe, opts.rank || foe.tier || 'B', opts.isWar ? null : 5);
-    if (!opts.enemy && !foe.gen && typeof wtTitled === 'function') wtTitled(en, opts.rank || foe.tier || 'B');
-    var fightFn = opts.isWar && typeof wtFight === 'function' ? wtFight : fight;
-
-    fightFn({
-      kind: 'mission',
-      rank: opts.rank || foe.tier || 'B',
-      title: opts.title || 'Squad Battle',
-      enemy: en,
-      lethal: opts.lethal !== false,
-      deathChance: opts.deathChance != null ? opts.deathChance : 0.03,
-      deathCause: opts.deathCause || ('Killed in ' + (opts.title || 'squad battle')),
-      noKS: opts.noKS,
-      onEnd: function(res, c) {
-        if (!S || !S.alive) return;
-        var r = sqResolveMatchups(opts.us || [], opts.them || [], res, foe);
-        r.duel = res;
-        if(opts.lethal!==false)Scars.squad(r);
-        var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
-        var maxHp = c && c.p ? c.p.maxhp : Math.max(hp, 100);
-        var ch = c && c.p ? Math.max(0, Math.round(c.p.ch)) : 50;
-        var maxCh = c && c.p ? c.p.maxch : Math.max(ch, 50);
-
-        // THE CLUTCH CARRY RULE:
-        // If you won your duel AND enemy squad members beat your teammates (survivingEnemies > 0), NEVER auto-lose!
-        var triggerClutch = res === 'win' && r.survivingEnemies.length > 0 && (opts.isWar ? !r.scoreWin : true);
-        if (triggerClutch) {
-          sqTriggerClutch(opts, r, r.survivingEnemies, hp, ch, maxHp, maxCh);
-          return;
-        }
-
-        // Standard resolution (clean squad victory, or player lost/fled)
-        var won = opts.isWar ? r.scoreWin : (res === 'win' && r.survivingEnemies.length === 0);
-        r.win = won;
-        if (won) {
-          var q = sqS();
-          if (q) q.wins++;
-          (opts.us || []).forEach(function(m) { sqAddBond(m, 5); });
-          log('🏆 ' + opts.title + ': Clean squad victory! Your unit worked together seamlessly. (+5 squad bond)', 'good');
-        } else {
-          log('💀 ' + opts.title + ': Your squad was forced back.', 'bad');
-        }
-        if (!HEADLESS && !opts.noReport) {
-          var repSpec = {
-            title: (won ? '🏆 ' : '💀 ') + opts.title,
-            html: '<div class="sq-lines">' + r.lines.map(function(l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
-              '<div style="margin-top:8px"><b>' + (won ? '🏆 Squad Victory!' : '💀 Squad Forced Back') + '</b></div>',
-            choices: [{ text: 'Continue' }]
-          };
-          if (opts.isWar && typeof wtQ === 'function') wtQ(repSpec);
-          else queueModal(repSpec);
-        }
-        try { if (opts.onDone) opts.onDone(r); } catch (e) { if (window.SL_DEBUG) throw e; }
-        save();
-      }
-    });
-  }
-
+  function launchFight(){ Field.start(opts); }
   if (opts.showMatchup && !HEADLESS) {
     queueModal({
       title: opts.title || '👥 Squad Deployment',
@@ -873,7 +688,7 @@ function sqStartMission(missionId, opts) {
   }
 
   var enemyVillage = sqPickEnemyVillage(opts.enemyVillage);
-  var squadSize = Math.min(4, unit.members.length + 1);
+  var squadSize = Math.min(6, unit.members.length + 1);
   var built = sqBuildEnemySquad(enemyVillage, m.rank, squadSize, opts.lead);
   var them = built.enemies;
   var foe = them[0];
@@ -893,7 +708,7 @@ function sqStartMission(missionId, opts) {
     title: m.icon + ' ' + m.rank + '-Rank Team Mission: ' + m.title + ' (' + vname(built.village) + ')',
     rank: m.rank,
     unitLabel: unit.label,
-    us: unit.members,
+    v: built.village, us: unit.members,
     them: them,
     foe: foe,
     mission: m,
@@ -1015,7 +830,7 @@ if (typeof newCombat === 'function') {
   };
 }
 
-/* ---- Hooks: Upgrade War team battles (teamwar.js & allout.js) with canon foes, eye bonuses, and Clutch Carry Rule ---- */
+/* ---- Hooks: Upgrade War team battles (teamwar.js & allout.js) with canon foes, eye bonuses, and shared positions ---- */
 if (typeof tmOurTeam === 'function') {
   var _sqOrigOurTeam = tmOurTeam;
   tmOurTeam = function(v, size) {
@@ -1065,76 +880,6 @@ if (typeof tmTheirTeam === 'function') {
     return L;
   };
   if (window.TM) window.TM.their = tmTheirTeam;
-}
-
-if (typeof tmBattle === 'function') {
-  var _sqOrigTmBattle = tmBattle;
-  tmBattle = function(o) {
-    if (!o) return _sqOrigTmBattle.apply(this, arguments);
-    var foe = o.foe || (o.them && o.them[0]);
-    var en = o.enemy;
-    if (!en && foe) {
-      en = foe.cid ? stEnemy(foe.n, foe.cid, foe.tier || 'A') : genEnemy(o.rank || 'B', { generic: 1 });
-      en.name = foe.n;
-      if (!foe.gen && typeof wtTitled === 'function') wtTitled(en, o.rank || foe.tier || 'B');
-    }
-    wtFight({
-      kind: 'mission',
-      rank: o.rank || 'B',
-      title: o.title,
-      enemy: en,
-      lethal: o.lethal !== false,
-      deathChance: o.deathChance || 0.04,
-      deathCause: o.deathCause || 'Killed in battle',
-      noKS: o.noKS,
-      allies: (o.us || []).map(function(a) { return { cid: a.cid, id: a.id, n: a.n }; }), // who can join a combo jutsu
-      onEnd: function(res, c) {
-        if (!S || !S.alive) return;
-        var r = tmResolve(o.us, o.them, res, foe);
-        r.duel = res;
-        // THE CLUTCH CARRY RULE IN WAR TEAM BATTLES:
-        // If you won your duel while your team lost overall, NEVER auto-lose — offer to solo the remaining enemies!
-        if (res === 'win' && !r.win && r.left && !r.left.length) {
-          // You won your duel and your squad beat every other enemy: your side wins, whatever the score.
-          r.win = true;
-          r.lines.push('🏆 Every enemy on the field was beaten, so the battle is yours.');
-        }
-        if (res === 'win' && !r.win) {
-          var remaining = (r.left || (o.them || []).filter(function(x) { return x && x !== foe; })).slice();
-          remaining.sort(function(a, b) { return (b.pl || 0) - (a.pl || 0); });
-          if (remaining.length > 0) {
-            var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
-            var maxHp = c && c.p ? c.p.maxhp : Math.max(hp, 100);
-            var ch = c && c.p ? Math.max(0, Math.round(c.p.ch)) : 50;
-            var maxCh = c && c.p ? c.p.maxch : Math.max(ch, 50);
-            sqTriggerClutch({
-              title: o.title,
-              rank: o.rank || 'B',
-              us: o.us || [],
-              them: o.them || [],
-              isWar: true,
-              lethal: o.lethal !== false,
-              deathChance: Math.min(o.deathChance || 0.04, 0.03),
-              deathCause: o.deathCause || 'Killed in war clutch carry',
-              noKS: o.noKS,
-              noReport: o.noReport,
-              maxClutch: (o.them || []).length >= 8 ? 3 : 5,
-              onDone: function(finalR) {
-                try { if (o.onDone) o.onDone(finalR); } catch (e) { if (window.SL_DEBUG) throw e; }
-                save();
-              }
-            }, r, remaining, hp, ch, maxHp, maxCh);
-            return;
-          }
-        }
-        log('⚔️ ' + o.title + ': ' + (r.win ? 'your side wins' : 'your side loses') + (res === 'win' && !r.win ? ' even though you won your duel' : res !== 'win' && r.win ? ' even though you lost your duel' : '') + '.', r.win ? 'good' : 'bad');
-        if (!HEADLESS && !o.noReport) wtQ({ title: (r.win ? '🏆 ' : '💀 ') + o.title, html: tmReportHTML(o.us, o.them, r), choices: [{ text: '🩹 Help carry the wounded off the field', fn: function(){ S.rep = (S.rep || 0) + 1; S.happiness = clamp((S.happiness || 50) + 2, 0, 100); } }, { text: '🏕️ Rest and count who came back', fn: function(){ S.health = clamp((S.health || 50) + 4, 0, 100); } }] });
-        try { if (o.onDone) o.onDone(r); } catch (e) { if (window.SL_DEBUG) throw e; }
-        save();
-      }
-    });
-  };
-  if (window.TM) window.TM.battle = tmBattle;
 }
 
 /* ---- Hook Squad Card onto Ninja tab (via earlyCard wrapper so it appears right under Team / Team Bonds, and also for Jōnin/ANBU without Genin card) ---- */

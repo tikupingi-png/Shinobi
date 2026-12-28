@@ -287,7 +287,7 @@ function wdBattleLine(war,v,finish){
     var tier=flank?(stage?'A':'B'):(stage?'B':'C'),us=tmOurTeam(v,4),them=[],foe=tmGeneric(v,tier==='A'?3:tier==='B'?2:1);
     foe.tier=tier;foe.n=vname(v)+(flank?' strike leader':stage?' platoon leader':' advance scout');
     them.push(foe);for(var i=0;i<4;i++)them.push(tmGeneric(v,stage+1));
-    if(reinforce)us=us.map(function(a){return Object.assign({},a,{pl:Math.round(a.pl*1.35)});});
+    if(reinforce)us=us.map(function(a){return Object.assign({},a,{reinforced:true,pl:Math.round(a.pl*1.35)});});
     tmBattle({title:field[0]+' · '+field[(stage?5:2)+(flank?1:0)],v:v,us:us,them:them,foe:foe,rank:tier,noKS:true,noReport:true,deathChance:0.025,
       onDone:function(r){
         if(!active())return;
