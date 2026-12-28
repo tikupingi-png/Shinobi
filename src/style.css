@@ -1083,3 +1083,10 @@ header{gap:8px}
 .su-b div{margin:3px 0;font-size:13.5px;line-height:1.4}.su-b small{color:var(--muted)}
 .pa-d{margin:8px 0}.pa-d summary{padding:9px 0;font-size:13.5px;color:var(--gold,#f0c45a);cursor:pointer}
 #p4scr [data-vlead-hub] details:not([open]) > :not(summary){display:none} #p4scr [data-vlead-hub] summary{min-height:44px;align-content:center}
+.bp{margin:8px 0;padding:0 12px 4px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow-wrap:anywhere;line-height:1.55;font-size:14px}
+.bp summary{min-height:46px;align-content:center;cursor:pointer;font-weight:bold}
+.bp-book{border-top:1px solid var(--border);margin-top:5px}
+.bp-step{padding:9px 12px;margin:6px 0 12px;border-left:3px solid #948270}
+.bp-ready{border-color:#c99541;background:#cd994914}
+.bp-step small{font-weight:bold;letter-spacing:1px}
+.bp button.btn{min-height:44px;white-space:normal;margin-top:8px}

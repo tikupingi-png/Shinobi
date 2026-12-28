@@ -140,7 +140,7 @@ function msDetectStoryCat(m){
 }
 
 function msPlayerReadyStoryAbilities(cat){
-  if(!S||!S.alive||S.blind||!S.mk||typeof mkuHas!=='function'||!mkuHas())return [];
+  if(!S||!S.alive||S.blind||window.Scars?.eyeBlocked()||!S.mk||typeof mkuHas!=='function'||!mkuHas())return [];
   var out=[],seen={};
   function tryAdd(abId,side){
     if(!abId||seen[abId]||!MS_STORY[abId]||!MKU_AB[abId])return;

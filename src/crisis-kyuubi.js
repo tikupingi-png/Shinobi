@@ -269,7 +269,7 @@
       function gone0(id){return dead.some(function(d){return d[0]===id;});}
       var gone={};dead.forEach(function(d){gone[d[0]]=1;});
       [MI,KU].forEach(function(id){if(!gone[id]&&X.alive(id))X.spare(id,'The night of the Nine-Tails ended differently.');});
-      dead.forEach(function(d){WLEDGER.recordDeath(d[0],{year:X.year,cause:d[1],source:'crisis',killer:'nine_tails',killerName:'The Nine-Tails'});if(X.bond(d[0])>=40){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}});
+      dead.forEach(function(d){WLEDGER.recordDeath(d[0],{year:X.year,cause:d[1],source:'crisis',killer:'nine_tails',killerName:'The Nine-Tails'});Shock.mark(X,d[0],true);if(X.bond(d[0])>=40){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}});
       if(end==='vessel'){if(window.BEAST&&BEAST.begin)BEAST.begin('kurama',{how:'night',know:true});else bjMakeHost('kurama','night',15);if(S.bj)S.bj.st.kurama={host:S.name,vil:KON,you:1};}else settleHost(host);
 
       if(own()){

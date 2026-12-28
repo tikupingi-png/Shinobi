@@ -37,7 +37,13 @@ function aoFight(war,v,foes,f){var t=aoS();if(t.aoD===curYear()+'#'+war.k+'#'+v)
   wdBattleLine(war,v,function(field){tmBattle({title:field[0]+' · '+field[7]+' — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
     onDone:function(r){aoAfter(war,v,r,true);}});});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');
-  var out=[];if(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
+  var out=[],dear=(r.fallen||[]).filter(f=>Object.values(S.mkC||{}).includes(f.n));
+  if(dear.length){
+    dear.forEach(f=>Shock.consume(f.n));
+    S.trauma=clamp((S.trauma||0)+15,0,100);
+    var gift=Shock.attempt('comrade',dear[0].n,r);
+    if(gift)out.push('✨ '+D.kgs[gift].name);
+  }else if(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
   var eye=Object.keys(S.kg||{}).filter(function(id){return /sharingan$|byakugan|rinnegan$|tenseigan|ketsuryugan/.test(id)&&D.kgs[id]&&id!=='kg_mangekyo_sharingan';})[0];
   if(eye){addMastery(eye,15);out.push('👁️ '+D.kgs[eye].name+' +15 mastery');}
   var rk=r.win?'S':'A',iv=inv();
@@ -51,8 +57,6 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
   var ds=Object.keys(S.destiny||{}).filter(function(id){return !hasKG(id)&&D.kgs[id]&&id.indexOf('mangekyo')<0&&id.indexOf('eternal')<0&&!(KG_REQ[id]&&!KG_REQ[id]());});
   if(ds.length){var id=pickA(ds);if(awaken(id,why))return 'Awakening: '+D.kgs[id].name;}
   if(hasKG('kg_sharingan')&&kgStage('kg_sharingan')<3){var st=D.kgs.kg_sharingan.stages,nx=st[kgStage('kg_sharingan')+1];addMastery('kg_sharingan',Math.max(5,(nx?nx.th:0)-S.kg.kg_sharingan.mastery));return 'Your Sharingan gains a tomoe';}
-  var near=S.mkC||{},dear=(r.fallen||[]).filter(function(f){return Object.keys(near).some(function(k){return near[k]===f.n;});})[0]; // somebody close, not just anybody
-  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&dear&&R()<0.7){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+dear.n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
   var ks=Object.keys(S.kg||{}).filter(function(id){var k=D.kgs[id];return k&&k.stages&&S.kg[id].stage<k.stages.length-1&&id!=='kg_sharingan'&&id.indexOf('mangekyo')<0;});
   if(ks.length){var k=pickA(ks),s2=D.kgs[k].stages[S.kg[k].stage+1];addMastery(k,Math.max(5,(s2?s2.th:0)-S.kg[k].mastery));return D.kgs[k].name+' awakens further';}
   /* v0.5.92 (Tiku): war awakens your clan's bloodline. A clan bloodline you were not destined for can still wake (30%), otherwise

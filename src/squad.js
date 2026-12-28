@@ -748,6 +748,7 @@ function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
     { text: '💨 Grab your wounded teammates & retreat', fn: doRetreat }
   ];
 
+  const rescue=Scars.shield(r,doCarry);if(rescue)choices.push(rescue);
   var mSpec = {
     title: '🔥 Your Squad Went Down — Clutch Carry?',
     tag: opts.title,
@@ -781,6 +782,7 @@ function sqBattle(opts) {
         if (!S || !S.alive) return;
         var r = sqResolveMatchups(opts.us || [], opts.them || [], res, foe);
         r.duel = res;
+        if(opts.lethal!==false)Scars.squad(r);
         var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
         var maxHp = c && c.p ? c.p.maxhp : Math.max(hp, 100);
         var ch = c && c.p ? Math.max(0, Math.round(c.p.ch)) : 50;
@@ -846,6 +848,7 @@ function sqAvailableMissions() {
 }
 
 function sqStartMission(missionId, opts) {
+  if(S&&Scars.blocked()){if(!HEADLESS)toast('Treat your deep wound before deploying.');return false;}
   opts = opts || {};
   if (!S || !S.alive) return false;
   var unit = sqGetUnit();
@@ -933,6 +936,7 @@ function sqOpenMissionPicker() {
   h += '<div class="sq-roster">' + unit.members.map(function(m) {
     return '<span class="chip">' + (m.canon ? '⭐ ' : '') + esc(m.n) + ' ⚡' + m.pl + (m.eyeName ? ' 👁️' : '') + '</span>';
   }).join('') + '</div>';
+  h+=Scars.roster(true);
   var choices = ms.map(function(m) {
     var can = m.ok && left > 0 && (S.actions || 0) > 0;
     var sub = m.ok ? ('Reward ' + fmt(m.ryo[0]) + '–' + fmt(m.ryo[1]) + ' ryō · +' + m.xp + ' XP') : ('Needs ' + rankLabel(m.minR) + ' & Lv ' + m.minLv);

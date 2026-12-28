@@ -163,7 +163,7 @@ function enemyFighter(en){
 function newCombat(spec){
   var p=playerFighter(), e=enemyFighter(worldOpponent(spec.enemy,spec.rank));
   var c={p:p,e:e,turn:0,over:false,res:null,log:['⚔️ '+spec.title],spec:spec,lethal:!!spec.lethal,spar:!!spec.spar,maxTurns:60,notes:[]};
-  dbvStart(c);
+  Scars.start(c);dbvStart(c);
   return c;
 }
 /* v0.2.x dbv: debuffs stack by source (same source refreshes) and the total of all debuffs of one kind is floored */
@@ -224,7 +224,8 @@ function doActionBody(c,f,o,act){
   if(act==='eye:u'){MKU.usePlayer(c,f,o);return;}
   if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0]; f.ch-=m.cost; f.cds[m.id]=m.cd;
-    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2),m.rank);
+    if(f.isP&&m.pathKey)Paths.used(c,f,o,act);
+    else if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2),m.rank);
     var txt=[]; 
     m.fx.forEach(function(e){
       if(e.k==='d'){var blast=act==='t:tq_bijuu_bomb'||act==='t:tq_jin_ten';
@@ -310,13 +311,14 @@ function finish(c,res){
   else if(res==='draw'){out.push('The fight ends in a stalemate.');}
   else{S.combats.l++;out.push('You were defeated.');hl=Math.max(hl,10);}
   S.health=clamp(S.health-hl,res==='lose'?1:1,100);
-  if(hl>=22||res==='lose'){injure(pickA(['deep cut','bruised ribs','broken arm','chakra burns','concussion']),ri(1,2),0);out.push('You were injured.');}
+  if(hl>=22||res==='lose'){injure(pickA(['deep cut','bruised ribs','broken arm','chakra burns','concussion','torn knee ligament']),ri(1,2),0);out.push('You were injured.');}
   if(hl>0)out.push('Health -'+hl+'.');
   tickBuffs(); c.rewards=[]; if(res==='win'){c.rewards.push({i:'⭐',t:'+'+xp+' XP'});try{rollRewards(c);}catch(err){}}
   c.summary=out.join(' ');
   log('⚔️ '+sp.title+': '+out.join(' '),res==='win'?'good':res==='lose'?'bad':'info');
   if(res==='lose'&&c.lethal&&!c.spar&&R()<(sp.deathChance||0)){c.died=true;die(sp.deathCause||('Killed in battle: '+sp.title));}
   MPAY=0;try{if(sp.onEnd)sp.onEnd(res,c);}catch(err){}
+  Scars.after(c);
   if(res==='win'&&window.KS){try{KS.after(c);}catch(err){}}
   if(res==='win'&&MPAY>0)c.rewards.splice(1,0,{i:'💰',t:'Mission pay +'+fmt(MPAY)+' ryō'});
   if(!c.died&&S.health<=0&&S.alive)die('Died of wounds after '+sp.title);

@@ -56,10 +56,11 @@ var CRISIS=(function(){
       knows:function(id){var n=S.npc&&S.npc[id];return !!(n&&n.met&&(n.mt||n.rel>=20));},
       kin:function(id){return (S.family||[]).concat(S.kids||[],S.partner?[S.partner]:[]).some(function(f){return f&&f.charId===id;});},
       // the two ways a famous life can turn here; both are written to the ledger once
-      spare:function(id,why){if(!X.alive(id))return;stSave(id);var L=WLEDGER.ensure(S);L.savedCanon=L.savedCanon||{};
+      spare:function(id,why){if(!X.alive(id))return;stSave(id);Shock.mark(X,id,false);var L=WLEDGER.ensure(S);L.savedCanon=L.savedCanon||{};
         L.savedCanon['canon_death_'+id.replace(/^char_/,'')]={saved:true,worldLedgerState:'alive_saved',year:A.y,questId:'crisis-'+def.id,npcIds:[id],keepAliveNpcIds:[id],rippleEffect:'',chronicleLog:why||''};},
       die:function(id,cause,killer,killerName){if(!X.alive(id))return;
         WLEDGER.recordDeath(id,{year:A.y,cause:cause,source:'crisis',killer:killer||'unknown',killerName:killerName||'Unknown'});
+        Shock.mark(X,id,true);
         if(X.bond(id)>=40||X.kin(id)){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}},
       hurtActor:function(id,why){if(!X.up(id))return false;A.st[id]={hurt:1,why:why};X.say('🩹 '+why,'bad');return true;},
       kill:function(cause){A.slain=cause;}, // the player falls once the scene has been told; Izanagi still gets its say
@@ -97,7 +98,7 @@ var CRISIS=(function(){
     def.tick(A.t,ctx(def,A));A.t++;
     var ph=def.phases.filter(function(p){return p.from===A.t;})[0];
     if(ph&&!def.over(ctx(def,A)))A.log.push({t:A.t,x:'— '+ph.n+' —',c:'ph'});
-    if(A.t>=def.len||def.over(ctx(def,A)))finish(def,A);
+    if(A.t>=def.len||def.over(ctx(def,A)))finish(def,A);else Shock.flush(A);
     save();}
   function spend(def,A,n){while(n-->0&&store().active===A)tick(def,A);}
   function seat(){if(S.alive&&window.P4&&P4.seatTick)P4.seatTick();} // the succession that waited for the outcome
@@ -110,7 +111,7 @@ var CRISIS=(function(){
     o.text.forEach(function(t){log(t,'info');});
     WLEDGER.recordEvent({type:'crisis',summary:o.title+'. '+o.text[0],village:def.village,dedupKey:'crisis_'+def.id+(def.dyn?'_'+A.y:''),meta:{end:o.id,contribution:A.pts}},{silent:true});
     if(window._QUESTS_API&&window._QUESTS_API.ensure){var q=window._QUESTS_API.ensure(S);if(q)q.consequences.push({year:A.y,age:S.age,questId:'crisis-'+def.id,text:o.title});}
-    save();
+    Shock.flush(A);save();
     if(!HEADLESS&&S.alive)queueModal({title:o.title,tag:'Aftermath',html:aftermathHTML(rec),choices:[{text:'Let the year go on'}]});
     if(def.after&&S.alive&&!A.absent)def.after(X,rec);
     if(!A.absent){seat();save();} // first what happened, then who follows
@@ -189,7 +190,7 @@ var CRISIS=(function(){
     A.prog[r.id]=c.final?r.stages.length:from+1;
     A.log.push({t:A.t,x:r.i+' '+text,c:'you'});
     var slain=A.slain;if(slain){A.slain=null;die(slain);if(!S.alive)return {ok:true,pass:pass,text:text,r:r.id,route:r.id,over:true};}
-    if(c.free)save();else tick(def,A);
+    if(c.free){Shock.flush(A);save();}else tick(def,A);
     return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:!!slain||store().active!==A};}
   function autoplay(){ // headless lives: wander through the night with random but legal choices
     var g=0,A=active();

@@ -42,6 +42,7 @@ var SUCCESSION=(function(){
     // Preserve public history and current absences without giving the heir
     // someone else's private memories, promise obligations or relationship.
     const ledger=WLEDGER.ensure(S),old=p.ledger||{};
+    ledger.wounds=Object.assign({},JSON.parse(JSON.stringify(old.wounds||{})),ledger.wounds);
     ledger.status=Object.assign({},JSON.parse(JSON.stringify(old.status||{})),ledger.status);
     if(old.events?.length){
       const prior=JSON.parse(JSON.stringify(old.events));

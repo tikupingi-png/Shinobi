@@ -57,7 +57,7 @@
     if (!L.vendettas || typeof L.vendettas !== 'object' || Array.isArray(L.vendettas)) L.vendettas = {};
     if (!L.reactions || typeof L.reactions !== 'object' || Array.isArray(L.reactions)) L.reactions = {};
     if (!L.factions || typeof L.factions !== 'object' || Array.isArray(L.factions)) L.factions = {};
-    ['flags', 'status', 'promises'].forEach(function(k){
+    ['flags', 'status', 'promises','wounds'].forEach(function(k){
       if (!L[k] || typeof L[k] !== 'object' || Array.isArray(L[k])) L[k] = {};
     });
     L.seq = Math.max(Number(L.seq) || 0, L.events.length);
@@ -1090,8 +1090,10 @@
     if (!L || !id) return false;
     if (!st || st === 'available'){ delete L.status[id]; return true; }
     if (!WL_AWAY[st] || wlIsDead(id, null, s)) return false;
+    if(st==='injured'&&!['available','injured'].includes(wlActorStatus(id,s).state))return false;
     L.status[id] = { st: st, until: opts.until != null ? opts.until : null, why: opts.why || '', year: wlCurYear(s) };
     if (opts.lost) L.status[id].lost = 1;
+    if(st==='injured'&&window.Scars)Scars.record(id,s,L.status[id]);
     return true;
   }
 

@@ -229,7 +229,7 @@ function campMenu(wid){
   var w=twWar(wid);if(!w||!campAuthority())return;var d=campOrders(w),L=campRoster(w);
   var choices=[{text:'Add one squad ('+d.squads+'/'+campFree(w)+')',fn:function(){campSet(wid,d.squads+1);campMenu(wid);}},{text:'Withdraw one squad',fn:function(){campSet(wid,d.squads-1);campMenu(wid);}}];
   L.slice(0,20).forEach(function(p){choices.push({text:(d.ph.indexOf(p.id)>=0?'✓ Recall ':'Assign ')+p.name+' · '+p.tier,fn:function(){campPick(wid,p.id);campMenu(wid);}});});
-  choices.push({text:'Done'});queueModal({title:'Campaign orders · '+twCN(w.foe),text:d.squads+' squads assigned. Choose up to three available commanders. They advance on adjacent enemy districts when you age up; no personal fight required.',choices:choices});
+  choices.push({text:'Done'});queueModal({html:Scars.roster(true),title:'Campaign orders · '+twCN(w.foe),text:d.squads+' squads assigned. Choose up to three available commanders. They advance on adjacent enemy districts when you age up; no personal fight required.',choices:choices});
 }
 function campAdvance(w){
   if(!w||w.end||!S.alive||!twWS())return false;
