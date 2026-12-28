@@ -1,3 +1,6 @@
+Adaptive cinematic release
+Five approved live-rendered techniques: Flying Thunder God, Susanoo, Tailed Beast Bomb, Chibaku Tensei and Edo Tensei. Full first cast per battle, short repeats, adaptive quality, Canvas fallback, skip and synchronized effects. Susanoo uses equipped eyes, hue and five progression stages. See docs/animation-rules.md. No save format changes. Browser and combat checks are in tools/check-cinema.js. Review videos remain in the private workspace.
+
 Verified game snapshot — 31bc818e7f3504d1b54daa1f0c4d89b89a65385d
 https://github.com/tikupingi-png/Shinobi/commit/31bc818e7f3504d1b54daa1f0c4d89b89a65385d
 

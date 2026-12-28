@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Export the real renderer and foley to iOS-compatible H.264 / AAC.
+set -euo pipefail
+export FRAMES=${FRAMES:-frames}
+dest=${DEST:-cinema}
+mkdir -p "$dest"
+node "$(dirname "$0")/cine-render.js"
+shots=(flash guardian bomb gravity edo)
+names=(Flying-Thunder-God Susanoo Tailed-Beast-Bomb Chibaku-Tensei Edo-Tensei)
+poster=(39 101 66 93 86)
+: > "$FRAMES/clips.txt"
+: > "$FRAMES/all.s16"
+for i in "${!shots[@]}"; do
+ d="$FRAMES/${shots[i]}"
+ target="$dest/${names[i]}"
+ ffmpeg -y -loglevel error -threads 2 -framerate "${FPS:-30}" -i "$d/%04d.jpg" -f s16le -ar 24000 -ac 1 -i "$d/sound.s16" \
+   -vf 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p' -threads 2 -c:v libx264 -preset veryfast -crf 16 -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
+   -c:a aac -b:a 100k -ar 48000 -movflags +faststart "$target.mp4"
+ cp "$d/$(printf '%04d' "${poster[i]}").jpg" "$target.jpg"
+ convert "$target.jpg" -resize 180x320 -quality 83 "$target.webp"
+ printf "file '%s'\n" "$(realpath "$target.mp4")" >> "$FRAMES/clips.txt"
+ cat "$d/sound.s16" >> "$FRAMES/all.s16"
+done
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$FRAMES/clips.txt" -f s16le -ar 24000 -ac 1 -i "$FRAMES/all.s16" \
+  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 100k -ar 48000 -movflags +faststart "$dest/SHINDAI.mp4"

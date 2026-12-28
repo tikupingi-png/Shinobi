@@ -225,7 +225,7 @@ function doActionBody(c,f,o,act){
   if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0]; f.ch-=m.cost; f.cds[m.id]=m.cd;
     if(f.isP&&m.pathKey)Paths.used(c,f,o,act);
-    else if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2),m.rank);
+    else if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')Cinematic.cast(c,act.slice(2),m.rank);
     var txt=[]; 
     m.fx.forEach(function(e){
       if(e.k==='d'){var blast=act==='t:tq_bijuu_bomb'||act==='t:tq_jin_ten';
@@ -593,7 +593,7 @@ var _p2fDo=doAction;
 doAction=function(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
     if(m&&TENS_IDS[m.tid]){var A=f.isP?'You':f.name; f.ch-=m.cost; f.cds[m.id]=m.cd;
-    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2),m.rank); var txt=[];
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')Cinematic.cast(c,act.slice(2),m.rank); var txt=[];
       m.fx.forEach(function(e){
         if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
         else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
@@ -668,7 +668,7 @@ doAction=function(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
     if(m&&!TENS_IDS[m.tid]&&(m.fx||[]).some(function(e){return e.k==='b'||e.k==='s';})){
       f.ch-=m.cost; f.cds[m.id]=m.cd;
-    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2),m.rank); var A=f.isP?'You':f.name, txt=[];
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')Cinematic.cast(c,act.slice(2),m.rank); var A=f.isP?'You':f.name, txt=[];
       m.fx.forEach(function(e){
         if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
         else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}

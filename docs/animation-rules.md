@@ -9,3 +9,13 @@ Play a Kaguya life and cast Rib Guard, then Dance of the Seedling Fern. Check fo
 ## Founding stories
 
 Five story effects use the existing skippable eye overlay after a committed choice. Fissure Vent and Turning Wall develop with age, The Living Rampart and The Tide Seal accompany the founders, and Sons of the Senju checks who is alive. In combat only src/senju-vfx.js handles the brothers’ signature casts. Their techniques grow from C to B at 14 and reach S at 16 or older with six earned growth levels. Verify a B cast does not trigger an S scene, then test both S casts and tap to skip. See [Four lives at the founding](brothers-of-the-founding.md).
+
+## Adaptive cinematics · approved release
+
+The first committed manual cast of Flying Thunder God, Tailed Beast Bomb, Chibaku Tensei or Edo Tensei illuminates a dark ravine for 5.2 seconds. Susanoo opens on the player's eyes against black for another 0.8 seconds and uses the equipped color and learned form, from ribs to Perfect. Each technique gets its own full cast per battle. Repeats jump to a 1.35-second impact. Tap anywhere or press Escape to skip.
+
+Combat owns costs and outcomes. Only successful queue admission records a showing in the battle's in-memory set in `src/cinema.js`. An interrupted action, auto play, disabled animations or reduced motion cannot spend the first showing. Aliases share a showing. Sound follows the existing intro sound preference. Saves contain no playback state.
+
+The animation quality button cycles through Cinematic (default), Balanced and Low. The device keeps that preference in `shindai.cinema`. Slow frames reduce resolution and effect density for the current cast. Low quality and unavailable or lost WebGL use Canvas 2D. Timing stays the same. The next cast starts at the selected quality.
+
+Play a squad fight and interrupt a long cast. Complete it twice and check for the full buildup followed by the impact. Skip the impact and check damage and chakra once. Begin another fight and check the full opening returns. Repeat in a duel and with reduced motion. Run `node tools/check-cinema.js`, `node tools/smoke-eyefx.js`, `node tools/smoke-ms-trees.js` and `python3 tools/check-threads.py` against the rebuilt page. To generate the review clips, set `DEST=Shindai-preview/cinema` and export it before running `bash tools/cine-videos.sh` then `bash tools/cine-reels.sh`. The game renders live and never downloads these videos.

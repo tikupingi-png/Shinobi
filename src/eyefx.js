@@ -207,6 +207,10 @@ var EYEFX=(function(){
   function on(){if(HEADLESS||window.SL_AUTO&&!window.SL_EYEFX)return false;try{if(localStorage.getItem(KEY)==='off')return false;}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
   function play(eye,o){o=Object.assign({},o,{eye:eye});if(!eye||!on()||Q.length>2)return false;Q.push(o);if(!cur)next();return true;}
   function next(){var o=Q.shift();if(!o){cur=null;return;}
+    if(o.cine){
+      cur=document.createElement('div');cur.id='eyefx';
+      return Cinematic.mount(cur,o.cine,next);
+    }
     var b=document.createElement('div'),c=document.createElement('canvas'),x,t0=0,len=o.signature?2.16:o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
     var cap=document.createElement('div');cap.className='efx-cap'+(o.jutsu!=null?' fast':'');cap.innerHTML='<b>'+esc(o.title||'')+'</b>'+(o.sub?'<span>'+esc(o.sub)+'</span>':'');b.appendChild(cap);
     document.body.appendChild(b);c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!o.signature&&!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.eyePair)o.eyePair.forEach(picture);if(ART[o.jutsu])art(o.jutsu);
@@ -219,7 +223,7 @@ var EYEFX=(function(){
   function show(id){
     if(id==='kg_mangekyo_sharingan'&&FordEyes?.awakening())return play('izuna',{title:'The Last Signal',sub:'Mangekyō · Izuna',ford:true,blood:true,eyePair:msEyePair('izuna')});
     var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
-  return {play:play,draw:draw,show:show,mine:mine,on:on,JUTSU:JUTSU,KEY:KEY,LOOK:LOOK,busy:function(){return !!cur;}};})();
+  return {preloadEye:picture,play:play,draw:draw,show:show,mine:mine,on:on,JUTSU:JUTSU,KEY:KEY,LOOK:LOOK,busy:function(){return !!cur;}};})();
 // Tapered bands with soft edges, sampled on continuously moving curves.
 function msBrush(c,hue,t,opacity){
  const {sin,cos,PI,min,max}=Math;
@@ -337,6 +341,7 @@ newMSCast.hues={kagutsuchi:286,kamui_long:216,kamui_short:191,koto_subtle:154,ko
 newMSCast.ids=Object.fromEntries(Object.keys(newMSCast.hues).map(k=>[k,k]));
 
 Object.assign(EYEFX.JUTSU,newMSCast.ids);
+EYEFX.procedural=Object.freeze(Object.keys(newMSCast.ids));
 window.EYEFX=EYEFX;
 // Manual casts only. Visual randomness is independent of the combat RNG.
 function signatureKind(id){
@@ -1266,7 +1271,9 @@ var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('[data-cb],[data-eyefx]'):null;if(!b||!S)return;
   try{if(b.hasAttribute('data-eyefx')){if(!EYEFX.show(b.getAttribute('data-eyefx')))toast('Eye and jutsu animations are off (menu, or your device asks for less motion).');return;}
-    var act=b.getAttribute('data-cb');if(act&&act.startsWith('eye:')&&!b.disabled)msCastVisual(act);}catch(e){if(window.SL_DEBUG)throw e;}},true);
+    var act=b.getAttribute('data-cb');if(act&&act!=='eye:sus'&&act.startsWith('eye:')&&!b.disabled)msCastVisual(act);}catch(e){if(window.SL_DEBUG)throw e;}},true);
 var _efMenu=menu;menu=function(){_efMenu.apply(this,arguments);var c=$('m-close');if(!c||!c.parentNode||!c.parentNode.insertBefore)return;
+  var settings=document.createElement('button');settings.className='btn';settings.id='m-cinematic';
+  Cinematic.toggle(settings);c.parentNode.insertBefore(settings,c);
   var b=document.createElement('button');b.className='btn';b.id='m-eyefx';function off(){try{return localStorage.getItem(EYEFX.KEY)==='off';}catch(e){return false;}}
   function say(){b.innerHTML='<span>👁️ Eye and jutsu animations: '+(off()?'Off':'On')+'</span>';}say();c.parentNode.insertBefore(b,c);b.onclick=function(){try{localStorage.setItem(EYEFX.KEY,off()?'on':'off');}catch(e){}say();};};

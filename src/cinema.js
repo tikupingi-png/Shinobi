@@ -1,0 +1,91 @@
+// Cast ownership stays in combat. Playback is optional and cannot change damage, costs or saves.
+var Cinematic=window.ShindaiCinema=(function(){
+  const ids={
+    tq_senju_flying_thunder_god:'flash',tq_bijuu_bomb:'bomb',
+    tq_otsutsuki_planetary_devastation:'gravity',tq_senju_edo_tensei:'edo',tq_sg_edo:'edo',
+    'eye:sus':'guardian',tq_uchiha_susanoo_ribcage:'guardian',tq_uchiha_susanoo_skeletal:'guardian',
+    tq_uchiha_susanoo_armoured:'guardian',tq_uchiha_susanoo_perfect:'guardian'
+  };
+  const tiers={tq_uchiha_susanoo_ribcage:1,tq_uchiha_susanoo_skeletal:2,tq_uchiha_susanoo_armoured:4,tq_uchiha_susanoo_perfect:5};
+  const shown=new WeakMap(),key='shindai.cinema';
+  function quality(){
+    try{const x=localStorage.getItem(key);if(Object.hasOwn(CineCamera.presets,x))return x;}catch(_){}
+    return 'Cinematic';
+  }
+  function toggle(b){
+    const labels=Object.keys(CineCamera.presets);
+    let value=quality();
+    function label(){b.textContent='Animation quality · '+value+(value==='Cinematic'?' (adaptive)':'');}
+    label();b.onclick=()=>{
+      value=labels[(labels.indexOf(value)+1)%labels.length];
+      try{localStorage.setItem(key,value);}catch(_){}
+      label();
+    };
+  }
+  function cast(c,id,rank){
+    const kind=ids[id];
+    if(!kind)return signatureCast(id,rank);
+    if(!c||HEADLESS||window.SL_AUTO||!EYEFX.on())return;
+    const played=shown.get(c)||new Set(),opts={repeat:played.has(kind)};
+    if(kind==='guardian'){
+      opts.eye=(mkuActiveSet()||'sasuke')+(mkuEMS()?'+ems':'');
+      opts.eyePair=msEyePair(opts.eye);
+      opts.hue=msHue(opts.eye);
+      opts.stage=tiers[id]||msTreeTier('susanoo')||1;
+    }
+    const scene=CineCamera.details(kind,opts);
+    if(EYEFX.play('signature',{cine:scene,title:scene.title})){
+      played.add(kind);shown.set(c,played);
+    }
+  }
+  function mount(b,o,next){
+    let renderer,stopped=false,frame=0,started=null,previous=0,count=0,spent=0,sound;
+    const button=document.createElement('button');
+    b.className='cine';b.setAttribute('role','dialog');
+    b.setAttribute('aria-label',o.title);
+    button.className='cine-skip';button.textContent='Skip  ›';
+    b.appendChild(button);document.body.appendChild(b);
+    const safety=setTimeout(end,1000*o.length+1700);
+    function size(){renderer.size(b.clientWidth,b.clientHeight);}
+    function end(){
+      if(stopped)return;
+      stopped=true;clearTimeout(safety);cancelAnimationFrame(frame);
+      window.removeEventListener('resize',size);document.removeEventListener('keydown',escape);
+      document.removeEventListener('visibilitychange',hidden);
+      sound?.stop();b.classList.add('out');
+      setTimeout(()=>{renderer?.free();b.remove();next();},160);
+    }
+    function escape(e){if(e.key==='Escape')end();}
+    function hidden(){if(document.hidden)end();}
+    b.onclick=e=>{e.stopPropagation();end();};
+    function draw(now){
+      if(stopped)return;
+      if(started==null){started=previous=now;sound?.start();}
+      const t=(now-started)/1000;
+      if(t>=o.length||!EYEFX.on())return end();
+      try{
+        renderer.draw(t);
+        if(t>o.intro+.07){
+          spent+=now-previous;
+          if(++count===12||count>=3&&spent>count*48){
+            if(spent>count*22)renderer.reduce(b.clientWidth,b.clientHeight);
+            count=spent=0;
+          }
+        }
+        previous=now;frame=requestAnimationFrame(draw);
+      }catch(e){if(window.SL_DEBUG)console.error(e);end();}
+    }
+    try{
+      const ready=CineCamera.load(o);
+      renderer=CineCamera.create(o,quality());
+      b.insertBefore(renderer.canvas,button);size();
+      window.addEventListener('resize',size);document.addEventListener('keydown',escape);
+      document.addEventListener('visibilitychange',hidden);
+      sound=CineSound.prepare(o);
+      Promise.race([ready,new Promise(resolve=>setTimeout(resolve,240))]).then(()=>{
+        if(!stopped)frame=requestAnimationFrame(draw);
+      },end);
+    }catch(e){if(window.SL_DEBUG)console.error(e);end();}
+  }
+  return {mount,cast,toggle,quality,ids,camera:CineCamera,audio:CineSound};
+})();

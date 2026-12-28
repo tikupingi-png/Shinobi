@@ -1112,3 +1112,6 @@ header{gap:8px}
 .sf details{line-height:1.55}
 #mbox .sf .sf-flash{position:absolute;top:24%;left:10%;width:80%;background:radial-gradient(ellipse,#fff5c9,#92cee8 50%,transparent 72%);color:#152329;text-transform:uppercase;letter-spacing:2px;font-weight:bold;border:0;animation:sfBurst .85s both}
 @keyframes sfBurst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;visibility:hidden;transform:scale(1.18)}}
+#eyefx.cine{isolation:isolate;touch-action:manipulation;z-index:9999}
+#eyefx.cine.out{animation:none;opacity:0;transition:opacity .15s}
+#eyefx.cine .cine-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border:0;background:#08090c8c;border-radius:22px;padding:0 17px;font:600 12px system-ui;letter-spacing:1px;color:#f1e7d4;min-height:44px;cursor:pointer}
