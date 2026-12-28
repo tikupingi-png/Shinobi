@@ -1,5 +1,16 @@
 /* ---------- Senju Clan Rework (senju.js): Guaranteed Equal KGs, Wood Suppression, 3 Signature Paths & Story Events ---------- */
-var SJ_KGS=['kg_mokuton','kg_tsunami_release','kg_vitality_release'];
+var SJ_KGS=['kg_mokuton','kg_tsunami_release','kg_vitality_release','kg_volcano_release','kg_typhoon_release'];
+// Register these before creating any life. The brothers' historical status only controls their own moves.
+for(const [id,name,desc,steps] of [
+  ['kg_volcano_release','Volcano Release','Fissure Vent combines Earth and Fire to erupt beneath an attacker and interrupt their strike.',['Ember','Fault','Vent','Caldera','Eruption']],
+  ['kg_typhoon_release','Typhoon Release','Turning Wall drives the enemy back with Wind, raising a shield and boosting speed.',['Draft','Eddy','Gale','Vortex','Eye']]
+]){
+  D.kgs[id]={name,jp:'',type:'kekkei_genkai',cls:'simulator-original',clans:['clan_senju'],desc,
+    stages:steps.map((name,i)=>({name,th:[0,20,40,65,85][i],fx:[]}))};
+  CLAN.clan_senju.awakening.push({kg_id:id,conditions:[],chance_per_trigger:.25,chance_lifetime:.2});
+}
+for(const a of CLAN.clan_senju.awakening)if(SJ_KGS.includes(a.kg_id))a.chance_lifetime=.2;
+
 var SJ_INVENTIONS=[
   'High-Pressure Water Needle Matrix',
   'Space-Time Kunai Seal Array',

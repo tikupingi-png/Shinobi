@@ -21,3 +21,5 @@ For the two Senju ambushes, Naori’s character book and the brothers’ techniq
 For the four connected books, childhood clues, Mito’s routes and family playthrough, read [Four lives at the founding](docs/brothers-of-the-founding.md).
 
 For visits, family encounters, promises, career identity and old saves, read [Living families and world consistency](docs/living-families.md).
+
+For the Leadership hub, real vacancies and weighted ballots, read [Village Leadership](docs/village-leadership-plan.md). For player Senju releases see [The Second Knot](docs/naori.md). See the [quest standard](docs/quest-standard.md) for the inn and Mangekyō triggers.

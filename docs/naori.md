@@ -14,3 +14,7 @@ Use WLEDGER.recordDeath and the usual saved actor records. Final decisions can b
 A later death wins over a prior rescue. Missing policy flags give neutral text. Use tools/check-naori.js for four survival combinations and tools/check-naori-mobile.py for the journal. Repeat with actual event results when the four crisis modules land.
 
 Kawarama’s Volcano Release uses Earth and Fire for an interrupting vent. Itama’s Typhoon Release uses Wind for a damaging gust and temporary cover. These original NPC combat moves improve at fourteen. They are outside the generic move pool.
+
+## Playable Senju releases
+
+Fresh eligible Senju rolls choose one of five equally likely destinies, including Volcano and Typhoon. Keep existing lives' rolls. S.kg owns training. Fissure Vent interrupts with Earth and Fire. Turning Wall gives a shield and speed. Both progress from C through B at 40 mastery to S at 85. Test in a later era with both brothers dead. Awaken by age twelve, replay from Bloodline, train, and cast the single ranked move at its exact chakra cost. NPC progression remains independent.

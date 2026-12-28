@@ -103,7 +103,7 @@ function stand(){
 function electMadara(){
  if(S.village!==K||curYear()>0||elected()||whDiv(K)||!alive(M))return false;
  P4.ensure(S);stSave(M);
- const seat={id:M,n:CHAR[M].name,t:'First Hokage',num:1,since:0,until:25,c:1};
+ const seat={id:M,n:CHAR[M].name,t:'First Hokage',num:1,since:0,until:null,c:1};
  S.wh=S.wh||{v:1,vil:{}};S.wh.vil=S.wh.vil||{};
  S.wh.vil[K]={div:1,since:0,seat:{...seat},line:[{id:M,n:seat.n,t:seat.t,num:1,from:0,to:null}]};
  S.pol.seat=seat;S.pol.kage=seat.n;Object.assign(vfS(),{k:'konoha',done:1,dy:0});

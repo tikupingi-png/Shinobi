@@ -19,3 +19,9 @@ Jiraiya can be rescued and his intelligence can reach home independently. His pu
 Play all ten chapters on a compatible timeline. Follow a costly alternate choice to its later effect. Test death, rescue, retreat, prevention, an existing save and a reload mid-event. Verify mobile navigation, artwork, choice visibility, and unique rewards. Check the actual built page for duplicate character cards or inaccessible chapters. Report which paths remain untested.
 
 See [Legendary families and frozen time](legendary-families.md) for age selection, shared crisis outcomes and family-specific decisions.
+
+## The snowed-in inn and Mangekyō
+
+Chapter four uses the same ancestry test for Shisui's reaction and the reward. A player aged six or older with Uchiha clan membership or at least 20% Uchiha blood can break dormancy here even without a Sharingan destiny. A first eye opens with one tomoe, one advances to two, and stronger eyes stay intact. Otherwise use an eligible inherited release from destiny or the Hyūga Byakugan. Reflexes are the fallback. Preserve completed AWK-01 outcomes. Try a seven-year-old with 25% Uchiha ancestry, strike from the beam, then reload at the snow scene.
+
+Separate from the inn, the yearly three-tomoe loss check is 55%, or 80% for a marked story shock. The battlefield comrade check is 70%. These rolls never guarantee an awakening.

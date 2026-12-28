@@ -159,52 +159,52 @@ function khAct(a,arg){var c=khEnsure();khFac();if(!khIsHead()||!khOk(a))return;v
    falling back ONLY to named canon clan heads of that village if every canon shinobi is dead. */
 var KH_COUP_CLANS={
   village_konoha:[['clan_senju','Senju Clan Head',['water','earth']],['clan_sarutobi','Sarutobi Clan Head',['fire','earth']],['clan_hyuga','Hyūga Clan Head',['wind']],['clan_nara','Nara Clan Head',['earth','fire']],['clan_akimichi','Akimichi Clan Head',['earth','fire']],['clan_yamanaka','Yamanaka Clan Head',['wind','water']],['clan_aburame','Aburame Clan Head',['earth']],['clan_inuzuka','Inuzuka Clan Head',['wind','earth']],['clan_shimura','Shimura Clan Head',['wind']],['clan_hatake','Hatake Clan Head',['lightning','earth']],['clan_uchiha','Uchiha Clan Head',['fire']]],
-  village_suna:[['clan_sabaku','Sabaku Clan Head',['wind','earth']],['clan_shirogane','Shirogane Clan Head',['wind']],['clan_akasuna','Akasuna Clan Head',['wind','earth']],['clan_suna_elder','Kazekage Clan Elder',['wind']]],
-  village_kumo:[['clan_yotsuki','Yotsuki Clan Head',['lightning']],['clan_nii','Nii Clan Head',['lightning','fire']],['clan_kumo_storm','Kumo Lightning Clan Head',['lightning','water']],['clan_kumo_elder','Kumo Guard Clan Head',['lightning']]],
-  village_kiri:[['clan_hozuki','Hōzuki Clan Head',['water']],['clan_yuki','Yuki Clan Head',['water','wind']],['clan_kaguya','Kaguya Clan Head',['earth']],['clan_hoshigaki','Hoshigaki Clan Head',['water']],['clan_terumi','Terumī Clan Head',['fire','water']],['clan_karatachi','Karatachi Clan Head',['water']]],
-  village_iwa:[['clan_kamizuru','Kamizuru Clan Head',['earth']],['clan_iwa_stone','Iwa Stone Clan Head',['earth']],['clan_iwa_blast','Explosion Corps Clan Head',['earth','lightning']],['clan_iwa_elder','Tsuchikage Clan Elder',['earth']]],
-  village_ame:[['clan_fuma','Amegakure Fūma Clan Head',['water','wind']],['clan_ame_guard','Salamander Guard Clan Head',['water']],['clan_ame_elder','Rain Council Clan Head',['water']]],
-  village_oto:[['clan_kaguya','Kaguya Clan Head',['earth']],['clan_fuma','Fūma Clan Head',['wind']],['clan_oto_guard','Sound Guard Clan Head',['wind','earth']]],
-  village_taki:[['clan_taki_hero','Takigakure Hero-Water Clan Head',['water']],['clan_taki_elder','Waterfall Elder Clan Head',['water','earth']]],
-  village_kusa:[['clan_kusa_sense','Kusagakure Sensory Clan Head',['earth','fire']],['clan_kusa_elder','Grass Council Clan Head',['earth']]],
-  village_yuki_country:[['clan_kazahana','Kazahana Clan Head',['water','wind']],['clan_snow_guard','Snow Guard Clan Head',['water']]],
-  village_uzushio:[['clan_uzumaki','Uzumaki Sealing Clan Head',['water','wind']],['clan_uzu_elder','Whirlpool Elder Clan Head',['water']]]
+  village_suna:[['clan_sabaku','Sabaku Clan Head',['wind','earth']],],
+  village_kumo:[['clan_yotsuki','Yotsuki Clan Head',['lightning']],],
+  village_kiri:[['clan_hozuki','Hōzuki Clan Head',['water']],['clan_yuki','Yuki Clan Head',['water','wind']],['clan_kaguya','Kaguya Clan Head',['earth']],['clan_hoshigaki','Hoshigaki Clan Head',['water']],['clan_terumi','Terumī Clan Head',['fire','water']],],
+  village_iwa:[['clan_kamizuru','Kamizuru Clan Head',['earth']],],
+  village_ame:[['clan_fuma','Amegakure Fūma Clan Head',['water','wind']],],
+  village_oto:[['clan_kaguya','Kaguya Clan Head',['earth']],['clan_fuma','Fūma Clan Head',['wind']],],
+  village_taki:[],
+  village_kusa:[],
+  village_yuki_country:[],
+  village_uzushio:[['clan_uzumaki','Uzumaki Sealing Clan Head',['water','wind']],]
 };
 var KH_COUP_KAGE={
   village_konoha:[
     ['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju',['water','earth']],
     ['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju',['water']],
-    ['Third Hokage',33,60,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Third Hokage',63,75,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
     ['Fourth Hokage',61,62,'Minato Namikaze','char_minato_namikaze',['wind','lightning']],
     ['Third Hokage',63,75,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
-    ['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju',['earth','lightning']],
-    ['Sixth Hokage',81,95,'Kakashi Hatake','char_kakashi_hatake',['lightning','earth']]
+    ['Fifth Hokage',76,79,'Tsunade','char_tsunade_senju',['earth','lightning']],
+    ['Sixth Hokage',80,94,'Kakashi Hatake','char_kakashi_hatake',['lightning','earth']]
   ],
   village_suna:[
-    ['First Kazekage',-10,12,'Reto','kc_reto',['wind']],
+    ['First Kazekage',0,12,'Reto','kc_reto',['wind']],
     ['Second Kazekage',13,24,'Shamon','kc_shamon',['wind','earth']],
     ['Third Kazekage',25,57,'The Third Kazekage','char_third_kazekage',['earth','lightning']],
     ['Fourth Kazekage',58,75,'Rasa','char_rasa_kazekage',['earth']],
     ['Fifth Kazekage',76,999,'Gaara','char_gaara_kazekage',['wind','earth']]
   ],
   village_kumo:[
-    ['First Raikage',-10,12,'A (First Raikage)','kc_raikage1',['lightning']],
-    ['Second Raikage',13,32,'A (Second Raikage)','kc_raikage2',['lightning']],
-    ['Third Raikage',32,59,'A (Third Raikage)','kc_raikage3',['lightning']],
-    ['Fourth Raikage',60,999,'A (Fourth Raikage)','char_a_yotsuki',['lightning']]
+    ['First Raikage',0,15,'A (First Raikage)','kc_raikage1',['lightning']],
+    ['Second Raikage',16,32,'A (Second Raikage)','kc_raikage2',['lightning']],
+    ['Third Raikage',33,59,'A (Third Raikage)','kc_raikage3',['lightning']],
+    ['Fourth Raikage',60,94,'A (Fourth Raikage)','char_a_yotsuki',['lightning']]
   ],
   village_kiri:[
-    ['First Mizukage',-10,15,'Byakuren','kc_byakuren',['water']],
+    ['First Mizukage',0,15,'Byakuren','kc_byakuren',['water']],
     ['Second Mizukage',16,32,'Gengetsu Hōzuki','kc_gengetsu',['water']],
     ['Third Mizukage',33,60,'Third Mizukage','kc_mizu3',['water']],
     ['Fourth Mizukage',61,76,'Yagura Karatachi','kc_yagura',['water']],
-    ['Fifth Mizukage',77,999,'Mei Terumī','char_mei_terumi',['fire','water']]
+    ['Fifth Mizukage',77,94,'Mei Terumī','char_mei_terumi',['fire','water']]
   ],
   village_iwa:[
-    ['First Tsuchikage',-10,16,'Ishikawa','char_ishikawa_tsuchikage',['earth']],
+    ['First Tsuchikage',0,16,'Ishikawa','char_ishikawa_tsuchikage',['earth']],
     ['Second Tsuchikage',17,32,'Mū','char_mu_tsuchikage',['earth','wind']],
-    ['Third Tsuchikage',33,98,'Ōnoki','char_onoki_tsuchikage',['earth','wind']],
-    ['Fourth Tsuchikage',99,999,'Kurotsuchi','char_kurotsuchi',['earth','fire']]
+    ['Third Tsuchikage',33,95,'Ōnoki','char_onoki_tsuchikage',['earth','wind']],
+    ['Fourth Tsuchikage',96,999,'Kurotsuchi','char_kurotsuchi',['earth','fire']]
   ],
   village_ame:[
     ['Leader of Amegakure',15,65,'Hanzō of the Salamander','kc_hanzo',['water','fire']],
@@ -348,6 +348,7 @@ function khCoupMatchCharByName(name,v,y){
 }
 function khCoupClanHeadFallback(v,usedNames,roleSuffix){
   var list=KH_COUP_CLANS[v]||[['clan_senju','Senju Clan Head',['water','earth']],['clan_sarutobi','Sarutobi Clan Head',['fire','earth']]];
+  if(!list.length)list=[['clanless',vname(v)+' Guard Captain',['earth']]];
   var pref=list.filter(function(x){return x[0]!==S.clan&&!usedNames[x[1]];});
   if(!pref.length)pref=list.filter(function(x){return !usedNames[x[1]];});
   var pick=pref[0]||list[0];
@@ -356,6 +357,11 @@ function khCoupClanHeadFallback(v,usedNames,roleSuffix){
 }
 function khCoupSittingKage(v,y){
   var K=(VILLAGES[v]&&VILLAGES[v].kage)||'Kage';
+  if(S&&S.village===v&&(S.rank==='kage'||(S.pol&&S.pol.seat&&S.pol.seat.player))){
+    var stP=S.pol&&S.pol.seat,akP=window.VLEAD&&VLEAD.getActiveKage?VLEAD.getActiveKage(v,y):null;
+    var tP=(stP&&stP.t&&stP.t!=='x')?stP.t:(akP?akP.title:K);
+    return {id:'player',cid:null,name:S.name||'You',title:tP,label:p4tn(tP,S.name||'You'),v:v,role:tP,tier:'S',nat:[],clan:S.clan||'',canon:0,player:1};
+  }
   var seat=S&&S.pol&&S.pol.seat&&!S.pol.seat.player?S.pol.seat:null;
   var seatReal=!!(seat&&seat.n&&(seat.c||seat.w||seat.d||seat.wh));
   // 1. Live save seat if canon or council-elected/diverged (e.g. "Hina Uzumaki"); skip un-elected gap-year fillers when a canon Kage exists

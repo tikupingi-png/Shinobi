@@ -165,7 +165,15 @@ var Growth=window.Growth=(function(){
     if(!vent&&k!=='char_itama_senju')return null;
     const age=curYear()-TL[k][0];
     if(age<6||!canonAlive(k,curYear())||WLEDGER.isDead(k,curYear()))return null;
-    const grown=age>=14,master=age>=16&&G.read(k).levels>=6,tid=vent?'senju_volcano':'senju_typhoon';
+    return releaseMove(vent,age>=14,age>=16&&G.read(k).levels>=6);
+  }
+  G.senjuMove=function(id,stage){
+    const m=releaseMove(id==='kg_volcano_release',stage>=2,stage>=4);
+    if(stage===1||stage===3)m.fx[0].p+=12;
+    return m;
+  };
+  function releaseMove(vent,grown,master){
+    const tid=vent?'senju_volcano':'senju_typhoon';
     return {tid,id:'t:'+tid,el:vent?'earth':'wind',rank:master?'S':grown?'B':'C',cost:master?42:grown?25:14,cd:3,cat:'off',
       name:vent?'Volcano Release · Fissure Vent':'Typhoon Release · Turning Wall',
       desc:vent?'Earth and Fire. A vent opens under the attacker and throws hot rock upward.':'Wind. A rotating front diverts strikes and drives the attacker back.',

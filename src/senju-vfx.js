@@ -19,9 +19,9 @@
     }catch(e){}
     return 'B';
   }
-  signatureCast=function(id){
+  signatureCast=function(id,playerRank){
     if(NAMES[id]){
-      if(!brotherIsSRank(id))return;
+      if(playerRank?playerRank!=='S':!brotherIsSRank(id))return;
       if(HEADLESS||window.SL_AUTO)return;
       return EYEFX.play('signature',{signature:id,id:id,jutsu:'',title:NAMES[id]});
     }

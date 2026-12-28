@@ -450,6 +450,10 @@
       if(r){tags.add(key);tags.add(key+'.'+r.end);}
     }
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
+    if(id==='char_shisui_uchiha'){
+      tags.delete('uchiha');tags.delete('eyes');
+      flag('uchiha',naturalSharingan(s));flag('eyes',hasSharingan(s));
+    }
     if(typeof kageOf==='function')flag('leader',kageOf(rules.home,y)?.c?.id===id);
     for(const [key,who] of Object.entries(rules.seats||{}))flag(key,typeof kageOf==='function'&&kageOf(rules.home,y)?.c?.id===who); // who wears the hat this year
     if(typeof kageOf==='function')for(const [key,person] of Object.entries(rules.cast))flag(key+'Leads',kageOf(rules.home,y)?.c?.id===person);
@@ -1124,24 +1128,24 @@
 
   function battleBloodline(s){
     if(typeof D==='undefined'||!D.kgs)return null;
-    const lineage=typeof CLAN==='undefined'?[]:CLAN[s.clan]?.kg||[];
-    const candidates=Object.entries(s.destiny||{}).filter(([id,entry])=>{
-      if(!entry||s.kg?.[id]||id==='kg_sharingan'||/mangekyo|eternal|rinnegan|tenseigan/i.test(id))return false;
-      const kg=D.kgs[id];
-      if(!kg||!/kekkei/i.test(kg.type||''))return false;
-      const min=entry.guaranteed?6:entry.per>=0.2?7:10;
-      if(s.age<min)return false;
-      if(s===S&&typeof KG_REQ!=='undefined'&&KG_REQ[id]&&!KG_REQ[id]())return false;
-      return (entry.cond||[]).every(rule=>[...String(rule).matchAll(/([a-z_]+)\s*>=\s*(\d+)/g)]
-        .every(([,stat,value])=>(s.stats?.[stat]??0)>=Number(value)));
-    });
-    candidates.sort(([a],[b])=>Number(lineage.includes(b))-Number(lineage.includes(a)));
-    return candidates[0]?.[0]||null;
+    const lines=[s.clan,...Object.keys(s.blood||{}).filter(c=>s.blood[c]>=20)].filter(c=>c&&s.eligible?.[c]!==false);
+    for(const c of new Set(lines)){
+      const keys=(CLAN[c]?.awakening||[]).map(a=>a.kg_id);
+      if(c==='clan_hyuga')keys.unshift('kg_byakugan');
+      const valid=id=>D.kgs[id]&&!s.kg[id]&&id!=='kg_sharingan'&&
+        !/mangekyo|eternal|rinne|tenseigan|gold_dust/i.test(id)&&
+        (id==='kg_byakugan'||/kekkei/i.test(D.kgs[id].type||''))&&
+        (!KG_REQ[id]||s===S&&KG_REQ[id]());
+      const rolled=keys.find(id=>s.destiny?.[id]&&valid(id));
+      if(rolled)return rolled;
+      if(c==='clan_hyuga'&&valid('kg_byakugan')&&!s.kg.kg_tenseigan)return 'kg_byakugan';
+    }
+    return null;
   }
 
   function naturalSharingan(s){
-    return s.age>=8&&s.eligible?.clan_uchiha!==false&&
-      (s.clan==='clan_uchiha'||(s.blood?.clan_uchiha>0&&!!s.destiny?.kg_sharingan));
+    // The inn is a once-only trauma trigger, including dormant Uchiha ancestry.
+    return s.age>=6&&(s.clan==='clan_uchiha'||s.blood?.clan_uchiha>=20);
   }
 
   // Any Sharingan or an eye that grew out of one: there is nothing left to awaken.
@@ -1162,11 +1166,12 @@
     if(naturalSharingan(s)){
       const current=s.kg.kg_sharingan;
       if(!hasSharingan(s)){
-        s.kg.kg_sharingan={stage:1,mastery:10};
+        s.kg.kg_sharingan={...current,stage:1,mastery:Math.max(current?.mastery||0,20)};
+        if(s.eligible)s.eligible.clan_uchiha=true;
         Object.assign(outcome,{name:'Sharingan (1-Tomoe)',mode:'awakened_1tomoe',effectText:'Sharingan awakened.'});
-      }else if(current?.stage===1){
+      }else if(current?.stage===1&&!s.kg.kg_mangekyo_sharingan&&!s.kg.kg_eternal_mangekyo_sharingan&&!s.kg.kg_rinnegan){
         current.stage=2;
-        current.mastery=Math.max(current.mastery||0,30);
+        current.mastery=Math.max(current.mastery||0,45);
         Object.assign(outcome,{name:'Sharingan (2-Tomoe)',title:'YOUR SHARINGAN GROWS',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
       }else{
         Object.assign(outcome,{name:'You see it coming',title:'YOUR EYES',mode:'already_owned_bonus',effectText:'+3 Genjutsu and +3 Speed'});

@@ -1,6 +1,6 @@
 # Shindai Village Leadership Overhaul — Plan
 
-> **Status: PROPOSAL / PLAN ONLY.** This document changes no game code. Nothing here is built or live yet.
+> Approved design. See AI-HANDOFF/01-SHIPPED.txt for implementation status.
 > Base: `origin/main` at `af53b40bf9adab12ae62a5322bb5bc8cb4797e90` (the live war rework release).
 > Tiku picked option 2, **Real Village Leadership (Kage, Jōnin Commander & ANBU Commander)**, approved the plan with "Start",
 > then added: *"Currently there are many Kage systems spread out"* → **consolidate them into ONE Leadership hub**,
@@ -238,3 +238,7 @@ filled with defaults on load; heirs / continue-as carry village-level parts (pol
 ## Status log
 
 - Plan written on `origin/main` `af53b40` after Tiku approved "Start" and asked to consolidate the scattered Kage systems and save the plan to GitHub.
+
+## Ballot contract
+
+Ninja → Leadership shows the current office and last vote. Snapshot the council and candidate rolls in S.vlead.succ.ballot on vacancy. Resume the ballot before age-up. Rank weights run from one to five, plus one for S-tier legends. A prior cabinet nomination adds four. Keep S.wh as the succession record. Ignore old until values. Scripted handovers still apply on unchanged history. Try stepping down, backing a commander and reopening Leadership to inspect every vote. A child inheriting the world keeps policy and drops the campaign.

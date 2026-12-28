@@ -27,3 +27,5 @@ Four lives at the founding — see docs/brothers-of-the-founding.md. Four ten-ch
 
 Living Families & World Consistency
 People → Family → Visit. All households receive visits, training and remembered commitments. Twelve Uchiha and twelve Senju family encounters use the existing world history. No additional frozen battles. Earlier rescues remain subject to later confirmed deaths. The slot loader preserves a verified backup before repairs. See docs/living-families.md for the state contract, exception handling and tests.
+
+Village Leadership integration — Ninja → Leadership, roster filters, ANBU recruitment, duties, promotions, clan negotiations, executive decisions and saved weighted succession. Test with tools/smoke-leadership-p1.js through p4, lore and visual-qa. Playable Senju Volcano and Typhoon, higher MS trigger odds and Shisui chapter four ancestry fix. Run tools/check-quest-awakening.cjs and tools/check-shisui-story.cjs on the built game. No reroll of prior lives or replay of resolved AWK-01.

@@ -434,7 +434,7 @@ function a3Show(m){if(typeof modalOn!=='undefined'&&modalOn&&typeof modalQ!=='un
 function a3RecruitClick(cid){var r=a3Recruit(cid);if(!r.ok&&r.refused)a3Show(a3NegModal(cid));else if(r.ok)a3Show({title:'🎭 Recruited',tag:'ANBU',text:r.agent.name+' joined the ANBU as “'+r.agent.code+'”.',choices:[{text:'Open the roster',fn:function(){queueModal(a3RosterModal());}},{text:'Close',fn:function(){}}]});else if(r.why==='ineligible')toast('Not eligible for ANBU.');}
 if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-a3]'):null;if(!t||!S)return;var a=t.getAttribute('data-a3'),g=t.getAttribute('data-g');
-    try{if(a==='roster')a3OpenRoster();else if(a==='recruit')a3RecruitClick(g);else if(a==='assign')a3Show(a3MissionModal(g));}catch(err){}
+    try{if(a==='roster'){if(window.VLEAD&&VLEAD.openHub)VLEAD.openHub('anbu');else a3OpenRoster();}else if(a==='recruit')a3RecruitClick(g);else if(a==='assign')a3Show(a3MissionModal(g));}catch(err){}
     save();render();});
   if(document.head&&document.createElement&&!document.getElementById('a3css')){var a3st=document.createElement('style');a3st.id='a3css';a3st.textContent=
     '.a3-wrap{border-top:1px solid var(--border);padding:8px 0}.a3-ag{display:flex;gap:10px;align-items:flex-start}.a3-mk{width:44px;height:44px;border-radius:50%;background:#f3eff7;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;border:2px solid #b3122a}.a3-in{flex:1;min-width:0}.a3-sm{font-size:12px;line-height:1.4}'+

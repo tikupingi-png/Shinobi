@@ -10,7 +10,7 @@ var KP_AP=3,KP_MAXSEAT=3,KP_BACK=60,KP_OPP=35,KP_COUP=15;
 var kpErr=null;
 function kpNum(v,d){v=Number(v);return isFinite(v)?v:d;}
 function kpList(s){s=s||S;if(!s||!s.village||s.village==='village_none')return [];
-  var L=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});}).map(function(c){return c.id;});
+  var L=Object.values(CLAN).filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});}).map(function(c){return c.id;});
   if(s.clan&&s.clan!=='clanless'&&L.indexOf(s.clan)<0&&CLAN[s.clan])L.push(s.clan);return L;}
 function kpLabel(v){return v>=KP_BACK?'Backing':v>=KP_OPP?'Neutral':'Opposed';}
 function kpSeed(s,id){var sup=42,r=[];function add(t,d){if(d){sup+=d;r.push({t:t,d:d,p:0});}}
@@ -133,7 +133,7 @@ function kpClose(){var el=$('kpscr');if(el){el.classList.remove('on');el.innerHT
 function kpRefresh(){if(HEADLESS)return;var el=$('kpscr');if(el&&el.classList.contains('on'))el.innerHTML=kpScreenHTML();}
 function kpEntry(){if(!S||!S.alive||!kpList(S).length)return '';var rk=S.rank;if(!(rk==='kage'||rk==='jonin'||rk==='spjonin'||(window.P4&&P4.council&&P4.council(S))))return '';
   var n=kpCounts(S);return '<button class="btn" data-kp="open"><span>👑 Clan politics<small>'+(rk==='kage'?'':'(read-only) ')+n.b+' backing · '+n.n+' neutral · '+n.o+' opposed</small></span></button>';}
-if(typeof politicsCard==='function'&&!politicsCard.kp){var kpPC=politicsCard;politicsCard=function(){return kpPC.apply(this,arguments)+(kpGuard(kpEntry)()||'');};politicsCard.kp=1;window.politicsCard=politicsCard;}
+/* Clan politics entry is consolidated inside the unified Leadership hub (village-roster.js) and Clan tab. */
 if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-kp]'):null;if(!t||!S)return;var a=t.getAttribute('data-kp'),id=t.getAttribute('data-id');
     if(a==='open')kpOpen();else if(a==='close')kpClose();

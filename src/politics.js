@@ -90,10 +90,8 @@ function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successo
   return null;}
 function p4mkSeat(s,y,cur,cand){
   if(cur)return {id:cur.c.id,n:cur.c.name,t:cur.title,until:null,c:1,since:(cur.start!=null?cur.start:y)};
-  var nx=null,t=p4tl2()&&kageTerms(s.village);if(t)t.forEach(function(k){if(k[1]>y&&(nx==null||k[1]<nx))nx=k[1];});
-  var until=(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22);
   cand=cand||p4people(s,[],1,y)[0]||{id:null,n:p4npc(s)};                   // a stand-in is a real person too, but c stays 0: only canon terms carry c:1
-  return {id:cand.id||null,n:cand.n,t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:0,since:y};}
+  return {id:cand.id||null,n:cand.n,t:(VILLAGES[s.village]||{}).kage||'Kage',until:null,c:0,since:y};}
 function p4seed(s){
   if(!s.village||s.village==='village_none')return null;var y=curYear(s);
   var hw=whGet(s,s.village);if(hw&&hw.div&&hw.seat&&!hw.seat.player)return JSON.parse(JSON.stringify(hw.seat));   // v0.2.26: history carried in the save
@@ -204,7 +202,7 @@ function whNextNum(v,old){ // number of the Kage after 'old'
   if(!n&&old)n=whOrdNum(old.t);
   if(!n)n=whCanonNum(v,curYear()-1)||whCanonNum(v,curYear());
   return (n||0)+1;}
-function whDead(st,y){if(!st||!st.id||st.player)return false;if(p4gone(st.id,y))return true;if(CHAR[st.id]&&S&&!canonAlive(st.id,y))return true;if(S&&S.saved&&S.saved[st.id]!=null&&canonAlive(st.id,y))return false;var t=typeof TL!=='undefined'&&TL[st.id];return !!(t&&y>t[1]);}
+function whDead(st,y){if(!st||!st.id||st.player)return false;if(window.WLEDGER&&WLEDGER.actorStatus(st.id,S,y).state==='dead')return true;if(p4gone(st.id,y))return true;if(CHAR[st.id]&&S&&!canonAlive(st.id,y))return true;if(S&&S.saved&&S.saved[st.id]!=null&&canonAlive(st.id,y))return false;var t=typeof TL!=='undefined'&&TL[st.id];return !!(t&&y>t[1]);}
 function whLine(v){var w=whGet(S,v);if(!w)return [];return w.line;}
 function whHistoryHTML(){
   if(!S||!whDiverged(S.village))return '';var v=S.village,L=whLine(v),y=curYear();
@@ -250,7 +248,7 @@ function whRestore(s){ // the seat of a diverged village comes from the saved hi
     if(!st||!whSame(st,w.seat)){s.pol.seat=JSON.parse(JSON.stringify(w.seat));s.pol.kage=s.pol.seat.n;}
   }
 }
-function whSeatTick(y){ // diverged village: the holder leaves only by death or the end of their own term
+function whSeatTick(y){ // diverged village: the holder leaves only by death or an explicit handover
   var p=S.pol,v=S.village,st=p.seat,w=whGet(S,v);
   if((!st||st.player)&&w&&w.seat&&!w.seat.player){st=p.seat=JSON.parse(JSON.stringify(w.seat));}
   if(!st||st.player){ // the previous player held it and is gone without a recorded successor
@@ -258,7 +256,6 @@ function whSeatTick(y){ // diverged village: the holder leaves only by death or 
     whSucceed(y,old,'died');return;}
   var verb=null;
   if(whDead(st,y))verb='died';
-  else if(st.until!=null&&y>st.until)verb=whDead({id:st.id},st.until+1)?'died':'stepped down';
   if(verb)whSucceed(y,st,verb);else p.kage=st.n;
 }
 // The ANBU can put forward its own qualified commander on an open ballot.
@@ -272,29 +269,22 @@ function p4commandNominee(v,y,title,cands,names){
 }
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
-  var c=p4canon(v,y);if(c&&(names[c.c.name]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
-  if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
+  if(window.VLEAD&&VLEAD.getDisplacedCanonKage){VLEAD.getDisplacedCanonKage(v,y).ids.forEach(function(id){names[id]=1;if(CHAR[id])names[CHAR[id].name]=1;});}
+  var c=p4canon(v,y);if(c&&(names[c.c.name]||names[c.c.id]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
+  if(c&&!names[c.c.name]&&!names[c.c.id]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
   p4people(S,Object.keys(names),n+2,y).filter(function(x){return !x.id||typeof hxAway!=='function'||!hxAway(x.id,y+2);}).slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   p4commandNominee(v,y,K,cands,names);
   return cands;
 }
-function whVote(cands){
-  var canon=cands.filter(function(c){return c.canon;})[0];
-  P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++){var pick;
-    if(canon){if(R()<0.66)pick=canon;else{var o=cands.filter(function(c){return !c.canon;});pick=o.length?pickA(o):canon;}}else pick=pickA(cands);
-    pick.v+=seat[1];}});
-  (canon&&R()<0.7?canon:pickA(cands.filter(function(c){return !c.canon;}).concat(canon?[]:[cands[0]]))).v+=P4_W.endorse;
-  var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});return best;
-}
 function whSeatFor(v,y,best,num){
   var ns=best.id&&(best.canon||best.c)?p4mkSeat(S,y,{title:whTitle(v,num),c:{id:best.id,name:best.n}}):p4mkSeat(S,y,null,{id:best.id,n:best.n});
   ns.num=num;ns.t=whTitle(v,num);ns.since=y;ns.w=1;ns.wh=1;
-  if(ns.c&&ns.id&&typeof TL!=='undefined'&&TL[ns.id]&&TL[ns.id][1]<999)ns.until=TL[ns.id][1]; // a canon holder serves until death, not until the canon handover
-  else if(ns.c)ns.until=null;
+  ns.until=null;
   return ns;
 }
-function whSucceed(y,old,forced){ // succession in diverged history (or right after the player): next number = previous + 1
+function whSucceed(y,old,forced){
+  if(S.vlead?.succ?.open&&S.vlead.succ.ballot)return; // succession in diverged history (or right after the player): next number = previous + 1
   var p=S.pol,v=S.village,K=VILLAGES[v].kage;
   if(!whDiverged(v))whStart(S,v,y,old&&old.player?null:null);
   var tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
@@ -302,24 +292,12 @@ function whSucceed(y,old,forced){ // succession in diverged history (or right af
   var num=whNextNum(v,old),cands=whPick(v,y,num,[old.n]);
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false,wh:1,num:num};
   p.succ=(p.succ||0)+1;
-  var oldT=old.num?whTitle(v,old.num):(old.player?whTitle(v,num-1):old.t);
-  var who=verb==='died'?oldT:oldT+' '+old.n;
-  var intro='The '+who+' has '+verb+'. The Jōnin council votes for the next '+K+'.';
-  if(S.alive&&p4canKage(S).ok&&y>=(p.noOffer||0)){
-    queueModal({title:'Succession: stand as candidate?',tag:'Council vote',text:intro+' Candidates so far: '+cands.map(function(c){return c.n;}).join(', ')+'.',
-      choices:[{text:'Stand as candidate',fn:function(){T.stand=true;cands.push({id:'me',n:S.name,t:whTitle(v,num),me:1,v:0});p4askVote(T);}},
-               {text:'Do not stand',fn:function(){p4askVote(T);}}]});
-  }else p4askVote(T);
+  return p4askVote(T);
 }
 function whResolve(T,myPick){
   if(T.done)return;T.done=true;var p=S.pol,v=S.village,cands=T.cands,num=T.num,KT=whTitle(v,num);
-  var canon=cands.filter(function(c){return c.canon;})[0],me=cands.filter(function(c){return c.me;})[0];
-  var pMe=0;if(me){pMe=clamp(0.28+(S.villageStanding-70)/100*0.5+Math.min(S.rep,150)/150*0.12+(p4lead(S)?0.06:0)+(p4has(S,'clan_head')?0.05:0)+(window.KP&&KP.voteMod?KP.voteMod(S):0),0.1,0.62);}
-  function npcPick(){if(me&&R()<pMe)return me;if(canon){if(R()<0.66)return canon;var o=cands.filter(function(c){return !c.canon&&!c.me;});return o.length?pickA(o):canon;}
-    var g=cands.filter(function(c){return !c.me;});return pickA(g.length?g:cands);}
-  P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++)npcPick().v+=seat[1];});
-  p4endorse(T).v+=P4_W.endorse;
-  var w=S.alive?p4playerWeight(S):0;if(w>0&&myPick)myPick.v+=w;
+  Vote.tally(T,myPick);
+  var canon=cands.find(c=>c.canon);
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
   var tally=p4tallyText(cands),oldT=T.old.num?whTitle(v,T.old.num):(T.old.player?whTitle(v,num-1):T.old.t);
   var head='🏯 The '+(T.verb==='died'?oldT:oldT+' '+T.old.n)+' '+T.verb+'. ';
@@ -333,7 +311,7 @@ function whResolve(T,myPick){
     var ns=whSeatFor(v,T.y,best,num);p.seat=ns;p.kage=ns.n;
     log(head+best.n.replace(' ('+best.t+')','')+' is voted in as '+KT+'. '+tally+'.','info');
   }
-  if(!(HEADLESS||window.SL_AUTO))queueModal({title:'Council vote result',tag:'Succession',text:(best.me?'You are the new '+KT+'.':best.n+' is the new '+KT+'.')+'\n'+tally,choices:[{text:'Continue'}]});
+  if(!(HEADLESS||window.SL_AUTO))queueModal({title:'Council vote result',tag:'Succession',text:(best.me?'You are the new '+KT+'.':best.n+' is the new '+KT+'.')+'\n'+tally,html:Vote.details(T),choices:[{text:'Accept the council result'}]});
   p.lastTally=tally;whSync(S);p4rerender();
 }
 
@@ -393,6 +371,7 @@ function p4pickMask(){
     S.anbu={rank:0,codename:cn,mask:m.id,missions:0,story:0};log('🎭 You joined the ANBU as “'+cn+'”.','good');p4refresh();}}]});
 }
 function p4seatTick(){
+  if(S.vlead?.succ?.open&&S.vlead.succ.ballot)return;
   if(!S.pol)p4ensure(S);
   if(window.CRISIS&&(CRISIS.active()||CRISIS.plan()))return;   // v0.5.186: who leads is decided by the crisis; it calls this again when it ends
   var p=S.pol,y=curYear(),v=S.village;if(!v||v==='village_none')return;
@@ -400,24 +379,21 @@ function p4seatTick(){
   if(whDiverged(v)){whSeatTick(y);whSync(S);return;}   // v0.2.26: diverged history follows the save, not canon
   var cur=p4canon(v,y),st=p.seat;
   if(!st||st.player){p.seat=p4mkSeat(S,y,cur);p.kage=p.seat.n;return;}   // new life, or the player left office: re-seed quietly
-  var why=null;
-  if(cur){if(st.id!==cur.c.id)why='handover';}                     // canon holder changed (tl2)
-  else if(st.c){var nxc=p4canonNext(v,y);if(!(nxc&&nxc.c.id===st.id&&canonAlive(st.id,y)))why='gap';}  // canon Kage's term/death passed and tl2 has no successor this year
-  else if(y>st.until||whDead(st,y))why='term';                     // a stand-in reached the end of his life or tenure
-  if(why)p4succeed(y,cur,st);
+  if(whDead(st,y))p4succeed(y,cur,st,'died');
+  else if(cur&&cur.c.id!==st.id&&cur.start===y&&!(S.saved&&S.saved[st.id]!=null))
+    p4succeed(y,cur,st,'stepped down');
   else p.kage=st.n;
   whSync(S);
 }
 /* ---- Kage succession: the seat opens ONLY when its holder dies or steps down; the Jōnin COUNCIL votes, weighted by rank ----
-   Council weights: Special Jōnin 1 · Jōnin 2 · leadership post / commander 3 · clan head 3 · elders & advisors 4 · outgoing Kage's endorsement 4.
-   Council make-up: 3 Special Jōnin, 6 Jōnin, 2 post holders, 2 clan heads, 2 elders = 33, plus the endorsement (4) = 37, plus your own weighted vote. */
-var P4_W={spjonin:1,jonin:2,post:3,clan_head:3,elder:4,endorse:4};
-var P4_COUNCIL_SEATS=[['Special Jōnin',1,3],['Jōnin',2,6],['post holder',3,2],['clan head',3,2],['elder',4,2]];
+   A real council is snapshotted for each opening. */
+var P4_W={spjonin:1,jonin:2,post:3,clan_head:4,elder:5,endorse:4};
 function p4playerWeight(s){s=p4in(s);var w=s.rank==='spjonin'?P4_W.spjonin:['jonin','kage'].indexOf(s.rank)>=0?P4_W.jonin:0;
   if(w&&p4lead(s))w=Math.max(w,P4_W.post);if(w&&p4has(s,'clan_head'))w=Math.max(w,P4_W.clan_head);return w;}
 function p4rerender(){if(HEADLESS)return;try{render();p4refresh();}catch(e){}} // header bars + Next rank update at once (no stale 'Kage: when the seat opens')
 function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(a,b){return b.v-a.v;}).map(function(c){return (c.me?'You':c.n.replace(' ('+c.t+')',''))+' '+c.v;}).join(', ');}
 function p4succeed(y,cur,old,forced){
+  if(S.vlead?.succ?.open&&S.vlead.succ.ballot)return;
   if(old&&(old.player||whDiverged(S.village)))return whSucceed(y,old,forced);
   var p=S.pol,v=S.village,K=VILLAGES[v].kage,tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
   var verb=forced||(whDead(old,y)||(old.c&&tl&&tl[1]<y&&!canonAlive(old.id,y))?'died':old.id||old.c?'stepped down':(R()<0.5?'died':'stepped down'));
@@ -432,40 +408,14 @@ function p4succeed(y,cur,old,forced){
   p4commandNominee(v,y,K,cands,names);
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false};
   p.succ=(p.succ||0)+1;
-  var who=verb==='died'?old.t:old.t+' '+old.n;   // a Kage who died is named by title only (tl2: no dead canon names in the log)
-  var intro='The '+who+' has '+verb+'. The Jōnin council votes for the next '+K+'.';
-  if(S.alive&&p4canKage(S).ok&&y>=(p.noOffer||0)){
-    queueModal({title:'Succession: stand as candidate?',tag:'Council vote',text:intro+' Candidates so far: '+cands.map(function(c){return c.n;}).join(', ')+'.',
-      choices:[{text:'Stand as candidate',fn:function(){T.stand=true;cands.push({id:'me',n:S.name,t:K,me:1,v:0});p4askVote(T);}},
-               {text:'Do not stand',fn:function(){p4askVote(T);}}]});
-  }else p4askVote(T);
+  return p4askVote(T);
 }
-function p4askVote(T){
-  var w=S.alive?p4playerWeight(S):0;
-  if(w>0&&T.cands.length>1&&!(HEADLESS||window.SL_AUTO)){
-    queueModal({title:'Your council vote',tag:'Council vote · weight '+w,text:'Cast your weighted vote ('+w+') for the next '+T.K+'.',
-      choices:T.cands.map(function(c){return {text:'Vote for '+(c.me?'yourself':c.n),fn:function(){p4resolve(T,c);}};})});
-  }else p4resolve(T,w>0&&T.stand?T.cands.filter(function(c){return c.me;})[0]:null);
-}
-function p4endorse(T){ // the outgoing Kage endorses the canon successor (most of the time) or a rival
-  var c=T.cands.filter(function(x){return x.canon;})[0];
-  if(c&&R()<0.7)return c;var o=T.cands.filter(function(x){return !x.canon&&!x.me;});return o.length?pickA(o):(c||pickA(T.cands));}
+function p4askVote(T){return Vote.begin(T);}
 function p4resolve(T,myPick){
   if(T.wh)return whResolve(T,myPick);
   if(T.done)return;T.done=true;var p=S.pol,cands=T.cands,K=T.K;
-  var canon=cands.filter(function(c){return c.canon;})[0],me=cands.filter(function(c){return c.me;})[0];
-  var pMe=0;if(me){pMe=clamp(0.28+(S.villageStanding-70)/100*0.5+Math.min(S.rep,150)/150*0.12+(p4lead(S)?0.06:0)+(p4has(S,'clan_head')?0.05:0)+(window.KP&&KP.voteMod?KP.voteMod(S):0),0.1,0.62);}
-  function npcPick(){
-    if(me&&R()<pMe)return me;
-    if(canon){if(R()<0.66)return canon;var o=cands.filter(function(c){return !c.canon&&!c.me;});return o.length?pickA(o):canon;}
-    var g=cands.filter(function(c){return !c.me;});return pickA(g.length?g:cands);
-  }
-  P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++)npcPick().v+=seat[1];});
-  p4endorse(T).v+=P4_W.endorse;
-  // while history is untouched the elders do not leave the known successor to chance; your actions can also put a loyal Itachi on the ballot
-  if(canon){var top=cands.filter(function(c){return !c.me&&!c.canon&&c.id!=='char_itachi_uchiha'&&c.v>canon.v;})[0];if(top){var tv=top.v;top.v=canon.v;canon.v=tv;}}
-  var w=S.alive?p4playerWeight(S):0;if(w>0&&myPick)myPick.v+=w;
-  // winner; ties go to the canon successor, then the candidate with most support
+  Vote.tally(T,myPick);
+  var canon=cands.find(c=>c.canon);
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
   var tally=p4tallyText(cands),head='🏯 The '+(T.verb==='died'?T.old.t:T.old.t+' '+T.old.n)+' '+T.verb+'. ';
   if(best.me){
@@ -480,12 +430,12 @@ function p4resolve(T,myPick){
     else if(best.canon)ns=p4mkSeat(S,T.y,{title:best.t,c:{id:best.id,name:best.n}});
     else ns=p4mkSeat(S,T.y,null,{id:best.id,n:best.n});
     if(canon&&!best.canon&&!best.pre&&!whDiverged(S.village)){ // your vote chose somebody else: from here on the village follows this save, not canon
-      whStart(S,S.village,T.y,T.old);ns.until=Math.max(ns.until||0,T.y+ri(10,22));}
+      whStart(S,S.village,T.y,T.old);ns.until=null;}
     ns.w=1;if(ns.since==null||!ns.c)ns.since=T.y;
     p.seat=ns;p.kage=ns.n;
     log(head+best.n.replace(' ('+best.t+')','')+' is voted in as '+best.t+'. '+tally+'.','info');
   }
-  if(!(HEADLESS||window.SL_AUTO))queueModal({title:'Council vote result',tag:'Succession',text:(best.me?'You are the new '+K+'.':best.n+' is the new '+best.t+'.')+'\n'+tally,choices:[{text:'Continue'}]});
+  if(!(HEADLESS||window.SL_AUTO))queueModal({title:'Council vote result',tag:'Succession',text:(best.me?'You are the new '+K+'.':best.n+' is the new '+best.t+'.')+'\n'+tally,html:Vote.details(T),choices:[{text:'Accept the council result'}]});
   p.lastTally=tally;
   try{whSync(S);}catch(e){}
 }
@@ -494,25 +444,24 @@ function p4stepDown(){ // the player steps down: the seat opens and the council 
   S.rank='jonin';S.posts=S.posts.filter(function(x){return x!=='kage';});S.pol.override=0;S.pol.noOffer=y+10;   // the one who stepped down does not stand in this council vote
   p4succeed(y,p4canon(v,y),old,'stepped down');p4refresh();}
 function p4vacate(){ // the player dies in office: the seat opens and the Jōnin council votes (NPC council only); the heir's new life picks up the result
-  var y=curYear(),v=S.village,K=VILLAGES[v].kage,cur=p4canon(v,y);
-  var target=cur?{c:cur.c,title:cur.title}:p4canonNext(v,y),pre=null;
+  var y=curYear(),v=S.village,K=VILLAGES[v].kage,cur=p4canon(v,y),names={};names[S.name]=1;
+  if(window.VLEAD&&VLEAD.getDisplacedCanonKage){VLEAD.getDisplacedCanonKage(v,y).ids.forEach(function(id){names[id]=1;if(CHAR[id])names[CHAR[id].name]=1;});}
+  if(cur&&cur.c&&(names[cur.c.id]||names[cur.c.name]))cur=null;
+  var nxt=p4canonNext(v,y);if(nxt&&nxt.c&&(names[nxt.c.id]||names[nxt.c.name]))nxt=null;
+  var target=cur?{c:cur.c,title:cur.title}:nxt,pre=null;
   if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t};}
   var cands=[];if(target)cands.push({id:target.c.id,n:target.c.name,t:target.title,canon:1,pre:pre,v:0});
-  var n=target?1:2,names={};names[S.name]=1;if(target)names[target.c.name]=1;
+  var n=target?1:2;if(target)names[target.c.name]=1;
   var ppl=p4people(S,Object.keys(names),2,y);if(target)ppl=[p4rival(ppl)];
   ppl.slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   p4commandNominee(v,y,K,cands,names);
-  var canon=cands.filter(function(c){return c.canon;})[0];
-  P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++){var pick;
-    if(canon){if(R()<0.66)pick=canon;else{var o=cands.filter(function(c){return !c.canon;});pick=o.length?pickA(o):canon;}}else pick=pickA(cands);
-    pick.v+=seat[1];}});
-  (canon&&R()<0.7?canon:pickA(cands.filter(function(c){return !c.canon;}).concat(canon?[]:[cands[0]]))).v+=P4_W.endorse;
+  Vote.tally({old:S.pol.seat||{player:1},verb:"died",cands,y,K,wh:1},null);
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
   var ns=best.pre?best.pre:(best.canon?p4mkSeat(S,y,{title:best.t,c:{id:best.id,name:best.n}}):null);
   if(!ns)ns=p4mkSeat(S,y,null,{id:best.id,n:best.n});if(best.pre)ns.d=1;
   if((S.pol.seat&&S.pol.seat.player)||whDiverged(v)){ // v0.2.26: the successor is numbered one above the player, never by the canon title
     whSync(S);var nn=whNextNum(v,(S.pol.seat&&S.pol.seat.player)?S.pol.seat:{player:1,num:(whGet(S,v)||{}).playerNum});
-    ns.num=nn;ns.t=whTitle(v,nn);ns.since=y;ns.wh=1;if(ns.c&&ns.id&&typeof TL!=='undefined'&&TL[ns.id]&&TL[ns.id][1]<999)ns.until=TL[ns.id][1];else if(ns.c)ns.until=null;
+    ns.num=nn;ns.t=whTitle(v,nn);ns.since=y;ns.wh=1;ns.until=null;
     best.t=ns.t;
     var w0=whGet(S,v);if(w0){var lastE=w0.line[w0.line.length-1];if(lastE&&lastE.player&&lastE.to==null){lastE.to=y;lastE.end='died';}}
   }
@@ -563,7 +512,7 @@ function politicsCard(){
   if(S.anbu)bits.push(p4mask(S.anbu.mask)+' '+esc(S.anbu.codename)+' · '+P4_ANBU_RANKS[S.anbu.rank]);
   S.posts.forEach(function(id){if(P4_POSTS[id])bits.push('🏛️ '+P4_POSTS[id].n);});
   return '<h3>Village & clan</h3><div class="card">'+p4bar('🏯 Village standing',S.villageStanding,'var(--accent2)')+(S.clan!=='clanless'?p4bar('🏮 Clan standing',S.clanStanding,'var(--gold)'):'')+
-    (bits.length?'<div class="muted" style="margin-top:6px">'+bits.join(' · ')+'</div>':'')+'</div>'+p4btn('open','🏛️ Ranks & politics','ANBU, posts, Kage succession, clan head, council');
+    (bits.length?'<div class="muted" style="margin-top:6px">'+bits.join(' · ')+'</div>':'')+'</div>'+p4btn('open','🏛️ Leadership','Overview, Kage office, commanders, village roster &amp; council');
 }
 /* ---- Current Kage of the five great villages (King's addition) ---- */
 var P4_FIVE=[['village_konoha','Hokage'],['village_suna','Kazekage'],['village_kiri','Mizukage'],['village_kumo','Raikage'],['village_iwa','Tsuchikage']];
@@ -578,6 +527,7 @@ var P4_STATIC_KAGE={
   village_iwa:[['First Tsuchikage',0,16,'Ishikawa','char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'Mū','char_mu_tsuchikage'],['Third Tsuchikage',33,95,'Ōnoki','char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'Kurotsuchi','char_kurotsuchi']]};
 function p4aliveAt(id,y){if(!id)return true;if(p4tl2())return canonAlive(id,y);var t=typeof TL!=='undefined'&&TL[id];return t?y>=t[0]&&y<=t[1]:true;}
 function p4kageNow(v,y){ // {t,n,since} or null (vacant)
+  if(S&&S.village===v&&(S.rank==='kage'||(S.pol&&S.pol.seat&&S.pol.seat.player))){var stP=S.pol&&S.pol.seat,akP=window.VLEAD&&VLEAD.getActiveKage?VLEAD.getActiveKage(v,y):null;return {t:(stP&&stP.t&&stP.t!=='x')?stP.t:(akP?akP.title:((VILLAGES[v]&&VILLAGES[v].kage)||'Kage')),n:S.name,since:S.pol&&S.pol.kageFrom!=null?S.pol.kageFrom:y,player:1};}
   if(p4tl2()&&typeof KAGE_TERMS!=='undefined'&&KAGE_TERMS[v]){var k=p4canon(v,y);return k?{t:k.title,n:k.c.name,since:k.start}:null;}
   var L=P4_STATIC_KAGE[v]||[],hit=null;L.forEach(function(r){if(y>=r[1]&&y<=r[2]&&p4aliveAt(r[4],y))hit=r;});
   return hit?{t:hit[0],n:hit[3],since:hit[1]}:null;}

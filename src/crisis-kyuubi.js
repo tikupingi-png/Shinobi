@@ -306,7 +306,7 @@
     if(S.rank==='kage'||whDiverged(KON)||!X.alive(MI))return;
     p4ensure(S);var w=whStart(S,KON,62,null),seat=whSeatFor(KON,62,{id:MI,n:'Minato Namikaze'},4),cur=w.line[w.line.length-1];
     if(!cur||cur.id!==MI)return void delete S.wh.vil[KON];
-    cur.to=null;seat.since=cur.from;seat.until=82;w.seat=JSON.parse(JSON.stringify(seat));S.pol.seat=seat;S.pol.kage=seat.n;
+    cur.to=null;seat.since=cur.from;seat.until=null;w.seat=JSON.parse(JSON.stringify(seat));S.pol.seat=seat;S.pol.kage=seat.n;
     WLEDGER.recordEvent({type:'leadership',summary:'Minato Namikaze remains Fourth Hokage.',village:KON,dedupKey:'kyuubi_fourth_stays'},{silent:true});}
 
   /* the places of the child of the house are only there for that child, and the others are not for somebody of three to seven */
