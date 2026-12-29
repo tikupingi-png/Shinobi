@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 220" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#dfbc8b"/><stop offset=".76" stop-color="#fff3d4"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#fff3d4"/><stop offset="1" stop-color="#a59a80"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-2-26-9 3 6-7-10 2 11-11-7 3 8-11-6 2 7-11-4 2 6-14 3 12-2-1 6 11-4-1 8 11-6-2 10 11-11-4 8 8-10-3L2 0Z"/>
+    <path id="bird" d="M0 0q6-2 11 2 3-5 12-6-8 3-12 9Q7 1 0 0"/>
+    <g id="roof">
+      <path d="M-25 0Q-6-2 0-13 6-2 25 0L32-2 27 3 15 5H-15L-27 3-32-2Z"/>
+      <path d="M-13 4h26v12h-26zM-16 5h32v1h-32z"/>
+      <path fill="#fff3d4" d="M-10 7h3v5h-3zm6 0h3v5h-3zm6 0h3v5H2zm6 0h2v5H8z"/>
+      <path d="M-25 1H25" fill="none" stroke="#dfbc8b" stroke-width=".6"/>
+    </g>
+    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#141416"/></pattern>
+  </defs>
+  <rect width="760" height="220" fill="url(#sky)"/>
+  <circle cx="526" cy="89" r="52" fill="#c3462c"/>
+  <g fill="#fff3d4" opacity=".8">
+    <path d="M252 70Q462 59 486 63L412 68 557 69 479 72Z M504 92 L619 87 596 91 725 89 639 94Z M155 38L310 31 246 37 359 38 292 40Z"/>
+  </g>
+  <path fill="#a59a80" d="M0 44l55 18 42-7 29 18 9-4 22 17 58 11 21-9 10 3 62-44 12 3 17-11 13 3 33 29 6-2 36 29 29 6 21 15 13-6 44 14 29-20 8 1 23-19 9 2 41-28 33 24 95-55V173H0Z"/>
+  <path fill="#fff3d4" opacity=".75" d="M203 127l98-63-22 8 29-25 12 3 17-11 13 3 34 31-37-22 12 16-23-16-27 30 13-24-38 35 13-16Z"/>
+  <path fill="#fff3d4" opacity=".5" d="M0 118l264-11-62 9 272-3-93 9 211-4-65 11H0Z"/>
+  <path fill="#645f53" d="M0 74l111 13 134 56 48-5 21-9 14 3 21-15 19-1 18-21 73 43 23-3 25 15 48-11 38 5 61-43 23-4 55-17 28 3v98H0Z"/>
+  <path fill="#fff3d4" opacity=".39" d="M0 138l331 9-43 4 200-5-61 7 284-2-145 15H0Z"/>
+  <rect y="170" width="760" height="50" fill="url(#lake)"/>
+  <path fill="#fff3d4" d="M416 175h174l-32 2h-96zm92 8h91l-65 2zm-85 9h138l-53 2zm-116 13h99l-51 1zm226-4h52l-40 1z"/>
+  <g fill="#262b2c">
+    <use xlink:href="#bird" transform="translate(378 34) scale(.8)"/>
+    <use xlink:href="#bird" transform="translate(414 47) scale(.54)"/>
+    <use xlink:href="#bird" transform="translate(442 37) scale(.4)"/>
+    <g transform="translate(633 81)">
+      <path d="M-2-8L0-50 2-8M-5-14h10v2H-5zm1-7h8v2h-8zm1-7h6v2h-6z"/>
+      <use xlink:href="#roof" transform="scale(.68)"/><use xlink:href="#roof" transform="translate(0 13) scale(.83)"/>
+      <use xlink:href="#roof" transform="translate(0 28)"/><use xlink:href="#roof" transform="translate(0 46) scale(1.2)"/>
+      <use xlink:href="#roof" transform="translate(0 67) scale(1.48)"/>
+    </g>
+    <use xlink:href="#roof" transform="translate(578 152) scale(.85)"/>
+    <use xlink:href="#pine" transform="translate(692 173) scale(1.45)"/><use xlink:href="#pine" transform="translate(718 174) scale(2.1)"/>
+    <use xlink:href="#pine" transform="translate(749 184) scale(2.68)"/><use xlink:href="#pine" transform="translate(553 168) scale(.53)"/>
+    <use xlink:href="#pine" transform="translate(536 178) scale(.42)"/>
+    <path d="M760 131l-59 8-17 15-61 1-28 7-48 2-38 6 100 2-47 4 198 10zm-760-4 88 16 26-21 86 31 41-4 21 7 50 4 24 10-103 6-233 7Z"/>
+    <use xlink:href="#pine" transform="translate(235 178) scale(.9)"/><use xlink:href="#pine" transform="translate(256 162) scale(.66)"/>
+    <use xlink:href="#pine" transform="translate(200 179) scale(1.34)"/><use xlink:href="#pine" transform="translate(130 178) scale(2)"/>
+    <path d="M0 160l70 8 57 29 63 5 38 18H0zm760 17-36 6-35 22-82 15h153Z"/>
+  </g>
+  <g id="detail"/>
+</svg>

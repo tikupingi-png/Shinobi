@@ -206,7 +206,8 @@ def write_index(js, meta):
                    'cine-camera.js', 'cine-guardian.js', 'cine-earth.js', 'cine-legend.js', 'cine-ocular.js', 'cine-life.js', 'cine-strike.js', 'cine-sound.js', 'cinema.js'):
         game = game.replace('ENGINE.seal();', js_src(module) + '\nENGINE.seal();', 1)
     html = html.replace('/*__CSS__*/', css)
-    html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
+    from designs import design_css
+    html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read() + '\n' + design_css(src))
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')
     html = html.replace('<!--__DATA__-->', '<script>' + js + '</script>')
     html = html.replace('<!--__GAME__-->', '<script>\n' + game + '\n</script>')

@@ -326,6 +326,82 @@ var Field=window.Field=(function(){
    if(HEADLESS||window.SL_AUTO||S.autoCombat||o.auto||b.end){auto(b);return nextModal();}
    show(b);
  }
+ function selfCast(x){
+   return ['guard','charge','fore'].includes(x.id)||
+     (['hea','buf','def'].includes(x.cat)&&!x.move?.fx?.some(e=>['d','x','t'].includes(e.k)));
+ }
+ function recipient(x,t){
+   if(selfCast(x))return 'You';
+   if(sweep(x))return 'All foes';
+   if(art(x)==='blast')return lanes[t.pos]+' enemies';
+   return t.m.n;
+ }
+ // Read-only normal hit estimate. Never call doAction or consume combat RNG.
+ function previewHit(b,t,x,e){
+   const f=b.c.p,d=t.f,m=x.move||{},z=b.zones[t.pos];
+   const stat=f.st[e.s]??f.st.ninjutsu;
+   const scale=ampScale154(f,ampPaidRate154(b.c,f,m))*ampSage154(f)*ampPassive154(f,e.s);
+   const attack=e.p*scale*(.6+stat*.008)*clamp(1+modSum(f,'atk')/100,.4,1.8)*(1+f.kgAtk);
+   const match=clamp(natMult(m.el,d).m*archMult(e.s,d)*expoOf(d),.6,2.2);
+   const defense=clamp(1-Math.min(.45,d.st.stamina/250)-clamp(modSum(d,'def')/100,-.4,.3),.3,1.3);
+   let guard=d.guard||0;
+   if(z.cover&&art(x)!=='blast')guard=Math.max(guard,z.cover==='wall'?.55:.18);
+   const hit=r=>Math.max(0,Math.max(1,Math.round(attack*r*match*defense*(1-(guard>1 ? .6 : guard))))-(d.shield||0));
+   return '≈ '+hit(.9)+'–'+hit(1.1)+' damage';
+ }
+ function previewDescription(b,t,x){
+   const f=b.c.p,m=x.move;
+   if(!m){
+     if(x.eye&&x.sg)return ((MKU_AB[x.eye.abId]||{}).d||'Eye technique')+' · Strain '+x.sg.vs;
+     if(x.id==='basic'){
+       const s=f.st.taijutsu>=f.st.ninjutsu?'taijutsu':'ninjutsu';
+       return previewHit(b,t,x,{s,p:basePow(f.lv)})+' · Recover 3% chakra';
+     }
+     return {guard:'Block 60% · Recover 6% chakra',charge:'Recover '+(hasSts(f,'drain')?15:30)+'% chakra',fore:'Read the next strike · Strain 2'}[x.id]||'Special technique';
+   }
+   const effects=m.fx||[],hits=effects.filter(e=>e.k==='d');
+   // The solo description also carries special rules such as fight-ending seals.
+   let desc=ampDescription154(b.c,m);
+   if(hits.length===1)desc=desc.replace(/power [0-9]+/,()=>previewHit(b,t,x,hits[0]));
+   desc=desc.replace(/heal ([0-9.]+)%/g,(_,v)=>'Heal '+Math.max(0,Math.min(f.maxhp-f.hp,Math.round(f.maxhp*v/100)))+' HP ('+v+'%)');
+   for(const e of effects){
+     const turns=category=>m.cat===category?Math.max(e.t||3,3):e.t||2;
+     if(e.k==='b')desc+=' · '+(TENS_IDS[m.tid]?tensEff(e):buffEff(e))+' for '+turns('buf')+' turns';
+     if(e.k==='x'){
+       if(/chakra_reserve|chakra_control/.test(e.st))desc+=' · Drain '+Math.round(t.f.maxch*Math.min(35,e.v)/100)+' chakra';
+       else desc+=' · −'+Math.min(40,e.v)+'% for '+turns('deb')+' turns';
+     }
+     if(e.k==='t'){
+       const dur=clamp(e.t||2,1,5);
+       const n=STS[stsId(e.s)]?.k==='ctl'?(dur>=4?2:1):dur;
+       desc+=' · Chance of '+e.s+' for '+n+(n===1?' turn':' turns');
+     }
+     if(e.k==='s'){
+       const cap=TENS_IDS[m.tid] ? .8 : .9;
+       desc=desc.replace('shield '+Math.round(e.v),'Shield '+Math.round(Math.min(e.v,f.maxhp*cap))+' for '+(e.t||2)+' turns');
+     }
+   }
+   if(m.cat==='hea'&&effects.some(e=>e.k==='h'))desc+=' · Recover 8% chakra';
+   if(m.pa)desc+=' · '+PATHS.row(m);
+   return desc||m.desc||'Special technique';
+ }
+ function techniquePanel(b,moves,a,t){
+   const stars=frS().s;
+   const rows=Object.values(catItems(b.c)).flat();
+   for(const x of moves)if(!rows.some(r=>r.x.id===x.id))rows.push({x});
+   const names={all:'All',fav:'★',off:'Attack',hea:'Heal',def:'Defense',buf:'Buff',deb:'Debuff',eye:'Eyes'};
+   const kind=x=>x.eye||x.id==='fore'?'eye':x.cat||'off';
+   const group=b.uiGroup==='fav'||rows.some(r=>kind(r.x)===b.uiGroup)?b.uiGroup:'all';
+   let h='<div class="tech-tabs">'+Object.entries(names).filter(([k])=>['all','fav'].includes(k)||rows.some(r=>kind(r.x)===k)).map(([k,v])=>'<button data-group="'+k+'" aria-label="'+(k==='fav'?'Favorites':v)+'" aria-pressed="'+(group===k)+'">'+v+'</button>').join('')+'</div>';
+   const cards=rows.map(({x,why})=>{
+     if(group!=='all'&&(group==='fav'?!stars[x.id]:kind(x)!==group))return '';
+     const m=x.move,index=moves.findIndex(y=>y.id===x.id);
+     const desc=previewDescription(b,t,x);
+     const meta=[m?.rank,x.cost?x.cost+' chakra':'Free',recipient(x,t),long(x)?'Slow':'',m?.duo?'Once per fight':m?.cd?'Every '+(m.cd+1)+' rounds':''].filter(Boolean).join(' · ');
+     return '<div><button data-tech="'+index+'" aria-pressed="'+(x.id===a.id)+'" '+(index<0?'disabled':'')+'><strong>'+esc(label(x))+'</strong><span>'+esc(desc)+'</span><small>'+esc(meta)+'</small>'+(index<0?'<b>'+esc(why||'Unavailable')+'</b>':'')+'</button><button data-star="'+esc(x.id)+'" aria-label="Favorite '+esc(label(x))+'" aria-pressed="'+!!stars[x.id]+'">'+(stars[x.id]?'★':'☆')+'</button></div>';
+   }).join('');
+   return h+'<div class="tech-list">'+(cards||'Tap ☆ beside a technique to keep it here.')+'</div>';
+ }
  function show(b){
    if(b.end){settle(b);nextModal();return;}
    const box=$('mbox'),p=b.units[0],t=b.units[b.target],moves=list(b,p);
@@ -344,7 +420,7 @@ var Field=window.Field=(function(){
      return button('unit',u.i,(portrait?'<img alt="" src="'+esc(portrait)+'">':'')+
        '<strong>'+esc(u.hero?'You':u.m.n)+'</strong><small>'+Math.ceil(u.f.hp)+' ♥ · '+Math.floor(u.f.ch)+' ◆</small>'+
        '<i style="width:'+Math.floor(100*hp(u))+'%"></i>'+
-       '<span>'+esc(act)+(target&&!/guard|charge|trap/.test(u.hero?a.id:x.a.id)&&!(u.hero&&crossing)?' → '+esc(target.m.n):'')+'</span>'+
+       '<span>'+esc(act)+(target&&!selfCast(u.hero?a:x.a)&&!/guard|charge|trap/.test(u.hero?a.id:x.a.id)&&!(u.hero&&crossing)?' → '+esc(target.m.n):'')+'</span>'+
        (danger(u)?'<b>⚡ At risk</b>':''),u.i===t.i||u.i===b.selected);
    }
    let h='<section class="sf"><header><b>'+esc(b.o.title)+'</b> · Round '+b.round+' · Wave '+b.wave[1]+'</header>'+Letters.notice();
@@ -354,25 +430,39 @@ var Field=window.Field=(function(){
    }).join('')+'</div>';
    if(b.fx.length&&window.EYEFX?.on?.())h+='<button class="sf-flash" data-skip>'+esc([...new Set(b.fx)].join(' · '))+' ✧</button>';
    b.fx=[];
+   const effects=b.units.filter(live).map(u=>{
+     const tags=effChips(u.f)+(u.f.shield>0?'<span class="chip">Shield '+Math.round(u.f.shield)+'</span>':'');
+     return tags?'<div><strong>'+esc(u.hero?'You':u.m.n)+'</strong>'+tags+'</div>':'';
+   }).join('');
+   if(effects)h+='<details class="sf-effects"><summary>Active effects</summary>'+effects+'</details>';
    const ally=b.units[b.selected];
    h+='<details><summary>Turn order · fastest first</summary>'+b.units.filter(live).map(u=>{
      let intent=u.hero?{a,dest:b.dest,target:t.i}:b.orders[u.i]||u.intent;
      if(pair?.u===u)intent={...intent,a:pair.a,target:t.i};
-     return {speed:pace(b,{...u,intent}),text:esc(u.m.n)+' · '+esc(label(intent.a))+' → '+esc(b.units[intent.target]?.m.n)};
+     return {speed:pace(b,{...u,intent}),text:esc(u.m.n)+' · '+esc(label(intent.a))+' → '+esc(selfCast(intent.a)?u.m.n:b.units[intent.target]?.m.n||'—')};
    }).sort((a,d)=>d.speed-a.speed).map(x=>x.text).join('<br>')+'</details>';
    if(ally)h+='<b>'+esc(ally.m.n)+'</b><div class="sf-row">'+Object.entries({attack:'Focus',cover:'Protect me',clear:'Clear lane',flank:'Flank',pursue:'Pursue',hold:'Hold',retreat:'Fall back',free:'Act freely'}).map(([k,v])=>button('order',k,v,b.orders[ally.i]?.order===k)).join('')+'</div>';
    h+='<div class="sf-row">'+lanes.map((l,i)=>button('lane',i,(p.pos===i?'Stay · ':'')+l,b.dest===i)).join('')+'</div>';
    if(!crossing){
-     h+='<select aria-label="Technique">'+moves.map((m,i)=>'<option value="'+i+'" '+(a===m?'selected':'')+'>'+esc(label(m))+' · '+m.cost+' ◆'+(sweep(m)?' · Area':'')+(long(m)?' · Slow':'')+'</option>').join('')+'</select>';
-     for(const v of two)h+=button('joint',v.u.i,esc(v.name+' with '+v.u.m.n+' · '+v.a.cost+' ◆'),v===pair);
+     h+=techniquePanel(b,moves,a,t);
+     for(const v of two)h+=button('joint',v.u.i,esc(v.name+' with '+v.u.m.n+' · '+a.cost+' + '+v.a.cost+' chakra'),v===pair);
    }else h+='<small>Moving costs this turn. Mud limits travel to one position.</small>';
    if(shock)h+='<p>⚡ Conductive water · '+standing(b,0).filter(danger).map(u=>esc(u.m.n)).join(', ')+' · Tap an ally to order them clear. Speed decides who moves first.</p>';
-   h+='<div class="sf-row">'+button('go',1,crossing?'Move':pair?pair.name:esc(label(a))+' → '+esc(t.m.n))+button('auto',1,'Auto')+button('exit',1,'Retreat')+'</div>';
+   h+='<div class="sf-row">'+button('go',1,crossing?'Move':pair?esc(pair.name+' → '+t.m.n):esc(label(a))+' → '+esc(recipient(a,t)))+button('auto',1,'Auto')+button('exit',1,'Retreat')+'</div>';
    h+='<details><summary>'+esc(b.c.log.at(-1)||'Tap a foe to aim or an ally to give orders')+'</summary>'+b.c.log.slice(0,-1).reverse().map(esc).join('<br>')+
-      '<p>One step allows an attack. Two use your turn. Strike early to break a slow cast. Flank to bypass the front guard.</p></details></section>';
+      '<p>Damage estimates show a normal hit on the selected foe before reactions, critical hits and area effects.</p><p>One step allows an attack. Two use your turn. Strike early to break a slow cast. Flank to bypass the front guard.</p></details></section>';
    box.innerHTML=h;$('modal').classList.add('on');
    box.querySelectorAll('.sf button').forEach(el=>el.onclick=()=>{
      const d=el.dataset;
+     if(d.tech!=null||d.star||d.group){
+       const scroll=box.scrollTop,y=box.querySelector('.tech-list').scrollTop;
+       if(d.tech!=null){b.pick=moves[+d.tech];b.partner=null;}
+       if(d.star)frStar(d.star);
+       if(d.group)b.uiGroup=d.group;
+       show(b);box.scrollTop=scroll;
+       if(!d.group&&d.tech==null)box.querySelector('.tech-list').scrollTop=y;
+       return;
+     }
      if('skip' in d)return el.remove();
      if(d.letters!=null)return;
      if(d.unit!=null){const u=b.units[+d.unit];if(u.side)b.target=u.i;else b.selected=u.hero||b.selected===u.i?null:u.i;}
@@ -381,11 +471,10 @@ var Field=window.Field=(function(){
      if(d.joint)b.partner=b.partner===+d.joint?null:+d.joint;
      if(d.auto){auto(b);return nextModal();}
      if(d.exit)b.end='retreat';
-     if(d.go){b.selected=null;round(b,a);while(!b.end&&!live(p))round(b);}
+     if(d.go){b.selected=null;b.uiGroup='all';round(b,a);while(!b.end&&!live(p))round(b);}
      show(b);
    });
-   const select=box.querySelector('.sf select');
-   if(select)select.onchange=()=>{b.pick=moves[+select.value];b.partner=null;show(b);};
+
  }
  return {start,run,create,show,round,order,pairs,settle,auto,standing,list,terrain,pace};
 })();

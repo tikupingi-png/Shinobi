@@ -1028,7 +1028,7 @@ function showSummary(){
   ch.push({text:'📜 Read my story',fn:function(){queueModal({title:'The story of '+S.name,html:storyHTML(),choices:[{text:'Back',fn:function(){showSummary();}}]});}});
   ch.push({text:'🌳 Family tree',fn:function(){queueModal({title:'Family tree',html:treeHTML(),choices:[{text:'Back',fn:function(){showSummary();}}]});}});
   ch.push({text:'🔁 New Life (fresh family)',fn:function(){openCreate();}});
-  queueModal({title:'⚰️ '+s.name+' ('+s.age+')',text:s.cause+'.\n\nGeneration '+s.gen+' · '+s.clan+' · '+s.village+'\nFinal rank: '+s.rank+' · Level '+s.level+'\nKekkei Genkai: '+(s.kg.length?s.kg.join(', '):'none')+(s.mk?'\nMangekyō: '+s.mk+(s.ems?' (Eternal'+(s.inh?', inherited '+s.inh:'')+')':''):'')+'\nTechniques learned: '+s.tech+'\nMissions: D'+m.D+' C'+m.C+' B'+m.B+' A'+m.A+' S'+m.S+'\nReputation: '+s.rep+' · Ryō: '+fmt(s.ryo)+'\nChildren: '+s.kids+(ch.length>3?'\n\nYour line can go on. Choose who carries the family forward.':''),choices:ch});
+  queueModal({lifeSummary:true,title:'⚰️ '+s.name+' ('+s.age+')',text:s.cause+'.\n\nGeneration '+s.gen+' · '+s.clan+' · '+s.village+'\nFinal rank: '+s.rank+' · Level '+s.level+'\nKekkei Genkai: '+(s.kg.length?s.kg.join(', '):'none')+(s.mk?'\nMangekyō: '+s.mk+(s.ems?' (Eternal'+(s.inh?', inherited '+s.inh:'')+')':''):'')+'\nTechniques learned: '+s.tech+'\nMissions: D'+m.D+' C'+m.C+' B'+m.B+' A'+m.A+' S'+m.S+'\nReputation: '+s.rep+' · Ryō: '+fmt(s.ryo)+'\nChildren: '+s.kids+(ch.length>3?'\n\nYour line can go on. Choose who carries the family forward.':''),choices:ch});
 }
 function storyHTML(){
   if(!S||!S.log.length)return '<div class="muted">Nothing was written down.</div>';
@@ -1266,7 +1266,7 @@ function nextModal(){
   if(HEADLESS||window.SL_AUTO){var ch=pickA(m.choices||[{}]);if(ch&&ch.fn&&!(window.SL_NO_NEWLIFE&&/New Life/.test(ch.text)))ch.fn();afterModalChoice();return nextModal();}
   var h='';
   if(m.tag)h+='<div class="chip">'+esc(m.tag)+'</div>';
-  h+='<h3>'+esc(m.title)+'</h3>';
+  h+=(m.lifeSummary?'<h3 class="life-summary">':'<h3>')+esc(m.title)+'</h3>';
   if(m.html)h+=m.html;
   if(m.text)h+='<div class="mt">'+esc(m.text)+'</div>';
   (m.choices||[]).forEach(function(c,i){h+='<button class="btn" data-i="'+i+'">'+esc(c.text)+'</button>';});
@@ -1447,7 +1447,7 @@ function render(){
   $('bars').innerHTML=bar('❤️ Health',S.health,'var(--good)')+bar('😊 Happiness',S.happiness,'var(--gold)')+bar('🔵 Chakra',S.stats.chakra_reserve,'var(--accent2)')+bar('⭐ Reputation',clamp(S.rep,0,100),'var(--accent)');
   $('bars').innerHTML+=xpBarHTML(); var _sp=$('xp-sp'); if(_sp)_sp.onclick=function(){mtModal();};
   $('age-btn').innerHTML=S.alive?'AGE<br>+1':(S.kids.some(function(k){return k.alive;})?'NEXT<br>GEN':'NEW<br>LIFE');
-  var h=''; var mn=$('main'); mn.className=(tab==='skills')?'tree':'';
+  var h=''; var mn=$('main'); if(mn.dataset)mn.dataset.view=tab; mn.className=(tab==='skills')?'tree':'';
   if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';});mn.innerHTML=h+Scars.self()+Letters.notice();mn.scrollTop=mn.scrollHeight;return;}
   if(tab==='ninja')h=ninjaTab(); if(tab==='skills')h=skillsTab(); if(tab==='blood')h=bloodTab(); if(tab==='people')h=peopleTab();
   mn.innerHTML=h; bindMain();

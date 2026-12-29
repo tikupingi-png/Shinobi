@@ -27,3 +27,5 @@ For the Leadership hub, real vacancies and weighted ballots, read [Village Leade
 For inherited combat paths, emotional awakenings and injury recovery, read [Bloodlines & Scars](docs/bloodlines-and-scars.md).
 
 For squad battles, village intelligence, private advice, The Loyal Crow and joint candidacies, read [The Living World](docs/living-world.md).
+
+For appearance preferences, the squad technique picker and visual review, read [Switchable designs](docs/designs.md).
