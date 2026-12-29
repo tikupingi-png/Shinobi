@@ -118,9 +118,24 @@ passes. smoke-crisis-rain, -pain, -clay, -sannin, letters, summit, npcsim,
 world-ledger, heirs, erajump and check-rain-books pass. smoke-story, -bijuu,
 -beast, -rogue, -quest-bridge, -canonchild, -anbu3 and check-events-once
 failed before this change and still fail.
-Open: with Yahiko alive the Fourth War still happens. The masked man isn't
-Yahiko's, but he has no beasts and no statue. Ask the player before changing it.
-Its texts have not been checked against the peaceful timeline.
+The player's decision: with Yahiko alive the Fourth War stays, but as a
+smaller and different one.
+
+29 December, base 63e855b: The War for the Rain
+src/crisis-rainwar.js replaces the Year 79 campaign when AKA.path() is peace.
+A dyn crisis with 12 moments, for every village. It writes rainwar.played,
+eyes, mask (home, fell, fled, none), yahiko, dam, hosts and safe to the ledger.
+src/war-fourth.js asks RAINWAR.mark() before it starts and is otherwise
+unchanged. src/wars.js no longer deletes S.wars.ww4 on the next birthday.
+In peace, Neji, Shikaku, Inoichi, Ao and Mabui live past 79 (AKA.GREATWAR).
+Playable: save Yahiko (Years 55-61), be 12 or older in Year 79. A follow-up
+scene comes in Years 80-84.
+Tests: smoke-crisis-rainwar (500 nights, every choice taken, reloads, real
+year changes in three villages for both timelines) passes. smoke-akatsuki,
+war-phase1 to 4, war-phase5b, warfront, warroad, warstory, warplay,
+crisis-pain, -rain, -clay, -sannin, -kannabi, summit, npcsim, world-ledger,
+heirs, erajump and letters pass. tilewar, war-phase5a, story, bijuu and
+crisis-front failed before this change and still fail.
 Next step: the survivor inventory (Izuna, Jiraiya, Shisui, the Uchiha).
 
 For every release record base revision, completed items, playable examples,

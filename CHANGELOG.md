@@ -1,3 +1,11 @@
+## The War for the Rain
+- ☔ If Yahiko lives, the Fourth War is a different one. Nobody has taken the tailed beasts, so the masked man comes for the only thing that's left: Nagato's eyes. One night, one town, one dam and a queue for soup.
+- 🎭 Find the White Zetsu among the refugees, get people out, hold the dam against Hanzō and the dead, or go up the tower to Nagato. You can't do everything.
+- 🐐 What you did before comes back: the well, the bridge, the goat, your place in Akatsuki, and which tailed-beast hosts are still alive.
+- 🌀 The night has different endings for the masked man, Nagato and Yahiko, and somebody will want your word on it a year later.
+- 🕊️ In that life Neji, Shikaku and Inoichi don't die in a war that never came. If Yahiko died, the great Fourth War is the same as before.
+- 🔧 The game now remembers after Year 79 how your Fourth War ended.
+
 ## Yahiko lives, and it matters
 - ☁️ If you save Yahiko, Akatsuki really stays peaceful: nobody hunts the tailed beasts, no Kisame at your door, and Yahiko himself doesn't quietly count as dead a few years later.
 - 🐾 The hosts keep their beasts. Yugito, Rōshi, Han, Utakata, Asuma and Chiyo live, because nobody comes for them.

@@ -195,7 +195,8 @@ function w4Eligible(s){
   var y=(typeof curYear==='function')?curYear():((s.by||0)+(s.age||0));
   if(y!==79)return false;
   if((s.age||0)<12)return false;
-  if(s.wars && s.wars.ww4 && s.wars.ww4.out==='prevented')return false;
+  if(s===S && window.RAINWAR)RAINWAR.mark();
+  if(s.wars && s.wars.ww4 && s.wars.ww4.out==='prevented')return false; // also the life with the War for the Rain (crisis-rainwar.js)
   if(s.war4 && s.war4.resolved)return false;
   return true;
 }

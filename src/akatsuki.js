@@ -9,11 +9,13 @@ var AKA=(function(){
   var YAH='char_yahiko',KON='char_konan',NAG='char_nagato_uzumaki',HAN='char_hanzo_ame',KEY='canon_death_yahiko';
   // Only people whose recorded death is the hunt itself, or what followed from it.
   var HUNTED=['char_yugito_nii','char_roshi','char_han_iwa','char_utakata','char_asuma_sarutobi','char_chiyo','char_jiraiya',KON,NAG];
+  // Killed in the Fourth Great Ninja War. Without the beasts that war never comes (crisis-rainwar.js).
+  var GREATWAR=['char_neji_hyuga','char_shikaku_nara','char_inoichi_yamanaka','char_ao','char_mabui'];
   function flag(k,s){return !!(s.ledger&&s.ledger.flags&&s.ledger.flags[k]||s.quests&&s.quests.flags&&s.quests.flags[k]);}
   function gone(id,s){return !!(s.killed&&s.killed[id]!=null||s.ledger&&s.ledger.deaths&&s.ledger.deaths[id]);}
   function rescued(s){
     s=s||S;if(!s)return false;var c=s.ledger&&s.ledger.savedCanon&&s.ledger.savedCanon[KEY];
-    return !!(s.arc&&s.arc.f&&s.arc.f.yahiko||c&&c.worldLedgerState==='alive_saved'||flag('world.akatsuki_remained_peaceful',s));}
+    return !!(s.arc&&s.arc.f&&s.arc.f.yahiko||s.saved&&s.saved[YAH]!=null||c&&c.worldLedgerState==='alive_saved'||flag('world.akatsuki_remained_peaceful',s));}
   function path(s){
     s=s||S;if(!s)return 'red';if(s.arc&&s.arc.f&&s.arc.f.akaTurn==='red')return 'red';
     if(rescued(s))return 'peace';
@@ -40,7 +42,7 @@ var AKA=(function(){
   /* people the hunt would have killed. They live on without counting as your rescues. */
   var _ca=canonAlive;canonAlive=function(id,y){
     var r=_ca.apply(this,arguments);if(r||!S)return r;var i=id&&id.id?id.id:id;
-    if(HUNTED.indexOf(i)<0||!TL[i]||!peace()||gone(i,S))return r;
+    if(HUNTED.indexOf(i)<0&&GREATWAR.indexOf(i)<0||!TL[i]||!peace()||gone(i,S))return r;
     y=y==null?curYear():y;return y>=TL[i][0]&&y<=TL[i][0]+85;};
   ['ks','spy'].forEach(function(k){if(_ca[k])canonAlive[k]=_ca[k];});
   if(window.ShinobiLife&&window.ShinobiLife.canonAlive)window.ShinobiLife.canonAlive=canonAlive;
@@ -119,6 +121,6 @@ var AKA=(function(){
     {text:'🔥 Burn it. You trust nobody.',fn:function(){keep('host','alone');tie(KON,-4,'You burned her warning.');stOk('🕊️ The crane curls up in the flame. For a moment it looks as if it were shrugging.','info');}}]);}}
   ];
   L.forEach(function(e){ST_EV.push(e);});
-  return {path:path,peace:peace,hunts:hunts,taken:taken,rescued:rescued,sync:sync,head:head,events:L,HUNTED:HUNTED};
+  return {path:path,peace:peace,hunts:hunts,taken:taken,rescued:rescued,sync:sync,head:head,events:L,HUNTED:HUNTED,GREATWAR:GREATWAR};
 })();
 window.AKA=AKA;

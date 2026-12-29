@@ -46,6 +46,7 @@ function wEnsure(s){s=s||S;if(!s)return s;
   if(!s.war||typeof s.war!=='object')s.war={on:null,squad:[],ev:-1,early:0,cas:0};
   var w=s.war;if(!Array.isArray(w.squad))w.squad=[];if(typeof w.cas!=='number'||!isFinite(w.cas))w.cas=0;if(w.on&&!WW_LIST.some(function(x){return x.n===w.on;}))w.on=null;
   if(s.wars&&typeof s.wars==='object'&&!Array.isArray(s.wars)){Object.keys(s.wars).forEach(function(k){var b=wBase(k),o=s.wars[k];
+    if(k==='ww4'&&o&&typeof o==='object'&&isFinite(o.e))return; // the Fourth War has no row in WARS; its record belongs to war-fourth.js and crisis-rainwar.js
     if(!b||!o||typeof o!=='object'||!isFinite(o.e)){delete s.wars[k];return;}o.e=Math.max(b.s,Math.min(Math.round(o.e),wCap(b)));if(!Array.isArray(o.d))o.d=[];if(!o.lines||typeof o.lines!=='object')o.lines={};if(typeof o.out!=='string')o.out='canon';});}
   else if(s.wars!=null)delete s.wars;
   s.trauma=wClamp(s.trauma);return s;}
