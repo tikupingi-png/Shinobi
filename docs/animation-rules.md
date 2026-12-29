@@ -33,3 +33,11 @@ Manual eye casts start after combat charges the socket. Keep both active eye pat
 The existing fate observer owns life transitions. Keep the death timeline, village marks on headbands and hats, and known sides on war banners. Show the breaking fan on a recorded Uchiha massacre only. Show suspended rain when a playable crisis becomes active. Do not start it from its calendar date or repeat it for another action in the same scene. Load, prevention and a new heir do not replay history. The battle effect queue finishes before a pending life event plays. A life ending supersedes other queued events.
 
 Check both Itachi sockets, a skipped turn and a paid Izanagi. Trigger the Reaper in a test life. Skip its mask and check the headband and life timeline appear once. Save twice during the ford and confirm that the frozen clock plays only on entry. Test with reduced motion and muted sound. Run the previous cinema checks on the rebuilt game. Use SET=eyes or SET=life for the two additional preview groups. The life examples use fictional data. Life events play once per transition and have no repeat reel.
+
+### Cinematics III · preview only, awaiting review
+
+Five standalone videos in [the preview tools](../tools/preview-iii/README.md) demonstrate the proposed look and timing. Leave the live bundle and game saves untouched until the player reviews them.
+
+If approved, map Kirin to tq_lib_lightning_kirin and Wind Release Rasenshuriken to tq_wind_rasenshuriken. Check variants separately. Each first committed manual cast lasts 5.2 seconds with 1.35-second repeats. The squad owns Firestorm (2.4 seconds after both casts succeed) and first aid (2.8 seconds only on actual revival). The rescue parry is visual staging and grants no extra block. Retreat, an interrupted combination and continuing the objective have separate outcomes. The 4-second Leaf example is a player promotion to Jōnin, with a village-specific headband. Preserve Kage inauguration and never replay a rank on load.
+
+Try interrupting one partner and then completing Firestorm. Compare a rescue where the teammate spends chakra and restores 15% HP with a low-chakra withdrawal. Check that skipping playback leaves the outcome unchanged. These are future integration checks.

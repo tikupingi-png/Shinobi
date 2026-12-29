@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+: "${OUT:?set OUT to a working folder}" "${DEST:?set DEST for the review files}"
+mkdir -p "$DEST" "$OUT/hq"
+shots=(Kirin Rasenshuriken Firestorm Rescue Jonin)
+hero=(2.88 2.4 0.84 1.86 2.76)
+mux(){
+  ffmpeg -y -v error -i "$1" -i "$2" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart "$3"
+}
+: > "$OUT/files.txt"
+for i in "${!shots[@]}";do
+  n=${shots[i]}
+  mux "$OUT/$n.raw.mp4" "$OUT/$n.wav" "$OUT/hq/$n.mp4"
+  mux "$OUT/$n.small.mp4" "$OUT/$n.wav" "$DEST/$n.mp4"
+  ffmpeg -y -v error -ss "${hero[i]}" -i "$OUT/$n.raw.mp4" -frames:v 1 -vf 'scale=540:960' -q:v 2 "$DEST/$n.jpg"
+  printf "file '%s.small.mp4'\n" "$n" >> "$OUT/files.txt"
+done
+ffmpeg -y -v error -f concat -safe 0 -i "$OUT/files.txt" -c copy "$OUT/all.mp4"
+mux "$OUT/all.mp4" "$OUT/SHINDAI.wav" "$DEST/SHINDAI.mp4"
+python3 - <<'PY'
+from pathlib import Path
+import os,zipfile
+with zipfile.ZipFile(Path(os.environ["DEST"])/'SHINDAI-III.zip','w') as archive:
+ for f in sorted((Path(os.environ["OUT"])/'hq').glob('*.mp4')):
+  archive.write(f,f.name)
+PY
+cp index.html "$DEST/index.html"
