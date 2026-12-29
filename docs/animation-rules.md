@@ -20,13 +20,13 @@ The animation quality button cycles through Cinematic (default), Balanced and Lo
 
 Play a squad fight and interrupt a long cast. Complete it twice and check for the full buildup followed by the impact. Skip the impact and check damage and chakra once. Begin another fight and check the full opening returns. Repeat in a duel and with reduced motion. Run `node tools/check-cinema.js`, `node tools/smoke-eyefx.js`, `node tools/smoke-ms-trees.js` and `python3 tools/check-threads.py` against the rebuilt page. To generate the review clips, set `DEST=Shindai-preview/cinema` and export it before running `bash tools/cine-videos.sh` then `bash tools/cine-reels.sh`. The game renders live and never downloads these videos.
 
-## Cinematics II · review build
+## Cinematics II · approved release
 
 Almighty Push opens with the black Rinnegan reveal and throws stones outwards. Deep Forest Emergence twists living roots together. Reaper Death Seal draws two currents into the mask. Adamantine Sealing Chains tighten around a chakra core. Dance of the Seedling Fern raises successive waves of ivory spears. These five exact technique IDs enter the same first-cast queue as the original release. The effects describe the attempt. Combat still decides resistance, resource costs and sacrifices.
 
 Interrupt each move, complete it, repeat it and start another duel. Check the first committed attempt in each duel gets a full scene. A rerolled family, another wood technique or a different bone attack should keep its usual animation. For these five clips, export SET=legends and use fresh FRAMES and DEST directories with both video scripts.
 
-### Eye techniques and game events · review build
+### Eye techniques and game events · approved release
 
 Manual eye casts start after combat charges the socket. Keep both active eye patterns in the black opening, or the donor pattern for an inherited cast. Use Amaterasu for black fire, Kamui for the two directions of space distortion, Tsukuyomi for suspended time under the red moon, and Kotoamatsukami for the synchronized flight illusion. Kamui variants share a first showing, as do the two Kotoamatsukami variants. Ordinary eye casts keep their own effects. Izanagi is a separate choice after a fatal blow. Start its full scene only when an eye was actually paid. A declined prompt, an unavailable eye and automatic play remain silent.
 

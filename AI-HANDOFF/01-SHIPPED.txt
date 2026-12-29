@@ -1,3 +1,6 @@
+Cinematics II
+Five legendary casts, five eye techniques and five life events use adaptive rendering. Combat animations follow committed casts. Izanagi requires payment and the death timeline waits for combat playback. See docs/animation-rules.md and tools/check-threads.py. Save format unchanged.
+
 Adaptive cinematic release
 Five approved live-rendered techniques: Flying Thunder God, Susanoo, Tailed Beast Bomb, Chibaku Tensei and Edo Tensei. Full first cast per battle, short repeats, adaptive quality, Canvas fallback, skip and synchronized effects. Susanoo uses equipped eyes, hue and five progression stages. See docs/animation-rules.md. No save format changes. Browser and combat checks are in tools/check-cinema.js. Review videos remain in the private workspace.
 
