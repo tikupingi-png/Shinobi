@@ -151,7 +151,7 @@ var Field=window.Field=(function(){
    const guard=t.f.guard;
    if(predicted){t.f.guard=Math.max(.35,guard||0);say(b,t.m.n+' recognizes '+label(a)+' and braces.');}
    if(z.cover&&kind!=='blast')t.f.guard=Math.max(z.cover==='wall'?.55:.18,t.f.guard||0);
-   if(u.hero&&!b.auto)c.manualCast=a.id;
+   if(u.hero&&!b.auto&&joint!=='Firestorm')c.manualCast=a.id;
    if(u.hero||t.hero)c.e=u.hero?t.f:f;
    const start=c.log.length;
    try{doAction(c,f,t.f,a.id);}finally{delete c.manualCast;t.f.guard=guard;}
@@ -214,6 +214,7 @@ var Field=window.Field=(function(){
      if(u.f.ch<10){say(b,u.m.n+' carries you to safety.');return 'retreat';}
      u.f.ch-=10;u.rest=true;
      b.c.p.hp=Math.ceil(b.c.p.maxhp*.15);
+     Cinematic.squad(b,'Rescue');
      say(b,u.m.n+' gets you back on your feet and spends the next turn protecting you.');return;
    }
    say(b,u.m.n+' presses the attack to finish the objective.');
@@ -253,6 +254,7 @@ var Field=window.Field=(function(){
            else {v.f.ch=Math.max(0,v.f.ch-v.intent.a.cost);v.f.cds[v.intent.a.id]=v.intent.a.move.cd;}
          }
          if(live(t))hit(b,p,t,(impact(action)+impact(mate.a))*(.2+clamp(affinity(mate.u),0,100)/400),art(action));
+         if(mate.name==='Firestorm')Cinematic.squad(b,'Firestorm');
        }else say(b,'Joint attack interrupted. Both casts break off.');
        continue;
      }

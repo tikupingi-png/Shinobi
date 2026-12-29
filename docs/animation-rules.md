@@ -34,10 +34,14 @@ The existing fate observer owns life transitions. Keep the death timeline, villa
 
 Check both Itachi sockets, a skipped turn and a paid Izanagi. Trigger the Reaper in a test life. Skip its mask and check the headband and life timeline appear once. Save twice during the ford and confirm that the frozen clock plays only on entry. Test with reduced motion and muted sound. Run the previous cinema checks on the rebuilt game. Use SET=eyes or SET=life for the two additional preview groups. The life examples use fictional data. Life events play once per transition and have no repeat reel.
 
-### Cinematics III · preview only, awaiting review
+### Cinematics III · combat and promotion
 
-Five standalone videos in [the preview tools](../tools/preview-iii/README.md) demonstrate the proposed look and timing. Leave the live bundle and game saves untouched until the player reviews them.
+Kirin (tq_lib_lightning_kirin) and Wind Release Rasenshuriken (tq_wind_rasenshuriken) play for 5.2 seconds on the first committed manual cast of each in a battle. Further casts take 1.35 seconds. The combat instance owns that memory. Leave variants on their existing mappings.
 
-If approved, map Kirin to tq_lib_lightning_kirin and Wind Release Rasenshuriken to tq_wind_rasenshuriken. Check variants separately. Each first committed manual cast lasts 5.2 seconds with 1.35-second repeats. The squad owns Firestorm (2.4 seconds after both casts succeed) and first aid (2.8 seconds only on actual revival). The rescue parry is visual staging and grants no extra block. Retreat, an interrupted combination and continuing the objective have separate outcomes. The 4-second Leaf example is a player promotion to Jōnin, with a village-specific headband. Preserve Kage inauguration and never replay a rank on load.
+The squad plays Firestorm once after both casts succeed, in place of the solo effect. It takes 2.4 seconds. Last-Second Rescue takes 2.8 seconds and requires the ally to spend 10 chakra and restore the player to 15% HP. The parry is visual and grants no extra block. Retreat, continuing the objective, interrupted combinations and automatic battles skip these effects.
 
-Try interrupting one partner and then completing Firestorm. Compare a rescue where the teammate spends chakra and restores 15% HP with a low-chakra withdrawal. Check that skipping playback leaves the outcome unchanged. These are future integration checks.
+A promotion from a lower rank to Jōnin plays a four-second scene with the player's village mark and name. The transition observer starts with a fresh baseline on load. Saving again, returning from Kage and switching lives do not count as promotions. Kage inauguration keeps its own scene.
+
+The game and [offline exporter](../tools/preview-iii/README.md) share the scene renderer. In play, the camera adapts to frame time and honors animation, sound and reduced motion preferences. The game never requests a video to play an effect.
+
+Try interrupting one partner and then completing Firestorm. Compare a rescue against a withdrawal with insufficient chakra. Skip the effects and check health, costs and the next turn. Run tools/check-cinema.js, tools/check-cinema-iii.js and tools/check-threads.py on the built page.

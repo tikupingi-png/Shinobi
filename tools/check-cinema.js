@@ -38,7 +38,8 @@ async function check(p){
     for(const [tid,kind] of [
       ['tq_otsutsuki_almighty_push','push'],['tq_senju_deep_forest','forest'],
       ['tq_uzumaki_reaper_death_seal','reaper'],['tq_uzumaki_chakra_chains','chains'],
-      ['tq_kaguya_seedling_fern_dance','fern']
+      ['tq_kaguya_seedling_fern_dance','fern'],['tq_lib_lightning_kirin','Kirin'],
+      ['tq_wind_rasenshuriken','Rasenshuriken']
     ]){
       const def=SHINOBI_DATA.techs[tid],id='t:'+tid;
       const duel=CB.newCombat({kind:'duel',title:'Legends',rank:'B',enemy:CB.genEnemy('B')});

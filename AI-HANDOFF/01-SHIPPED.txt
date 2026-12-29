@@ -1,3 +1,6 @@
+Cinematics III, designs and Life reports
+Kirin and Rasenshuriken have full and repeat casts. Firestorm and Last-Second Rescue play on squad outcomes. Jōnin plays on promotion. See docs/animation-rules.md. The new appearance choices, squad technique cards and grouped Life reports are included. No change to saved lives. Run tools/check-cinema-iii.js, tools/check-cinema.js, tools/check-threads.py, tools/check-designs.js and tools/check-reports.js against the built game.
+
 Cinematics II
 Five legendary casts, five eye techniques and five life events use adaptive rendering. Combat animations follow committed casts. Izanagi requires payment and the death timeline waits for combat playback. See docs/animation-rules.md and tools/check-threads.py. Save format unchanged.
 

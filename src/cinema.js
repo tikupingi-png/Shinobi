@@ -1,6 +1,7 @@
 // Cast ownership stays in combat. Playback is optional and cannot change damage, costs or saves.
 var Cinematic=window.ShindaiCinema=(function(){
   const ids={
+    tq_lib_lightning_kirin:'Kirin',tq_wind_rasenshuriken:'Rasenshuriken',
     tq_otsutsuki_almighty_push:'push',tq_senju_deep_forest:'forest',
     tq_uzumaki_reaper_death_seal:'reaper',tq_uzumaki_chakra_chains:'chains',
     tq_kaguya_seedling_fern_dance:'fern',
@@ -51,6 +52,11 @@ var Cinematic=window.ShindaiCinema=(function(){
     if(EYEFX.play('signature',{cine:scene,title:scene.title})){
       played.add(kind);shown.set(c,played);
     }
+  }
+  function squad(b,kind){
+    if(!b||b.auto||HEADLESS||window.SL_AUTO||!EYEFX.on())return;
+    const cine=CineCamera.details(kind);
+    return EYEFX.play('signature',{cine,title:cine.title});
   }
   function mount(b,o,next){
     let renderer,stopped=false,frame=0,started=null,previous=0,count=0,spent=0,sound;
@@ -104,5 +110,5 @@ var Cinematic=window.ShindaiCinema=(function(){
     }catch(e){if(window.SL_DEBUG)console.error(e);end();}
     return end;
   }
-  return {mount,cast,eyeCast,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
+  return {mount,cast,squad,eyeCast,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
 })();

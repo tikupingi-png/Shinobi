@@ -2,7 +2,7 @@
 var MOMENTS=(function(){
 'use strict';
 let cv,c,territory,active=null;
-const labels=[['Bloodline mastery',''],['Annexation',''],['Inheritance',''],...['Inauguration','The clan falls','In memoriam','Village in ruins','War declared','Missing-nin','Heirloom','A life remembered','Time frozen'].map(title=>[title,''])];
+const labels=[['Bloodline mastery',''],['Annexation',''],['Inheritance',''],...['Inauguration','The clan falls','In memoriam','Village in ruins','War declared','Missing-nin','Heirloom','A life remembered','Time frozen','Jōnin'].map(title=>[title,''])];
 const {cos,sin,PI,pow,abs}=Math,T=2*PI,gold='#efbd6e',milk='#ffedc5',red='#ff5343',blue='#6edce4';
 let seed=31;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**3,sm=x=>clamp(x)**2*(3-2*clamp(x));
@@ -96,7 +96,7 @@ function relic(t){
 }
 const scenes=[mastery,conquest,legacy,null,null,remembrance,ruin,null,exile,relic];
 const pending=[];
-const cinematic={3:'crown',4:'fallen',7:'banners',10:'last',11:'still'};
+const cinematic={3:'crown',4:'fallen',7:'banners',10:'last',11:'still',12:'Jonin'};
 function resume(){
  if(!active&&!EYEFX.busy()&&pending.length){
    const [index,title,extra,owner]=pending.shift();
@@ -105,7 +105,7 @@ function resume(){
 }
 function startScene(host,kind,subtitle,extra){
  const village=S.village,marks=typeof GW_VG==='object'?GW_VG:{};
- const meta={subtitle,mark:marks[village]};
+ const meta={subtitle,mark:marks[village]==='spiral'?'渦':marks[village]};
  if(kind==='crown')meta.mark=({village_konoha:'火',village_suna:'風',village_kumo:'雷',village_kiri:'水',village_iwa:'土'})[village]||meta.mark||'忍';
  if(kind==='last')meta.rows=extra;
  if(kind==='banners'){

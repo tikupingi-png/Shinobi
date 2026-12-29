@@ -1,4 +1,4 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-cat render.cjs *.scene.cjs main.cjs | node - "$@"
+cat ../../src/cine-iii.js main.cjs | node - "$@"

@@ -8,7 +8,7 @@
     const flags=s.ledger?.flags||{},a=s.crisis?.active;
     return {
       crisis:a?.id,
-      alive:s.alive,kage:s.rank==='kage',rogue:!!s.rogue?.active,
+      alive:s.alive,rank:s.rank,kage:s.rank==='kage',rogue:!!s.rogue?.active,
       massacre:!!flags['massacre.occurred'],
       flat:!!flags['pain.flat']||(a?.id==='pain'&&a.f?.white!=null),
       sword:s.sw?.have,arms:new Set((s.wn?.own||[]).map(w=>w.id)),
@@ -38,6 +38,8 @@
       return show(11,CRISIS.defs[n.crisis].title);
     if(n.rogue&&!b.rogue)return show(8,vname(s.rogue.originVillage)||s.name);
     if(n.kage&&!b.kage)return show(3,VILLAGES[s.village]?.kage||s.name);
+    if(n.rank==='jonin'&&RANK_IDX[b.rank]<RANK_IDX.jonin)
+      return show(12,vname(s.village));
     if(n.sword&&n.sword!==b.sword&&SW_LIST[n.sword])return show(9,SW_LIST[n.sword].n);
     const weapon=s.wn?.own?.find(w=>w.g>=3&&!b.arms.has(w.id));
     if(weapon)return show(9,weapon.n);

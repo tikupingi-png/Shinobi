@@ -28,17 +28,23 @@ var CineCamera=(function(){
     gravity:['Chibaku Tensei','地爆天星',232],
     edo:['Edo Tensei','穢土転生',165]
   };
+  // The squad sequences are single outcomes, not per-technique repeat casts.
+  for(const [kind,[,,title,mark]] of Object.entries(CineIII.cfg)){
+    if(kind==='Jonin')events[kind]=[title,mark,39];
+    if(kind==='Kirin'||kind==='Rasenshuriken')titles[kind]=[title,mark,200];
+  }
   const presets={
     Cinematic:{quality:1,cap:2400000,dpr:3},
     Balanced:{quality:.7,cap:1152000,dpr:2},
     Low:{quality:.45,cap:640000,dpr:1.5}
   };
   function details(kind,params={}){
+    const effect=CineIII.cfg[kind];
     const event=events[kind],repeat=!event&&!!params.repeat,stage=Math.max(1,Math.min(5,params.stage||5));
     const intro=openings[kind]&&!repeat?.8:0;
-    const title=event||titles[kind],hue=params.hue??title[2];
+    const title=event||titles[kind]||[effect[2],effect[3],kind==='Rescue'?153:25],hue=params.hue??title[2];
     return {kind,stage,hue,eye:params.eye||openings[kind]||'sasuke',variant:params.variant,eyePair:params.eyePair,repeat,intro,
-      event:!!event,meta:params.meta||{},length:event?(kind==='last'?5.2:4.2):repeat?1.35:5.2+intro,title:title[0]};
+      event:!!event,meta:params.meta||{},length:repeat?1.35:effect?effect[0]:event?(kind==='last'?5.2:4.2):5.2+intro,title:title[0]};
   }
   function load(o){
     const keys=o.kind==='flash'?['ravine','kunai']:['ravine'];
@@ -195,6 +201,7 @@ var CineCamera=(function(){
     const base=presets[preset]||presets.Cinematic;
     const source=document.createElement('canvas'),out=document.createElement('canvas');
     const ctx=source.getContext('2d',{alpha:false});
+    const study=CineIII.cfg[o.kind]&&CineIII.create(o,ctx);
     let pass=null,quality=base.quality;
     if(quality>.45)try{pass=energy(out);}catch(e){if(window.SL_DEBUG)console.warn(e);}
     const initial=pass?out:source;
@@ -222,7 +229,12 @@ var CineCamera=(function(){
         size(w,h);
       },
       draw(t){
-        const [wave,gravity]=paint(ctx,source.width,source.height,o,t,quality);
+        let wave=0,gravity=0;
+        if(study){
+          ctx.resetTransform();ctx.fillStyle='#010207';ctx.fillRect(0,0,source.width,source.height);
+          study(t,source.width,source.height,quality,castImage('ravine'));
+          if(o.kind==='Kirin'||o.kind==='Rasenshuriken')wave=clip(((o.repeat?3.12+t*1.36:t)-3.55)/.72);
+        }else [wave,gravity]=paint(ctx,source.width,source.height,o,t,quality);
         if(pass)try{
           if(!pass.draw(source,t,wave,gravity,quality))fallback();
         }catch(e){fallback();}

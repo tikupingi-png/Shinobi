@@ -1,6 +1,6 @@
-# Cinematics III · private review
+# Cinematics III · offline exporter
 
-This directory contains five isolated animation studies. None is bundled into the game. The camera, particles and geometry use a frame clock in seconds and a 900 × 1600 design space. The only imported art is the game's ravine. The Foley script synthesizes sound effects offline. No game state is read.
+The offline shots and the game share src/cine-iii.js. This tool renders high-resolution video copies. Live battles use the adaptive game camera. The camera, particles and geometry use a frame clock in seconds and a 900 × 1600 design space. The only imported art is the game's ravine. The Foley script synthesizes sound effects offline. No game state is read.
 
 Use Node with @napi-rs/canvas (tested with 0.1.100), Noto Serif CJK JP, C059, Python with NumPy and SciPy, and FFmpeg with libx264. Run from this directory. Use dedicated absolute output paths outside the checkout. The gallery expects plain HTTP or HTTPS on the same origin as its media.
 
