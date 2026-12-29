@@ -1,16 +1,109 @@
-SHINDAI | Current assignment for Claude Code
+SHINDAI | The Living Shinobi World
+Status: Assigned for implementation in three releases. No new work verified yet.
+Repository: tikupingi-png/Shinobi, latest main
 
-Status: Ready for a read-only handoff check
-Repository: tikupingi-png/Shinobi
-Base: latest main
+When asked to continue this handoff, implement the first unchecked item and
+work forward. Start with the Yahiko case below. Continue beyond the audit.
+Read AGENTS.md, docs/living-shinobi-world.md, docs/quest-standard.md and the
+relevant system notes. Check 00-START-HERE, recent commits and active claims
+before editing. Verify older roadmap entries against source and the built game.
+Coordinate around Grok's active work. Never duplicate a shared event.
 
-1. Read AI-HANDOFF/00-START-HERE.txt. Compare the recent commits with
-   AI-HANDOFF/01-SHIPPED.txt and AI-HANDOFF/02-REMAINING-WORK.txt.
-2. Report the short commit ID you checked and the latest game change.
-   Check the source before treating older roadmap entries as unfinished.
-3. Recommend one next task that is still open and does not overlap work
-   claimed by Grok or another contributor. Name the files and a playable
-   test case. Flag any uncertainty.
+Use this checklist across sessions. An empty box means the full acceptance
+case still needs verification, even if some features already exist. For each
+completed item record the test, outcome and changed files under Progress.
+If interrupted, leave a concrete next step. Preserve other contributors' edits.
 
-Return your findings in chat. Do not edit files, publish, run a paid
-workflow or request API keys. Wait for a specific build assignment.
+RELEASE 1 | World consistency and relationships
+
+1. Alternate history
+[ ] Reproduce the Yahiko branch first. Compare src/story.js and src/bijuu.js
+    with src/crisis-rain.js and src/crisis-pain.js. Test the saved and original
+    timelines. Fix inconsistent recruitment, partner lists, hunts and extraction
+    where reproduced. Preserve the existing peaceful Rain and treaty outcomes.
+[ ] Inventory every major rescue and follow each survivor forward. Include
+    Izuna at the valley, Jiraiya after Pain, Shisui and the surviving Uchiha.
+    Give survivors distinct goals and decisions that affect later encounters.
+[ ] Update alliances, offices, relationships and subsequent crises from actual
+    outcomes. Check deaths, explicit resurrections, reloads and heir succession.
+
+2. Relationships and brotherhood
+[ ] Extend existing letters, visits, team bonds and careers across villages.
+    Give recurring people independent friendships, ambitions and loyalties.
+[ ] Build personal missions, disagreements, betrayal and paths to reconciliation.
+    Remember rescues, abandonment, broken promises and shared battles. Let
+    someone refuse help and give a specific way to earn their trust back.
+[ ] Write different exchanges for siblings, twins, parents and partners. Test
+    both Uchiha twins, their oldest sibling and the surviving Senju brothers.
+    Check that absent or dead relatives cannot initiate live encounters.
+
+RELEASE 2 | Teachers, Akatsuki and clans
+
+3. Legendary mentorship
+[ ] Extend real teacher eligibility and training. Build multi-year paths with
+    a distinct trial, signature technique and original variation per mentor.
+[ ] Let apprentices surpass or succeed a master. Handle death or separation.
+    Let players take students who develop independently and teach in turn.
+
+4. Akatsuki
+[ ] Connect recruitment to persistent membership, partner choice, meetings
+    and missions. Respect current loyalties, injuries, deaths and departures.
+[ ] Play hunts from both sides. Resolve capture, rescue and extraction once
+    against real hosts, partners and beast ownership. Carry results forward.
+[ ] Write conspiracies, betrayal, reform, leadership challenges and dissolution.
+    Give peaceful Akatsuki its own recruitment, mediation, protection missions,
+    succession and endings. Test the two paths through the same years.
+
+5. Clan politics
+[ ] Extend existing elders, main family, branch family and younger members
+    with independent agendas, alliances, grievances and succession disputes.
+[ ] Make access to inherited techniques and marriage alliances affect votes.
+    Allow negotiated settlements, civil war and lasting clan divisions.
+    Verify heirs inherit the resulting leadership, loyalties and grudges.
+
+RELEASE 3 | Generations and connected books
+
+6. Generations and family legacy
+[ ] Give children distinct personalities, ambitions, decisions and careers.
+    Preserve the same world when continuing as a living heir.
+[ ] Let family inventions evolve over generations with traceable teachers
+    and variants. Avoid duplicate unlocks and preserve existing techniques.
+[ ] Remember former players as historical figures. Give descendants playable
+    consequences of promises, offices, alliances and conflicts. Test three
+    generations, including retirement, death, save and reload.
+
+7. Character stories
+[ ] Orochimaru — ten handwritten main chapters. Connect his former teammates,
+    experiments and defection to the choices available to his students.
+[ ] Might Guy — ten handwritten main chapters. Connect training and the cost
+    of the Gates to Lee, Kakashi and Guy's actual condition.
+[ ] Neji — ten handwritten main chapters. Connect branch obligations and his
+    family to the existing rescue route and an alternate adult future.
+[ ] Gaara — ten handwritten main chapters. Connect Shukaku, trust in Suna,
+    leadership and the existing extraction and rescue outcomes.
+[ ] Review adjacent books, especially Obito, Nagato and Konan. Extend gaps
+    without replacing completed chapters. Tie choices to alternate endings
+    and shared frozen-time finales. Check journal access and old progress.
+
+RELEASE CHECKS | Repeat for each release
+
+Follow 03-TEST-AND-PUBLISH.txt. Edit source and rebuild with python3 -B
+tools/bundle.py. Run relevant existing tests and add regression cases.
+Check the built game and fetched story packs at 390px and 834px. Exercise
+original and altered history, real deaths, save/reload and inherited worlds.
+Record failures and untested cases. Keep release approval separate from
+implementation. Never trigger a paid workflow for this assignment.
+
+[ ] Release 1 verified and handoff updated.
+[ ] Release 2 verified and handoff updated.
+[ ] Release 3 verified and handoff updated.
+
+PROGRESS
+For every release record base revision, completed items, playable examples,
+test commands and results, remaining work and next step. Update the design
+notes and 02-REMAINING-WORK.txt. Record shipped changes separately in
+01-SHIPPED.txt only after publication. Send the actual release link.
+
+Next action: compare two test lives through Years 77–79 with and without
+Yahiko's rescue. Force eligible encounters in the test harness so a missed
+random roll cannot appear to prove that a hunt was prevented.

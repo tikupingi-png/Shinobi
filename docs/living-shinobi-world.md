@@ -1,0 +1,23 @@
+# The Living Shinobi World
+
+Approved design for three releases. The [implementation checklist](../AI-HANDOFF/CLAUDE-TASK.txt) tracks verification. This document makes no claim that the expansions have shipped.
+
+## What players should experience
+
+A choice made in one story changes who turns up years later, what they want and what an heir can do about it. Preserve familiar history until an actual decision changes it. Build first on alternate history and relationships, then apprenticeships, Akatsuki and clan government, then generations and the four new books.
+
+Use Shisui's cliff as the standard for a personal, playable climax. Count only playable main chapters toward ten. Give a choice a consequence in a later scene, battle or relationship. Avoid routine paperwork, interchangeable dialogue and automatic scaling to player strength. Put routine reports in This Year. Reserve interruptions for decisions, major milestones, personal scenes and urgent warnings.
+
+## Who owns an outcome
+
+- The world ledger owns actor identity, life status and shared outcomes. Respect a recorded rescue over a scheduled death, then respect later actual deaths. Only a recorded resurrection can restore a dead actor. Resolve shared crises once. Books read that outcome and own only their chapter progress and personal choices.
+- Use the existing Rain and Pain checks as reference for older Yahiko saves. Resolve the organization's current direction consistently across encounters. A later explicit change of leadership or purpose may change its direction. A calendar date alone cannot. Keep the existing beast system authoritative for ownership and extraction.
+- Keep memories tied to the people who experienced or learned about the event. Careers and clan leadership use existing positions and succession systems. A mentor's endorsement cannot create an occupied office. An unavailable person may leave a previously written note but cannot take a new action.
+- Reuse the family, training, invention and heir records. Pass on history and consequences while keeping the new player's relationships and learned skills distinct. Loading a save must not replay a crisis, award a duplicate technique or overwrite an earlier choice.
+
+## Playable acceptance cases
+
+1. Rescue Yahiko, save and reload. Reach the Rain and Leaf crises and see the peaceful outcomes. As a host, check that the peaceful organization never hunts you. As a recruit, get a protection or mediation assignment. Repeat without saving him and confirm eligible hostile encounters still work.
+2. Break a sibling's promise, see a refusal, repair trust and ask again. Repeat after their death and check that no live request arrives.
+3. Learn a signature technique, develop a variation and teach it to an heir. Resolve a disputed clan succession and switch generations. Check who holds office, which version of the technique each person knows and what the family remembers.
+4. Reach one crisis from two connected books. Switch objectives, finish once, reload and inspect both journals. Confirm the same survivors, distinct personal endings and no duplicate rewards.
