@@ -1,3 +1,8 @@
+## Fixes, 29 December
+- ✉️ The private letters window sits in the middle of the screen again, and two people no longer send you the same letter.
+- ⛰️ If you save the Second Raikage, he hands over his seat in Year 41 in your own Kumo life, too, as the history of the world says.
+- 🔧 The automatic tests can reach the game again. Since the opening animation was added, many of them hadn't really run.
+
 ## v0.5.228 — Three levels for every jutsu, and no more mastery locks
 - 🌀 Every jutsu of every clan, and of characters without one, now has three levels. Tap a jutsu to see them. Level 2 costs less chakra or needs less rest, level 3 can do something it couldn't before.
 - 🔓 The jutsu of your clan no longer ask for mastery 2 or higher. You only need the jutsu before them. Levels never lock anything.

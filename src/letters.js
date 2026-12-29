@@ -37,6 +37,7 @@ var Letters=window.Letters=(function(){
     home:['Two places at supper','We haven’t eaten together in a year. I can leave the training ground early this winter if someone else takes the last watch.',
       'Come home. I’ll wait up.','Keep training. We’ll find another night.','What do you want to do?']
   };
+  const FAMILY=['home','teacher','patrol','witness','command'],OTHERS=['patrol','command','teacher','witness'];
   const outcomes={
     patrol:['I found the pack caught under a root. We’ll search downstream.','I’ve got someone learning the prints now. We’ll go in pairs.'],
     teacher:['They came back the next morning. I had to get up earlier.','I kept the hour. We’ll meet after drills.'],
@@ -44,10 +45,22 @@ var Letters=window.Letters=(function(){
     witness:['They have both our names now.','The captain heard us separately. The scout kept the original.'],
     home:['Leave the bolt off. I’ll bring rice.','I took the watch. I’ll write again.']
   };
+  // What this person has already written. Older saves only know how far they got in the list.
+  function sent(id){
+    const b=box();
+    return b.sent?.[id]||(family(id)?FAMILY:OTHERS).slice(0,(b.plans[id]?.index??-1)+1);
+  }
+  // Two people never write the same letter within a few years, and nobody writes one twice.
+  function next(id){
+    const b=box(),y=curYear(),busy=k=>b.pending.some(m=>m.kind===k)||b.recent?.[k]>y-5;
+    return (family(id)?FAMILY:OTHERS).find(k=>!sent(id).includes(k)&&!busy(k));
+  }
   function send(id,name,kind){
     const b=box(),y=curYear();
     if(b.pending.some(m=>m.id===id)||!reachable(id))return false;
     b.pending.push({id,name,kind,y,key:++b.seq});
+    (b.sent??={})[id]=sent(id).concat(kind);
+    (b.recent??={})[kind]=y;
     b.asked[id]=y;
     return true;
   }
@@ -91,9 +104,8 @@ var Letters=window.Letters=(function(){
     for(const id of Object.keys(S.npc||{}))if(S.npc[id]?.met&&bond(id)>=60)add({...S.npc[id],id});
     for(const id of Object.keys(S.ledger?.folk||{}))if(bond(id)>=60)add({...S.ledger.folk[id],id});
     for(const [id,name] of [...contacts].sort(([a],[c])=>(b.asked[a]??-999)-(b.asked[c]??-999))){
-      const choices=family(id)?['home','teacher','patrol','witness','command']:['patrol','command','teacher','witness'];
-      const idx=(b.plans[id]?.index??-1)+1;
-      if(idx<choices.length&&send(id,name,choices[idx])){b.last=y;break;}
+      const kind=next(id);
+      if(kind&&send(id,name,kind)){b.last=y;break;}
     }
   }
   function answer(key,a){
@@ -142,7 +154,7 @@ var Letters=window.Letters=(function(){
     if(HEADLESS||document.getElementById('private-letters'))return;
     const d=document.createElement('dialog');
     d.id='private-letters';
-    d.style.cssText='max-width:min(92vw,460px);width:100%;max-height:82dvh;overflow:auto;background:var(--card,#fff3db);color:var(--text,#302116);border:1px solid #aa8747;border-radius:12px;padding:14px;box-sizing:border-box;overflow-wrap:anywhere';
+    d.style.cssText='margin:auto;max-width:min(92vw,460px);width:100%;max-height:82dvh;overflow:auto;background:var(--card,#fff3db);color:var(--text,#302116);border:1px solid #aa8747;border-radius:12px;padding:14px;box-sizing:border-box;overflow-wrap:anywhere';
     function paint(){
       const history=box().history;
       d.innerHTML='<h3>Private letters</h3><button class="btn" data-close>Close · answer later</button>'+

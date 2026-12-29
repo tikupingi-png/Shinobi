@@ -1511,7 +1511,7 @@ if(!HEADLESS)document.addEventListener('click',function(ev){
   if(window.SL_SRANK_VFX?.awakenKey(id)){SL_SRANK_VFX.playAwakening(id);return;}
   if(!html)return;
   var box=document.createElement('dialog');
-  box.style.cssText='width:min(90vw,340px);box-sizing:border-box;padding:18px;border:1px solid #b79960;border-radius:18px;background:#090a11;color:#ffe5af;text-align:center';
+  box.style.cssText='margin:auto;width:min(90vw,340px);box-sizing:border-box;padding:18px;border:1px solid #b79960;border-radius:18px;background:#090a11;color:#ffe5af;text-align:center';
   box.innerHTML='<h3 style="color:inherit;margin:4px">'+esc(D.kgs[id].name)+'</h3><div data-stage>'+html+'</div><button class="btn" data-replay>▶ Replay</button><button class="btn" data-close>Close</button>';
   box.setAttribute('aria-label',D.kgs[id].name+' showcase');
   box.querySelector('[data-replay]').onclick=function(){box.querySelector('[data-stage]').innerHTML=html;};
@@ -2021,6 +2021,8 @@ function installShindaiOpening(){
   show(null);
 }
 
+// The opening belongs to the start. Keep boot() as the last call: the tests find the game by it.
+var startGame=boot;
+boot=function(){startGame.apply(this,arguments);installShindaiOpening();};
 boot();
-installShindaiOpening();
 })();

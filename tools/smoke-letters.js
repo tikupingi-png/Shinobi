@@ -51,4 +51,9 @@ act('Let the council');assert(S.vlead.succ.done);
 start();W.setFlag('crow.support','back');act('Ask Itachi');assert(!S.vlead.succ.ballot.endorsed);
 act('Withdraw and endorse');assert(S.vlead.succ.done);assert(S.npc[IT].rel>81);assert(!S.pol.seat.player);
 start();W.setFlag('crow.support','back');act('Vote for yourself');assert(S.npc[IT].rel<81);
+// Two people never send the same letter within five years, and nobody sends one twice.
+load();S.age=23;S.team=null;S.partner=null;S.kids=[];S.npc={};S.family=[1,2,3].map(i=>({id:'sib'+i,name:'Sibling '+i,role:'Sister',sib:true,age:20+i,sex:'f',alive:true,rel:80}));S.letters=null;
+{const all=[];for(let i=0;i<14;i++){L.year();for(const m of S.letters.pending.slice()){all.push([m.name,m.kind,m.y]);L.answer(m.key,2);}S.age++;}
+  assert(all.length>=2,'letters still come: '+all.length);
+  all.forEach((a,i)=>all.slice(0,i).forEach(b=>{assert(!(a[1]===b[1]&&a[2]-b[2]<5),'the same letter in '+b[2]+' and '+a[2]);assert(!(a[0]===b[0]&&a[1]===b[1]),a[0]+' wrote twice: '+a[1]);}));}
 console.log('PASS Private correspondence across villages, waiting and evidence, ANBU service, alternate elections and trust.');

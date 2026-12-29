@@ -381,7 +381,7 @@ function p4seatTick(){
   var cur=p4canon(v,y),st=p.seat;
   if(!st||st.player){p.seat=p4mkSeat(S,y,cur);p.kage=p.seat.n;return;}   // new life, or the player left office: re-seed quietly
   if(whDead(st,y))p4succeed(y,cur,st,'died');
-  else if(cur&&cur.c.id!==st.id&&cur.start===y&&!(S.saved&&S.saved[st.id]!=null))
+  else if(cur&&cur.c.id!==st.id&&cur.start===y&&(st.id==='char_second_raikage'||!(S.saved&&S.saved[st.id]!=null)))   // the rescued Second Raikage keeps his chair and hands it over in year 41, as the world ledger says
     p4succeed(y,cur,st,'stepped down');
   else p.kage=st.n;
   whSync(S);
