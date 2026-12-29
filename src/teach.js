@@ -361,10 +361,10 @@ var _nzBlood=bloodTab;bloodTab=function(){var h=_nzBlood.apply(this,arguments);t
    13 Scroll inheritance: a teacher who taught you (bond 50+) leaves you their scrolls; each is learned once you’re old enough.
    14 Rivals teach too: win a duel of honour against someone from a hostile village and they will teach you anyway. */
 function tcCopyBlock(t){var n=tcTarget(t);if(!n||tcKnown(t))return 'known';var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);
-  for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'kg';var sg=SG_BY_TECH[t];if(sg&&sgReqBlock(sg))return 'req';return mtBlock(n);}
+  for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'kg';var sg=SG_BY_TECH[t];if(sg&&sgReqBlock(sg))return 'req';return mtBlock(n)||PATHS.why(n);} // and two paths are enough for a life
 function tcGrant(t,why,from){var n=tcTarget(t);if(!n)return false;S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;log('📜 '+why,'good');mtLearn(n.id,{hint:from,free:true});try{sgSync();}catch(e){}return true;}
 /* 10a: Sharingan copy (Tiku: like Kakashi with Water Dragon, no earlier tree nodes needed). Tomoe gate: 1 tomoe D/C, 2 tomoe up to A,
-   3 tomoe S. Bloodline jutsu, other clans' secrets and the Flying Thunder God tree can't be copied. If your nature/mastery is too low it
+   3 tomoe S. Bloodline jutsu, other clans' secrets and the Flying Thunder God tree can't be copied. If you're too young or lack the nature it
    is kept as "seen" and learned once you can use it. S.tc.cp = [{t, from, y}] is the 👁 copy list; 5 copies earn the title "Copy Ninja". */
 function tcTomoeMax(){var st=kgStage('kg_sharingan');if(st<0)return -1;return st>=3?4:st>=2?3:1;}
 function tcCopyable(t,fromCid){var T=D.techs[t];if(!T||T.t==='mangekyo'||T.t==='dojutsu'||T.t==='kekkei_genkai')return false;var n=tcTarget(t);if(!n)return false;
@@ -420,7 +420,7 @@ function tcDeaths(){var tc=tcS();tc.al=tc.al||{};tc.inh=tc.inh||[];
     var L=tcBest(cid);if(!L.length)return;
     if(b>=70){var g=L.shift();if(!tcCopyBlock(g)){tcGrant(g,'🕯️ With their last strength, '+c.name+' passed '+D.techs[g].n+' on to you.',c.name);}else tc.inh.push({t:g,c:cid});
       queueModal({title:'🕯️ '+c.name,text:'Before the end, '+c.name+' asked for you. “'+(c.hooks&&c.hooks.ask_favour||'Take this. Use it well.')+'” They passed on '+D.techs[g].n+'.',choices:[{text:'Continue'}]});}
-    if(b>=50&&(taught||b>=70)){var sc=L.slice(0,3);sc.forEach(function(t){tc.inh.push({t:t,c:cid});});if(sc.length)log('📜 '+c.name+'’s scrolls come to you, their favourite student: '+sc.map(function(t){return D.techs[t].n;}).join(', ')+'. You learn each when your mastery allows.','good');}});
+    if(b>=50&&(taught||b>=70)){var sc=L.slice(0,3);sc.forEach(function(t){tc.inh.push({t:t,c:cid});});if(sc.length)log('📜 '+c.name+'’s scrolls come to you, their favourite student: '+sc.map(function(t){return D.techs[t].n;}).join(', ')+'. You learn each when you’re old enough.','good');}});
   tc.inh=tc.inh.filter(function(x){if(tcKnown(x.t))return false;if(x.cp&&tcTarget(x.t)&&!mtBlock(tcTarget(x.t))){tcGrant(x.t,'You can finally use '+D.techs[x.t].n+', the jutsu your Sharingan copied from '+x.cp+'.','Sharingan copy');return false;}if(!x.cp&&!tcCopyBlock(x.t)){tcGrant(x.t,'You finally master '+D.techs[x.t].n+' from '+(CHAR[x.c]||{name:'your teacher'}).name+'’s scrolls.',(CHAR[x.c]||{}).name);return false;}return tcCopyBlock(x.t)!=='kg';});}
 var _tcAge4=ageUp;ageUp=function(){var a=S&&S.age;var r=_tcAge4.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{tcDeaths();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* ---------- part 5: your own students (v0.5.71) ----------

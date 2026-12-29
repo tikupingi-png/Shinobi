@@ -18,7 +18,7 @@ function rgSageOn(f){return !!(f&&(f.sageOn||f.sage>0));}
 function rgHasSage(){return !!(S&&S.modes&&S.modes.sage);}
 /* not in the Library: only the people who know it can pass it on */
 var _rgLib=libList;libList=function(){return _rgLib.apply(this,arguments).filter(function(n){return !n.rg;});};
-/* rank does not gate it (Naruto learned it as a Genin); mastery still does. Sage Art needs Sage Mode */
+/* rank does not gate it (Naruto learned it as a Genin); the age still does. Sage Art needs Sage Mode */
 var _rgBlock=nodeBlock;nodeBlock=function(n){if(n&&n.rg){if(S.learned[n.id])return 'learned';if(!libOwned(n))return 'Learn it from Jiraiya, Minato or Kakashi';if(n.id==='st_sage_rasenshuriken'&&!rgHasSage())return 'Needs Sage Mode';
   for(var i=0;i<(n.requires||[]).length;i++)if(!S.learned[n.requires[i]])return 'Requires '+(OPEN_BY_ID[n.requires[i]]||{}).name;return mtBlock(n);}return _rgBlock.apply(this,arguments);};
 function rgGive(why){if(!S)return;S.lib=S.lib||{};var nw=0;RG_N.forEach(function(x){if(!S.lib[x[0]]){S.lib[x[0]]=1;nw++;}});if(nw){log('🌀 '+why+' The Rasengan branch is now in your skill tree.','good');save();}}
