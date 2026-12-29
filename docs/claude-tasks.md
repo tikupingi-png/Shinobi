@@ -1,5 +1,13 @@
 # Claude tasks for SHINDAI
 
+## GitHub handoff (default)
+
+Update AI-HANDOFF/CLAUDE-TASK.txt on main with the current assignment, scope and checks. Keep it free of private information. CLAUDE.md imports the file for Claude Code. Open a new Claude Code session connected to this repository on latest main and ask it to follow the handoff. In an existing session, ask it to read the latest file from GitHub again. A commit alone does not start Claude. This handoff needs no GitHub API secret for Anthropic and uses the reader's existing Claude access.
+
+To check the connection, ask Claude to report the current assignment and the latest main commit ID. Compare both against GitHub. Do not use .github/claude-task.md for this path.
+
+## Optional paid automation
+
 This is a development tool. It never reads a player's saved life. A maintainer adds an Anthropic API key as the GitHub Actions repository secret ANTHROPIC_API_KEY. Never commit a key. Billing is separate from Claude chat. Claude Code uses a USD 1 budget per task, which may be exceeded by the final request. Set account spending limits with Anthropic too.
 
 Open Actions → SHINDAI Claude → Run workflow on main. Leave the input empty to check secret presence without calling the API. For a first paid test, enter “Read AGENTS.md and summarize the three most important release checks. Edit nothing.” Open the finished run and download claude-review. Check summary.txt, base.txt and changes.patch. A read-only task should have an empty patch.

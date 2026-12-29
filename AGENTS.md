@@ -32,4 +32,4 @@ For appearance preferences, the squad technique picker and visual review, read [
 
 For the Life report groups and rules for interrupting play, read [Interruptions and This Year](docs/notifications.md).
 
-For automated Claude tasks and reviewing proposed patches, read [Claude tasks](docs/claude-tasks.md).
+For the GitHub handoff to Claude Code and optional paid tasks, read [Claude tasks](docs/claude-tasks.md).

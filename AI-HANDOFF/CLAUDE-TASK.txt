@@ -1,0 +1,16 @@
+SHINDAI | Current assignment for Claude Code
+
+Status: Ready for a read-only handoff check
+Repository: tikupingi-png/Shinobi
+Base: latest main
+
+1. Read AI-HANDOFF/00-START-HERE.txt. Compare the recent commits with
+   AI-HANDOFF/01-SHIPPED.txt and AI-HANDOFF/02-REMAINING-WORK.txt.
+2. Report the short commit ID you checked and the latest game change.
+   Check the source before treating older roadmap entries as unfinished.
+3. Recommend one next task that is still open and does not overlap work
+   claimed by Grok or another contributor. Name the files and a playable
+   test case. Flag any uncertainty.
+
+Return your findings in chat. Do not edit files, publish, run a paid
+workflow or request API keys. Wait for a specific build assignment.
