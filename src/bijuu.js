@@ -74,12 +74,12 @@ function bjLM(r){var l=BJ_LM[r]||[BJ_REG[r]];return l[Math.floor(R()*l.length)];
 function bjName(k){var d=BJ_D[k];return d.n+' ('+d.tn+')';}
 /* who holds beast k in year y: {wild:1} | {host,cid,vil,you} | {aka:1} | {jar:1} */
 function bjCanon(k,y){if(y<0||wsDiverged())return {wild:1};var L=BJ_HOST[k],h=null;for(var i=0;i<L.length;i++)if(y>=L[i][0])h=L[i];
-  if(BJ_AKA[k]&&y>=BJ_AKA[k]){if(y>=80)return {wild:1};return {aka:1};}
+  var tk=BJ_AKA[k]&&y>=BJ_AKA[k]?(window.AKA?AKA.taken(y):y<80):null;if(tk!=null)return tk?{aka:1}:{wild:1};
   if(!h)return {wild:1};var o={host:h[1],cid:h[2],vil:h[3]};
   if(o.cid&&S&&S.killed&&S.killed[o.cid]!=null)return {wild:1,freed:1};return o;}
 function bjWho(k,y){var b=bjS();y=y==null?bjY():y;if(S&&S.jin&&S.jin.k===k)return {host:S.name,vil:S.village,you:1};
   if(S&&S.jin&&(S.jin.ex||[]).indexOf(k)>=0)return {host:S.name,vil:S.village,you:1,extra:1};
-  var o=b&&b.st[k];if(o&&!(o.until!=null&&y>o.until))return o;return bjCanon(k,y);}
+  var o=b&&b.st[k];if(o&&!(o.until!=null&&y>o.until)&&!(o.aka&&window.AKA&&!AKA.taken(y)))return o;return bjCanon(k,y);}
 function bjWild(k,y){return !!bjWho(k,y).wild;}
 function bjMem(k,d){var b=bjS();if(d)b.mem[k]=clamp((b.mem[k]||0)+d,-100,100);return b.mem[k]||0;}
 function bjRemembers(k){var m=bjMem(k);return m>=30?'friend':m<=-30?'foe':'';}
@@ -297,7 +297,7 @@ var BJ_AKA_P=[['Itachi Uchiha','char_itachi_uchiha','Kisame Hoshigaki','char_kis
 function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(t)<0)S.titles.push(t);}
 function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;if(!S.jin&&window.BEAST)BEAST.strip();}
   else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
-function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||S.jin.bk||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
+function bjAkatsuki(){var b=bjS(),y=bjY();if(window.AKA&&!AKA.hunts())return;if(!S.jin||S.jin.bk||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
   var pr=BJ_AKA_P.filter(function(p){return uchihaEnemy(p[1],y)&&!(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
   var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
   var lost=function(){var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}

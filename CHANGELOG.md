@@ -1,3 +1,10 @@
+## Yahiko lives, and it matters
+- ☁️ If you save Yahiko, Akatsuki really stays peaceful: nobody hunts the tailed beasts, no Kisame at your door, and Yahiko himself doesn't quietly count as dead a few years later.
+- 🐾 The hosts keep their beasts. Yugito, Rōshi, Han, Utakata, Asuma and Chiyo live, because nobody comes for them.
+- 🍲 You can join Yahiko's Akatsuki: a well with two villages, nineteen people and a goat, and a question at the end that depends on how you did.
+- 🕊️ If you carry a beast yourself, Konan writes to warn you instead of sending hunters.
+- 📜 A treaty in the Rain ends the hunt, too, and the captured beasts go free.
+
 ## Fixes, 29 December
 - ✉️ The private letters window sits in the middle of the screen again, and two people no longer send you the same letter.
 - ⛰️ If you save the Second Raikage, he hands over his seat in Year 41 in your own Kumo life, too, as the history of the world says.

@@ -17,7 +17,7 @@ If interrupted, leave a concrete next step. Preserve other contributors' edits.
 RELEASE 1 | World consistency and relationships
 
 1. Alternate history
-[ ] Reproduce the Yahiko branch first. Compare src/story.js and src/bijuu.js
+[x] Reproduce the Yahiko branch first. Compare src/story.js and src/bijuu.js
     with src/crisis-rain.js and src/crisis-pain.js. Test the saved and original
     timelines. Fix inconsistent recruitment, partner lists, hunts and extraction
     where reproduced. Preserve the existing peaceful Rain and treaty outcomes.
@@ -99,6 +99,30 @@ implementation. Never trigger a paid workflow for this assignment.
 [ ] Release 3 verified and handoff updated.
 
 PROGRESS
+
+Release 1, item 1, Yahiko (Claude). Base db192c6.
+Reproduced. A rescue left three different notes (S.arc.f.yahiko, the ledger's
+canon_death_yahiko, and world.akatsuki_remained_peaceful in older saves from
+the retired VQ-AME-06). Only the Rain and Pain checks read the first one. After
+the ame_war rescue Yahiko still counted as dead from Year 62. The recruiter,
+the village hunt, the hunt on a player host and the Year 78 extraction ignored
+all three.
+Fixed in src/akatsuki.js (AKA). It is the one place that answers red, peace or
+ended. Changed files: src/akatsuki.js, bijuu.js, beast.js, story.js,
+anbumiss.js, tools/bundle.py, tools/smoke-akatsuki.js.
+Playable: save Yahiko in the Rain civil war (Years 55-61), then from Year 62
+A man on a barrel, One well, Nineteen and a goat, The back room. A host gets
+Nobody's hunting you in 77-79.
+Tests: smoke-akatsuki (240 plays; both timelines, reload, later death, treaty)
+passes. smoke-crisis-rain, -pain, -clay, -sannin, letters, summit, npcsim,
+world-ledger, heirs, erajump and check-rain-books pass. smoke-story, -bijuu,
+-beast, -rogue, -quest-bridge, -canonchild, -anbu3 and check-events-once
+failed before this change and still fail.
+Open: with Yahiko alive the Fourth War still happens. The masked man isn't
+Yahiko's, but he has no beasts and no statue. Ask the player before changing it.
+Its texts have not been checked against the peaceful timeline.
+Next step: the survivor inventory (Izuna, Jiraiya, Shisui, the Uchiha).
+
 For every release record base revision, completed items, playable examples,
 test commands and results, remaining work and next step. Update the design
 notes and 02-REMAINING-WORK.txt. Record shipped changes separately in

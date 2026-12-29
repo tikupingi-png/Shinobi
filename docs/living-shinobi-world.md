@@ -21,3 +21,9 @@ Use Shisui's cliff as the standard for a personal, playable climax. Count only p
 2. Break a sibling's promise, see a refusal, repair trust and ask again. Repeat after their death and check that no live request arrives.
 3. Learn a signature technique, develop a variation and teach it to an heir. Resolve a disputed clan succession and switch generations. Check who holds office, which version of the technique each person knows and what the family remembers.
 4. Reach one crisis from two connected books. Switch objectives, finish once, reload and inspect both journals. Confirm the same survivors, distinct personal endings and no duplicate rewards.
+
+## Akatsuki's direction
+
+src/akatsuki.js owns the answer. `AKA.path()` is `red` (nobody changed it), `peace` (Yahiko was rescued) or `ended` (treaty in the Rain or at the fire, or Nagato gone). Ask it before writing any hunt, recruiter, headline or extraction. The beast system still owns who holds a beast and asks `AKA.taken(year)`. In `peace`, the people the hunt would have killed live on. They do not count as the player's rescues. A recorded death always wins. Yahiko's death after his rescue does not turn Akatsuki. A later story that does so sets `S.arc.f.akaTurn = 'red'`. Membership is `S.arc.f.akatsuki`, leading the road crews is `S.arc.f.akaLead`, and past decisions are `S.arc.f.aka_*`.
+
+Run tools/smoke-akatsuki.js after touching any of this.

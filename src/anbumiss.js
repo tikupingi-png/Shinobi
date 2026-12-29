@@ -101,7 +101,7 @@ function a2Foe(rk){
     var cc=pickCanon({excludeVillage:S&&S.village!=='village_none'?S.village:undefined,minTier:mt,minAge:16,allowKage:false})||pickCanon({excludeVillage:S&&S.village!=='village_none'?S.village:undefined,minAge:16,allowKage:false});
     if(cc)return cc.name;
   }
-  var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(r[2]);}
+  var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(window.AKA&&!AKA.hunts()?r[2].filter(function(n){return !/Akatsuki/.test(n);}):r[2]);}
 function a2Vip(){try{var c=D.chars.filter(function(x){return x.village===S.village&&canonAlive(x.id)&&charMeetable(x)&&x.tier!=='S'&&!isVillageKage(x)&&a3Can(x.id);});if(c.length)return pickA(c).name;}catch(e){}return pickA(['a council elder','a clan head’s son','a visiting medic','the daimyō’s cousin']);}
 function a2Weights(){var l=S.level;return l<20?{D:1,C:3,B:5,A:2,S:0}:l<30?{D:0.3,C:1.5,B:4,A:4,S:1}:l<45?{D:0,C:0.5,B:3,A:5,S:3}:{D:0,C:0,B:2,A:3,S:6};}
 function a2Resolve(m,spk){var kg=a2Kage(),x={place:pickA(A2_PLACES),foe:a2Foe(m.rk),vip:m.ty==='escort'?a2Vip():'',kage:kg?((kg.t&&String(kg.n).indexOf(kg.t)<0?kg.t+' ':'')+kg.n):'the Kage'};

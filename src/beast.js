@@ -132,7 +132,7 @@ var BEAST=(function(){
     var y=curYear();if(y<77||y>79||S.age<9)return null;var i=e.hunt?e.hunt.p:pairs()[0];if(i==null||!pairs().some(function(p){return p===i;}))return null;
     var d=first(e,'hunt');if(d&&!e.hunt)e.hunt={p:i,y:y};return d;}
   function pairs(){
-    var y=curYear(),L=[];BJ_AKA_P.forEach(function(p,i){if(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return;if(up(p[1])&&up(p[3])&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null)))L.push(i);});
+    var y=curYear(),L=[];if(window.AKA&&!AKA.hunts())return L;BJ_AKA_P.forEach(function(p,i){if(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return;if(up(p[1])&&up(p[3])&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null)))L.push(i);});
     return L.sort(function(a,b){return EPISODE.hash(S.name+S.by+a)-EPISODE.hash(S.name+S.by+b);});}
   function offer(){
     var e=store(),y=curYear();if(!e||!quiet())return null;var c=e.cur;
@@ -315,7 +315,7 @@ var BEAST=(function(){
     var box=!HEADLESS&&$('c-host'),want=!(o&&o.cc)&&(o&&o.host||box&&box.checked&&o&&!o.noHost&&($('birth-beast')?.value||true)),r=_nl.apply(this,arguments);if(box)box.checked=false;
     if(want&&S&&!S.jin)try{var L=vb(S.village,curYear()),k=typeof want==='string'?want:L.indexOf('kurama')>=0?'kurama':L[0];if(k&&!bjWS()){mdS().jinRoll=1;begin(k,{how:'birth'});save();render();}}catch(x){if(window.SL_DEBUG)throw x;}
     syncNames();return r;};
-  function vb(v,y){return y<0?[]:BJ_K.filter(function(k){var L=BJ_HOST[k],h=null;L.forEach(function(q){if(y>=q[0])h=q;});return h&&h[3]===v&&!(BJ_AKA[k]&&y>=BJ_AKA[k]);});}
+  function vb(v,y){return y<0?[]:BJ_K.filter(function(k){var L=BJ_HOST[k],h=null;L.forEach(function(q){if(y>=q[0])h=q;});return h&&h[3]===v&&!(BJ_AKA[k]&&y>=BJ_AKA[k]&&!(window.AKA&&AKA.peace()));});}
   /* creating a life: born as a host */
   var _oc=openCreate;openCreate=function(){var r=_oc.apply(this,arguments);if(HEADLESS)return r;try{
     var n=$('c-vnote');if(!n||!n.insertAdjacentHTML)return r;n.insertAdjacentHTML('afterend','<label class="bk-born" id="c-hostw"><input type="checkbox" id="c-host"><span id="c-hostt"></span></label>');

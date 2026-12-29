@@ -163,7 +163,7 @@ var ST_EV=[
 {id:'ame_war',t:'The Rain civil war',y:[55,61],p:0.3,
  pre:function(){return S.age>=15&&(S.village==='village_ame'||(S.level>=40&&R()<0.3));},
  run:function(){stModal('☔ Hanzō and the young Akatsuki','Yahiko’s young Akatsuki preach peace and grow popular. Hanzō, with Danzō’s Root, sets a trap for them.',[
-  {text:'🛡️ Warn Yahiko',fn:function(){stFight('☔ Root ambush',stEnemy('Root agent',null,'B',3),'B',function(){S.arc.f.yahiko=1;S.rep+=10;stOk('☔ You break the trap. Yahiko lives, and Akatsuki stays a peace movement.');},function(){stOk('☔ The trap closes. Yahiko dies, and Nagato becomes Pain.','bad');});}},
+  {text:'🛡️ Warn Yahiko',fn:function(){stFight('☔ Root ambush',stEnemy('Root agent',null,'B',3),'B',function(){S.arc.f.yahiko=1;S.rep+=10;stOk('☔ You break the trap. Yahiko lives, and Akatsuki stays a peace movement.');},function(){WLEDGER.recordDeath('char_yahiko',{year:curYear(),cause:'Fell in Hanzō’s trap',killer:'char_hanzo_ame'});stOk('☔ The trap closes. Yahiko dies, and Nagato becomes Pain.','bad');});}},
   {text:'💰 Side with Hanzō',fn:function(){S.ryo+=8000;S.rep-=5;stOk('☔ Hanzō pays you well.','info');}},
   {text:'🚶 Stay out of it',fn:function(){stOk('☔ The rain keeps falling.','info');}}]);}},
 {id:'suna_betrayal',t:'The false Kazekage',y:[74,74],p:1,
