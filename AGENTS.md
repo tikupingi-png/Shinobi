@@ -31,3 +31,5 @@ For squad battles, village intelligence, private advice, The Loyal Crow and join
 For appearance preferences, the squad technique picker and visual review, read [Switchable designs](docs/designs.md).
 
 For the Life report groups and rules for interrupting play, read [Interruptions and This Year](docs/notifications.md).
+
+For automated Claude tasks and reviewing proposed patches, read [Claude tasks](docs/claude-tasks.md).
