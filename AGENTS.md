@@ -8,7 +8,7 @@ Edit source, rebuild the published game, and test the resulting page and fetched
 
 For legendary parents, birth dates and family-specific crisis routes, read [Legendary families and frozen time](docs/legendary-families.md).
 
-For animation mappings, event playback and the adaptive cinematic preview, read [Threads of Fate](docs/animation-rules.md).
+For animation mappings, event playback and Cinematics II and adaptive playback, read [Threads of Fate](docs/animation-rules.md).
 
 For the connected books, sibling dialogue and succession rules, read [The Uchiha Legacy](docs/uchiha-legacy.md).
 

@@ -1,6 +1,9 @@
 // Cast ownership stays in combat. Playback is optional and cannot change damage, costs or saves.
 var Cinematic=window.ShindaiCinema=(function(){
   const ids={
+    tq_otsutsuki_almighty_push:'push',tq_senju_deep_forest:'forest',
+    tq_uzumaki_reaper_death_seal:'reaper',tq_uzumaki_chakra_chains:'chains',
+    tq_kaguya_seedling_fern_dance:'fern',
     tq_senju_flying_thunder_god:'flash',tq_bijuu_bomb:'bomb',
     tq_otsutsuki_planetary_devastation:'gravity',tq_senju_edo_tensei:'edo',tq_sg_edo:'edo',
     'eye:sus':'guardian',tq_uchiha_susanoo_ribcage:'guardian',tq_uchiha_susanoo_skeletal:'guardian',

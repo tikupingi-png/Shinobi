@@ -34,6 +34,24 @@ async function check(p){
     teach(b.c);
     const a=Field.list(b,b.units[0]).find(x=>x.id===act);
     Field.round(b,a);
+    const sent=seen.length;
+    for(const [tid,kind] of [
+      ['tq_otsutsuki_almighty_push','push'],['tq_senju_deep_forest','forest'],
+      ['tq_uzumaki_reaper_death_seal','reaper'],['tq_uzumaki_chakra_chains','chains'],
+      ['tq_kaguya_seedling_fern_dance','fern']
+    ]){
+      const def=SHINOBI_DATA.techs[tid],id='t:'+tid;
+      const duel=CB.newCombat({kind:'duel',title:'Legends',rank:'B',enemy:CB.genEnemy('B')});
+      duel.spar=1;duel.p.moves=[{id,tid,name:def.n,rank:def.r,cat:def.g,cost:def.c,cd:def.cd,fx:def.e}];
+      duel.p.ch=duel.p.maxch=10000;duel.e.hp=duel.e.maxhp=90000;duel.e.skip=5;duel.p.speed=400;duel.e.speed=1;
+      duel.manualCast=id;duel.p.skip=1;
+      CB.step(duel,id);
+      if(seen.length!==sent)throw Error('interrupted '+tid);
+      CB.step(duel,id);
+      api.cast(duel,tid);api.cast({},tid);
+      if(JSON.stringify(seen.splice(sent))!==JSON.stringify([[kind,false],[kind,true],[kind,false]]))throw Error('first cast, repeat or new duel '+tid);
+    }
+    if(C.details('push').eye!=='rinnegan'||C.details('push',{repeat:true}).intro)throw Error('Rinnegan opening');
     const prior=JSON.stringify(s);
     api.cast(b.c,'tq_bijuu_bomb');api.cast(b.c,'tq_senju_edo_tensei');api.cast(b.c,'tq_sg_edo');
     api.cast(b.c,'tq_otsutsuki_planetary_devastation');

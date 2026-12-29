@@ -19,3 +19,9 @@ Combat owns costs and outcomes. Only successful queue admission records a showin
 The animation quality button cycles through Cinematic (default), Balanced and Low. The device keeps that preference in `shindai.cinema`. Slow frames reduce resolution and effect density for the current cast. Low quality and unavailable or lost WebGL use Canvas 2D. Timing stays the same. The next cast starts at the selected quality.
 
 Play a squad fight and interrupt a long cast. Complete it twice and check for the full buildup followed by the impact. Skip the impact and check damage and chakra once. Begin another fight and check the full opening returns. Repeat in a duel and with reduced motion. Run `node tools/check-cinema.js`, `node tools/smoke-eyefx.js`, `node tools/smoke-ms-trees.js` and `python3 tools/check-threads.py` against the rebuilt page. To generate the review clips, set `DEST=Shindai-preview/cinema` and export it before running `bash tools/cine-videos.sh` then `bash tools/cine-reels.sh`. The game renders live and never downloads these videos.
+
+## Cinematics II · review build
+
+Almighty Push opens with the black Rinnegan reveal and throws stones outwards. Deep Forest Emergence twists living roots together. Reaper Death Seal draws two currents into the mask. Adamantine Sealing Chains tighten around a chakra core. Dance of the Seedling Fern raises successive waves of ivory spears. These five exact technique IDs enter the same first-cast queue as the original release. The effects describe the attempt. Combat still decides resistance, resource costs and sacrifices.
+
+Interrupt each move, complete it, repeat it and start another duel. Check the first committed attempt in each duel gets a full scene. A rerolled family, another wood technique or a different bone attack should keep its usual animation. For these five clips, export SET=legends and use fresh FRAMES and DEST directories with both video scripts.

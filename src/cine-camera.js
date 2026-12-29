@@ -4,6 +4,11 @@ var CineCamera=(function(){
   const clip=x=>Math.max(0,Math.min(1,x)), smooth=x=>clip(x)**2*(3-2*clip(x));
   const rand=i=>{const s=Math.sin(i*12.764+1023.24)*17394.93;return s-Math.floor(s);};
   const titles={
+    push:['Almighty Push','神羅天征',267],
+    forest:['Deep Forest Emergence','樹界降誕',142],
+    reaper:['Reaper Death Seal','屍鬼封尽',206],
+    chains:['Adamantine Sealing Chains','金剛封鎖',37],
+    fern:['Dance of the Seedling Fern','早蕨の舞',358],
     flash:['Flying Thunder God','飛雷神の術',43],
     guardian:['Susanoo','須佐能乎',272],
     bomb:['Tailed Beast Bomb','尾獣玉',275],
@@ -17,16 +22,16 @@ var CineCamera=(function(){
   };
   function details(kind,params={}){
     const repeat=!!params.repeat,stage=Math.max(1,Math.min(5,params.stage||5));
-    const intro=kind==='guardian'&&!repeat?.8:0;
+    const intro=(kind==='guardian'||kind==='push')&&!repeat?.8:0;
     const hue=params.hue??titles[kind][2];
-    return {kind,stage,hue,eye:params.eye||'sasuke',eyePair:params.eyePair,repeat,intro,
+    return {kind,stage,hue,eye:kind==='push'?'rinnegan':params.eye||'sasuke',eyePair:params.eyePair,repeat,intro,
       length:repeat?1.35:5.2+intro,title:titles[kind][0]};
   }
   function load(o){
     const keys=o.kind==='flash'?['ravine','kunai']:['ravine'];
     keys.forEach(castImage);
     const images=keys.map(k=>castImages[k]);
-    if(o.intro)for(const e of o.eyePair||[o.eye])images.push(EYEFX.preloadEye(e));
+    if(o.intro&&o.kind==='guardian')for(const e of o.eyePair||[o.eye])images.push(EYEFX.preloadEye(e));
     return Promise.all(images.map(im=>im?.decode?.().catch(()=>{})));
   }
 
@@ -133,7 +138,7 @@ var CineCamera=(function(){
     const d=t-3.55,pulse=Math.exp(-d*d*13),light=smooth(t/1.7);
     const size=Math.min(w/800,h/1160);
     const shake=d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
-    const dolly=({flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
+    const dolly=({push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
     c.save();c.translate(w/2+size*shake*Math.sin(d*127),h/2+size*shake*Math.cos(d*94));
     c.scale(size,size);
     const bg=castImage('ravine'),width=w/size,height=h/size;
@@ -162,7 +167,7 @@ var CineCamera=(function(){
     c.restore();
     const zoom=1+dolly-.035*pulse;
     c.scale(zoom,zoom);
-    c.save();CineScenes[kind](c,t,{quality,stage,hue,rand,image:castImage});c.restore();
+    c.save();CineScenes[kind](c,t,{width:width/zoom,height:height/zoom,quality,stage,hue,rand,image:castImage});c.restore();
     c.restore();
     caption(c,w,h,o,t);
     const fade=Math.min(smooth((elapsed-o.intro)/(o.repeat?.06:.17)),smooth((o.length-elapsed)/(o.repeat?.19:.45)));

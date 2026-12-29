@@ -1,5 +1,5 @@
 /* Ink, gravity and binding seals. All geometry and light are sampled from scene time. */
-(function(){
+var CineInk=(function(){
   const {sin,cos,sqrt,PI,pow,abs}=Math,turn=PI*2;
   const clip=x=>Math.min(1,Math.max(0,x)),rise=x=>1-pow(1-clip(x),3);
   const smooth=x=>clip(x)**2*(3-2*clip(x));
@@ -379,4 +379,5 @@
     glow(0,-130,755,'#82ffe5',pulse*.57);
     c.restore();
   };
+  return ink;
 })();

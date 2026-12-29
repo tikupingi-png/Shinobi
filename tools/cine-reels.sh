@@ -3,12 +3,14 @@
 set -euo pipefail
 dest=${DEST:-cinema}
 export FRAMES=${FRAMES:-frames}
+shots=(flash guardian bomb gravity edo)
+if [[ ${SET:-} == legends ]];then shots=(push forest reaper chains fern);fi
 function reel(){
  local source=$1 fps=$2 output=$3
  local all=$source/sequence current=0
  mkdir -p "$all"
  : >"$all/audio.raw"
- for k in flash guardian bomb gravity edo;do
+ for k in "${shots[@]}";do
    for f in "$source/$k/"*.jpg;do
     ln -sf "$(realpath "$f")" "$all/$(printf '%04d' "$current").jpg"
     current=$((current+1))
@@ -21,6 +23,6 @@ function reel(){
 }
 reel "$FRAMES" 30 Showcase
 if [ -z "${SKIP_REPEAT_RENDER:-}" ];then
- REPEAT=1 WIDTH=648 HEIGHT=1152 FPS=40 FRAMES="$FRAMES/short" node "$(dirname "$0")/cine-render.js"
+ REPEAT=1 WIDTH=648 HEIGHT=1152 FPS=40 FRAMES="$FRAMES/short" node "$(dirname "$0")/cine-render.js" "${shots[@]}"
 fi
 reel "$FRAMES/short" 40 Repeats

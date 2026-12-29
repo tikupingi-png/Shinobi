@@ -4,10 +4,15 @@ set -euo pipefail
 export FRAMES=${FRAMES:-frames}
 dest=${DEST:-cinema}
 mkdir -p "$dest"
-node "$(dirname "$0")/cine-render.js"
 shots=(flash guardian bomb gravity edo)
 names=(Flying-Thunder-God Susanoo Tailed-Beast-Bomb Chibaku-Tensei Edo-Tensei)
 poster=(39 101 66 93 86)
+if [[ ${SET:-} == legends ]];then
+ shots=(push forest reaper chains fern)
+ names=(Almighty-Push Deep-Forest-Emergence Reaper-Death-Seal Adamantine-Sealing-Chains Dance-of-the-Seedling-Fern)
+ poster=(82 119 82 114 121)
+fi
+if [[ -z ${ENCODE_ONLY:-} ]];then node "$(dirname "$0")/cine-render.js" "${shots[@]}";fi
 : > "$FRAMES/clips.txt"
 : > "$FRAMES/all.s16"
 for i in "${!shots[@]}"; do
