@@ -94,9 +94,13 @@ function wPickEvent(w,y){var v=S.village,fs=wFoes(w,y,v),al=wAllies(w,y,v);
   var named=fs.length&&R()<0.6?pickA(fs):null;
   if(named)return {e:{t:'Facing '+named.name,x:wFoeText(named,y),a:'Meet them head-on',b:'Guard the supply line'},foe:named,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};
   var e2=pickA(W_EV);return {e:e2,foe:null,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};}
+function wCurrentOrder(w,y){
+  return S?.alive&&curYear()===y&&wWarAt(y)?.id===w.id&&
+    S.village!=='village_none'&&!(typeof wpPrevented==='function'&&wpPrevented(w.id));
+}
 function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war events give merit
   var pk=wPickEvent(w,y),e=pk.e,who=pk.who||'';if(ps&&ps.length&&!pk.who&&w.id!=='ww1')who=' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.';
-  wQ({title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
+  wQ({stillValid:()=>wCurrentOrder(w,y)&&wtCanAct()&&(!pk.foe?.id||!TL[pk.foe.id]||WLEDGER.actorStatus(pk.foe.id,S,y).available),title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
     {text:e.a+' (war mission)',fn:function(){wMission(w,pk.foe);}},
     {text:e.b,fn:function(){S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+e.t+': you did your part away from the fighting.','info');}}]});}
 function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*mu; // Hokage choices scale this year's losses
@@ -115,7 +119,7 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
 }
 function wGraduate(w){if(S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return false;if(typeof graduatePlayer==='function')return graduatePlayer({reason:'war',warEarly:true,why:'With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.'});S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
-function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
+function wEarlyOffer(w,y){S.war.offer=y;wQ({stillValid:()=>wCurrentOrder(w,y)&&S.rank==='student'&&!isGraduated(S)&&S.age>=6&&S.age<RANK_RULES.genin.age,title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
   choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
 /* ---- Kage decisions: any player holding their village's Kage seat; saved in S.wars[id] ---- */
 function wKageTitle(v){v=v||(S&&S.village);return (VILLAGES[v]&&VILLAGES[v].kage)||'Kage';}
@@ -145,7 +149,7 @@ function wDecide(id,kind,y){var b=wBase(id);if(!b||!S||!S.alive)return null;y=y=
   if(rec.e===b.ce&&rec.out!=='peace')rec.out='canon';
   return rec;}
 function wOfferDecision(w,y){var left=w.e-y,rec=wRec(w),kt=wKageTitle(),vn=wVShort();rec.dy=y;
-  wQ({title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
+  wQ({stillValid:()=>wCurrentOrder(w,y)&&wIsHokage()&&kt===wKageTitle(),title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
     {text:'Negotiate peace',fn:function(){wDecide(w.id,'peace',y);}},
     {text:'Push an offensive',fn:function(){wDecide(w.id,'offensive',y);}},
     {text:'Send a strike team',fn:function(){wDecide(w.id,'strike',y);}},

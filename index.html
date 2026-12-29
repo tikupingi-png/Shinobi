@@ -2944,7 +2944,7 @@ function saveFailed(e){
   else toast('⚠️ Not saved');
 }
 function toast(t){if(HEADLESS)return;var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display='none';},2200);}
-function log(text,cls){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(S.log.length>400)S.log.splice(0,S.log.length-400);}
+function log(text,cls,group){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(group)S.log[S.log.length-1].group=group;if(S.log.length>400)S.log.splice(0,S.log.length-400);}
 
 /* ---------- character creation ---------- */
 function baseState(name,clan,village){
@@ -3622,7 +3622,7 @@ function ageUp(){
   if(window.ksYear){try{ksYear();}catch(e){SLERR(e,'game');}}
   // death check
   deathCheck();
-  if(S.alive&&!HEADLESS)queueModal({build:buildAgeSummary});
+  // Life shows the year's reports without a blocking recap.
   save(); render();
 }
 /* ---------- age-up summary (ph1): what happened this year ---------- */
@@ -3638,13 +3638,6 @@ function ageSummary(){
   if(S.kids.length>YS.kids)lines.push('👶 New child'+(S.kids.length-YS.kids>1?'ren':''));
   lines.push('💰 '+(S.ryo>=YS.ryo?'+':'')+fmt(S.ryo-YS.ryo)+' ryō · ❤️ '+(S.health-YS.hp>=0?'+':'')+(S.health-YS.hp)+' · 😊 '+(S.happiness-YS.hap>=0?'+':'')+(S.happiness-YS.hap)+(S.rep!==YS.rep?' · ⭐ '+(S.rep>YS.rep?'+':'')+(S.rep-YS.rep):''));
   return {year:curYear(),age:S.age,lines:lines,world:worldLines(curYear()).filter(function(w){return !ev.some(function(e){return e.t.indexOf(w.replace(/^\S+ /,''))>=0;});}),events:ev.map(function(e){return {t:e.t,c:e.c};})};
-}
-function buildAgeSummary(){
-  var a=ageSummary(); if(!a)return null;
-  var h='<div class="muted" style="margin-bottom:6px">Year '+a.year+' · '+esc(eraName(a.year))+'</div>'+a.lines.map(function(x){return '<div class="card" style="margin:4px 0;padding:7px 10px">'+esc(x)+'</div>';}).join('')+
-    '<h3 style="margin-top:10px">🌍 World this year</h3>'+a.world.map(function(x){return '<div class="muted" style="margin:3px 0">'+esc(x)+'</div>';}).join('')+
-    '<h3 style="margin-top:10px">What happened</h3>'+(a.events.length?a.events.slice(-8).map(function(e){return '<div class="ev '+e.c+'" style="margin:4px 0"><p style="margin:0">'+logHTML(e.t)+'</p></div>';}).join(''):'<div class="muted">A quiet year.</div>');
-  return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
 function graduation(){
   if(!S||!S.alive||S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return;
@@ -3748,9 +3741,9 @@ var LIFE_EV=[
   function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;
     var sx=S.sex==='f'?'m':'f',famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var pool=typeof pickCanon==='function'?pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,allowKage:false,excludeIds:famIds,count:12}):[];
-    var c=pool.filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
+    var c=pool.filter(x=>isMet(x)).filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
     if(!c)return 0;
-    queueModal({title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
+    queueModal({stillValid:()=>S.alive&&S.age>=16&&!S.flags.partner&&!hasPartner()&&WLEDGER.actorStatus(c.id,S).available&&courtable(c),title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
   function(){return 0;}
 ];
 function randomLife(){for(var t=0;t<4;t++){if(pickA(LIFE_EV)()){addMerit(1);return;}}}
@@ -3820,7 +3813,11 @@ function mission(rk,pre){
     save();render();return;
   }
   var p=power(), chance=clamp(0.5+(p-M.diff)/40,0.08,0.97);
-  if(R()<chance){missionSuccess(rk);var rw=[{i:'💰',t:'Mission pay +'+fmt(MPAY)+' ryō'}].concat(dropRewards({kind:'mission',rank:rk,combat:false})),ln=[];rw.forEach(function(x){if(x.learn)ln.push('📜 You learned '+x.learn+'!');});queueModal({title:'🎁 '+rk+'-rank mission rewards',text:ln.concat(rw.map(function(x){return x.i+' '+x.t;})).join('\n'),choices:[{text:'Nice'}]});}
+  if(R()<chance){
+    missionSuccess(rk);
+    const drops=dropRewards({kind:'mission',rank:rk,combat:false});
+    if(drops.length)log(drops.map(x=>x.learn?'📜 You learned '+x.learn:x.i+' '+x.t).join(' · '),'good','progress');
+  }
   else {
     S.rep=Math.max(0,S.rep-1);
     var bad=R()<M.risk;
@@ -3935,8 +3932,8 @@ function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.
   if(war&&y!==war.s&&y!==war.e)L.push('⚔️ '+war.n+': ongoing.'); if(!war)L.push('☮️ No great war is being fought.');return L;}
 function worldLines(y){
   var L=[];
-  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
-  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
+  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&k.c&&WLEDGER.actorStatus(k.c.id,S,y).state!=='dead'&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
+  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999||WLEDGER.actorStatus(x.id,S,y).state!=='dead')return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
   warLines(y).forEach(function(t){L.push(t);}); // tl3: wars.js replaces warLines (Hokage-changed outcomes, canon cast)
   CANON_EV.forEach(function(e){if(e.y===y&&!/ War (begins|breaks)|War begins/.test(e.t)&&!/begins\./.test(e.t)&&whCanonEvOK(e))L.push('📰 '+e.t);});
   return L;
@@ -4001,13 +3998,30 @@ function charAct(id,act){
   if(act==='befriend'){if(n.rel>=30||R()<0.15+n.rel/150){n.st='friend';n.rel=clamp(n.rel+12,-100,100);line=dlgLine(n,'friend_ok',h.praise);log('🤝 You and '+c.name+' are now friends.','good');}else{n.rel=clamp(n.rel-3,-100,100);line=dlgLine(n,'friend_no',h.warning);log(c.name+' is not ready to call you a friend.','bad');}}
   if(act==='rival'){n.st='rival';n.rel=clamp(n.rel-15,-100,100);line=dlgLine(n,'rival',h.conflict);S.stats.willpower=clamp(S.stats.willpower+2,0,100);log('🔥 You declared '+c.name+' your rival.','info');}
   save(); render();
-  if(line)queueModal({title:c.name,text:'“'+line+'”',choices:[{text:'OK'}]});
+  if(line)toast(c.name+' · “'+line+'”');
 }
 
 /* ---------- modal ---------- */
 function queueModal(m){modalQ.push(m);if(!modalOn)nextModal();}
 function nextModal(){
-  var m=modalQ.shift(); if(m&&m.build)m=m.build(); if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
+  var m;
+  while(modalQ.length){
+    m=modalQ.shift();
+    if(!m||m.stillValid&&!m.stillValid()){m=null;continue;}
+    if(m.build){
+      m=m.build();
+      if(!m||m.stillValid&&!m.stillValid()){m=null;continue;}
+    }
+    // Only opt-in, passive reports. A single button can still advance a story.
+    if(m.reportGroup&&m.text&&!m.html&&!m.bind&&!m.combatSpec&&!m.fieldSpec&&
+       m.choices?.length===1&&!m.choices[0].fn){
+      const detail=m.details??m.text;
+      if(detail)log((m.title?m.title+' · ':'')+detail,'info',m.reportGroup);
+      m=null;continue;
+    }
+    break;
+  }
+  if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
   modalOn=true;
   if(m.fieldSpec)return Field.run(m.fieldSpec);
   if(m.combatSpec)return runCombat(m.combatSpec);
@@ -4020,6 +4034,7 @@ function nextModal(){
   (m.choices||[]).forEach(function(c,i){h+='<button class="btn" data-i="'+i+'">'+esc(c.text)+'</button>';});
   $('mbox').innerHTML=h; $('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var c=m.choices[+b.getAttribute('data-i')];if(c.fn)c.fn();afterModalChoice();save();nextModal();};});
+  if(typeof m.bind==='function')m.bind();
 }
 function afterModalChoice(){
   if(S&&S.alive&&S.health<=0)die(S.injuries.length?'Died from injuries':'Died of wounds');
@@ -6315,28 +6330,29 @@ function politicsYear(){
   if(p4lead(S)||S.rank==='kage'){var stip=S.rank==='kage'?8000:3000;S.ryo+=stip;}
   p4seatTick();
   if(S.age<12&&(RANK_IDX[S.rank]||0)<3)return;
+  const offerVillage=S.village;
   // Special Jōnin selection
   if(p4canSpJonin(S).ok&&y>=p.sjNext&&R()<0.5){p.sjNext=y+3;var t=p4top(S);
-    queueModal({title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(p4canSpJonin(S).ok),title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
       choices:[t[0],t[1]].map(function(k){return {text:'Accept: '+STAT_LABEL[k]+' specialist',fn:function(){p.spec=k;S.stats[k]=clamp(S.stats[k]+3,0,100);promote('spjonin','You are named a '+STAT_LABEL[k]+' specialist.');}};}).concat([{text:'Stay a Chūnin for now'}])});}
   // ANBU selection (not a rank)
   if(p4canAnbu(S).ok&&!S.anbuDeclined&&S.age<=40&&y>=p.anbuNext&&R()<0.1){p.anbuNext=y+5;
-    queueModal({title:'A white mask on your table',tag:'ANBU',text:'No note, just a porcelain mask. The ANBU only choose loyal shinobi. Joining means secret, team-only missions in the Kage\'s shadow.',
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(!S.anbuDeclined&&p4canAnbu(S).ok),title:'A white mask on your table',tag:'ANBU',text:'No note, just a porcelain mask. The ANBU only choose loyal shinobi. Joining means secret, team-only missions in the Kage\'s shadow.',
       choices:[{text:'Put on the mask',fn:function(){p4pickMask();}},{text:'Leave it on the table',fn:function(){S.villageStanding=clamp(S.villageStanding-1,0,100);S.anbuDeclined=curYear();log('🎭 You leave the mask. The ANBU will not invite you again. You can still take the entrance mission yourself.','info');}}]});}
   // Leadership posts (council appointment when vacant)
   if(S.rank==='jonin'&&!p4lead(S)&&S.villageStanding>=65&&y>=(p.postNext||0)&&R()<0.12){
     var ids=['jonin_cmdr','med_head','intel_head'].filter(function(id){return P4_POSTS[id].req(S);});
-    if(ids.length){var id=pickA(ids);p.postNext=y+4;queueModal({title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:(p4held(id)?p4held(id)+' is leaving the post of '+P4_POSTS[id].n:'The post of '+P4_POSTS[id].n+' is vacant')+', and the council names you. Leadership heads sit on the council.',
+    if(ids.length){var id=pickA(ids),previousHolder=p4held(id);p.postNext=y+4;queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(S.rank==='jonin'&&!p4lead(S)&&P4_POSTS[id].req(S)&&p4held(id)===previousHolder),title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:(p4held(id)?p4held(id)+' is leaving the post of '+P4_POSTS[id].n:'The post of '+P4_POSTS[id].n+' is vacant')+', and the council names you. Leadership heads sit on the council.',
       choices:[{text:'Accept the post',fn:function(){p4givePost(id);}},{text:'Decline',fn:function(){S.villageStanding=clamp(S.villageStanding-2,0,100);}}]});}}
   // Clan head by birth
   if(S.clan!=='clanless'&&p.mf&&!p4has(S,'clan_head')&&S.age>=18&&R()<0.07+cbBook().votes/100){
-    queueModal({title:'Head of the '+cname(S.clan),tag:'Clan',text:'The clan head has stepped down. As the heir of the main family, the elders name you head of the clan.',
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(p.mf&&!p4has(S,'clan_head')),title:'Head of the '+cname(S.clan),tag:'Clan',text:'The clan head has stepped down. As the heir of the main family, the elders name you head of the clan.',
       choices:[{text:'Accept',fn:function(){p4givePost('clan_head');S.clanStanding=clamp(S.clanStanding+5,0,100);}},{text:'Refuse for now',fn:function(){S.clanStanding=clamp(S.clanStanding-5,0,100);}}]});}
   // Kage retirement
-  if(S.rank==='kage'&&S.age>=62&&R()<0.25)queueModal({title:'Time to step down?',tag:'Kage',text:'The elders hint that it is time for a younger '+VILLAGES[S.village].kage+'.',choices:[{text:'Step down',fn:function(){p4stepDown();}},{text:'Stay on',fn:function(){S.villageStanding=clamp(S.villageStanding-3,0,100);}}]});
+  if(S.rank==='kage'&&S.age>=62&&R()<0.25)queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(S.rank==='kage'),title:'Time to step down?',tag:'Kage',text:'The elders hint that it is time for a younger '+VILLAGES[S.village].kage+'.',choices:[{text:'Step down',fn:function(){p4stepDown();}},{text:'Stay on',fn:function(){S.villageStanding=clamp(S.villageStanding-3,0,100);}}]});
   // ANBU Commander vacancy
   if(S.anbu&&S.anbu.rank===2&&S.anbu.missions>=12&&S.level>=30&&!p4lead(S)&&R()<0.3)
-    queueModal({title:'ANBU Commander',tag:'ANBU',text:(p4held('anbu_cmdr')?p4held('anbu_cmdr')+', the ANBU Commander,':'The ANBU Commander')+' is retiring and names you as successor. The Commander is always a Jōnin.',choices:[{text:'Accept command',fn:function(){S.anbu.rank=3;p4givePost('anbu_cmdr');}},{text:'Stay a team leader',fn:function(){}}]});
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(S.anbu?.rank===2&&!p4lead(S)),title:'ANBU Commander',tag:'ANBU',text:(p4held('anbu_cmdr')?p4held('anbu_cmdr')+', the ANBU Commander,':'The ANBU Commander')+' is retiring and names you as successor. The Commander is always a Jōnin.',choices:[{text:'Accept command',fn:function(){S.anbu.rank=3;p4givePost('anbu_cmdr');}},{text:'Stay a team leader',fn:function(){}}]});
   // Council meeting
   if(p4council(S)&&R()<0.6)p4meeting();
   p4mark();
@@ -6824,9 +6840,13 @@ function wPickEvent(w,y){var v=S.village,fs=wFoes(w,y,v),al=wAllies(w,y,v);
   var named=fs.length&&R()<0.6?pickA(fs):null;
   if(named)return {e:{t:'Facing '+named.name,x:wFoeText(named,y),a:'Meet them head-on',b:'Guard the supply line'},foe:named,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};
   var e2=pickA(W_EV);return {e:e2,foe:null,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};}
+function wCurrentOrder(w,y){
+  return S?.alive&&curYear()===y&&wWarAt(y)?.id===w.id&&
+    S.village!=='village_none'&&!(typeof wpPrevented==='function'&&wpPrevented(w.id));
+}
 function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war events give merit
   var pk=wPickEvent(w,y),e=pk.e,who=pk.who||'';if(ps&&ps.length&&!pk.who&&w.id!=='ww1')who=' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.';
-  wQ({title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
+  wQ({stillValid:()=>wCurrentOrder(w,y)&&wtCanAct()&&(!pk.foe?.id||!TL[pk.foe.id]||WLEDGER.actorStatus(pk.foe.id,S,y).available),title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
     {text:e.a+' (war mission)',fn:function(){wMission(w,pk.foe);}},
     {text:e.b,fn:function(){S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+e.t+': you did your part away from the fighting.','info');}}]});}
 function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*mu; // Hokage choices scale this year's losses
@@ -6845,7 +6865,7 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
 }
 function wGraduate(w){if(S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return false;if(typeof graduatePlayer==='function')return graduatePlayer({reason:'war',warEarly:true,why:'With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.'});S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
-function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
+function wEarlyOffer(w,y){S.war.offer=y;wQ({stillValid:()=>wCurrentOrder(w,y)&&S.rank==='student'&&!isGraduated(S)&&S.age>=6&&S.age<RANK_RULES.genin.age,title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
   choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
 /* ---- Kage decisions: any player holding their village's Kage seat; saved in S.wars[id] ---- */
 function wKageTitle(v){v=v||(S&&S.village);return (VILLAGES[v]&&VILLAGES[v].kage)||'Kage';}
@@ -6875,7 +6895,7 @@ function wDecide(id,kind,y){var b=wBase(id);if(!b||!S||!S.alive)return null;y=y=
   if(rec.e===b.ce&&rec.out!=='peace')rec.out='canon';
   return rec;}
 function wOfferDecision(w,y){var left=w.e-y,rec=wRec(w),kt=wKageTitle(),vn=wVShort();rec.dy=y;
-  wQ({title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
+  wQ({stillValid:()=>wCurrentOrder(w,y)&&wIsHokage()&&kt===wKageTitle(),title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
     {text:'Negotiate peace',fn:function(){wDecide(w.id,'peace',y);}},
     {text:'Push an offensive',fn:function(){wDecide(w.id,'offensive',y);}},
     {text:'Send a strike team',fn:function(){wDecide(w.id,'strike',y);}},
@@ -7713,18 +7733,18 @@ function a2Request(rk,ty){var A=a2Ensure();if(!a2Leader()){return {ok:false,line
 function a2Cap(){var p=S.pol,y=curYear();if(p.amYear!==y){p.amYear=y;p.am=0;}return p.am>=2;}
 function a2Chance(off){var tot=0,st=(A2_TYPES[off.ty]||{}).st||[];st.forEach(function(k){tot+=(S.stats[k]||0);});var avg=st.length?tot/st.length:power(),eff=(power()*2+avg)/3;return clamp(0.5+(eff-((MISSIONS[off.rk]||MISSIONS.C).diff+(off.dd||0)))/40,0.08,0.97);}
 function a2Rank(){var a=S.anbu;if(!a)return;if(a.rank===0&&a.missions>=3){a.rank=1;log('🎭 You are now a full ANBU operative.','good');}else if(a.rank===1&&a.missions>=8&&S.level>=25){a.rank=2;log('🎭 You now lead your own ANBU squad. You may request missions from the Commander.','good');}}
-function a2Report(off,good,extra,lines){return {title:(good?'✅ ':'❌ ')+'Mission report: '+off.t,tag:'ANBU · '+A2_TYPES[off.ty].n,text:(good?off.ok:off.bad)+(extra?'\n'+extra:'')+(lines&&lines.length?'\n'+lines.join('\n'):''),choices:[{text:good?'Understood':'Dismissed'}]};}
+function a2Report(off,good,extra,lines){return {reportGroup:'progress',details:extra||'',title:(good?'✅ ':'❌ ')+'Mission report: '+off.t,tag:'ANBU · '+A2_TYPES[off.ty].n,text:(good?off.ok:off.bad)+(extra?'\n'+extra:'')+(lines&&lines.length?'\n'+lines.join('\n'):''),choices:[{text:good?'Understood':'Dismissed'}]};}
 function a2Succeed(off,extra){var a=S.anbu,rw=off.rew,lines=[],ry=rw.ry;if(off.shady)ry=Math.round(ry*1.3);
   if(a){a.missions++;a2Rank();}S.missions[off.rk]=(S.missions[off.rk]||0)+1;S.a2.done++;
   gainXP(rw.xp,'ANBU '+off.rk+'-rank mission');S.ryo+=ry;S.rep+=rw.rep;if(rw.mer)addMerit(rw.mer);a2StSub(rw.st);
   lines.push('⭐ XP +'+fmt(rw.xp)+' · 💰 '+fmt(ry)+' ryō · standing +'+rw.st+(rw.mer?' · merit +'+rw.mer:''));
   if(off.shady){S.trauma=clamp((S.trauma||0)+4,0,100);S.rep=Math.max(0,S.rep-2);lines.push('🌑 Shady work: trauma +4, reputation −2.');}
-  log('🎭 ANBU '+off.rk+'-rank mission “'+off.t+'” succeeded. '+off.ok,'good');
+  log('🎭 ANBU '+off.rk+'-rank mission “'+off.t+'” succeeded. '+off.ok+' '+lines.join(' · '),'good','progress');
   queueModal(a2Report(off,true,extra,lines));return true;}
 function a2Fail(off,fromFight,extra){var lines=[];S.rep=Math.max(0,S.rep-1);a2StSub(-1);lines.push('Standing −1, reputation −1.');
   if(!fromFight&&R()<(MISSIONS[off.rk].risk+(off.shady?0.05:0))){injure(pickA(['deep cut','broken arm','cracked ribs','chakra exhaustion','poisoned wound']),ri(1,2),ri(12,30)*(off.rk==='S'?1.4:1));S.trauma=Math.max(S.trauma||0,30);lines.push('🩹 You were hurt.');
     if(S.health<=0||(off.rk==='S'&&R()<0.15&&S.health<30)){die('Killed in action on an ANBU '+off.rk+'-rank mission');return false;}}
-  log('🎭 ANBU '+off.rk+'-rank mission “'+off.t+'” failed. '+off.bad,'bad');
+  log('🎭 ANBU '+off.rk+'-rank mission “'+off.t+'” failed. '+off.bad+' '+lines.join(' · '),'bad','progress');
   queueModal(a2Report(off,false,extra,lines));return false;}
 function a2Fight(off){var en=off.rk==='D'?genEnemy('D'):(typeof canonEnemy==='function'?canonEnemy(off.rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:off.rk==='S'?'S':off.rk==='A'?'A':'B',minAge:16,allowKage:false}):genEnemy(off.rk));
   if(off.rk==='D'||!en.canon){var nm=a2Fill(off.en,{place:'',foe:a2Foe(off.rk),vip:'',kage:''});en.name=(en.tough?'Tough ':'')+nm;}
@@ -7759,7 +7779,7 @@ function a2OfferModal(off,o){o=o||{};var sp=off.spk,a=S.anbu,isK=sp.kind==='kage
   var ch=[{text:'✅ Accept the mission',k:'accept',fn:function(){a2Accept(off);}},{text:'✋ Decline (−2 standing)',k:'decline',fn:function(){a2Decline(off);}}];
   if(a2Leader())ch.push({text:'📨 Request a mission',k:'request',fn:function(){queueModal(a2RankModal(off));}});
   ch=a2Filt(ch,window.SL_A2);
-  return {title:o.summon?(isK?'📜 Summoned by the '+(S.village&&VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage'):'📜 Summoned by the Commander'):(isK?'Orders from the '+(VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage'):'Report to the Commander'),tag:'ANBU · '+esc(a.codename||'ANBU'),
+  return {stillValid:()=>S.alive&&S.anbu===a&&S.rank!=='kage'&&!a2Cap()&&a2Spk(sp.kind).n===sp.n,title:o.summon?(isK?'📜 Summoned by the '+(S.village&&VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage'):'📜 Summoned by the Commander'):(isK?'Orders from the '+(VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage'):'Report to the Commander'),tag:'ANBU · '+esc(a.codename||'ANBU'),
     html:a2Head(sp,a2Line(off,o.summon))+a2Chips(off),choices:ch};}
 function a2RankModal(prev){var sp=prev.spk,ch=['B','A','S'].map(function(r){return {text:'Rank '+r+' ('+({B:'steady',A:'dangerous',S:'deadly'})[r]+')',k:'rank_'+r,fn:function(){queueModal(a2TypeModal(prev,r));}};});
   ch.push({text:'← Back to the briefing',k:'back',fn:function(){queueModal(a2OfferModal(prev));}});
@@ -7776,7 +7796,7 @@ function a2Open(opts){opts=opts||{};if(!S||!S.alive||!S.anbu)return false;p4ensu
   var off=a2Offer(opts);queueModal(a2OfferModal(off,opts));return true;}
 /* ---- yearly summons ---- */
 function a2Year(){if(!S||!S.alive||!S.anbu||S.rank==='kage')return;p4ensure(S);var A=a2Ensure(),y=curYear();if(A.yr===y)return;if(S.pol.amYear===y&&S.pol.am>=2)return;
-  if(R()<0.35){A.yr=y;queueModal({build:function(){if(!S||!S.alive||!S.anbu||a2Cap())return {title:'ANBU',text:'No summons this year.',choices:[{text:'OK'}]};return a2OfferModal(a2Offer({}),{summon:1});}});}}
+  if(R()<0.35){A.yr=y;queueModal({build:function(){if(!S||!S.alive||!S.anbu||a2Cap())return null;return a2OfferModal(a2Offer({}),{summon:1});}});}}
 /* ---- wiring (wrappers; politics.js / killspare.js bodies untouched) ---- */
 var a2OrigMission=p4anbuMission;
 if(!p4anbuMission.a2){p4anbuMission=function(){if(!S||!S.anbu||!S.alive)return false;try{return a2Open({});}catch(e){SLERR(e,'anbumiss');return a2OrigMission.apply(this,arguments);}};p4anbuMission.a2=1;}
@@ -7949,23 +7969,23 @@ function a3Report(g,force){var A=a3Ensure(),t=g.task,rk=t.rk,rw=A2_REW[rk],out,g
   if(force)out=force;else if(R()<p)out='success';else{var r=R(),dr={D:0.02,C:0.03,B:0.06,A:0.12,S:0.22}[rk];if(r<dr)out='death';else if(r<dr+0.08)out='missing';else if(r<dr+0.08+0.4)out='injury';else out='fail';}
   g.task=null;g.repY=curYear();var res={agent:g.id,name:g.name,outcome:out,t:t.t,rk:rk,lines:[]};
   if(out==='success'){g.wins++;g.lv+=ri(1,2);g.loyalty=clamp(g.loyalty+ri(2,5),0,100);a3Feel(g,{trust:2,respect:1},rk==='S'||(rk==='A'&&g.wins===1)?'You trusted them with “'+t.t+'”, and they brought it home.':'');a2StSub(Math.max(1,Math.round(rw.st/2)));if(rw.mer)addMerit(rw.mer);S.rep+=Math.max(1,Math.round(rw.rep/2));S.ryo+=Math.round(rw.ry[0]*(0.3));gainXP(Math.round(rw.xp/3),'ANBU command');
-    res.lines.push('Standing up, merit and XP for a clean job.');log('✅ '+g.name+' reports: “'+t.t+'” succeeded. '+t.ok,'good');if(g.wins>=3&&!g.promoted&&R()<0.5){A.flags.promo={id:g.id,n:g.name};}}
-  else if(out==='fail'){g.fails++;g.loyalty=clamp(g.loyalty-ri(3,7),0,100);a2StSub(-1);log('❌ '+g.name+' reports: “'+t.t+'” failed. '+t.bad,'bad');A.flags.fail=(a3N(A.flags.fail,0))+1;}
-  else if(out==='injury'){g.fails++;g.status='injured';g.injY=curYear();a3Feel(g,{resentment:2});g.loyalty=clamp(g.loyalty-ri(2,6),0,100);a2StSub(-1);log('🩹 '+g.name+' came back hurt from “'+t.t+'”. The mission failed.','bad');}
-  else if(out==='missing'){g.status='missing';g.missY=curYear();g.loyalty=clamp(g.loyalty-5,0,100);a2StSub(-1);log('❓ '+g.name+' went missing on “'+t.t+'”. No word yet.','bad');A.flags.missing=a3N(A.flags.missing,0)+1;}
+    res.lines.push('Standing up, merit and XP for a clean job.');log('✅ '+g.name+' reports: “'+t.t+'” succeeded. '+t.ok,'good','village');if(g.wins>=3&&!g.promoted&&R()<0.5){A.flags.promo={id:g.id,n:g.name};}}
+  else if(out==='fail'){g.fails++;g.loyalty=clamp(g.loyalty-ri(3,7),0,100);a2StSub(-1);log('❌ '+g.name+' reports: “'+t.t+'” failed. '+t.bad,'bad','village');A.flags.fail=(a3N(A.flags.fail,0))+1;}
+  else if(out==='injury'){g.fails++;g.status='injured';g.injY=curYear();a3Feel(g,{resentment:2});g.loyalty=clamp(g.loyalty-ri(2,6),0,100);a2StSub(-1);log('🩹 '+g.name+' came back hurt from “'+t.t+'”. The mission failed.','bad','village');}
+  else if(out==='missing'){g.status='missing';g.missY=curYear();g.loyalty=clamp(g.loyalty-5,0,100);a2StSub(-1);log('❓ '+g.name+' went missing on “'+t.t+'”. No word yet.','bad','village');A.flags.missing=a3N(A.flags.missing,0)+1;}
   else if(out==='death'){g.status='dead';g.deadY=curYear();a2StSub(-2);A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:curYear(),cid:g.cid});
-    log('🕯️ '+g.name+' (“'+g.code+'”) was killed on “'+t.t+'”. The mask is placed on the memorial wall.','bad');
+    log('🕯️ '+g.name+' (“'+g.code+'”) was killed on “'+t.t+'”. The mask is placed on the memorial wall.','bad','village');
     if(g.clan&&g.clan!=='clanless'&&(g.lv>=35||rk==='S'||rk==='A')){try{if(window.KP&&KP.onDecision)KP.onDecision(g.clan,-8,'ANBU agent died');}catch(e){SLERR(e,'anbumiss');}S.rel[g.clan]=clamp(a3ClanRel(g.clan)-6,-100,100);}}
   res.text=(out==='success'?'✅ Success: ':out==='death'?'🕯️ Killed: ':out==='missing'?'❓ Missing: ':out==='injury'?'🩹 Injured: ':'❌ Failed: ')+g.name+' — '+t.t;
   return res;}
-function a3Year(){if(!S||!S.alive)return;var A=a3Sync();if(!A)return;var y=curYear(),reps=[];
+function a3Year(){if(!S||!S.alive)return;var A=a3Sync();if(!A)return;var y=curYear();
   // canon recruits who died of natural causes leave the roster
   A.roster.forEach(function(g){if(!g.me&&g.status==='dead'&&g.deadY==null&&!g.task){g.deadY=y;log('🕯️ '+g.name+', one of your ANBU, has died.','bad');}});
   if(a3IsBoss()){
-    A.roster.forEach(function(g){if(g.task&&y>g.task.y)reps.push(a3Report(g,window.SL_A3O||null));});
+    A.roster.forEach(function(g){if(g.task&&y>g.task.y)a3Report(g,window.SL_A3O||null);});
     A.roster.forEach(function(g){if(g.status==='injured'&&y>=g.injY+1&&R()<0.7){g.status='active';log('🩹 '+g.name+' recovered from injuries.','info');}
       if(g.status==='missing'&&y>=g.missY+1){if(R()<0.5){g.status='active';g.loyalty=clamp(g.loyalty-5,0,100);a3Feel(g,{trust:4},'You kept their place open while they were missing.');log('🔎 '+g.name+', missing, has returned to the village.','good');}else{g.status='dead';g.deadY=y;A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:y,cid:g.cid});log('🕯️ '+g.name+' is confirmed dead. The mask joins the memorial wall.','bad');}}});
-    if(reps.length)queueModal({build:function(){return {title:'📨 ANBU mission reports',tag:'ANBU Commander',text:reps.map(function(r){return r.text;}).join('\n'),choices:[{text:'Understood'}]};}});
+    // Each outcome was already recorded by a3Report.
     a3Events(A,y);}
   // remove the dead from the roster (after the memorial line)
   A.roster=A.roster.filter(function(g){return g.status!=='dead';});}
@@ -7985,17 +8005,17 @@ function a3Events(A,y){if(A.evY===y)return;var F=A.flags,done=false;
     return;}
   // 3. successful agent is promoted
   if(F.promo&&R()<0.6){var pg=a3Agent(F.promo.id);F.promo=null;if(pg){pg.promoted=1;pg.loyalty=clamp(pg.loyalty+8,0,100);if(!(window.NPCSIM&&NPCSIM.promote(a3Pid(pg),'jonin')))a3Feel(pg,{respect:5,trust:4},'You gave them a squad of their own.');pg.lv+=2;A.evY=y;addMerit(1);
-    log('🎖️ '+pg.name+' is promoted to squad leader for a string of successes.','good');queueModal({title:'🎖️ Promotion',tag:'ANBU Commander',text:pg.name+' has earned a squad of their own. Loyalty +8.',choices:[{text:'Well done'}]});return;}}
+    log('🎖️ '+pg.name+' is promoted to squad leader after several successful missions. Loyalty +8.','good','village');return;}}
   // 4. a loyal agent returns a favour
   var loy=A.roster.filter(function(g){return g.loyalty>=80&&g.wins>=2;});
   if(loy.length&&R()<0.25){var lg=loy[0];A.evY=y;var ry=ri(2000,6000);S.ryo+=ry;a2StSub(1);
-    log('🎁 '+lg.name+' returns a favour: '+fmt(ry)+' ryō and a good word with the council.','good');queueModal({title:'🎁 A favour returned',tag:'ANBU Commander',text:lg.name+' remembers how you treated them. +'+fmt(ry)+' ryō, standing +1.',choices:[{text:'Thank them'}]});return;}
+    log('🎁 '+lg.name+' returns a favour: '+fmt(ry)+' ryō and a good word with the council. Standing +1.','good','village');return;}
   // 5. owed favour is called in
   if(a3N(F.owe,0)>0&&R()<0.25){F.owe--;A.evY=y;var c=ri(1500,4000);if(S.ryo>=c){S.ryo-=c;log('🤝 A clan calls in the favour you promised when recruiting: '+fmt(c)+' ryō.','info');}else{a2StSub(-2);log('🤝 A clan calls in a favour you promised and you cannot pay. Standing −2.','bad');}
-    queueModal({title:'🤝 A favour is called in',tag:'ANBU Commander',text:'The favour you promised during recruiting is due.',choices:[{text:'Understood'}]});return;}
+    return;}
   // 6. angry clan after a threat
   if(F.angry&&Object.keys(F.angry).length&&R()<0.3){var ck=Object.keys(F.angry)[0];delete F.angry[ck];A.evY=y;a2StSub(-1);
-    queueModal({title:'😠 An angry clan',tag:'ANBU Commander',text:'The '+a3ClanName(ck)+' clan has not forgotten your threat. They complain to the council. Standing −1.',choices:[{text:'Noted'}]});return;}}
+    queueModal({reportGroup:'village',title:'😠 An angry clan',tag:'ANBU Commander',text:'The '+a3ClanName(ck)+' clan has not forgotten your threat. They complain to the council. Standing −1.',choices:[{text:'Noted'}]});return;}}
 /* ---- People tab: Recruit button ---- */
 function a3PeopleChip(cid){return '<button class="chip actchip a3-rec" data-a3="recruit" data-g="'+cid+'">recruit to ANBU</button>';}
 function a3DecoratePeople(){if(HEADLESS||typeof document==='undefined'||!document.querySelectorAll||!a3IsBoss())return;
@@ -8181,7 +8201,7 @@ function a4Remove(gid,how){var A=a4Ensure();if(!a3IsBoss())return {ok:false,why:
 function a4RemoveYear(){if(!S||!S.alive||!a3IsBoss())return;var A=a3Ensure();if(!Array.isArray(A.removed))return;var y=curYear();if(A.removedEvY===y)return;
   for(var i=0;i<A.removed.length;i++){var d=A.removed[i];if(d.ev||y<d.y+1)continue;
     if(d.how==='eliminate'){if(R()<0.08){d.ev=1;A.removedEvY=y;if(d.clan&&d.clan!=='clanless')S.rel[d.clan]=clamp(a3ClanRel(d.clan)-3,-100,100);
-      log('🕵️ The family of codename '+d.code+' has grown suspicious about the disappearance.','bad');queueModal({title:'🕵️ Suspicion',tag:'ANBU',text:'The family of codename '+d.code+' asks questions about the disappearance. Nothing is proven.',choices:[{text:'Noted'}]});return;}}
+      log('🕵️ The family of codename '+d.code+' has grown suspicious about the disappearance.','bad');return;}}
     else if(d.leak&&R()<0.5){d.ev=1;A.removedEvY=y;var big=d.how==='release';a2StSub(big?-4:-3);
       log('🗣️ '+d.n+(d.how==='seal'?', whose memory seal failed,':'')+' leaked ANBU secrets'+(big?' and may defect':'')+'. Standing '+(big?'−4':'−3')+'.','bad');
       queueModal({title:'🗣️ ANBU secrets leaked',tag:'ANBU',text:d.n+(d.how==='seal'?' broke the memory seal and':'')+' talked about the ANBU. Standing '+(big?'−4':'−3')+'.',choices:[{text:'Noted'}]});return;}}}
@@ -9310,7 +9330,7 @@ function wfFrontBuild(w,y,ps){
   wfSeekList(w,y).forEach(function(x){ch.push({text:'🎯 Seek out '+x.F.f.n+(x.r.rel==='grudge'?' (grudge)':x.r.rel==='respect'?' (respect)':' (rival)'),fn:function(){wfGo(w,y,x.F.f.v,x.F,wfRisk(w,x.F.f.v));}});});
   var hd=wfHeard(w,y);if(hd)ch.push({text:'🎯 Hunt '+hd.f.n+' (heard of) — riskier',fn:function(){wfGo(w,y,hd.f.v,hd,2);}});
   ch.push({text:lead?'🏛️ Direct from the war room':'🛡️ Stay at the rear',fn:function(){wmRear(w,!!lead);S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+w.n+': you '+(lead?'directed the war from headquarters':'did your part away from the fighting')+'.','info');}});
-  return {title:'🗺️ Choose your front',tag:w.n,html:wmHTML(w)+(tk.length?'<div class="wm-tf">⚠️ The '+esc(tk.map(function(v){return WF_FR[v][0];}).join(' and the '))+' is collapsing. As Kage you can take the field yourself: a harder fight, but a win turns the front (+15) and a loss costs you (−10). While you are away the village is open to attack, theft and intrigue, and a badly lost fight can kill you.</div>':''),text:txt,choices:ch};}
+  return {stillValid:()=>wCurrentOrder(w,y)&&wtCanAct()&&!!wtWar('c:'+w.id),title:'🗺️ Choose your front',tag:w.n,html:wmHTML(w)+(tk.length?'<div class="wm-tf">⚠️ The '+esc(tk.map(function(v){return WF_FR[v][0];}).join(' and the '))+' is collapsing. As Kage you can take the field yourself: a harder fight, but a win turns the front (+15) and a loss costs you (−10). While you are away the village is open to attack, theft and intrigue, and a badly lost fight can kill you.</div>':''),text:txt,choices:ch};}
 function wmRear(w,lead){var m=wmEnsure(w);if(!m)return;if(lead){var lo=null;Object.keys(m.s).forEach(function(v){if(lo===null||m.s[v]<m.s[lo])lo=v;});if(lo)wmNudge(lo,3,'you reinforced it from HQ');}
   else Object.keys(m.s).forEach(function(v){wmNudge(v,-2,'no reinforcements from you');});}
 function wfFrontModal(w,y,ps){if(typeof addMerit==='function')addMerit(1);wQ(wfFrontBuild(w,y,ps));}
@@ -9521,7 +9541,7 @@ var TL_RX=/^(📅|🏫|🎓|🎖️|💍|👶|🕯️|👁️|☠️|⚰️|🏆
 var TL_SKIP=/^(Practised|Learned|🌀 Learned|You practised)/;
 function tlAdd(t,c){if(!S)return;tlEnsure();var last=S.tl[S.tl.length-1];if(last&&last.t===t&&last.a===S.age)return;S.tl.push({a:S.age,y:curYear(),t:String(t),c:c||''});if(S.tl.length>500)S.tl.splice(0,S.tl.length-500);}
 function tlEnsure(){if(!S||S.tl)return;S.tl=[];(S.log||[]).forEach(function(e){if(TL_RX.test(e.t)&&!TL_SKIP.test(e.t))S.tl.push({a:e.a,y:(S.by||0)+e.a,t:e.t,c:e.c||''});});}
-var _qolLog=log; log=function(text,cls){_qolLog(text,cls);try{if((cls==='kg'||TL_RX.test(text))&&!TL_SKIP.test(text))tlAdd(text,cls);}catch(e){SLERR(e,'qol');}};
+var _qolLog=log; log=function(text,cls){_qolLog.apply(this,arguments);try{if((cls==='kg'||TL_RX.test(text))&&!TL_SKIP.test(text))tlAdd(text,cls);}catch(e){SLERR(e,'qol');}};
 function timelineModal(){
   tlEnsure();var by={};(S.tl||[]).forEach(function(e){(by[e.a]=by[e.a]||[]).push(e);});
   var ages=Object.keys(by).map(Number).sort(function(a,b){return a-b;});
@@ -9531,15 +9551,18 @@ function timelineModal(){
   queueModal({title:'🕰️ Life timeline',html:h+'</div>',choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('.tl-age'),function(x){x.onclick=function(){x.parentNode.classList.toggle('fold');};});}});
 }
 /* ----- age up to the next event: skip quiet years (max 15), stop at any choice, fight, rank change or death ----- */
-var _qolQM=queueModal; queueModal=function(m){if(QOL.skip&&m&&m.build===buildAgeSummary)return;return _qolQM(m);};
 function ageToNext(){
   if(!S||!S.alive||modalOn)return;
-  var snap=ysSnap(),rk=S.rank,n=0;QOL.skip=true;
-  try{while(n<15&&S.alive){ageUp();n++;if(modalOn||modalQ.length||S.rank!==rk||!S.alive||(S.age===6&&!(typeof isGraduated==='function'&&isGraduated(S)))||(S.age===RANK_RULES.genin.age&&S.rank==='student'))break;}}finally{QOL.skip=false;}
+  const start=S.age,rk=S.rank;
+  while(S.age-start<15&&S.alive&&!modalOn&&!modalQ.length&&!window.CRISIS?.active()){
+    const age=S.age;
+    ageUp();
+    if(S.age===age||S.rank!==rk||S.household?.pending||
+       (S.age===6&&!isGraduated(S))||(S.age===RANK_RULES.genin.age&&S.rank==='student'))break;
+  }
+  const n=S.age-start;
   if(!S.alive){render();return;}
-  YS=snap; // the summary covers every skipped year
-  var sum={build:function(){var m=buildAgeSummary();if(m){m.title=n>1?'⏩ '+n+' years passed (age '+(S.age-n)+' → '+S.age+')':m.title;}return m;}};
-  if(modalOn){modalQ.push(sum);}else _qolQM(sum);
+  if(n>1)toast(n+' years passed · Age '+S.age);
   save();render();
 }
 /* ----- battle log replay: every fight keeps its full log with HP per line; the last 8 are kept ----- */
@@ -9597,7 +9620,7 @@ var _qolRender=render; render=function(){
     var q=$('pp-q');if(q){q.oninput=function(){QOL.pq=q.value;peopleFilter();};Array.prototype.forEach.call(mn.querySelectorAll('[data-pq]'),function(b){b.onclick=function(){QOL.pq=b.getAttribute('data-pq');q.value=QOL.pq;peopleFilter();};});peopleFilter();}}
 };
 /* modal 'bind' hook: lets a modal wire its own buttons after it is drawn */
-var _qolNext=nextModal; nextModal=function(){var m=modalQ[0];_qolNext();if(!HEADLESS&&!window.SL_AUTO&&m&&m.bind&&modalOn){try{m.bind();}catch(e){SLERR(e,'qol');}}};
+
 /* ----- menu: slots, timeline, battle log ----- */
 var _qolMenu=menu; menu=function(){_qolMenu();var pn=$('menu-pn'),cl=$('m-close');if(!pn||!cl)return;
   cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-slots">💾 Save slots · export / import <small>Slot '+curSlot()+' active</small></button>'+(S?'<button class="btn" id="m-tl">🕰️ Life timeline</button><button class="btn" id="m-bl">📼 Battle log replay</button>':''));
@@ -15474,7 +15497,7 @@ var WY_BEATS=[
  {id:'raid',w:function(a,war){var f=a.cast.foe;return f.st!=='dead'&&f.st!=='spared'&&(f.rd||0)<2&&war.fronts.indexOf(f.v)>=0?2:0;},go:function(war,a){var f=a.cast.foe,c=a.cast.cm,n=ri(2,6);f.rd=(f.rd||0)+1;wtNudge(war,f.v,-3,f.n+'’s night raid');
    var txt=f.n+' hit '+(wyRk()<2?'the supply camp at the border':'your camp')+' at night. '+n+' shinobi of '+vname(S.village)+' died before the alarm was raised.';wyAdd(a,'🌙 '+f.n+' raided the camp at night. '+n+' dead.');
    if(wyRk()<2||!wtCanAct()){if(c.st==='ok'&&R()<0.3){c.st='hurt';txt+=' '+c.n+' was among the wounded.';}wyNote(a,{title:'🌙 Night raid',tag:a.n,text:txt});return;}
-   wyQ({title:'🌙 Night raid',tag:a.n,text:txt+'\n\nYou see '+f.n+' slipping back toward the enemy line.',choices:[
+   wyQ({stillValid:()=>!!wtWar(war.k)&&wtCanAct()&&!wyFoeDead(a),title:'🌙 Night raid',tag:a.n,text:txt+'\n\nYou see '+f.n+' slipping back toward the enemy line.',choices:[
      {text:'⚔️ Chase '+f.n+' (a deadly fight)',fn:function(){wyFight(war,a,'🌙 Chase '+f.n,f,f.t,function(res){if(res==='win'){if(!wyFoeDead(a)){f.st='hurt';wyAdd(a,'⚔️ You caught '+f.n+' and left a scar they will remember.');}}else{wyAdd(a,'⚔️ '+f.n+' got away from you.');if(c.st==='ok'&&R()<0.25)wyCmDie(a,'Killed covering your retreat.');}});}},
      {text:'🛡️ Stay and protect the wounded',fn:function(){S.rep=(S.rep||0)+1;if(c.st==='ok'||c.st==='hurt'){c.bond=clamp((c.bond||40)+10,0,100);c.st='ok';wyAdd(a,'🛡️ You stayed with the wounded. '+c.n+' will not forget it.');}else wyAdd(a,'🛡️ You stayed with the wounded and got them all to the medics.');}}]});}},
  {id:'stand',w:function(a){return a.cast.cmd.st==='ok'||a.cast.cmd.st==='hero'?2:0;},go:function(war,a){var c=a.cast.cmd,v=pickA(war.fronts);wtNudge(war,v,5,'Commander '+c.n+'’s stand');
@@ -15494,9 +15517,9 @@ var WY_BEATS=[
        else if(R()<0.5)wyCmDie(a,'Killed in the enemy camp when the rescue failed.');else wyAdd(a,'⛓️ The rescue failed. '+c.n+' is still a prisoner.');});}});
    if(Array.isArray(S.captives)&&S.captives.length)ch.push({text:'🔁 Trade one of your prisoners for '+wyHim(c),fn:function(){var p=S.captives.shift();c.st='ok';wyAdd(a,'🔁 You traded '+p.name+' for '+c.n+'.');log('🔁 '+c.n+' is back: you traded your prisoner '+p.name+'.','good');}});
    ch.push({text:'😶 Leave '+wyHim(c)+': the war comes first',fn:function(){c.bond=clamp((c.bond||40)-30,0,100);wyAdd(a,'😶 Nobody went for '+c.n+'.');}});
-   wyQ({title:'⛓️ '+c.n+' is taken',tag:a.n,text:c.n+' was taken alive in an ambush and dragged behind the '+vname(f.v)+' line. Prisoners there do not last long.',choices:wyRk()<2?[{text:'Continue'}]:ch});}},
+   wyQ({stillValid:()=>!!wtWar(war.k)&&c.st==='captured',title:'⛓️ '+c.n+' is taken',tag:a.n,text:c.n+' was taken alive in an ambush and dragged behind the '+vname(f.v)+' line. Prisoners there do not last long.',choices:wyRk()<2?[{text:'Continue'}]:ch});}},
  {id:'waver',w:function(a){return a.cast.cm.st==='ok'&&wyRk()>=2&&(a.cast.cm.bond||40)<70?1:0;},go:function(war,a){var c=a.cast.cm;
-   wyQ({title:'🌫️ '+c.n+' wants to go home',tag:a.n,text:'Late at night '+c.n+' tells you '+wyHe(c)+' is leaving before dawn. “I can’t do another year of this.” If '+wyHe(c)+' is caught, deserters are punished.',choices:[
+   wyQ({stillValid:()=>!!wtWar(war.k)&&c.st==='ok',title:'🌫️ '+c.n+' wants to go home',tag:a.n,text:'Late at night '+c.n+' tells you '+wyHe(c)+' is leaving before dawn. “I can’t do another year of this.” If '+wyHe(c)+' is caught, deserters are punished.',choices:[
      {text:'🗣️ Talk '+wyHim(c)+' round',fn:function(){if(R()<0.4+(c.bond||40)/200){c.bond=clamp((c.bond||40)+10,0,100);wyAdd(a,'🗣️ You talked '+c.n+' out of deserting.');}else{c.st='home';c.y=curYear();wyAdd(a,'🌫️ '+c.n+' left before dawn anyway.');}}},
      {text:'🚪 Let '+wyHim(c)+' go and say nothing',fn:function(){c.st='home';c.y=curYear();wyAdd(a,'🚪 You let '+c.n+' slip away and covered for '+wyHim(c)+'.');}},
      {text:'📜 Report '+wyHim(c),fn:function(){c.st='jail';c.y=curYear();S.rep=(S.rep||0)+1;S.happiness=clamp((S.happiness||50)-5,0,100);wyAdd(a,'📜 You reported '+c.n+'. '+(c.sx==='f'?'She':'He')+' sits out the war in a cell.');}}]});}},
@@ -15533,12 +15556,12 @@ function wyDuelFight(war,a){var f=a.cast.foe;a.duel=curYear();wyMeetFoe(f,'duel'
   else{if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,-10,f.n+' won the duel');wyAdd(a,'⚔️ '+f.n+' beat you in front of both armies.');}});}
 function wyGrudge(a){var c=a.cast.cm;return c.st==='dead'&&a.ch.some(function(x){return x.t.indexOf('Killed by '+a.cast.foe.n)>=0;});}
 function wyDuel(war,a,why){var f=a.cast.foe,c=a.cast.cm;a.duel=curYear();why=why||wyKnows(f);
-  wyQ({title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.\n\n'+why+(wyGrudge(a)?' This is for '+c.n+'.':'')+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
+  wyQ({stillValid:()=>wtCanAct()&&!!wtWar(war.k)&&!wyFoeDead(a),title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.\n\n'+why+(wyGrudge(a)?' This is for '+c.n+'.':'')+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
     {text:'⚔️ Answer the challenge',fn:function(){wyDuelFight(war,a);}},
     {text:'🚶 Refuse: let the army deal with '+wySee(f).him,fn:function(){S.rep=Math.max(0,(S.rep||0)-2);wyAdd(a,'🚶 You refused '+f.n+'’s challenge.');}}]});}
 /* the first time: you are nobody to them. Surviving is the win, and what you did is what they remember */
 function wyFirst(war,a){var f=a.cast.foe,c=a.cast.cm,p=wySee(f),kid=S.age<18?', kid':'',with_=c.st==='ok'||c.st==='hurt';a.first=curYear();
-  wyQ({title:'🌫️ The line breaks',tag:a.n,text:'Shouting on your left, then nothing. '+f.n+' of '+vname(f.v)+' comes through the gap, and nobody near '+p.him+' stays standing.\n\n'+p.He+' does not know you. '+p.He+' does not even look at you. Behind you, the medics are still loading the wounded.',choices:[
+  wyQ({stillValid:()=>wtCanAct()&&!!wtWar(war.k)&&!wyFoeDead(a),title:'🌫️ The line breaks',tag:a.n,text:'Shouting on your left, then nothing. '+f.n+' of '+vname(f.v)+' comes through the gap, and nobody near '+p.him+' stays standing.\n\n'+p.He+' does not know you. '+p.He+' does not even look at you. Behind you, the medics are still loading the wounded.',choices:[
     {text:'🛡️ Stand in the gap until the carts are gone',fn:function(){
       if(R()<clamp(0.35+(S.level||1)/120,0.35,0.85)){wyMeetFoe(f,'gap');S.rep=(S.rep||0)+3;addMerit(1);wyAdd(a,'🛡️ You held the gap against '+f.n+' until the wounded were out.');
         wyQ({title:'🌫️ '+f.n,tag:a.n,text:'You do not win. You last eleven breaths, and that is enough for the last cart.\n\n'+f.n+' lowers '+p.his+' hands and looks at you for the first time.\n\n“What is your name'+kid+'?”\n\nThen a horn sounds, and '+p.he+' is gone.',choices:[
@@ -15561,7 +15584,7 @@ function wyOther(war,a){var f=a.cast.foe,d=a.cast.cmd,p=wySee(f),up=d.st==='ok'|
     else{if(on)wtNudge(w,f.v,-4,'nobody answered '+f.n);wyAdd(a,'⚔️ '+f.n+' called for a duel. Nobody answered.');}}
   var ch=[{text:up?'👀 Watch with the others':'👀 Stay in line with the others',fn:rest}];
   if(can)ch.push({text:'⚔️ Step out yourself',fn:function(){wyAdd(a,'⚔️ You stepped out in front of '+f.n+'. “And who are you?”');wyDuelFight(war,a);}});
-  wyQ({title:'⚔️ '+f.n,tag:a.n,text:'The armies stop. '+f.n+' walks out alone between the lines'+(up?' and calls for Commander '+d.n+'.':'. “Is there nobody left to send?”')+'\n\n'+(wyGrudge(a)?'This is the one who killed '+c.n+'. '+p.He+' does not know your name. ':'Nobody is looking at you. ')+(can?'You could change that.':'All you can do is watch.'),choices:ch});}
+  wyQ({stillValid:()=>wtCanAct()&&!!wtWar(war.k)&&!wyFoeDead(a),title:'⚔️ '+f.n,tag:a.n,text:'The armies stop. '+f.n+' walks out alone between the lines'+(up?' and calls for Commander '+d.n+'.':'. “Is there nobody left to send?”')+'\n\n'+(wyGrudge(a)?'This is the one who killed '+c.n+'. '+p.He+' does not know your name. ':'Nobody is looking at you. ')+(can?'You could change that.':'All you can do is watch.'),choices:ch});}
 function wyStranger(war,a){if(!a.first){wyFirst(war,a);return true;}if(!a.cduel){wyOther(war,a);return true;}return false;}
 /* each war year: one cast moment, a canon commander's death, maybe the final duel */
 function wyCastYear(war,a){if(!a.cast)wyCast(war,a);var cmd=a.cast.cmd;wyFoeDead(a);
@@ -15666,7 +15689,7 @@ var WY_TP=[
     {text:'🚪 Let them go',fn:function(){war.fronts.forEach(function(f){wtNudge(war,f,-4,'your ally left the war');});wyTP(a,'ally','You let '+vname(v)+' leave the war.');}}]};}}];
 function wyTurnDue(war,a){if(wyRk()<2||!a.act||a.act<2)return false;var n=(a.tp||[]).length;if(a.tpy===curYear())return false;var B=wyBoost();if(a.act===2)return n<1&&R()<0.55*B;return n<2&&R()<(n<1?0.8:0.5)*B;}
 function wyTurn(war,a){var used=(a.tp||[]).map(function(x){return x.id;}),L=WY_TP.filter(function(t){return used.indexOf(t.id)<0&&t.ok(war,a);});if(!L.length)return false;var t=pickA(L),m=t.go(war,a);if(!m)return false;a.tpy=curYear();
-  m.tag=a.n+' · turning point';wyQ(m);return true;}
+  m.stillValid=()=>wtCanAct()&&!!wtWar(war.k);m.tag=a.n+' · turning point';wyQ(m);return true;}
 var _wyBeat=wyBeat;wyBeat=function(war,a){try{if(wyTurnDue(war,a)&&wyTurn(war,a))return;}catch(e){SLERR(e,'warstory');if(window.SL_DEBUG)throw e;}return _wyBeat.apply(this,arguments);};
 /* the ending lists the turning points; cruelty is remembered */
 var _wyFates=wyFates;wyFates=function(a){var s=_wyFates.apply(this,arguments);try{if(a.tp&&a.tp.length)s+='\n\n⚖️ Turning points:\n'+a.tp.map(function(x){return '· '+x.y+': '+x.t;}).join('\n');
@@ -21010,7 +21033,7 @@ function wsInherit(f){if(!f||f.id!=='f_father'||!f.charId||S.clan==='clanless'||
   if(e&&e.id==='me'){p4ensure(S);S.posts=S.posts||[];p4givePost('clan_head');khEnsure();S.clanStanding=clamp((S.clanStanding||40)+10,0,100);log('👑 By birthright, as '+f.name+'\'s eldest '+(S.sex==='f'?'daughter':'son')+', you are now head of the '+cname(S.clan)+'.','good');}
   else if(e)log('👑 By birthright, your '+(e.role||'sibling').toLowerCase()+' '+e.name+' becomes head of the '+cname(S.clan)+'.','info');}
 var WS_LOGFIX=[[/\bat the Academy\b/g,'in the training camp'],[/\bthe Academy\b/g,'the training camp'],[/\bthe Raikage cliffs\b/g,'the Cloud cliffs'],[/died on a mission\./,'fell on the battlefield.'],[/passed the Ch[uū]nin Exam\b/g,'rose to War Captain'],[/\bCh[uū]nin Exam\b/g,'battlefield trial'],[/\bSpecial J[oō]nin\b/g,'War Captain'],[/\bGenin\b/g,'Clan Warrior'],[/\bCh[uū]nin\b/g,'War Captain'],[/\bJ[oō]nin\b/g,'Clan Heir'],[/\bANBU\b/g,'clan shadows'],[/\bVillage talk\b/g,'Clan talk'],[/\bVillage life in\b/g,'Clan life in'],[/\bVillage researchers\b/g,'Clan scholars'],[/\bthe village's\b/g,"the clans'"],[/\bthe village\b/g,'the clan'],[/\bvillagers\b/g,'clansfolk']];
-var _wsLog=log;log=function(t,c){if(typeof t==='string'&&wsOn())WS_LOGFIX.forEach(function(r){t=t.replace(r[0],r[1]);});return _wsLog.call(this,t,c);};
+var _wsLog=log;log=function(t,c){if(typeof t==='string'&&wsOn())WS_LOGFIX.forEach(function(r){t=t.replace(r[0],r[1]);});return _wsLog.call(this,t,c,arguments[2]);};
 /* ----- idea 6: sibling grief (any era) ----- */
 var _wsFD=famDeath;famDeath=function(f){var was=f&&f.alive;var r=_wsFD.apply(this,arguments);if(was&&S&&S.alive)try{wsInherit(f);}catch(e){SLERR(e,'sengoku');if(window.SL_DEBUG)throw e;}if(was&&f.sib&&S&&S.alive)try{wsGrief(f);}catch(e){SLERR(e,'sengoku');if(window.SL_DEBUG)throw e;}return r;};
 function wsGrief(f){var w=wsS(),cl=wsOn()?wsRival():null,nm=f.name;
@@ -23943,13 +23966,46 @@ function bdGo(g){var p=String(g).split('|');if(modalOn)return;
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+
     (F.length?'<div class="bd-f"><span class="muted">Still free:</span>'+F.map(function(f){return '<button class="chip actchip" data-bd="'+f[1]+'">'+f[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
+// Bucket the existing life log. Keep old saves readable and history chronological.
+function bdReports(){
+  const titles={progress:'Your progress',people:'People you know',village:'Village',world:'World'};
+  const rows={progress:new Map(),people:new Map(),village:new Map(),world:new Map()};
+  const names=(S.family||[]).concat(S.kids||[],S.partner||[]).map(f=>f.name).filter(Boolean);
+  for(const id of Object.keys(S.npc||{}))if(S.npc[id]?.mt&&CHAR[id])names.push(CHAR[id].name);
+  function category(t){
+    if(/^(🌍|📰)|world news/i.test(t))return 'world';
+    if(/friendship|relationship|your (mother|father|brother|sister|child|partner|teammate)\b/i.test(t)||names.some(n=>t.includes(n)))return 'people';
+    if(/\b(council|village|war|kage|front|ANBU|regiment|army|treaty|clan head)\b/i.test(t))return 'village';
+    return 'progress';
+  }
+  const seen=new Set();
+  function add(t,key){
+    const group=rows[key]||rows[category(t)],row=group.get(t);
+    if(row)row.count++;
+    else group.set(t,{count:1});
+    seen.add(t.replace(/^\S+ (?:Year -?\d+: )?/u,''));
+  }
+  for(const e of S.log)if(e.a===S.age&&e.t)add(String(e.t),e.group);
+  for(const t of worldLines(curYear())){
+    if(!t||seen.has(t.replace(/^\S+ /u,'')))continue;
+    add(t,t.startsWith('🏛')?'village':names.some(n=>t.includes(n))?'people':'world');
+  }
+  return Object.keys(rows).map(k=>{
+    const group=rows[k];
+    if(!group.size)return '';
+    const items=Array.from(group).reverse();
+    return '<details class="card year-report" data-report="'+k+'"><summary style="cursor:pointer;min-height:44px;line-height:1.5;padding:10px 0"><b>'+titles[k]+'</b> · '+items.length+'</summary>'+
+      items.map(([t,r])=>'<p style="white-space:pre-line;overflow-wrap:anywhere">'+logHTML(t)+(r.count>1?' <b>×'+r.count+'</b>':'')+'</p>').join('')+'</details>';
+  }).join('');
+}
 /* called after the Life tab has drawn its log */
 function bdApply(m){if(!S||!m||m.querySelector('.bd,.bd-full'))return;var ev=Array.prototype.slice.call(m.querySelectorAll('.ev')),bar=document.createElement('div');bar.className='journal-links bd-l';
   var alive=S.alive&&!BD.full;
   bar.innerHTML='<button data-bd="j|active">Active quests</button><button data-bd="j|available">Available quests</button>'+(S.alive?'<button data-bd="full">'+(BD.full?'This year':'My whole life')+'</button>':'')+(window.EPISODE&&EPISODE.state().log.length?'<button data-bd="ep|album">🎬 My episodes</button>':'');
   if(!alive){bar.classList.add('bd-full');m.prepend(bar);m.scrollTop=m.scrollHeight;}
-  else{var n=S.log.slice(-120).filter(function(e){return e.a===S.age;}).length;ev.forEach(function(e,i){if(i<ev.length-n)e.remove();});
-    var top=document.createElement('div');top.innerHTML=bdHTML()+(n?'<h3 class="bd-h">What happened</h3>':'');while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}
+  else{var reports=bdReports();ev.forEach(e=>e.remove());
+    var top=document.createElement('div');top.innerHTML=bdHTML()+reports;
+    while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}
   Array.prototype.forEach.call(m.querySelectorAll('[data-bd]'),function(b){b.onclick=function(){bdGo(b.getAttribute('data-bd'));if(!modalOn&&typeof nextModal==='function')nextModal();};});}
 window.BOARD={cards:bdCards,free:bdFree,html:bdHTML,go:bdGo};
 
@@ -67527,7 +67583,7 @@ window.FoundingFX=(function(){
     return L[0]||null;}
   function choicesOf(m){return m&&Array.isArray(m.choices)?m.choices:[];}
   function passive(m){if(!m||m.combatSpec||m.build||m.html&&!m.text)return false;var c=choicesOf(m);
-    if(c.length>1)return false;if(c.length===1&&!/^\s*(continue|ok|close)\s*$/i.test(String(c[0].text||'')))return false;
+    if(c.length>1||c[0]?.fn||m.bind||m.stillValid||m.fieldSpec)return false;if(c.length===1&&!/^\s*(continue|ok|close)\s*$/i.test(String(c[0].text||'')))return false;
     return warish(m);}
   function warish(m){if(!m)return false;var tag=String(m.tag||''),ti=String(m.title||'');
     if(/War begins|War ends|turning point|Act I/.test(tag))return true;
@@ -67537,8 +67593,7 @@ window.FoundingFX=(function(){
     return false;}
   function orders(m){var ti=String(m&&m.title||'');return /Choose your front|The war needs you/.test(ti)||/decision$/.test(ti)&&/🏛/.test(ti);}
   function battle(m){if(!m)return false;if(m.fbAsk)return true;var ti=String(m.title||'');return /battle of the year|all-out battle|War mission/i.test(ti);}
-  function fold(m){var a=arcFor(m),c=choicesOf(m)[0];
-    try{if(c&&typeof c.fn==='function')c.fn();}catch(e){SLERR(e,'war-year');if(window.SL_DEBUG)throw e;}
+  function fold(m){var a=arcFor(m);
     if(!a)return;var txt=String(m.text||'').replace(/\s*\n+\s*/g,' ').trim(),ti=String(m.title||'').trim();
     var line=(ti?ti+(/War ends/.test(String(m.tag||''))?'':' — '):'')+(/War ends/.test(String(m.tag||''))?'':txt);
     if(/War ends/.test(String(m.tag||'')))line=ti+(txt?' — '+txt:'');
@@ -67554,7 +67609,7 @@ window.FoundingFX=(function(){
     var rank=function(m){return battle(m)?2:orders(m)?1:0;};
     keep=keep.map(function(m,i){return [m,i];}).sort(function(a,b){return rank(a[0])-rank(b[0])||a[1]-b[1];}).map(function(x){return x[0];});
     if(modalOn){modalQ=keep.concat(modalQ);}
-    else if(keep.length){var rest=modalQ;modalQ=[];baseQ(keep[0]);for(var q=1;q<keep.length;q++)modalQ.push(keep[q]);modalQ=modalQ.concat(rest);}}
+    else if(keep.length){modalQ=keep.concat(modalQ);nextModal();}}
   var baseQ=queueModal;
   queueModal=function(m){
     try{if(villageWar()&&passive(m)){fold(m);return;}
@@ -70866,7 +70921,7 @@ var FamilyLife=window.FamilyLife=(function(){
     const f=kin(scene.actor);
     if(!available(f)||busy())return;
     const life=S;
-    queueModal({title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
+    queueModal({stillValid:()=>S===life&&available(kin(scene.actor))&&home().done[scene.id]==null&&options(scene).length>0,title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
       choices:options(scene).map(c=>({text:c.label,fn:()=>{
         if(S!==life||!choose(scene,c,auto))return;
         queueModal({title:name(f),text:c.result+(c.promise?'\n\n'+labels[c.promise.task]+' by Year '+promise(scene.actor).due+'.':''),
@@ -70928,9 +70983,11 @@ var FamilyLife=window.FamilyLife=(function(){
     if(!p)return;
     delete h.pending;
     const f=kin(p.id);
-    if(!available(f)||p.y!==curYear())return;
+    if(!available(f)||p.y!==curYear()||S.age<4||age(f)<4)return;
     const talks=p.why==='mission'?scenes(p.why).filter(a=>a.actor===p.id):[];
     const scene=talks.find(a=>a.id==='uSecret'&&(has('uCover')||has('uSignal')))||talks[0]||personal(f,p.why);
+    // A routine return should not replay last year's conversation.
+    if(p.why==='mission'&&!talks.length&&Object.keys(h.done).some(k=>k.startsWith('home_'+p.id+'_mission_')))return;
     h.last[p.id]=h.last[p.why]=p.y;
     save();show(scene,true);
   }
@@ -77842,7 +77899,9 @@ var Field=window.Field=(function(){
    log(o.title+' · '+r.lines[0],win?'good':'bad');
    const choices=[{text:'Return to the unit'}],shield=Scars.shield(r,()=>{});
    if(shield){shield.text=shield.text.replace('and keep fighting','during extraction');choices.push(shield);}
-   if(!HEADLESS&&!o.noReport)queueModal({title:win?'Position taken':retreated?'Squad withdrawn':'Position lost',text:r.lines.join('\n'),choices});
+   if(!HEADLESS&&!o.noReport&&win&&!shield&&!down.length){
+     if(r.lines.length>1)log(r.lines.slice(1).join(' · '),'info','progress');
+   }else if(!HEADLESS&&!o.noReport)queueModal({title:win?'Position taken':retreated?'Squad withdrawn':'Position lost',text:r.lines.join('\n'),choices});
    o.onDone?.(r);save();return r;
  }
  function auto(b){

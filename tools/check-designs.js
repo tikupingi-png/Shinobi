@@ -55,6 +55,16 @@ async function run(browser,width,height){
    ev('modalQ=[];modalOn=false;render()');
  });
  assert(packs.size>2);
+ await page.evaluate(()=>ev(`
+   log('Practice complete','good','progress');log('Practice complete','good','progress');
+   log('Afternoon visit','info','people');log('Report received','info','village');
+   log('News from afar','info','world');render();
+ `));
+ await page.waitForSelector('.year-report');
+ assert.equal(await page.locator('.year-report').count(),4);
+ await click('[data-report="progress"] summary');
+ assert.match(await page.locator('[data-report="progress"]').innerText(),/Practice complete.*×2/);
+ await click('[data-report="progress"] summary');
  await check('life','#main');
  for(const tab of ['ninja','blood','people','skills','war']){
    await click('footer [data-t="'+tab+'"]');

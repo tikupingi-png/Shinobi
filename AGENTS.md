@@ -29,3 +29,5 @@ For inherited combat paths, emotional awakenings and injury recovery, read [Bloo
 For squad battles, village intelligence, private advice, The Loyal Crow and joint candidacies, read [The Living World](docs/living-world.md).
 
 For appearance preferences, the squad technique picker and visual review, read [Switchable designs](docs/designs.md).
+
+For the Life report groups and rules for interrupting play, read [Interruptions and This Year](docs/notifications.md).

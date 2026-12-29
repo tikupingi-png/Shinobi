@@ -307,7 +307,9 @@ var Field=window.Field=(function(){
    log(o.title+' · '+r.lines[0],win?'good':'bad');
    const choices=[{text:'Return to the unit'}],shield=Scars.shield(r,()=>{});
    if(shield){shield.text=shield.text.replace('and keep fighting','during extraction');choices.push(shield);}
-   if(!HEADLESS&&!o.noReport)queueModal({title:win?'Position taken':retreated?'Squad withdrawn':'Position lost',text:r.lines.join('\n'),choices});
+   if(!HEADLESS&&!o.noReport&&win&&!shield&&!down.length){
+     if(r.lines.length>1)log(r.lines.slice(1).join(' · '),'info','progress');
+   }else if(!HEADLESS&&!o.noReport)queueModal({title:win?'Position taken':retreated?'Squad withdrawn':'Position lost',text:r.lines.join('\n'),choices});
    o.onDone?.(r);save();return r;
  }
  function auto(b){

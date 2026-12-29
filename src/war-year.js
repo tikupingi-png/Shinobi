@@ -22,7 +22,7 @@
     return L[0]||null;}
   function choicesOf(m){return m&&Array.isArray(m.choices)?m.choices:[];}
   function passive(m){if(!m||m.combatSpec||m.build||m.html&&!m.text)return false;var c=choicesOf(m);
-    if(c.length>1)return false;if(c.length===1&&!/^\s*(continue|ok|close)\s*$/i.test(String(c[0].text||'')))return false;
+    if(c.length>1||c[0]?.fn||m.bind||m.stillValid||m.fieldSpec)return false;if(c.length===1&&!/^\s*(continue|ok|close)\s*$/i.test(String(c[0].text||'')))return false;
     return warish(m);}
   function warish(m){if(!m)return false;var tag=String(m.tag||''),ti=String(m.title||'');
     if(/War begins|War ends|turning point|Act I/.test(tag))return true;
@@ -32,8 +32,7 @@
     return false;}
   function orders(m){var ti=String(m&&m.title||'');return /Choose your front|The war needs you/.test(ti)||/decision$/.test(ti)&&/🏛/.test(ti);}
   function battle(m){if(!m)return false;if(m.fbAsk)return true;var ti=String(m.title||'');return /battle of the year|all-out battle|War mission/i.test(ti);}
-  function fold(m){var a=arcFor(m),c=choicesOf(m)[0];
-    try{if(c&&typeof c.fn==='function')c.fn();}catch(e){if(window.SL_DEBUG)throw e;}
+  function fold(m){var a=arcFor(m);
     if(!a)return;var txt=String(m.text||'').replace(/\s*\n+\s*/g,' ').trim(),ti=String(m.title||'').trim();
     var line=(ti?ti+(/War ends/.test(String(m.tag||''))?'':' — '):'')+(/War ends/.test(String(m.tag||''))?'':txt);
     if(/War ends/.test(String(m.tag||'')))line=ti+(txt?' — '+txt:'');
@@ -49,7 +48,7 @@
     var rank=function(m){return battle(m)?2:orders(m)?1:0;};
     keep=keep.map(function(m,i){return [m,i];}).sort(function(a,b){return rank(a[0])-rank(b[0])||a[1]-b[1];}).map(function(x){return x[0];});
     if(modalOn){modalQ=keep.concat(modalQ);}
-    else if(keep.length){var rest=modalQ;modalQ=[];baseQ(keep[0]);for(var q=1;q<keep.length;q++)modalQ.push(keep[q]);modalQ=modalQ.concat(rest);}}
+    else if(keep.length){modalQ=keep.concat(modalQ);nextModal();}}
   var baseQ=queueModal;
   queueModal=function(m){
     try{if(villageWar()&&passive(m)){fold(m);return;}

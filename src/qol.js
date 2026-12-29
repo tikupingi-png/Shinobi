@@ -74,7 +74,7 @@ var TL_RX=/^(📅|🏫|🎓|🎖️|💍|👶|🕯️|👁️|☠️|⚰️|🏆
 var TL_SKIP=/^(Practised|Learned|🌀 Learned|You practised)/;
 function tlAdd(t,c){if(!S)return;tlEnsure();var last=S.tl[S.tl.length-1];if(last&&last.t===t&&last.a===S.age)return;S.tl.push({a:S.age,y:curYear(),t:String(t),c:c||''});if(S.tl.length>500)S.tl.splice(0,S.tl.length-500);}
 function tlEnsure(){if(!S||S.tl)return;S.tl=[];(S.log||[]).forEach(function(e){if(TL_RX.test(e.t)&&!TL_SKIP.test(e.t))S.tl.push({a:e.a,y:(S.by||0)+e.a,t:e.t,c:e.c||''});});}
-var _qolLog=log; log=function(text,cls){_qolLog(text,cls);try{if((cls==='kg'||TL_RX.test(text))&&!TL_SKIP.test(text))tlAdd(text,cls);}catch(e){}};
+var _qolLog=log; log=function(text,cls){_qolLog.apply(this,arguments);try{if((cls==='kg'||TL_RX.test(text))&&!TL_SKIP.test(text))tlAdd(text,cls);}catch(e){}};
 function timelineModal(){
   tlEnsure();var by={};(S.tl||[]).forEach(function(e){(by[e.a]=by[e.a]||[]).push(e);});
   var ages=Object.keys(by).map(Number).sort(function(a,b){return a-b;});
@@ -84,15 +84,18 @@ function timelineModal(){
   queueModal({title:'🕰️ Life timeline',html:h+'</div>',choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('.tl-age'),function(x){x.onclick=function(){x.parentNode.classList.toggle('fold');};});}});
 }
 /* ----- age up to the next event: skip quiet years (max 15), stop at any choice, fight, rank change or death ----- */
-var _qolQM=queueModal; queueModal=function(m){if(QOL.skip&&m&&m.build===buildAgeSummary)return;return _qolQM(m);};
 function ageToNext(){
   if(!S||!S.alive||modalOn)return;
-  var snap=ysSnap(),rk=S.rank,n=0;QOL.skip=true;
-  try{while(n<15&&S.alive){ageUp();n++;if(modalOn||modalQ.length||S.rank!==rk||!S.alive||(S.age===6&&!(typeof isGraduated==='function'&&isGraduated(S)))||(S.age===RANK_RULES.genin.age&&S.rank==='student'))break;}}finally{QOL.skip=false;}
+  const start=S.age,rk=S.rank;
+  while(S.age-start<15&&S.alive&&!modalOn&&!modalQ.length&&!window.CRISIS?.active()){
+    const age=S.age;
+    ageUp();
+    if(S.age===age||S.rank!==rk||S.household?.pending||
+       (S.age===6&&!isGraduated(S))||(S.age===RANK_RULES.genin.age&&S.rank==='student'))break;
+  }
+  const n=S.age-start;
   if(!S.alive){render();return;}
-  YS=snap; // the summary covers every skipped year
-  var sum={build:function(){var m=buildAgeSummary();if(m){m.title=n>1?'⏩ '+n+' years passed (age '+(S.age-n)+' → '+S.age+')':m.title;}return m;}};
-  if(modalOn){modalQ.push(sum);}else _qolQM(sum);
+  if(n>1)toast(n+' years passed · Age '+S.age);
   save();render();
 }
 /* ----- battle log replay: every fight keeps its full log with HP per line; the last 8 are kept ----- */
@@ -150,7 +153,7 @@ var _qolRender=render; render=function(){
     var q=$('pp-q');if(q){q.oninput=function(){QOL.pq=q.value;peopleFilter();};Array.prototype.forEach.call(mn.querySelectorAll('[data-pq]'),function(b){b.onclick=function(){QOL.pq=b.getAttribute('data-pq');q.value=QOL.pq;peopleFilter();};});peopleFilter();}}
 };
 /* modal 'bind' hook: lets a modal wire its own buttons after it is drawn */
-var _qolNext=nextModal; nextModal=function(){var m=modalQ[0];_qolNext();if(!HEADLESS&&!window.SL_AUTO&&m&&m.bind&&modalOn){try{m.bind();}catch(e){}}};
+
 /* ----- menu: slots, timeline, battle log ----- */
 var _qolMenu=menu; menu=function(){_qolMenu();var pn=$('menu-pn'),cl=$('m-close');if(!pn||!cl)return;
   cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-slots">💾 Save slots · export / import <small>Slot '+curSlot()+' active</small></button>'+(S?'<button class="btn" id="m-tl">🕰️ Life timeline</button><button class="btn" id="m-bl">📼 Battle log replay</button>':''));

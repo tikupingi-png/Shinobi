@@ -37,13 +37,46 @@ function bdGo(g){var p=String(g).split('|');if(modalOn)return;
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+
     (F.length?'<div class="bd-f"><span class="muted">Still free:</span>'+F.map(function(f){return '<button class="chip actchip" data-bd="'+f[1]+'">'+f[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
+// Bucket the existing life log. Keep old saves readable and history chronological.
+function bdReports(){
+  const titles={progress:'Your progress',people:'People you know',village:'Village',world:'World'};
+  const rows={progress:new Map(),people:new Map(),village:new Map(),world:new Map()};
+  const names=(S.family||[]).concat(S.kids||[],S.partner||[]).map(f=>f.name).filter(Boolean);
+  for(const id of Object.keys(S.npc||{}))if(S.npc[id]?.mt&&CHAR[id])names.push(CHAR[id].name);
+  function category(t){
+    if(/^(🌍|📰)|world news/i.test(t))return 'world';
+    if(/friendship|relationship|your (mother|father|brother|sister|child|partner|teammate)\b/i.test(t)||names.some(n=>t.includes(n)))return 'people';
+    if(/\b(council|village|war|kage|front|ANBU|regiment|army|treaty|clan head)\b/i.test(t))return 'village';
+    return 'progress';
+  }
+  const seen=new Set();
+  function add(t,key){
+    const group=rows[key]||rows[category(t)],row=group.get(t);
+    if(row)row.count++;
+    else group.set(t,{count:1});
+    seen.add(t.replace(/^\S+ (?:Year -?\d+: )?/u,''));
+  }
+  for(const e of S.log)if(e.a===S.age&&e.t)add(String(e.t),e.group);
+  for(const t of worldLines(curYear())){
+    if(!t||seen.has(t.replace(/^\S+ /u,'')))continue;
+    add(t,t.startsWith('🏛')?'village':names.some(n=>t.includes(n))?'people':'world');
+  }
+  return Object.keys(rows).map(k=>{
+    const group=rows[k];
+    if(!group.size)return '';
+    const items=Array.from(group).reverse();
+    return '<details class="card year-report" data-report="'+k+'"><summary style="cursor:pointer;min-height:44px;line-height:1.5;padding:10px 0"><b>'+titles[k]+'</b> · '+items.length+'</summary>'+
+      items.map(([t,r])=>'<p style="white-space:pre-line;overflow-wrap:anywhere">'+logHTML(t)+(r.count>1?' <b>×'+r.count+'</b>':'')+'</p>').join('')+'</details>';
+  }).join('');
+}
 /* called after the Life tab has drawn its log */
 function bdApply(m){if(!S||!m||m.querySelector('.bd,.bd-full'))return;var ev=Array.prototype.slice.call(m.querySelectorAll('.ev')),bar=document.createElement('div');bar.className='journal-links bd-l';
   var alive=S.alive&&!BD.full;
   bar.innerHTML='<button data-bd="j|active">Active quests</button><button data-bd="j|available">Available quests</button>'+(S.alive?'<button data-bd="full">'+(BD.full?'This year':'My whole life')+'</button>':'')+(window.EPISODE&&EPISODE.state().log.length?'<button data-bd="ep|album">🎬 My episodes</button>':'');
   if(!alive){bar.classList.add('bd-full');m.prepend(bar);m.scrollTop=m.scrollHeight;}
-  else{var n=S.log.slice(-120).filter(function(e){return e.a===S.age;}).length;ev.forEach(function(e,i){if(i<ev.length-n)e.remove();});
-    var top=document.createElement('div');top.innerHTML=bdHTML()+(n?'<h3 class="bd-h">What happened</h3>':'');while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}
+  else{var reports=bdReports();ev.forEach(e=>e.remove());
+    var top=document.createElement('div');top.innerHTML=bdHTML()+reports;
+    while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}
   Array.prototype.forEach.call(m.querySelectorAll('[data-bd]'),function(b){b.onclick=function(){bdGo(b.getAttribute('data-bd'));if(!modalOn&&typeof nextModal==='function')nextModal();};});}
 window.BOARD={cards:bdCards,free:bdFree,html:bdHTML,go:bdGo};
 

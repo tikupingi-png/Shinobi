@@ -325,28 +325,29 @@ function politicsYear(){
   if(p4lead(S)||S.rank==='kage'){var stip=S.rank==='kage'?8000:3000;S.ryo+=stip;}
   p4seatTick();
   if(S.age<12&&(RANK_IDX[S.rank]||0)<3)return;
+  const offerVillage=S.village;
   // Special Jōnin selection
   if(p4canSpJonin(S).ok&&y>=p.sjNext&&R()<0.5){p.sjNext=y+3;var t=p4top(S);
-    queueModal({title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(p4canSpJonin(S).ok),title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
       choices:[t[0],t[1]].map(function(k){return {text:'Accept: '+STAT_LABEL[k]+' specialist',fn:function(){p.spec=k;S.stats[k]=clamp(S.stats[k]+3,0,100);promote('spjonin','You are named a '+STAT_LABEL[k]+' specialist.');}};}).concat([{text:'Stay a Chūnin for now'}])});}
   // ANBU selection (not a rank)
   if(p4canAnbu(S).ok&&!S.anbuDeclined&&S.age<=40&&y>=p.anbuNext&&R()<0.1){p.anbuNext=y+5;
-    queueModal({title:'A white mask on your table',tag:'ANBU',text:'No note, just a porcelain mask. The ANBU only choose loyal shinobi. Joining means secret, team-only missions in the Kage\'s shadow.',
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(!S.anbuDeclined&&p4canAnbu(S).ok),title:'A white mask on your table',tag:'ANBU',text:'No note, just a porcelain mask. The ANBU only choose loyal shinobi. Joining means secret, team-only missions in the Kage\'s shadow.',
       choices:[{text:'Put on the mask',fn:function(){p4pickMask();}},{text:'Leave it on the table',fn:function(){S.villageStanding=clamp(S.villageStanding-1,0,100);S.anbuDeclined=curYear();log('🎭 You leave the mask. The ANBU will not invite you again. You can still take the entrance mission yourself.','info');}}]});}
   // Leadership posts (council appointment when vacant)
   if(S.rank==='jonin'&&!p4lead(S)&&S.villageStanding>=65&&y>=(p.postNext||0)&&R()<0.12){
     var ids=['jonin_cmdr','med_head','intel_head'].filter(function(id){return P4_POSTS[id].req(S);});
-    if(ids.length){var id=pickA(ids);p.postNext=y+4;queueModal({title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:(p4held(id)?p4held(id)+' is leaving the post of '+P4_POSTS[id].n:'The post of '+P4_POSTS[id].n+' is vacant')+', and the council names you. Leadership heads sit on the council.',
+    if(ids.length){var id=pickA(ids),previousHolder=p4held(id);p.postNext=y+4;queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(S.rank==='jonin'&&!p4lead(S)&&P4_POSTS[id].req(S)&&p4held(id)===previousHolder),title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:(p4held(id)?p4held(id)+' is leaving the post of '+P4_POSTS[id].n:'The post of '+P4_POSTS[id].n+' is vacant')+', and the council names you. Leadership heads sit on the council.',
       choices:[{text:'Accept the post',fn:function(){p4givePost(id);}},{text:'Decline',fn:function(){S.villageStanding=clamp(S.villageStanding-2,0,100);}}]});}}
   // Clan head by birth
   if(S.clan!=='clanless'&&p.mf&&!p4has(S,'clan_head')&&S.age>=18&&R()<0.07+cbBook().votes/100){
-    queueModal({title:'Head of the '+cname(S.clan),tag:'Clan',text:'The clan head has stepped down. As the heir of the main family, the elders name you head of the clan.',
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(p.mf&&!p4has(S,'clan_head')),title:'Head of the '+cname(S.clan),tag:'Clan',text:'The clan head has stepped down. As the heir of the main family, the elders name you head of the clan.',
       choices:[{text:'Accept',fn:function(){p4givePost('clan_head');S.clanStanding=clamp(S.clanStanding+5,0,100);}},{text:'Refuse for now',fn:function(){S.clanStanding=clamp(S.clanStanding-5,0,100);}}]});}
   // Kage retirement
-  if(S.rank==='kage'&&S.age>=62&&R()<0.25)queueModal({title:'Time to step down?',tag:'Kage',text:'The elders hint that it is time for a younger '+VILLAGES[S.village].kage+'.',choices:[{text:'Step down',fn:function(){p4stepDown();}},{text:'Stay on',fn:function(){S.villageStanding=clamp(S.villageStanding-3,0,100);}}]});
+  if(S.rank==='kage'&&S.age>=62&&R()<0.25)queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(S.rank==='kage'),title:'Time to step down?',tag:'Kage',text:'The elders hint that it is time for a younger '+VILLAGES[S.village].kage+'.',choices:[{text:'Step down',fn:function(){p4stepDown();}},{text:'Stay on',fn:function(){S.villageStanding=clamp(S.villageStanding-3,0,100);}}]});
   // ANBU Commander vacancy
   if(S.anbu&&S.anbu.rank===2&&S.anbu.missions>=12&&S.level>=30&&!p4lead(S)&&R()<0.3)
-    queueModal({title:'ANBU Commander',tag:'ANBU',text:(p4held('anbu_cmdr')?p4held('anbu_cmdr')+', the ANBU Commander,':'The ANBU Commander')+' is retiring and names you as successor. The Commander is always a Jōnin.',choices:[{text:'Accept command',fn:function(){S.anbu.rank=3;p4givePost('anbu_cmdr');}},{text:'Stay a team leader',fn:function(){}}]});
+    queueModal({stillValid:()=>S.alive&&S.village===offerVillage&&(S.anbu?.rank===2&&!p4lead(S)),title:'ANBU Commander',tag:'ANBU',text:(p4held('anbu_cmdr')?p4held('anbu_cmdr')+', the ANBU Commander,':'The ANBU Commander')+' is retiring and names you as successor. The Commander is always a Jōnin.',choices:[{text:'Accept command',fn:function(){S.anbu.rank=3;p4givePost('anbu_cmdr');}},{text:'Stay a team leader',fn:function(){}}]});
   // Council meeting
   if(p4council(S)&&R()<0.6)p4meeting();
   p4mark();

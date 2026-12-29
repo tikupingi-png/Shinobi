@@ -196,7 +196,7 @@ function saveFailed(e){
   else toast('⚠️ Not saved');
 }
 function toast(t){if(HEADLESS)return;var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display='none';},2200);}
-function log(text,cls){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(S.log.length>400)S.log.splice(0,S.log.length-400);}
+function log(text,cls,group){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(group)S.log[S.log.length-1].group=group;if(S.log.length>400)S.log.splice(0,S.log.length-400);}
 
 /* ---------- character creation ---------- */
 function baseState(name,clan,village){
@@ -874,7 +874,7 @@ function ageUp(){
   if(window.ksYear){try{ksYear();}catch(e){}}
   // death check
   deathCheck();
-  if(S.alive&&!HEADLESS)queueModal({build:buildAgeSummary});
+  // Life shows the year's reports without a blocking recap.
   save(); render();
 }
 /* ---------- age-up summary (ph1): what happened this year ---------- */
@@ -890,13 +890,6 @@ function ageSummary(){
   if(S.kids.length>YS.kids)lines.push('👶 New child'+(S.kids.length-YS.kids>1?'ren':''));
   lines.push('💰 '+(S.ryo>=YS.ryo?'+':'')+fmt(S.ryo-YS.ryo)+' ryō · ❤️ '+(S.health-YS.hp>=0?'+':'')+(S.health-YS.hp)+' · 😊 '+(S.happiness-YS.hap>=0?'+':'')+(S.happiness-YS.hap)+(S.rep!==YS.rep?' · ⭐ '+(S.rep>YS.rep?'+':'')+(S.rep-YS.rep):''));
   return {year:curYear(),age:S.age,lines:lines,world:worldLines(curYear()).filter(function(w){return !ev.some(function(e){return e.t.indexOf(w.replace(/^\S+ /,''))>=0;});}),events:ev.map(function(e){return {t:e.t,c:e.c};})};
-}
-function buildAgeSummary(){
-  var a=ageSummary(); if(!a)return null;
-  var h='<div class="muted" style="margin-bottom:6px">Year '+a.year+' · '+esc(eraName(a.year))+'</div>'+a.lines.map(function(x){return '<div class="card" style="margin:4px 0;padding:7px 10px">'+esc(x)+'</div>';}).join('')+
-    '<h3 style="margin-top:10px">🌍 World this year</h3>'+a.world.map(function(x){return '<div class="muted" style="margin:3px 0">'+esc(x)+'</div>';}).join('')+
-    '<h3 style="margin-top:10px">What happened</h3>'+(a.events.length?a.events.slice(-8).map(function(e){return '<div class="ev '+e.c+'" style="margin:4px 0"><p style="margin:0">'+logHTML(e.t)+'</p></div>';}).join(''):'<div class="muted">A quiet year.</div>');
-  return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
 function graduation(){
   if(!S||!S.alive||S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return;
@@ -1000,9 +993,9 @@ var LIFE_EV=[
   function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;
     var sx=S.sex==='f'?'m':'f',famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var pool=typeof pickCanon==='function'?pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,allowKage:false,excludeIds:famIds,count:12}):[];
-    var c=pool.filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
+    var c=pool.filter(x=>isMet(x)).filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
     if(!c)return 0;
-    queueModal({title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
+    queueModal({stillValid:()=>S.alive&&S.age>=16&&!S.flags.partner&&!hasPartner()&&WLEDGER.actorStatus(c.id,S).available&&courtable(c),title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
   function(){return 0;}
 ];
 function randomLife(){for(var t=0;t<4;t++){if(pickA(LIFE_EV)()){addMerit(1);return;}}}
@@ -1072,7 +1065,11 @@ function mission(rk,pre){
     save();render();return;
   }
   var p=power(), chance=clamp(0.5+(p-M.diff)/40,0.08,0.97);
-  if(R()<chance){missionSuccess(rk);var rw=[{i:'💰',t:'Mission pay +'+fmt(MPAY)+' ryō'}].concat(dropRewards({kind:'mission',rank:rk,combat:false})),ln=[];rw.forEach(function(x){if(x.learn)ln.push('📜 You learned '+x.learn+'!');});queueModal({title:'🎁 '+rk+'-rank mission rewards',text:ln.concat(rw.map(function(x){return x.i+' '+x.t;})).join('\n'),choices:[{text:'Nice'}]});}
+  if(R()<chance){
+    missionSuccess(rk);
+    const drops=dropRewards({kind:'mission',rank:rk,combat:false});
+    if(drops.length)log(drops.map(x=>x.learn?'📜 You learned '+x.learn:x.i+' '+x.t).join(' · '),'good','progress');
+  }
   else {
     S.rep=Math.max(0,S.rep-1);
     var bad=R()<M.risk;
@@ -1187,8 +1184,8 @@ function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.
   if(war&&y!==war.s&&y!==war.e)L.push('⚔️ '+war.n+': ongoing.'); if(!war)L.push('☮️ No great war is being fought.');return L;}
 function worldLines(y){
   var L=[];
-  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
-  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
+  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&k.c&&WLEDGER.actorStatus(k.c.id,S,y).state!=='dead'&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
+  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999||WLEDGER.actorStatus(x.id,S,y).state!=='dead')return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
   warLines(y).forEach(function(t){L.push(t);}); // tl3: wars.js replaces warLines (Hokage-changed outcomes, canon cast)
   CANON_EV.forEach(function(e){if(e.y===y&&!/ War (begins|breaks)|War begins/.test(e.t)&&!/begins\./.test(e.t)&&whCanonEvOK(e))L.push('📰 '+e.t);});
   return L;
@@ -1253,13 +1250,30 @@ function charAct(id,act){
   if(act==='befriend'){if(n.rel>=30||R()<0.15+n.rel/150){n.st='friend';n.rel=clamp(n.rel+12,-100,100);line=dlgLine(n,'friend_ok',h.praise);log('🤝 You and '+c.name+' are now friends.','good');}else{n.rel=clamp(n.rel-3,-100,100);line=dlgLine(n,'friend_no',h.warning);log(c.name+' is not ready to call you a friend.','bad');}}
   if(act==='rival'){n.st='rival';n.rel=clamp(n.rel-15,-100,100);line=dlgLine(n,'rival',h.conflict);S.stats.willpower=clamp(S.stats.willpower+2,0,100);log('🔥 You declared '+c.name+' your rival.','info');}
   save(); render();
-  if(line)queueModal({title:c.name,text:'“'+line+'”',choices:[{text:'OK'}]});
+  if(line)toast(c.name+' · “'+line+'”');
 }
 
 /* ---------- modal ---------- */
 function queueModal(m){modalQ.push(m);if(!modalOn)nextModal();}
 function nextModal(){
-  var m=modalQ.shift(); if(m&&m.build)m=m.build(); if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
+  var m;
+  while(modalQ.length){
+    m=modalQ.shift();
+    if(!m||m.stillValid&&!m.stillValid()){m=null;continue;}
+    if(m.build){
+      m=m.build();
+      if(!m||m.stillValid&&!m.stillValid()){m=null;continue;}
+    }
+    // Only opt-in, passive reports. A single button can still advance a story.
+    if(m.reportGroup&&m.text&&!m.html&&!m.bind&&!m.combatSpec&&!m.fieldSpec&&
+       m.choices?.length===1&&!m.choices[0].fn){
+      const detail=m.details??m.text;
+      if(detail)log((m.title?m.title+' · ':'')+detail,'info',m.reportGroup);
+      m=null;continue;
+    }
+    break;
+  }
+  if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
   modalOn=true;
   if(m.fieldSpec)return Field.run(m.fieldSpec);
   if(m.combatSpec)return runCombat(m.combatSpec);
@@ -1272,6 +1286,7 @@ function nextModal(){
   (m.choices||[]).forEach(function(c,i){h+='<button class="btn" data-i="'+i+'">'+esc(c.text)+'</button>';});
   $('mbox').innerHTML=h; $('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var c=m.choices[+b.getAttribute('data-i')];if(c.fn)c.fn();afterModalChoice();save();nextModal();};});
+  if(typeof m.bind==='function')m.bind();
 }
 function afterModalChoice(){
   if(S&&S.alive&&S.health<=0)die(S.injuries.length?'Died from injuries':'Died of wounds');

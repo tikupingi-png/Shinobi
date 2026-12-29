@@ -1,10 +1,10 @@
 // board.js: the "This year" cards on the Life screen lead to something real in every kind of life
 const fs=require('fs'),path=require('path'),vm=require('vm');const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},appendChild(){},remove(){},insertAdjacentHTML(){}};}
 const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);
-const last=sc.length-1;for(let i=0;i<sc.length;i++){let s=sc[i];if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+const last=sc.length-1;for(let i=0;i<sc.length;i++){let s=sc[i];if(s.includes('boot();\ninstallShindaiOpening();\n})();'))s=s.replace('boot();\ninstallShindaiOpening();\n})();','window.__ev=function(x){return eval(x)};boot();\ninstallShindaiOpening();\n})();');vm.runInContext(s,ctx);}
 const G=ctx.ShinobiLife,B=ctx.BOARD,ev=ctx.__ev;const fail=m=>{console.error('SMOKE-BOARD FAIL: '+m);process.exit(1);};ctx.SL_DEBUG=true;
 if(!B||!ev)fail('no BOARD api');
 const API=ctx._QUESTS_API;Object.keys(API.PACK_URLS).forEach(k=>{const f=path.join(APP,API.PACK_URLS[k]);if(/story-/.test(f)&&fs.existsSync(f))API.registerPack(k,JSON.parse(fs.readFileSync(f,'utf8')));});
@@ -20,5 +20,5 @@ for(const v of ['village_konoha','village_suna','village_kumo','village_iwa','vi
 // a friend's next chapter, the front and the friend's idea are all there
 {const S=life({by:2},{age:20,rank:'jonin',level:40});S.npc.char_tobirama_senju={rel:85,met:1,st:'friend'};const C=check(S,'tobirama');if(!C.some(c=>/^q\|canon-tobirama/.test(c.g)))fail('Tobirama chapter missing: '+C.map(c=>c.g));if(!C.some(c=>c.g==='duo|char_tobirama_senju'))fail('combo card missing');}
 {const S=life({by:28},{age:20,rank:'jonin',level:40});const w=ctx.WT.wars()[0];if(!check(S,'war').some(c=>c.g==='tab|war'))fail('no war card');ctx.WT.setPost(w.k,w.fronts[0]);ctx.WT.ensure().aoP={k:w.k,v:w.fronts[0],y:S.by+S.age};const C=check(S,'battle');if(C[0].g!=='battle')fail('the battle is not first: '+C.map(c=>c.g));}
-for(let i=0;i<10;i++){const S=life({by:[10,35,60][i%3]});while(G.state().alive&&G.state().age<40){G.ageUp();if(G.state().alive)check(G.state(),'random '+i);}}
+if(!process.argv.includes('--fixed'))for(let i=0;i<10;i++){const S=life({by:[10,35,60][i%3]});while(G.state().alive&&G.state().age<40){G.ageUp();if(G.state().alive)check(G.state(),'random '+i);}}
 console.log(n+' cards checked: '+JSON.stringify(kinds));console.log('SMOKE-BOARD OK');process.exit(0);

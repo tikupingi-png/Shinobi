@@ -224,7 +224,7 @@ var FamilyLife=window.FamilyLife=(function(){
     const f=kin(scene.actor);
     if(!available(f)||busy())return;
     const life=S;
-    queueModal({title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
+    queueModal({stillValid:()=>S===life&&available(kin(scene.actor))&&home().done[scene.id]==null&&options(scene).length>0,title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
       choices:options(scene).map(c=>({text:c.label,fn:()=>{
         if(S!==life||!choose(scene,c,auto))return;
         queueModal({title:name(f),text:c.result+(c.promise?'\n\n'+labels[c.promise.task]+' by Year '+promise(scene.actor).due+'.':''),
@@ -286,9 +286,11 @@ var FamilyLife=window.FamilyLife=(function(){
     if(!p)return;
     delete h.pending;
     const f=kin(p.id);
-    if(!available(f)||p.y!==curYear())return;
+    if(!available(f)||p.y!==curYear()||S.age<4||age(f)<4)return;
     const talks=p.why==='mission'?scenes(p.why).filter(a=>a.actor===p.id):[];
     const scene=talks.find(a=>a.id==='uSecret'&&(has('uCover')||has('uSignal')))||talks[0]||personal(f,p.why);
+    // A routine return should not replay last year's conversation.
+    if(p.why==='mission'&&!talks.length&&Object.keys(h.done).some(k=>k.startsWith('home_'+p.id+'_mission_')))return;
     h.last[p.id]=h.last[p.why]=p.y;
     save();show(scene,true);
   }
