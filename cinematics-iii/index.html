@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a10">
+<title>SHINDAI • Cinematics III</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#fff5e0;--gold:#ecca90;--hair:#d1b78235;--muted:#bcb5a9;font:15px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 44%,#172435,transparent 58%),#08090e;color:var(--paper)}
+main{display:grid;grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto auto;gap:0 clamp(25px,5vw,65px);padding:clamp(20px,4vw,48px);width:min(100%,1080px);align-items:center}
+header{align-self:end}
+aside{align-self:start;margin-top:1.55rem}
+header small{display:flex;align-items:center;gap:14px;color:var(--gold);font:500 11px/1.2 system-ui;letter-spacing:.24em;text-transform:uppercase}
+header small:after{content:'';flex:1;background:var(--hair);height:1px}
+h1{font:400 clamp(40px,6.6vw,82px)/1.1 Georgia,serif;letter-spacing:.065em;margin:10px 0}
+h1 span{display:inline-block;vertical-align:middle;border:1px solid #e4a289;padding:.24em;font:500 .27em/1.12 Georgia,serif;letter-spacing:.02em;transform:rotate(5deg);background:#8c3022;color:#fff4d9}
+small,footer,button time{color:var(--muted);font-size:12px}
+figure{grid-column:1;grid-row:1/3;justify-self:center;position:relative;margin:0;aspect-ratio:9/16;width:min(100%,49svh);background:#02030a;box-shadow:0 12px 58px #0008,0 0 0 1px var(--hair)}
+video{width:100%;height:100%;display:block}
+button,a{color:inherit;cursor:pointer;text-decoration:none}
+button{background:none;font:inherit;border:0;text-align:left;}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav button{display:flex;align-items:center;gap:16px;width:100%;padding:8px 11px 8px 0;border-top:1px solid var(--hair);font:18px Georgia,serif}
+nav button:first-child{border:1px solid var(--hair);margin-bottom:14px;padding:8px 11px 8px 0}
+nav button[aria-pressed=true]{color:var(--gold);background:linear-gradient(90deg,#d9ac5929,#d4ad6506);box-shadow:inset 3px 0 var(--gold)}
+nav button:hover{background-color:#ffffff0b}
+nav button time{font:13px system-ui;font-variant-numeric:tabular-nums;margin-left:auto}
+nav span{width:34px;text-align:right;font:12px Georgia,serif;color:var(--gold);letter-spacing:.08em}
+nav img{width:50px;height:50px;object-fit:cover;object-position:50% 43%}
+nav svg{width:50px;height:38px;fill:currentColor;padding:9px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--hair);padding-top:10px;margin-top:4px}
+a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+#status{position:absolute;inset:auto 0 18%;font-size:13px;pointer-events:none;text-align:center;background:#04060bcf;padding:9px;color:var(--paper)}
+#status:empty{display:none}
+@media(max-width:735px){
+ main{display:flex;flex-direction:column;justify-content:center;padding:15px 15px max(16px,env(safe-area-inset-bottom))}
+ header,aside{width:min(100%,465px);align-self:center}
+ header{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:12px}
+ h1{font-size:24px;margin:0;order:-1}
+ header small{font-size:10px;letter-spacing:.13em;gap:0}
+ figure{width:min(100%,32svh)}
+ aside{margin-top:13px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ nav button,nav button:first-child{border:1px solid var(--hair);margin:0;gap:7px;padding:0 4px;min-height:49px;line-height:1.24;font-size:clamp(14px,3.8vw,16px)}
+ nav img,nav svg{width:32px;height:39px;min-width:32px}
+ nav svg{padding:7px}
+ nav span,nav time,header small:after,header>div{display:none}
+ footer{border:0;margin:6px 0 0;padding:0}
+}
+</style>
+<main>
+<header><small>Cinematics III</small><h1>SHINDAI <span lang="ja">忍</span></h1><div><small>5 scenes &nbsp; / &nbsp; 1080p &nbsp; / &nbsp; Stereo</small></div></header>
+<figure><video playsinline controls preload="metadata" poster="Kirin.jpg" aria-label="All five scenes"></video><div role="status" id="status"></div></figure>
+<aside>
+<nav aria-label="Choose a scene"></nav>
+<footer><a href="SHINDAI.mp4" download id="save">Download reel</a><a href="../">Play SHINDAI ↗</a></footer>
+</aside>
+</main>
+<script>
+const entries=[['SHINDAI','Full reel','19.6'],['Kirin','Kirin','5.2'],['Rasenshuriken','Rasenshuriken','5.2'],['Firestorm','Firestorm','2.4'],['Rescue','Last-Second Rescue','2.8'],['Jonin','Jōnin','4.0']];
+const player=document.querySelector('video'),nav=document.querySelector('nav'),save=document.getElementById('save'),statusBar=document.getElementById('status');
+let current='';
+const buttons=entries.map(([id,label,seconds],i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<span>0'+i+'</span>'+(i?'<img alt="" src="'+id+'.jpg">':'<svg viewBox="0 0 20 20"><path d="M3 0L20 10L3 20Z"/></svg>')+label+'<time>'+seconds+'s</time>';
+ btn.onclick=()=>load(i,true);
+ nav.append(btn);
+ return btn;
+});
+function load(i,start){
+ const [id,label]=entries[i];
+ if(current===id&&player.src&&player.readyState&&!player.error){
+    player.currentTime=0;
+    if(start)player.play().catch(()=>{});
+    return;
+ }
+ current=id;
+ buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));
+ player.pause();
+ player.setAttribute('aria-label',label);
+ player.poster=(i?id:'Kirin')+'.jpg';
+ save.href=id+'.mp4';
+ save.textContent=i?'Download clip':'Download reel';
+ if(start)history.replaceState(null,'','#'+id);
+ statusBar.textContent='';
+ player.src=save.href;
+ if(start)player.play().catch(()=>{});
+}
+player.onerror=()=>{if(player.hasAttribute('src'))statusBar.textContent='Use the download link below to watch.'};
+const linked=()=>load(Math.max(0,entries.findIndex(([id])=>id===location.hash.slice(1))),false);
+addEventListener('hashchange',linked);linked();
+</script>
+</html>
