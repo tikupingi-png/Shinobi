@@ -3,7 +3,20 @@ var CineScenes=Object.create(null);
 var CineCamera=(function(){
   const clip=x=>Math.max(0,Math.min(1,x)), smooth=x=>clip(x)**2*(3-2*clip(x));
   const rand=i=>{const s=Math.sin(i*12.764+1023.24)*17394.93;return s-Math.floor(s);};
+  const openings={guardian:'sasuke',push:'rinnegan',pyre:'itachi',warp:'obito',moon:'itachi',mind:'shisui',rewrite:'s3'};
+  const events={
+    last:['A Life Remembered','終幕',209],
+    crown:['Inauguration','就任',39],
+    banners:['War Declared','開戦',19],
+    fallen:['The Clan Falls','一族の終焉',352],
+    still:['Time Frozen','時が止まる',195]
+  };
   const titles={
+    pyre:['Amaterasu','天照',352],
+    warp:['Kamui','神威',214],
+    moon:['Tsukuyomi','月読',356],
+    mind:['Kotoamatsukami','別天神',146],
+    rewrite:['Izanagi','伊邪那岐',41],
     push:['Almighty Push','神羅天征',267],
     forest:['Deep Forest Emergence','樹界降誕',142],
     reaper:['Reaper Death Seal','屍鬼封尽',206],
@@ -21,17 +34,17 @@ var CineCamera=(function(){
     Low:{quality:.45,cap:640000,dpr:1.5}
   };
   function details(kind,params={}){
-    const repeat=!!params.repeat,stage=Math.max(1,Math.min(5,params.stage||5));
-    const intro=(kind==='guardian'||kind==='push')&&!repeat?.8:0;
-    const hue=params.hue??titles[kind][2];
-    return {kind,stage,hue,eye:kind==='push'?'rinnegan':params.eye||'sasuke',eyePair:params.eyePair,repeat,intro,
-      length:repeat?1.35:5.2+intro,title:titles[kind][0]};
+    const event=events[kind],repeat=!event&&!!params.repeat,stage=Math.max(1,Math.min(5,params.stage||5));
+    const intro=openings[kind]&&!repeat?.8:0;
+    const title=event||titles[kind],hue=params.hue??title[2];
+    return {kind,stage,hue,eye:params.eye||openings[kind]||'sasuke',variant:params.variant,eyePair:params.eyePair,repeat,intro,
+      event:!!event,meta:params.meta||{},length:event?(kind==='last'?5.2:4.2):repeat?1.35:5.2+intro,title:title[0]};
   }
   function load(o){
     const keys=o.kind==='flash'?['ravine','kunai']:['ravine'];
     keys.forEach(castImage);
     const images=keys.map(k=>castImages[k]);
-    if(o.intro&&o.kind==='guardian')for(const e of o.eyePair||[o.eye])images.push(EYEFX.preloadEye(e));
+    if(o.intro&&!EYEFX.LOOK[o.eye]&&!/^s[0-3]$/.test(o.eye))for(const e of o.eyePair||[o.eye])images.push(EYEFX.preloadEye(e));
     return Promise.all(images.map(im=>im?.decode?.().catch(()=>{})));
   }
 
@@ -106,9 +119,9 @@ var CineCamera=(function(){
     };
   }
   function caption(c,w,h,o,t){
-    const strength=smooth((t-.18)/.42)*smooth((2.72-t)/.55);
+    const strength=o.event?smooth((t-.33)/.68)*smooth((o.length-t)/.42):smooth((t-.18)/.42)*smooth((2.72-t)/.55);
     if(strength<=0||o.repeat)return;
-    const [,kanji]=titles[o.kind],size=Math.min(w/800,h/1140);
+    const [,kanji]=(o.event?events:titles)[o.kind],size=Math.min(w/800,h/1140);
     c.save();c.translate(w/2,h*.865);c.scale(size,size);
     c.textAlign='center';c.textBaseline='middle';c.globalAlpha=strength;
     const warm='#f4d395';
@@ -123,7 +136,11 @@ var CineCamera=(function(){
       c.fillRect(x,-60,137*d*strength,1.4);
     }
     c.fillStyle='#fffae9';c.font='bold 49px Georgia,"Times New Roman",serif';
-    c.fillText(o.title,0,0,715);c.restore();
+    c.fillText(o.title,0,0,715);
+    if(o.meta.subtitle){
+      c.fillStyle='#ffdb9c';c.font='500 28px Georgia,serif';c.fillText(o.meta.subtitle,0,51,714);
+    }
+    c.restore();
   }
 
   function paint(c,w,h,o,elapsed,quality){
@@ -135,14 +152,14 @@ var CineCamera=(function(){
       return [0,0];
     }
     const t=o.repeat?3.12+elapsed*1.36:elapsed-o.intro;
-    const d=t-3.55,pulse=Math.exp(-d*d*13),light=smooth(t/1.7);
+    const d=t-3.55,pulse=o.event?0:Math.exp(-d*d*13),light=smooth(t/1.7);
     const size=Math.min(w/800,h/1160);
-    const shake=d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
-    const dolly=({push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
+    const shake=o.event||d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
+    const dolly=o.event?0:({pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
     c.save();c.translate(w/2+size*shake*Math.sin(d*127),h/2+size*shake*Math.cos(d*94));
     c.scale(size,size);
     const bg=castImage('ravine'),width=w/size,height=h/size;
-    const ground=332+Math.sin(t*.84)*8;
+    const ground=332+Math.sin((kind==='still'?Math.min(t,1.42):t)*.84)*8;
     if(bg){
       const bh=Math.max(1.84*width,(height*.5-ground)*4.12,(height*.5+ground)*1.42,1570)*(1.02+dolly*.36);
       const bw=bh*bg.naturalWidth/bg.naturalHeight;
@@ -158,7 +175,7 @@ var CineCamera=(function(){
     mist.addColorStop(0,'hsla('+hue+',94%,54%,'+(.105*light+pulse*.21)+')');mist.addColorStop(1,'transparent');
     c.fillStyle=mist;c.fillRect(-700,-670,1400,1450);
     // Warm shafts of ash catch the changing light, with deeper drifts moving more slowly.
-    for(let i=0;i<quality*125;i++){
+    for(let i=0;i<(o.event?0:quality*125);i++){
       const z=rand(i+90),x=(rand(i)-.5)*Math.max(width,900)+28*Math.sin(i+z*t);
       const y=520-((t*(22+88*z)+rand(i+192)*1500)%1500);
       c.fillStyle='hsla('+hue+',86%,80%,'+(.17+.37*z)*(.5+.5*Math.sin(i+t*4))+')';
@@ -167,12 +184,12 @@ var CineCamera=(function(){
     c.restore();
     const zoom=1+dolly-.035*pulse;
     c.scale(zoom,zoom);
-    c.save();CineScenes[kind](c,t,{width:width/zoom,height:height/zoom,quality,stage,hue,rand,image:castImage});c.restore();
+    c.save();CineScenes[kind](c,t,{width:width/zoom,height:height/zoom,variant:o.variant,meta:o.meta,quality,stage,hue,rand,image:castImage});c.restore();
     c.restore();
     caption(c,w,h,o,t);
     const fade=Math.min(smooth((elapsed-o.intro)/(o.repeat?.06:.17)),smooth((o.length-elapsed)/(o.repeat?.19:.45)));
     if(fade<1){c.fillStyle='rgba(0,0,0,'+(1-fade)+')';c.fillRect(0,0,w,h);}
-    return [clip(d/.72),kind==='gravity'?Math.sin(clip(t/4.7)*Math.PI):0];
+    return [o.event?0:clip(d/.72),kind==='gravity'?Math.sin(clip(t/4.7)*Math.PI):0];
   }
   function create(o,preset='Cinematic'){
     const base=presets[preset]||presets.Cinematic;
@@ -218,5 +235,5 @@ var CineCamera=(function(){
       }
     };
   }
-  return {create,details,load,presets,titles};
+  return {create,details,load,presets,titles,events};
 })();

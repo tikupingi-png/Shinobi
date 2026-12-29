@@ -5,9 +5,11 @@ dest=${DEST:-cinema}
 export FRAMES=${FRAMES:-frames}
 shots=(flash guardian bomb gravity edo)
 if [[ ${SET:-} == legends ]];then shots=(push forest reaper chains fern);fi
+if [[ ${SET:-} == eyes ]];then shots=(pyre warp moon mind rewrite);fi
+if [[ ${SET:-} == life ]];then shots=(last crown banners fallen still);fi
 function reel(){
  local source=$1 fps=$2 output=$3
- local all=$source/sequence current=0
+ local all=$source/sequence-${SET:-original}-$output current=0
  mkdir -p "$all"
  : >"$all/audio.raw"
  for k in "${shots[@]}";do
@@ -22,6 +24,9 @@ function reel(){
    -c:a aac -b:a 100k -ar 48000 -movflags +faststart "$dest/$output.mp4"
 }
 reel "$FRAMES" 30 Showcase
+if [[ ${SET:-} == life ]];then exit 0;fi
+# Izanagi is a paid life event with no repeat-cast version.
+if [[ ${SET:-} == eyes ]];then shots=(pyre warp moon mind);fi
 if [ -z "${SKIP_REPEAT_RENDER:-}" ];then
  REPEAT=1 WIDTH=648 HEIGHT=1152 FPS=40 FRAMES="$FRAMES/short" node "$(dirname "$0")/cine-render.js" "${shots[@]}"
 fi

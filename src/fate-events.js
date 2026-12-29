@@ -7,6 +7,7 @@
   function snapshot(s){
     const flags=s.ledger?.flags||{},a=s.crisis?.active;
     return {
+      crisis:a?.id,
       alive:s.alive,kage:s.rank==='kage',rogue:!!s.rogue?.active,
       massacre:!!flags['massacre.occurred'],
       flat:!!flags['pain.flat']||(a?.id==='pain'&&a.f?.white!=null),
@@ -33,13 +34,18 @@
     if(!n.alive)return show(10,s.name,timeline(s));
     if(n.massacre&&!b.massacre)return show(4,'Uchiha district');
     if(n.flat&&!b.flat)return show(6,vname('village_konoha'));
+    if(n.crisis&&n.crisis!==b.crisis&&CRISIS.defs[n.crisis])
+      return show(11,CRISIS.defs[n.crisis].title);
     if(n.rogue&&!b.rogue)return show(8,vname(s.rogue.originVillage)||s.name);
     if(n.kage&&!b.kage)return show(3,VILLAGES[s.village]?.kage||s.name);
     if(n.sword&&n.sword!==b.sword&&SW_LIST[n.sword])return show(9,SW_LIST[n.sword].n);
     const weapon=s.wn?.own?.find(w=>w.g>=3&&!b.arms.has(w.id));
     if(weapon)return show(9,weapon.n);
     const war=s.world?.wars?.find(w=>!b.world.has(w.id));
-    if(war)return show(7,vname(war.side||s.village)+' · '+vname(Object.keys(war.fronts)[0]));
+    if(war){
+      const sides=[war.side||s.village,Object.keys(war.fronts||{})[0]];
+      return show(7,sides.filter(Boolean).map(id=>vname(id)).join(' · '),sides);
+    }
     const clanWar=s.tw?.wars?.find(w=>!b.clans.has(w.id));
     if(clanWar)return show(7,clanWar.n);
     if(n.war&&n.war!==b.war)return show(7,n.war);

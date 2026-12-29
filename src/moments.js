@@ -2,7 +2,7 @@
 var MOMENTS=(function(){
 'use strict';
 let cv,c,territory,active=null;
-const labels=[['Bloodline mastery',''],['Annexation',''],['Inheritance',''],...['Inauguration','The clan falls','In memoriam','Village in ruins','War declared','Missing-nin','Heirloom','A life remembered'].map(title=>[title,''])];
+const labels=[['Bloodline mastery',''],['Annexation',''],['Inheritance',''],...['Inauguration','The clan falls','In memoriam','Village in ruins','War declared','Missing-nin','Heirloom','A life remembered','Time frozen'].map(title=>[title,''])];
 const {cos,sin,PI,pow,abs}=Math,T=2*PI,gold='#efbd6e',milk='#ffedc5',red='#ff5343',blue='#6edce4';
 let seed=31;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**3,sm=x=>clamp(x)**2*(3-2*clamp(x));
@@ -39,39 +39,6 @@ function lacquer(...colors){
 function crest(y,size,col){
  text((typeof GW_VG!=='undefined'&&GW_VG[S.village])||'忍',y,size,col,0,true);
 }
-function invest(t){
- const p=ease(t/1.2);
- light(0,-90,310,'#ffb74d',p*.45);seal(234,t*.13,p,gold);
- save(0,-210*(1-p),0,1,()=>{
-  for(const s of [-1,1]){
-   c.save();c.scale(s,1);
-   path('M60 -27Q140 140 64 246Q134 219 176 238Q216 99 170 -37Z',lacquer('#49312c','#fff3d4','#9d7966'),gold,2);
-   for(let i=0;i<4;i++)path('M'+(120+i*13)+' 0q24 131 -18 208',null,'#55373766',2);
-   c.restore();
-  }
-  path('M-263 12L-70 -176H70L263 12Q0 110 -263 12',lacquer('#460e17','#d3472d','#640c1a'),gold,4);
-  path('M-136 43L-65 -172H65L136 43Q0 81 -136 43','#fce6c5',gold,3);
-  crest(-15,108,'#922023');
-  path('M-263 12Q0 90 263 12Q0 150 -263 12','#241216',gold,3);
- });
- for(let i=0;i<16;i++)save(280*sin(i*8+t),((i*97+t*164)%700)-340,t*3+i,.23+i%4*.09,()=>leaf(i%2?gold:'#d15c2b'));
-}
-function night(t){
- circ(0,-45,177,null,0,lacquer('#cf533a','#63101d','#210c18'));
- for(let i=0;i<7;i++){
-  const x=(i-3)*96,y=45+cos(i*2)*77,p=sm((t-.52-i*.23)/.33);
-  ray(x,-311,x,y,'#120d15',3);
-  save(x,y,.07*sin(3*t+i),.86,()=>{
-   light(0,18,125,'#ff6920',1-p);
-   path('M-24 -44Q-60 0 -24 51H24Q60 0 24 -44Z',p>.9?'#18111a':'#963225','#261117',4);
-   alpha(1-p,()=>{light(0,0,45,'#ffb54b',1);circ(0,-6,20,null,0,'#651629');path('M-19 -1Q0 -12 19 -1Q13 12 3 14V27H-3V14Q-14 12 -19 -1',milk)});
-   for(let j=-3;j<=3;j++)ray(-34,j*11,34,j*11,'#21121a66',1);
-   for(let j of [-44,51])ray(-25,j,25,j,'#120d15',9);
-   ray(0,55,0,84,'#681b1b',6);
-  });
- }
- alpha(sm((t-1.6)/.85)*.8,()=>light(0,0,500,'#05030c',1));
-}
 function remembrance(t){
  const p=sm((t-.85)/1.85);
  seal(207,-.05*t,1-p*.45,gold);
@@ -96,21 +63,6 @@ function ruin(t){
  for(let i=-4;i<=4;i++)save(i*79,68+Math.abs(i)*16+p*134,sin(i*11+1)*p*.9,1,()=>castle(0,0,i===0?1.7:.8,gold));
  burst(t-.53,gold);
  for(let i=0;i<65;i++){const f=clamp((t-.6-rnd()*.48)/1.3);light((rnd()-.5)*680*f,190-f*rnd()*260,10+122*f,i%2?'#b37451':'#423236',.62*f)}
-}
-function banners(t){
- const p=ease(t/.89),d=sm((t-.9)/.78);
- for(const side of [-1,1]){
-  c.save();c.scale(side,1);c.translate(36*d,0);
-  path('M0 -209L164 -244L288 -110L235 21L304 120L125 209L0 183L23 80L-10 50L19 -49L-8 -88Z','#ad8459',gold,2);
-  for(let i=0;i<7;i++)path('M36 '+(i*38-173)+'q98 44 156 -5',null,'#55261780',2);
-  save(135,-200+57*(1-p),.085,p,()=>{
-   ray(0,-45,0,355,'#211419',9);ray(-86,-14,86,-14,gold,7);
-   path('M-67 -12H67V220L0 178L-67 220Z',side===1?'#28354d':'#7a1822',gold,3);
-   sealFlag(side);
-  });c.restore();
- }
- burst(t-.92,milk);
- function sealFlag(s){save(0,76,0,1,()=>{circ(0,0,42,gold,3);if(s<0){c.scale(-1,1);crest(19,52,milk)}else for(let i=0;i<4;i++){c.rotate(PI/2);path('M0 0L-10 -23L0 -35L10 -23Z',milk)}})}
 }
 function exile(t){
  const p=ease((t-.75)/.49);
@@ -142,26 +94,33 @@ function relic(t){
   light(-60+295*sm((t-1.4)/.86),-18,40,'#ffffff',.9);
  })});
 }
-function chronicle(t){
- const rows=Array.isArray(details)&&details.length?details.slice(0,5):[labels[10][1]];
- const p=ease(t/2.4);
- for(let j of [-1,1]){
-  c.beginPath();for(let i=0;i<=p*520;i+=2)c.lineTo(-293+j*6*sin(i*.06),i-265);
-  c.strokeStyle=gold;c.lineWidth=1.6;c.stroke();
- }
- rows.forEach((v,i)=>{
-  const y=(i-(rows.length-1)/2)*104,u=ease((t-.1-.34*i)/.6);
-  alpha(u,()=>{light(-293,y,48,'#ecae48',.65);save(-293,y,PI/4,1,()=>path('M-8 -8H8V8H-8Z',gold));
-   c.fillStyle=milk;c.font='32px Georgia, serif';c.textAlign='left';c.letterSpacing='0px';
-   c.fillText(String(v),-255+32*(1-u),y+9,550);ray(-255,y+30,-255+518*u,y+30,'#ecc58760');
-  });
- });
-}
-const scenes=[mastery,conquest,legacy,invest,night,remembrance,ruin,banners,exile,relic,chronicle];
+const scenes=[mastery,conquest,legacy,null,null,remembrance,ruin,null,exile,relic];
 const pending=[];
+const cinematic={3:'crown',4:'fallen',7:'banners',10:'last',11:'still'};
+function resume(){
+ if(!active&&!EYEFX.busy()&&pending.length){
+   const [index,title,extra,owner]=pending.shift();
+   if(owner===S)fate(index,title,extra);else pending.length=0;
+ }
+}
+function startScene(host,kind,subtitle,extra){
+ const village=S.village,marks=typeof GW_VG==='object'?GW_VG:{};
+ const meta={subtitle,mark:marks[village]};
+ if(kind==='crown')meta.mark=({village_konoha:'火',village_suna:'風',village_kumo:'雷',village_kiri:'水',village_iwa:'土'})[village]||meta.mark||'忍';
+ if(kind==='last')meta.rows=extra;
+ if(kind==='banners'){
+   meta.mark=marks[extra?.[0]||village];
+   meta.enemy=marks[extra?.[1]]||'戦';
+ }
+ const o=CineCamera.details(kind,{meta});
+ host.id='shindai-moment';
+ let stop;
+ active=()=>stop?.();
+ stop=Cinematic.mount(host,o,()=>{active=null;setTimeout(resume,0);});
+}
 function fate(index,subtitle,extra){
  if(HEADLESS||window.SL_AUTO||!EYEFX.on())return;
- if(active){
+ if(active||EYEFX.busy()){
   if(index===10)pending.length=0;
   if(pending.length<2&&!pending.some(x=>x[0]===index))pending.push([index,subtitle,extra,S]);
   return;
@@ -181,6 +140,7 @@ function play(index,subtitle,extra){
  const host=document.createElement('dialog');
  try{
    if(active)active();
+   if(cinematic[index])return startScene(host,cinematic[index],subtitle,extra);
    details=extra;illustration=null;
    if(index===5&&typeof extra==='string'&&extra){illustration=new Image();illustration.src=extra;}
    labels[index][1]=String(subtitle).toUpperCase();
@@ -197,7 +157,7 @@ function play(index,subtitle,extra){
    function stop(){
      if(active!==stop)return;
      active=null;clearTimeout(timer);cancelAnimationFrame(raf);host.remove();cv=c=illustration=details=null;
-     if(pending.length)setTimeout(()=>{if(!active&&pending.length){let [j,title,data,owner]=pending.shift();if(owner===S)fate(j,title,data);else pending.length=0;}},0);
+     if(pending.length)setTimeout(resume,0);
    }
    function draw(now){
      if(active!==stop)return;
@@ -229,5 +189,5 @@ continueAs=function(){
  return r;
 };
 famAPI.continueAs=continueAs;
-return {fate,mastered:name=>play(0,name)};
+return {fate,resume,mastered:name=>play(0,name)};
 })();

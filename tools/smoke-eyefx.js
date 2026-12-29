@@ -19,13 +19,30 @@ withPage(async (p,errs)=>{
  if(!await up())fail('the awakening shows nothing');await p.waitForTimeout(2000);await p.waitForTimeout(700);if(out)await p.screenshot({path:out+'/a.png'});await p.waitForTimeout(1700);if(await up())fail('it does not end by itself');
  await clear();
  const fight=async a=>{await p.evaluate(a=>{const d=document.createElement('button');d.setAttribute('data-cb',a);d.id='tb';document.body.appendChild(d);d.click();d.remove();
- if(a==='eye:sus'){
-    if(EYEFX.busy())throw Error('a tap alone played Susanoo');
+ {
+    if(EYEFX.busy())throw Error('a tap alone played '+a);
     const api=ShinobiLife.combat,c=api.newCombat({kind:'duel',rank:'B',title:'eye check',enemy:api.genEnemy('B')});
-    c.manualCast=a;c.p.ch=c.p.maxch=10000;c.e.hp=c.e.maxhp=50000;
+    c.manualCast=a;c.e.skip=4;c.p.speed=450;c.e.speed=1;c.p.ch=c.p.maxch=10000;c.e.hp=c.e.maxhp=50000;
+    c.p.skip=1;api.step(c,a);
+    if(EYEFX.busy())throw Error('interrupted eye move played '+a);
     api.step(c,a);
+    const title=document.querySelector('#eyefx.cine')?.getAttribute('aria-label');
+    if(title!==({'eye:R':'Amaterasu','eye:L':'Tsukuyomi','eye:sus':'Susanoo'})[a])
+      throw Error('unexpected scene for '+a+': '+title);
  }},a);};
  for(const [i,a] of ['eye:R','eye:L','eye:sus'].entries()){await fight(a);if(!await up())fail(a+' shows nothing');await p.waitForTimeout(1200);if(out)await p.screenshot({path:out+'/j'+i+'.png'});await p.click('#eyefx');await p.waitForTimeout(350);if(await up())fail('a tap does not end it');}
+ await p.evaluate(()=>{
+   const S=ShinobiLife.state(),api=ShinobiLife.combat,seen=[],play=EYEFX.play;
+   S.kg.kg_eternal_mangekyo_sharingan={stage:1,mastery:90};
+   S.mk.donorSet='obito';S.mk.u2='kamui_long';S.mk.u2s=['kamui_short'];
+   EYEFX.play=(_,o)=>{seen.push(o.cine);return true;};
+   const c=api.newCombat({kind:'duel',rank:'B',title:'Donor',enemy:api.genEnemy('B')});
+   c.p.ch=c.p.maxch=10000;c.e.hp=c.e.maxhp=900000;c.e.skip=8;c.p.speed=450;c.e.speed=1;
+   for(const action of ['eye:i','eye:i2']){c.manualCast=action;api.step(c,action);}
+   EYEFX.play=play;
+   if(seen.length!==2||seen.some(x=>x.kind!=='warp'||x.eye!=='obito+ems'||x.eyePair)||seen[0].repeat||!seen[1].repeat)
+     throw Error('Donor pattern or repeat missing '+JSON.stringify(seen));
+ });
  await p.evaluate(()=>localStorage.setItem(EYEFX.KEY,'off'));if(await p.evaluate(()=>EYEFX.play('s3',{})))fail('off is not off');
  await p.evaluate(()=>localStorage.removeItem(EYEFX.KEY));await p.emulateMedia({reducedMotion:'reduce'});if(await p.evaluate(()=>EYEFX.play('s3',{})))fail('shown although the device asks for less motion');
  if(errs.length)fail(errs.join(' | '));console.log('SMOKE-EYEFX OK: '+n+' pictures');},{gpu:false}).catch(e=>{console.error(e);process.exit(1)});

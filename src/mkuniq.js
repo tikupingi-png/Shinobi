@@ -475,7 +475,10 @@ function mkuUseSocket(c,f,o,act){
   }
   mkuFire(c,f,o,ab,stg,mast,true,side);
   Paths.socket(c,f,o,act);
-  if(act==='eye:sus'&&f.isP&&c.manualCast===act)Cinematic.cast(c,act);
+  if(f.isP&&c.manualCast===act&&!HEADLESS&&!window.SL_AUTO&&EYEFX.on()){
+    const set=side==='I'?S.mk.donorSet:S.mk[side]?.set;
+    Cinematic.eyeCast(c,act,ab.id,set||ab.set||mkuActiveSet(),side);
+  }
   if(S.mk){
     if(side==='L'&&S.mk.L){S.mk.L.uses=(S.mk.L.uses||0)+1;S.mk.L.m=clamp((S.mk.L.m||0)+2,0,100);}
     if(side==='R'&&S.mk.R){S.mk.R.uses=(S.mk.R.uses||0)+1;S.mk.R.m=clamp((S.mk.R.m||0)+2,0,100);}

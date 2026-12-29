@@ -28,7 +28,13 @@ if(require.main===module)withPage(async p=>{
   const dir=path.join(folder,name);
   fs.mkdirSync(dir,{recursive:true});
   const info=await p.evaluate(async ({name,w,h,q,repeat})=>{
-    const k=ShindaiCinema.camera,o=k.details(name,{repeat});
+    // Fictional review data, never read from a player's saved life.
+    const demo={
+      last:{mark:'葉',subtitle:'Aoi',rows:['Age 0 · Aoi','Age 12 · Passed the Chūnin Exam','Age 26 · Became Hokage','Age 54 · Hokage · Lv 81']},
+      crown:{mark:'火',subtitle:'Hokage'},banners:{mark:'葉',enemy:'砂',subtitle:'Konohagakure · Sunagakure'},
+      fallen:{subtitle:'Uchiha district'},still:{subtitle:'The Last Crossing'}
+    };
+    const k=ShindaiCinema.camera,o=k.details(name,{repeat,meta:demo[name]});
     const v=k.create(o,q);v.size(w,h,1);
     await k.load(o);
     await Promise.all([...document.images].filter(im=>im.src.includes('mangekyo/')).map(im=>im.decode().catch(()=>{})));

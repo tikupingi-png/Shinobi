@@ -206,7 +206,7 @@ var EYEFX=(function(){
   /* on the screen */
   function on(){if(HEADLESS||window.SL_AUTO&&!window.SL_EYEFX)return false;try{if(localStorage.getItem(KEY)==='off')return false;}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
   function play(eye,o){o=Object.assign({},o,{eye:eye});if(!eye||!on()||Q.length>2)return false;Q.push(o);if(!cur)next();return true;}
-  function next(){var o=Q.shift();if(!o){cur=null;return;}
+  function next(){var o=Q.shift();if(!o){cur=null;if(typeof MOMENTS!=='undefined')MOMENTS?.resume?.();return;}
     if(o.cine){
       cur=document.createElement('div');cur.id='eyefx';
       return Cinematic.mount(cur,o.cine,next);
@@ -1269,9 +1269,9 @@ var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(thi
 var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0&&kgStage(id)>a)EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 /* in a fight: first the eye, then what it does; each only once a fight. And the button in the bloodline tab */
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
-  var b=ev.target&&ev.target.closest?ev.target.closest('[data-cb],[data-eyefx]'):null;if(!b||!S)return;
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-eyefx]'):null;if(!b||!S)return;
   try{if(b.hasAttribute('data-eyefx')){if(!EYEFX.show(b.getAttribute('data-eyefx')))toast('Eye and jutsu animations are off (menu, or your device asks for less motion).');return;}
-    var act=b.getAttribute('data-cb');if(act&&act!=='eye:sus'&&act.startsWith('eye:')&&!b.disabled)msCastVisual(act);}catch(e){if(window.SL_DEBUG)throw e;}},true);
+    }catch(e){if(window.SL_DEBUG)throw e;}},true);
 var _efMenu=menu;menu=function(){_efMenu.apply(this,arguments);var c=$('m-close');if(!c||!c.parentNode||!c.parentNode.insertBefore)return;
   var settings=document.createElement('button');settings.className='btn';settings.id='m-cinematic';
   Cinematic.toggle(settings);c.parentNode.insertBefore(settings,c);

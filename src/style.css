@@ -1114,4 +1114,6 @@ header{gap:8px}
 @keyframes sfBurst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;visibility:hidden;transform:scale(1.18)}}
 #eyefx.cine{isolation:isolate;touch-action:manipulation;z-index:9999}
 #eyefx.cine.out{animation:none;opacity:0;transition:opacity .15s}
-#eyefx.cine .cine-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border:0;background:#08090c8c;border-radius:22px;padding:0 17px;font:600 12px system-ui;letter-spacing:1px;color:#f1e7d4;min-height:44px;cursor:pointer}
+#shindai-moment.cine{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#010207;touch-action:manipulation}
+#shindai-moment.cine canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#shindai-moment.cine .cine-skip,#eyefx.cine .cine-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border:0;background:#08090c8c;border-radius:22px;padding:0 17px;font:600 12px system-ui;letter-spacing:1px;color:#f1e7d4;min-height:44px;cursor:pointer}

@@ -1,5 +1,5 @@
 // Cinematics II. Scene time is absolute so a short cast can enter in the middle of a move.
-(function(){
+var CineBrush=(function(){
   const {sin,cos,PI,exp,pow,abs,sqrt,hypot}=Math,T=2*PI;
   const clip=x=>Math.max(0,Math.min(1,x)),S=x=>clip(x)**2*(3-2*clip(x));
   const ease=x=>1-pow(1-clip(x),3),frac=x=>x-Math.floor(x);
@@ -575,4 +575,5 @@
       oval(0,-29,412,.04,'#ffea91',pulse);c.restore();
     }
   };
+  return {clip,S,ease,frac,paint,path,veil,wheel};
 })();

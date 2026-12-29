@@ -12,6 +12,15 @@ if [[ ${SET:-} == legends ]];then
  names=(Almighty-Push Deep-Forest-Emergence Reaper-Death-Seal Adamantine-Sealing-Chains Dance-of-the-Seedling-Fern)
  poster=(82 119 82 114 121)
 fi
+if [[ ${SET:-} == eyes ]];then
+ shots=(pyre warp moon mind rewrite)
+ names=(Amaterasu Kamui Tsukuyomi Kotoamatsukami Izanagi)
+ poster=(118 109 88 113 68)
+elif [[ ${SET:-} == life ]];then
+ shots=(last crown banners fallen still)
+ names=(A-Life-Remembered Inauguration War-Declared The-Clan-Falls Time-Frozen)
+ poster=(97 62 68 47 64)
+fi
 if [[ -z ${ENCODE_ONLY:-} ]];then node "$(dirname "$0")/cine-render.js" "${shots[@]}";fi
 : > "$FRAMES/clips.txt"
 : > "$FRAMES/all.s16"

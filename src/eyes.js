@@ -288,6 +288,7 @@ function izPay(why){var e=eyS();if(e.arm>0){e.arm--;e.dark=(e.dark||0)+1;log('�
 /* death stops and asks: spend an eye, or let it end. The question survives a reload (S.ey.izAsk). */
 function izUse(cause){var e=eyS(),how=izPay('Izanagi');e.izAsk=null;if(!how)return false;
   S.health=40;e.iz=(e.iz||0)+1;S.injuries=[];if(typeof tlAdd==='function')tlAdd('🌀 Izanagi undid your death ('+cause+').','kg');
+  if(!HEADLESS&&!window.SL_AUTO)Cinematic.izanagi();
   log('🌀 Izanagi! You were dead ('+cause+'), and then you were not. Health 40.','good');
   queueModal({title:'🌀 Izanagi',text:(how==='arm'?'A Sharingan in your arm':'Your Sharingan')+' turned what happened into a dream. You stand up unhurt (health 40). '+(how==='arm'?'That arm eye is closed for good.':'That eye is dark for good.')+'\n\nIzanagi uses left: '+izUses()+'.',choices:[{text:'Continue'}]});return true;}
 function izDecline(cause){var e=eyS();e.izAsk=null;e.izNo=1;try{die(cause);}finally{e.izNo=0;}}

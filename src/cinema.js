@@ -9,6 +9,13 @@ var Cinematic=window.ShindaiCinema=(function(){
     'eye:sus':'guardian',tq_uchiha_susanoo_ribcage:'guardian',tq_uchiha_susanoo_skeletal:'guardian',
     tq_uchiha_susanoo_armoured:'guardian',tq_uchiha_susanoo_perfect:'guardian'
   };
+  const eyes={amaterasu:'pyre',kamui_long:'warp',kamui_short:'warp',tsukuyomi:'moon',koto_subtle:'mind',koto_command:'mind'};
+  function eyeCast(c,act,ab,setId,side){
+    if(ab==='susanoo')return cast(c,'eye:sus');
+    if(!eyes[ab])return msCastVisual(act);
+    const eye=setId+(mkuEMS()?'+ems':'');
+    return queue(c,eyes[ab],{eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab});
+  }
   const tiers={tq_uchiha_susanoo_ribcage:1,tq_uchiha_susanoo_skeletal:2,tq_uchiha_susanoo_armoured:4,tq_uchiha_susanoo_perfect:5};
   const shown=new WeakMap(),key='shindai.cinema';
   function quality(){
@@ -28,8 +35,12 @@ var Cinematic=window.ShindaiCinema=(function(){
   function cast(c,id,rank){
     const kind=ids[id];
     if(!kind)return signatureCast(id,rank);
+    return queue(c,kind,{},id);
+  }
+  function queue(c,kind,opts,id){
     if(!c||HEADLESS||window.SL_AUTO||!EYEFX.on())return;
-    const played=shown.get(c)||new Set(),opts={repeat:played.has(kind)};
+    const played=shown.get(c)||new Set();
+    opts.repeat=played.has(kind);
     if(kind==='guardian'){
       opts.eye=(mkuActiveSet()||'sasuke')+(mkuEMS()?'+ems':'');
       opts.eyePair=msEyePair(opts.eye);
@@ -45,7 +56,7 @@ var Cinematic=window.ShindaiCinema=(function(){
     let renderer,stopped=false,frame=0,started=null,previous=0,count=0,spent=0,sound;
     const button=document.createElement('button');
     b.className='cine';b.setAttribute('role','dialog');
-    b.setAttribute('aria-label',o.title);
+    b.setAttribute('aria-label',[o.title,o.meta.subtitle].filter(Boolean).join(' · '));
     button.className='cine-skip';button.textContent='Skip  ›';
     b.appendChild(button);document.body.appendChild(b);
     const safety=setTimeout(end,1000*o.length+1700);
@@ -56,7 +67,8 @@ var Cinematic=window.ShindaiCinema=(function(){
       window.removeEventListener('resize',size);document.removeEventListener('keydown',escape);
       document.removeEventListener('visibilitychange',hidden);
       sound?.stop();b.classList.add('out');
-      setTimeout(()=>{renderer?.free();b.remove();next();},160);
+      function cleanup(){renderer?.free();b.remove();next();}
+      if(o.event)cleanup();else setTimeout(cleanup,160);
     }
     function escape(e){if(e.key==='Escape')end();}
     function hidden(){if(document.hidden)end();}
@@ -79,6 +91,7 @@ var Cinematic=window.ShindaiCinema=(function(){
       }catch(e){if(window.SL_DEBUG)console.error(e);end();}
     }
     try{
+      if(o.event){b.oncancel=end;b.onclose=end;b.showModal();}
       const ready=CineCamera.load(o);
       renderer=CineCamera.create(o,quality());
       b.insertBefore(renderer.canvas,button);size();
@@ -89,6 +102,7 @@ var Cinematic=window.ShindaiCinema=(function(){
         if(!stopped)frame=requestAnimationFrame(draw);
       },end);
     }catch(e){if(window.SL_DEBUG)console.error(e);end();}
+    return end;
   }
-  return {mount,cast,toggle,quality,ids,camera:CineCamera,audio:CineSound};
+  return {mount,cast,eyeCast,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
 })();
