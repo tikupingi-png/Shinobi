@@ -1,3 +1,11 @@
+## The ones who lived
+- 🕯️ People you save now have a life of their own afterwards. Izuna, Shisui, Fugaku, Mikoto, Itachi and Jiraiya each want something, and ask you about it. Twelve new scenes.
+- 🛶 A ferry where two clans used to kill each other, two children who can't say what they're called, an applicant with a dog, a drawer that sticks, a red napkin, a book without an end.
+- ⏳ Years later each of them comes back, and what happens depends on what you said the first time.
+- 🛡️ They turn up when it matters: on the way home from Kumo, when Pain comes, and in the War for the Rain.
+- 📅 The year bar no longer says “Uchiha Massacre era” in a life where that night never came.
+- 👶 Your children grow up in the world you decided on. Nobody asks them the same question again.
+
 ## The War for the Rain
 - ☔ If Yahiko lives, the Fourth War is a different one. Nobody has taken the tailed beasts, so the masked man comes for the only thing that's left: Nagato's eyes. One night, one town, one dam and a queue for soup.
 - 🎭 Find the White Zetsu among the refugees, get people out, hold the dam against Hanzō and the dead, or go up the tower to Nagato. You can't do everything.

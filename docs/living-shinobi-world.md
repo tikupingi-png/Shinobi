@@ -29,3 +29,7 @@ src/akatsuki.js owns the answer. `AKA.path()` is `red` (nobody changed it), `pea
 In `peace` nobody has the beasts, so there is no Ten-Tails and no Great War. Year 79 belongs to the War for the Rain (`src/crisis-rainwar.js`): the masked man comes to Amegakure for Nagato's eyes. The record is `S.wars.ww4 = {out:'prevented', rain:1}`; the results are the ledger flags `rainwar.*`. Later stories should read `rainwar.mask` (`home`, `fell`, `fled`, `none`) before they use Obito, and `rainwar.eyes` before they use Nagato. In a life where Obito came home from Kannabi Bridge, somebody else wears the mask. The five people who die in the Great War (`AKA.GREATWAR`) live on unless a death is recorded. A later story that does so sets `S.arc.f.akaTurn = 'red'`. Membership is `S.arc.f.akatsuki`, leading the road crews is `S.arc.f.akaLead`, and past decisions are `S.arc.f.aka_*`.
 
 Run tools/smoke-akatsuki.js after touching any of this.
+
+## Survivors
+
+`src/survivors.js` holds what rescued people want afterwards. Add an entry to its list instead of a new module. A first scene asks for a decision and stores it with `set(key, value)` as ledger flag `sv.key`. A later scene requires that flag and reads its value. `past(id)` is true for somebody who is alive past their canon death and available now, so the dead, captive and missing never start a scene. Give a decision an effect in a later crisis through `help(crisis, fn)`. Run `tools/smoke-survivors.js`.

@@ -21,7 +21,7 @@ RELEASE 1 | World consistency and relationships
     with src/crisis-rain.js and src/crisis-pain.js. Test the saved and original
     timelines. Fix inconsistent recruitment, partner lists, hunts and extraction
     where reproduced. Preserve the existing peaceful Rain and treaty outcomes.
-[ ] Inventory every major rescue and follow each survivor forward. Include
+[x] Inventory every major rescue and follow each survivor forward. Include
     Izuna at the valley, Jiraiya after Pain, Shisui and the surviving Uchiha.
     Give survivors distinct goals and decisions that affect later encounters.
 [ ] Update alliances, offices, relationships and subsequent crises from actual
@@ -136,7 +136,28 @@ war-phase1 to 4, war-phase5b, warfront, warroad, warstory, warplay,
 crisis-pain, -rain, -clay, -sannin, -kannabi, summit, npcsim, world-ledger,
 heirs, erajump and letters pass. tilewar, war-phase5a, story, bijuu and
 crisis-front failed before this change and still fail.
-Next step: the survivor inventory (Izuna, Jiraiya, Shisui, the Uchiha).
+
+30 December, base 5653546: The ones who lived
+Inventory: 28 rescues followed from the canon death to 60 years later. All of
+them stay alive to old age and no headline contradicts it. Already with later
+scenes: Shisui 70-74, Minato and Kushina 62-70, Obito 61-66, Nagato 80-84,
+Yugito 79-86, Hiruzen 75-78, Tobirama and the Second Raikage 33-38, Yahiko
+62-96. After that everybody fell silent. Izuna, Jiraiya, Fugaku, Mikoto,
+Itachi and Izumi never decided anything again.
+src/survivors.js gives six of them a wish and a later scene. Izumi appears in
+two of these. Decisions are ledger flags sv.*, inherited by heirs. Help in the
+crises decoy, pain and rainwar.
+Playable: for example save Fugaku (Year 70), then There isn't a rule in 71-76
+and The big key in 80-87.
+Tests: smoke-survivors (1216 plays: every choice, both outcomes, dead, missing,
+exiled, other village, reload, heir) passes. akatsuki, crisis-pain, -decoy,
+-rainwar, -massacre, -cliff, -kawarama, letters, summit, npcsim, heirs,
+world-ledger, erajump, dedup, loyal-crow, uchiha-tree and warplay pass.
+smoke-romance2 failed before. smoke-crisis-itama fails by chance, about one
+run in four, before and after.
+Without their own later story yet: Haku, Rasa, Sakumo, Mito, Kawarama, Itama,
+Rin, Deidara, and Minato, Kushina and Obito as older people.
+Next step: update alliances, offices and crises from actual outcomes.
 
 For every release record base revision, completed items, playable examples,
 test commands and results, remaining work and next step. Update the design
