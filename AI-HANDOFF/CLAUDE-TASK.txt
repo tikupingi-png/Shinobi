@@ -279,3 +279,20 @@ New try in the engine: vote:MATTER counts hands (HOUSE.tally). Heirs get S.hs
 through HOUSE.carry. No clan hall for clanless, Warring States, rogues, very
 small clans and the Uchiha after the massacre. Test: smoke-house.
 Release 2 is complete. Next: Release 3.
+
+30 December, Kagutsuchi and Gunbai cinematics (Codex, for player review)
+Branch codex/four-wishes, based on 9bf5494. Release approval is separate.
+See docs/blaze-and-gunbai-preview.mp4 and docs/eternal-patterns.png on that
+branch. The eight earlier wish attacks are already on main.
+The four wishes gain Eternal patterns and free Bloodline replays. In combat
+src/cine-arms.js draws Wall, Blade, Spear, Around Susanoo, Clear the Air,
+Uchiha Return, Uchiha Reflection and The Great Fan. src/enton.js passes
+the fire available at the hit. Leave damage and costs with combat.
+See docs/animation-rules.md for the playable checks. Rebuild index.html
+after merging with other work. No new fields in the saved life.
+Passed check-four-wishes (390 and 834 px, reloads and all 24 packs),
+check-arms (eight casts, repeats, interrupted turns, donor, all five
+stages and squads), check-wish-effects, check-cinema-iii and check-cinema.
+The tablet skip check timed out during video encoding and passed on rerun.
+Passed smoke-owneyes, -enton, -gunbai, -first-tomoe, -ms-trees, -ms-rework
+and -eyefx. The Ukiyo test now sets level 90 after normal opponent caps.
