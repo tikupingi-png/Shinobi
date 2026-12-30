@@ -493,6 +493,23 @@ On the last page {whose} has written: “Not on the roof.”
 > Let go, too => It flies without you. That’s how it should be. -> end ; work:1 ; bond:T+6`}]});
 ```
 
+### mentor and apart
+
+A master takes you on (`src/apprentice.js`): at least five years, one visit a year, always because the player goes there. `nm` is how people speak of the master, `who` the person, `from` the first year in which they take anybody, `stat` what every year with them trains, `nature` what you need for it (may be left out), `tech` their technique. `a` and `b` are the two versions the player can make of it in the end: `{t: name, na, sh, aim}` with the words of `invention`. Seven scenes, one per `stage`: `ask`, `one`, `two`, `trial` (again next year if it goes wrong), `own`, `peer` (four years later or more), and `alone` for when the master has died in between. In all but `alone` the master is `w: {M: 'mentor'}`. `apart` is the scene for a war between the two of you, for all masters.
+
+| Effect | What |
+|---|---|
+| `taken` | in `ask`: they take you |
+| `way:a` `way:b` | which direction you lean in |
+| `mastered` `failed` | the trial: you have the technique, or again next year |
+| `own:a` `own:b` | your own version. It becomes a jutsu with three levels, and heirs find it |
+| `peer:beat` `peer:heir` `peer:even` | you surpassed them, you carry the art on, or neither |
+| `hidden` `pause` `leave` | in `apart`: you meet in secret, you wait, or you give up your master |
+
+Conditions: `leans.a` (you went that way more often), `tried.1` (the trial has gone wrong before), `passed.x` (you have the technique already). Words: `{master}`, `{art}` (their technique), `{mine}` (your version).
+
+**Your own students** can be cast in every scene: `student`, `changed` (knows something from you), `restless` (two years or more with you), `graduate`, `grown` (finished three years ago), `teaching` (old enough for a student), `oldstudent` (learned from the player's parent). `tie:P+5` moves the bond with them. `pupil:P own` (they made something new of it), `pupil:P left`, `pupil:P won` `pupil:P lost` (they fought you), `pupil:P line` (they teach somebody now), `pupil:P show` (they show an heir the parent's jutsu, `gives.x` asks whether they can). Words: `{theirs}` (what they made), `{small}` (whom they teach), `{parentart}` (what they can show).
+
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.
 

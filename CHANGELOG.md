@@ -1,3 +1,12 @@
+## Years with a master
+- 🥋 Eight legends take apprentices now: Tobirama, Jiraiya, Tsunade, Might Guy, Chiyo, Ōnoki, the Third Raikage and Mei Terumī. You need a bond of 45. It takes at least five years, one visit a year.
+- 🎯 Each of them has a trial of their own: two jars of ink at once, Gamabunta's head until sunset, ten eggs in the desert. If you fail, you come back next year. If you pass, you learn their technique.
+- 🌀 At the end you make your own version of it. There are two for every master, with three levels. You can teach it, and your heirs can find it.
+- ⚔️ Years later your master sends for you. You can surpass them or carry on their art.
+- 🕯️ If your master dies first, you can finish it alone. If a war comes between you, you can meet in secret, wait, or give up your master.
+- 🎓 Your students go their own way. They change your jutsu, leave for another master, challenge you, and turn up with a student of their own.
+- 🏠 If you play on as your child, your old students remember you. They can teach your child what you taught them.
+
 ## The Uchiha across the river
 - 🌊 If you get most of the Uchiha across the river, the summary now says so: the clan is alive. The dead are the armed ones who wanted the coup. Itachi hasn't fled, and he's no missing-nin.
 - ⚖️ New event in year 71: What the tower can live with. Danzō wants to finish his list and asks for the dead men's eyes, and the Hokage looks for a sentence he can say aloud. Talk to the council, the people at the ferry, Fugaku and Itachi.

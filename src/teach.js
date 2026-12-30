@@ -462,7 +462,7 @@ function tcStYear(){if(!S||!S.alive)return;var L=tcStS(),tc=tcS(),y=curYear();
   for(var i=L.length-1;i>=0;i--){var st=L[i];st.age++;st.lv+=ri(1,2)+(st.bond>=60?1:0);
     if(st.cid&&!canonAlive(st.cid)){L.splice(i,1);log('🕯️ Your student '+st.name+' died.','bad');S.happiness=clamp(S.happiness-8,0,100);continue;}
     if(!st.cid&&S.wy&&S.wy.a&&Object.keys(S.wy.a).length&&R()<0.03){L.splice(i,1);log('🕯️ Your student '+st.name+' was killed on duty.','bad');S.happiness=clamp(S.happiness-10,0,100);continue;}
-    if(st.lv>=40||st.age>=24){L.splice(i,1);tc.grad.push({name:st.name,y:y,lv:st.lv,cid:st.cid||null});S.rep=(S.rep||0)+5;S.happiness=clamp(S.happiness+6,0,100);
+    if(st.lv>=40||st.age>=24){L.splice(i,1);tc.grad.push({name:st.name,y:y,lv:st.lv,cid:st.cid||null,age:st.age,sex:st.sex,bond:st.bond,own:st.own,js:st.js.length});S.rep=(S.rep||0)+5;S.happiness=clamp(S.happiness+6,0,100);
       log('🎓 '+st.name+' graduated from your teaching (level '+st.lv+', '+st.js.length+' jutsu from you).','good');
       if(tc.grad.length>=3){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf('Great Sensei')<0){S.titles.push('Great Sensei');log('🎓 Three students have graduated under you. People call you a great sensei.','good');}}}}
   tcStOffer();}

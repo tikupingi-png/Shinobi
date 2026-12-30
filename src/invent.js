@@ -61,7 +61,7 @@ var INVENT=(function(){
   function tech(q){
     var N=NATURE[q.na],L=levels(q);
     return {n:q.name,r:q.r,t:N.tai?'taijutsu':N.gen?'genjutsu':'ninjutsu',na:N.tai||N.gen||q.na==='chakra'?null:q.na,c:L[0].cost,cd:L[0].wait,e:L[0].fx,p:L[0].fx.reduce(function(a,e){return a+(e.k==='d'?e.p:0);},0),
-      d:cap(whole(q))+'. '+(q.me===(S.gen||1)?'You invented it':q.by+' invented it')+' in year '+q.y+', after '+years(q.n)+(q.f?' and '+(q.f>1?q.f+' accidents':'one accident'):'')+'.',cl:'your own',g:AIM[q.aim].g,use:L[0].use};}
+      d:cap(whole(q))+'. '+(q.ap?(q.me===(S.gen||1)?'You made it':q.by+' made it')+' out of what '+q.ap+' taught':q.me===(S.gen||1)?'You invented it':q.by+' invented it')+' in year '+q.y+', after '+years(q.n)+(q.f?' and '+(q.f>1?q.f+' accidents':'one accident'):'')+'.',cl:'your own',g:AIM[q.aim].g,use:L[0].use};}
   function years(n){return n>1?n+' years':'a year';}
   /* they belong to one family: known as long as this life is open, and never part of anybody else's list */
   var ON=null,IDS=[],NODES={},LIST=[];
@@ -89,7 +89,8 @@ var INVENT=(function(){
     var i=RK.indexOf(r),k=na&&track(na);if(S.age<AGE[i])return 'From age '+AGE[i];if(S.level<LV[i])return 'From level '+LV[i]+' (you’re at '+S.level+')';
     if(k&&mtGet(k).lv<MT_NEED[r])return cap(mtName(k).replace(/^\S+ /,''))+' mastery '+MT_NEED[r]+' first (now '+mtGet(k).lv+')';
     if(r==='S'&&mine().some(function(q){return q.r==='S';}))return 'One like that is enough for a life';return '';}
-  function full(){return mine().length>=MAX?'Three inventions are a lot for one life. Now teach them.':'';}
+  function free(){return mine().filter(function(q){return !q.ap;});} // what you made out of a master’s art doesn’t take one of the three places
+  function full(){return free().length>=MAX?'Three inventions are a lot for one life. Now teach them.':'';}
   function begin(p){
     if(!S||!S.alive||now()||full()||!NATURE[p.na]||!SHAPE[p.sh]||!AIM[p.aim]||RK.indexOf(p.r)<0||natures().indexOf(p.na)<0||lock(p.r,p.na))return false;
     iv().now={na:p.na,sh:p.sh,aim:p.aim,r:p.r,w:0,t:0,f:0,y0:curYear(),y:null};return true;}
@@ -138,6 +139,12 @@ var INVENT=(function(){
     if(!useAction())return false;p.st=stage(p);p.t++;p.y=curYear();if(!play({st:p.st}))quietStep(p);save();return true;}
   E.hard=function(){var c=cur(),p=c&&c.st!=='teach'&&now();return p?HARD[RK.indexOf(p.r)]:0;}; // the bolder the idea, the harder the tries
 
+  /* your own version of a master’s art (apprentice.js): finished at once, because the years are already behind you */
+  function grow(o){
+    var v=iv(),n=o.name,i=2;while(made().some(function(q){return q.name===n;}))n=o.name+' '+(i++);
+    var q={id:String(S.lineage||'L').replace(/\W/g,'')+'_'+(S.gen||1)+'_'+made().length,name:n,na:o.na,sh:o.sh,aim:o.aim,r:o.r,y:curYear(),n:o.n,f:0,by:S.name,me:S.gen||1,to:[],ap:o.ap};
+    v.made=v.made.concat(q);reg();S.learned[PRE+q.id]=1;mtAdd(track(q.na),o.r==='A'?80:50);return q;}
+
   /* ---- the name ---- */
   function okName(s){
     s=String(s||'').trim().replace(/\s+/g,' ');if(!s||s.length>32||/[<>&"\x00-\x1f]/.test(s))return '';var l=s.toLowerCase();
@@ -182,7 +189,7 @@ var INVENT=(function(){
     var x=E.roll('ivs'+curYear()+S.name);if(x<.78)step(x<.3?3:2);else{step(-1);if(x>.93){injure(NATURE[p.na].tai?'a pulled shoulder':'singed fingers',1,6);}}}
   function auto(){
     var p=now(),y=curYear(),i,r,L;if(!p){
-      if(S.age<13||S.age>55||mine().length>1||E.roll('iv'+y+S.name)>=.006)return;
+      if(S.age<13||S.age>55||free().length>1||E.roll('iv'+y+S.name)>=.006)return;
       for(i=4;i>=0&&lock(RK[i]);i--);if(i<0)return;if(i&&E.roll('ivr'+y)<.45)i--;r=RK[i];L=natures().filter(function(k){return !lock(r,k);});if(!L.length)return;
       begin({na:L[Math.floor(E.roll('ivn'+y)*L.length)],sh:Object.keys(SHAPE)[Math.floor(E.roll('ivf'+y)*7)],aim:['hit','hit','hold','guard','mend','spur'][Math.floor(E.roll('iva'+y)*6)],r:r});p=now();if(p)log('💡 You can’t get '+idea(p)+' out of your head.','info');}
     if(!p||p.y===y||lock(p.r,p.na))return;p.st=stage(p);p.t++;p.y=y;quietStep(p);if(p.ok)name(ideas(p)[0]);
@@ -238,6 +245,6 @@ var INVENT=(function(){
   function sample(st,L,t){
     function of(o,i){var K=Object.keys(o),h=L.filter(function(x){return o[x];})[0];return h||K[(t+i)%K.length];}var r=L.filter(function(x){return RK.indexOf(x)>=0;})[0]||RK[1+t%3],p={na:of(NATURE,0),sh:of(SHAPE,t>>1),aim:of(AIM,t>>2),r:r,w:3,t:3,f:1,y0:curYear()-3,y:curYear(),st:st};
     if(L.indexOf('left')>=0)p.from='Riku Tanuma';iv().now=p;E.state().iv={st:st,b:{}};return p;}
-  return {NATURE:NATURE,SHAPE:SHAPE,AIM:AIM,NEEDW:NEEDW,levels:levels,tech:tech,idea:idea,whole:whole,natures:natures,lock:lock,begin:begin,work:work,stage:stage,need:need,wait:wait,drop:drop,name:name,okName:okName,ideas:ideas,naming:naming,now:now,made:made,mine:mine,has:has,item:item,cur:cur,choice:choice,settle:settle,pupils:pupils,teach:teach,hand:hand,ways:ways,carry:carry,auto:auto,sample:sample,open:open,draw:draw,button:button,PRE:PRE,TPRE:TPRE,BR:BR,reg:reg,state:iv};
+  return {grow:grow,NATURE:NATURE,SHAPE:SHAPE,AIM:AIM,NEEDW:NEEDW,levels:levels,tech:tech,idea:idea,whole:whole,natures:natures,lock:lock,begin:begin,work:work,stage:stage,need:need,wait:wait,drop:drop,name:name,okName:okName,ideas:ideas,naming:naming,now:now,made:made,mine:mine,has:has,item:item,cur:cur,choice:choice,settle:settle,pupils:pupils,teach:teach,hand:hand,ways:ways,carry:carry,auto:auto,sample:sample,open:open,draw:draw,button:button,PRE:PRE,TPRE:TPRE,BR:BR,reg:reg,state:iv};
 })();
 window.INVENT=INVENT;

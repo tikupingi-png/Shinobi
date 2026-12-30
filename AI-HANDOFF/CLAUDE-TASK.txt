@@ -41,9 +41,9 @@ RELEASE 1 | World consistency and relationships
 RELEASE 2 | Teachers, Akatsuki and clans
 
 3. Legendary mentorship
-[ ] Extend real teacher eligibility and training. Build multi-year paths with
+[x] Extend real teacher eligibility and training. Build multi-year paths with
     a distinct trial, signature technique and original variation per mentor.
-[ ] Let apprentices surpass or succeed a master. Handle death or separation.
+[x] Let apprentices surpass or succeed a master. Handle death or separation.
     Let players take students who develop independently and teach in turn.
 
 4. Akatsuki
@@ -258,3 +258,10 @@ so Izanagi asks first. The later awakening uses S.flash.set. Test: smoke-flash.
 src/uchiha-verdict.js: year 71 event "verdict" after massacre.refuge. New flags:
 massacre.refuge, massacre.verdict (accepted, blame, watched), and uchiha.itachi
 can now be 'held' (home again from 74). Test: smoke-uchiha-verdict.
+
+30 December, Release 2 item 3, legendary mentorship (Claude)
+src/apprentice.js (engine kinds mentor and apart, state S.ap), scenes in
+src/apprentice-scenes.js (eight masters, seven scenes each) and
+src/students-scenes.js (your own students). A player's version of a master's
+art is an INVENT entry with ap set. How to add a master: docs/engine.md,
+"mentor and apart". Test: smoke-apprentice. Next: item 4, Akatsuki.
