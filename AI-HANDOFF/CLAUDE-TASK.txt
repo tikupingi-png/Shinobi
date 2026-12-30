@@ -1,9 +1,11 @@
 SHINDAI | The Living Shinobi World
-Status: Assigned for implementation in three releases. No new work verified yet.
+Status: Release 1 and the four pairs’ combat animations were checked on
+codex/release-1-friendships. Pending release approval. Check that branch
+before duplicating the changes or assuming they are live on Pages.
 Repository: tikupingi-png/Shinobi, latest main
 
 When asked to continue this handoff, implement the first unchecked item and
-work forward. Start with the Yahiko case below. Continue beyond the audit.
+work forward. Next is Release 2 mentorship. Preserve the branch changes above.
 Read AGENTS.md, docs/living-shinobi-world.md, docs/quest-standard.md and the
 relevant system notes. Check 00-START-HERE, recent commits and active claims
 before editing. Verify older roadmap entries against source and the built game.
@@ -28,7 +30,7 @@ RELEASE 1 | World consistency and relationships
     outcomes. Check deaths, explicit resurrections, reloads and heir succession.
 
 2. Relationships and brotherhood
-[ ] Extend existing letters, visits, team bonds and careers across villages.
+[x] Extend existing letters, visits, team bonds and careers across villages.
     Give recurring people independent friendships, ambitions and loyalties.
 [x] Build personal missions, disagreements, betrayal and paths to reconciliation.
     Remember rescues, abandonment, broken promises and shared battles. Let
@@ -94,7 +96,7 @@ original and altered history, real deaths, save/reload and inherited worlds.
 Record failures and untested cases. Keep release approval separate from
 implementation. Never trigger a paid workflow for this assignment.
 
-[ ] Release 1 verified and handoff updated.
+[x] Release 1 verified on codex/release-1-friendships and handoff updated.
 [ ] Release 2 verified and handoff updated.
 [ ] Release 3 verified and handoff updated.
 
@@ -164,7 +166,7 @@ test commands and results, remaining work and next step. Update the design
 notes and 02-REMAINING-WORK.txt. Record shipped changes separately in
 01-SHIPPED.txt only after publication. Send the actual release link.
 
-Next action: compare two test lives through Years 77–79 with and without
+Original regression case: compare two test lives through Years 77–79 with and without
 Yahiko's rescue. Force eligible encounters in the test harness so a missed
 random roll cannot appear to prove that a hunt was prevented.
 
@@ -207,4 +209,26 @@ Data in src/mkuniq.js and src/msys.js, pictures in mangekyo/.
 src/eyefx.js, src/kg-awakenings.js: eye animations wait for a running scene
 (MOMENTS.busy) and open as a dialog, so nothing covers them.
 Tests: smoke-owneyes (new), 16 neighbouring tests, browser at 390 and 834 px.
-No jutsu animations for the eight new powers yet; only the eyes are shown.
+At 1b8eb3e only the eyes were shown. See the later animation entry below.
+
+30 December, Release 1, remaining friendship work (Codex)
+src/letters.js, src/menus.js and src/bonds.js. Six personal letters and a
+crossing letter for other trusted friends. Try Temari's signal in 78 and
+watch Shikamaru in 79. Independent pairs also act in decoy and rainwar.
+tools/smoke-friend-letters.js checked 24 histories. check-friend-letters.js
+tested defer, reply, save and reload at 390 and 834 px with 24 fetched packs.
+Letters, bonds, kin-scenes, loyal-crow, field, households, reports, outcomes,
+survivors, akatsuki and all three touched crisis suites passed. Previously
+recorded unrelated failures above have not been retested or marked fixed.
+Resume with the Release 2 mentorship checklist. This is not a release record.
+
+30 December, eight Mangekyō powers (Codex, based on 1b8eb3e)
+On codex/release-1-friendships, see docs/four-wishes-preview.mp4 and
+docs/animation-rules.md. Combat still owns each outcome. src/mkuniq.js and
+src/cinema.js pass the paid socket’s result to src/cine-wishes.js via
+src/cine-camera.js. src/cine-sound.js supplies the cues. tools/bundle.py
+includes the scenes and the cine export tools accept SET=wishes.
+Try both sockets, then a repeat. Shikizuki leaves a long-lived opponent's
+mask intact. Kuyō no Hi uses the fight's actual family loss count.
+check-wish-effects, smoke-owneyes, smoke-eyefx, smoke-ms-trees, check-cinema
+and check-cinema-iii passed. The preview uses the Canvas fallback.
