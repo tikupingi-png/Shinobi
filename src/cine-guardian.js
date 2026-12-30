@@ -9,7 +9,8 @@ CineScenes.guardian=function(c,t,a){
   const skull=stage>1?ease(.74,.58):0,flesh=stage>2?ease(1.43,.5):0;
   const armor=stage>3?ease(1.86,.45):0,crown=stage>4?ease(2.36,.63):0;
   const prep=ease(2.88,.5),cut=ease(3.38,.33),recover=ease(3.82,.9);
-  const slash=stage>=4?cut:0,burst=beat(3.59,.18),fire=beat(1.32,.19)+burst;
+  const fan=a.variant==='greatfan';
+  const slash=stage>=4||fan?cut:0,burst=beat(3.59,.18),fire=beat(1.32,.19)+burst;
   const ink=(light,opacity=1,shift=0)=>'hsla('+(h+shift)+',96%,'+light+'%,'+sat(opacity)+')';
   const rim=ink(83),lit=ink(95),night=ink(7),deep=ink(13),hot='#ffed87';
   function at(x,y,k,r,fn,alpha=1){
@@ -191,7 +192,7 @@ CineScenes.guardian=function(c,t,a){
     },armor);
   }
   function fist(s){
-    const cleave=slash*(1-.82*recover),pull=armor*prep*(1-cut);
+    const cleave=slash*(1-.82*recover),pull=(fan?1:armor)*prep*(1-cut);
     const x=232-(s<0?cleave*282+pull*44:0),y=136+32*sin(3+t*2)-(s<0?pull*69-cleave*66:0);
     const lift=ease(.97,.54);
     at(x+122*(1-lift),y+109*(1-lift),lift,-.21+.3*lift,()=>{
@@ -210,7 +211,10 @@ CineScenes.guardian=function(c,t,a){
         });
         return;
       }
-      if(armor){
+      if(fan&&s<0){
+        const turn=.04+pull*.24-cleave*1.14;
+        at(0,0,ease(1.46,.78),turn,()=>CineArms.fan(c,t,a,1-.75*beat(3.49,.18),true));
+      }else if(armor){
         const angle=.06+pull*.54-cleave*1.71;
         at(0,0,armor,angle,()=>{
           line('M-10 118L-14 -96L14 -96L10 118Z',night,rim);
@@ -271,9 +275,11 @@ CineScenes.guardian=function(c,t,a){
       }
     });
     if(skull)at(-19*sin(t*2),-183+161*(1-skull)+7*sin(t*4)+19*prep,skull,.08*sin(t*2),face,skull);
+    if(a.variant==='clad')CineArms.mantle(c,t,a);
     if(skull)halves(fist);
+    else if(fan){c.save();c.scale(-1,1);fist(-1);c.restore();}
   },ease(.01,.18));
-  if(stage>=4&&cut&&!recover){
+  if(stage>=4&&!fan&&cut&&!recover){
     at(-239,155,1,.05,()=>{
       c.globalCompositeOperation='lighter';
       for(let i=0;i<7;i++){

@@ -575,5 +575,5 @@ var CineBrush=(function(){
       oval(0,-29,412,.04,'#ffea91',pulse);c.restore();
     }
   };
-  return {clip,S,ease,frac,paint,path,veil,wheel};
+  return {clip,S,ease,frac,paint,path,veil,wheel,shards};
 })();

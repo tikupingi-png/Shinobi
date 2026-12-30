@@ -512,11 +512,11 @@ function mkuUseSocket(c,f,o,act){
     var vsAdd=Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
     f.strain=Math.min(120,(f.strain||0)+vsAdd);
   }
-  mkuFire(c,f,o,ab,stg,mast,true,side);
+  const visual=mkuFire(c,f,o,ab,stg,mast,true,side);
   Paths.socket(c,f,o,act);
   if(f.isP&&c.manualCast===act&&!HEADLESS&&!window.SL_AUTO&&EYEFX.on()){
     const set=side==='I'?S.mk.donorSet:S.mk[side]?.set;
-    Cinematic.eyeCast(c,act,ab.id,set||ab.set||mkuActiveSet(),side,o);
+    Cinematic.eyeCast(c,act,ab.id,set||ab.set||mkuActiveSet(),side,o,visual);
   }
   if(S.mk){
     if(side==='L'&&S.mk.L){S.mk.L.uses=(S.mk.L.uses||0)+1;S.mk.L.m=clamp((S.mk.L.m||0)+2,0,100);}

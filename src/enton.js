@@ -83,17 +83,18 @@ function light(o,f,t,k){
 const fuel=o=>Math.min(o.maxhp/3,o.dots.filter(black).reduce((n,d)=>n+d.pct*o.maxhp*d.t,0));
 const DO={
   enton_wall(c,f,o,b){const sv=Math.round(f.maxhp*(b.emsPeak?.34:b.sig?.3:.25));f.shield+=sv;f.shT=Math.max(f.shT||0,3);f.blaze=3;return '+'+sv+' shield of black fire. Whoever touches it burns';},
-  enton_blade(c,f,o,b,hit){const on=o.dots.some(d=>black(d)||/burn/.test(d.lab||''));hit(on?1.4:1);return on?'the fire on '+(o.isP?'you':o.name)+' leans towards the blade':'no guard holds';},
-  enton_spear(c,f,o,b,hit){const x=fuel(o);o.dots=o.dots.filter(d=>!black(d));hit(1);
+  enton_blade(c,f,o,b,hit,visual){const on=o.dots.some(d=>black(d)||/burn/.test(d.lab||''));visual.heat=on?1:0;hit(on?1.4:1);return on?'the fire on '+(o.isP?'you':o.name)+' leans towards the blade':'no guard holds';},
+  enton_spear(c,f,o,b,hit,visual){const x=fuel(o);visual.heat=Math.min(1,3*x/Math.max(1,o.maxhp));o.dots=o.dots.filter(d=>!black(d));hit(1);
     if(x<1)return 'there’s no black fire to call. It’s only a thin one';
     const d=Math.min(o.hp,Math.round(x*1.15));o.hp-=d;return 'all the black fire runs together: '+d+' more, and it’s spent';}
 };
 const oldFire=mkuFire;
 mkuFire=function(c,f,o,a,stg,mast,pl,side){
   const k=a&&DO[a.kind];if(!k)return oldFire.apply(this,arguments);
-  const b=msTreeBonus(root()),pw=(a.pw||0)*(1+.12*(stg||0))*b.dmg,txt=[];
-  const said=k(c,f,o,b,m=>{const sh=o.shield,gd=o.guard;o.shield=0;o.guard=0;const x=dealDamage(c,f,o,Math.max(1,Math.round(pw*m)),'ninjutsu',true);o.shield=sh;o.guard=gd;txt.push(x.dodged?'dodged':x.dmg+' damage');});
+  const b=msTreeBonus(root()),pw=(a.pw||0)*(1+.12*(stg||0))*b.dmg,txt=[],visual={};
+  const said=k(c,f,o,b,m=>{const sh=o.shield,gd=o.guard;o.shield=0;o.guard=0;const x=dealDamage(c,f,o,Math.max(1,Math.round(pw*m)),'ninjutsu',true);o.shield=sh;o.guard=gd;txt.push(x.dodged?'dodged':x.dmg+' damage');},visual);
   c.log.push('⚫ You use '+a.n+' — '+txt.concat(said).join(', ')+'.');
+  return visual;
 };
 MKU.fire=mkuFire;
 const oldUse=mkuUseSocket;

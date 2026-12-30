@@ -5,6 +5,9 @@ dest=${DEST:-cinema}
 export FRAMES=${FRAMES:-frames}
 shots=(flash guardian bomb gravity edo)
 if [[ ${SET:-} == legends ]];then shots=(push forest reaper chains fern);fi
+if [[ ${SET:-} == arms ]];then
+ shots=(firewall fireblade firespear clad gust counterfan reflectfan greatfan)
+fi
 if [[ ${SET:-} == wishes ]];then
  shots=(tear husk endflame lifetime deathday lovehate thousandeyes memorial)
 fi
