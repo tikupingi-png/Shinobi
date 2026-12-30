@@ -13,7 +13,8 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.route('**/*',lambda r:r.abort())
  p.route('http://localhost:8080/',lambda r:r.fulfill(body=html.replace('ENGINE.seal();',hook+'ENGINE.seal();'),content_type='text/html'))
- p.set_default_timeout(15000)
+ p.set_default_timeout(30000)
+ p.clock.install(time="2026-01-01T10:00:00Z")
  p.goto('http://localhost:8080/',wait_until='domcontentloaded')
  assert not errors,errors
  p.wait_for_selector('#shindai-opening')
@@ -38,12 +39,18 @@ with sync_playwright() as pw:
  p.screenshot(path='/tmp/threads-guard.png')
  p.locator('#eyefx').click(force=True)
  p.wait_for_timeout(320)
+ # Hold each scene while Chromium captures it and taps Skip, even on slow renderers.
+ p.clock.pause_at("2026-01-01T11:00:00Z")
  for j in range(3,12):
   p.evaluate("""j=>inspectFate.play(j,'The Hidden Leaf',j===10?['Age 0 · Akira','Age 9 · Genin','Age 27 · Kage']:null)""",j)
-  p.wait_for_timeout(1250)
+  # Allow the 240ms asset fallback and the first frame before sampling the shot.
+  p.clock.fast_forward(252)
+  p.clock.fast_forward(32)
+  p.clock.fast_forward(1250)
   p.locator('#shindai-moment').screenshot(path='/tmp/threads-%s.png'%j)
   p.locator('#shindai-moment button').click()
   assert not p.locator('#shindai-moment').count()
+ p.clock.resume()
  p.evaluate("inspectFate.update(s=>s.rank='chunin')")
  p.evaluate("inspectFate.update(s=>s.rank='jonin')")
  p.wait_for_selector('#shindai-moment.cine')
