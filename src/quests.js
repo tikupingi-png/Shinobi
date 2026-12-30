@@ -22,6 +22,8 @@
   actorBooks[SASUKE]=['mass','naruto'];
   const ORO_BOOK='canon-orochimaru';
   actorBooks[ORO_BOOK]=['ww2','war3','mass','naruto'];
+  const GUY_BOOK='canon-might_guy';
+  actorBooks[GUY_BOOK]=['war3','mass','naruto'];
   const NAORI='canon-naori_uchiha';
   actorBooks[NAORI]=['ws','found'];
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
@@ -76,10 +78,11 @@
   EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
+  EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -1745,7 +1748,7 @@
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
   const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
-    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8'};
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;

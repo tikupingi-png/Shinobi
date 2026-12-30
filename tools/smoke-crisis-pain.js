@@ -50,8 +50,8 @@ life({by:70,rank:'student',level:4});ev("S.jin={k:'kurama'}");start();until(8);g
 // 9. Absent people stay absent.
 life();W.setStatus(HI,'missing',{until:81});start();finish();assert(!/Hinata/.test(text()));
 life();W.setStatus(KON,'missing',{until:81});start();go('gate','feel');go('gate','west');until(9);go('tree','talk');go('tree','story');go('tree','carry');finish();assert(!/Konan/.test(text()));
-// 10. Same save, same day.
-life();start();const snap=JSON.stringify(S);function replay(){ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('street','eat');C.choose('street','lie');until(3);C.choose('kak','five');finish();return JSON.stringify([past(),S.ryo,S.health]);}assert.equal(replay(),replay());
+// 10. Same save, same day. (The war that begins right after it rolls its own dice; it isn't part of this day.)
+life();S.war4={active:false,resolved:true};start();const snap=JSON.stringify(S);function replay(){ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('street','eat');C.choose('street','lie');until(3);C.choose('kak','five');finish();return JSON.stringify([past(),S.ryo,S.health]);}assert.equal(replay(),replay());
 // 11. The stories afterwards, each with its own condition, each once.
 const Q=g.quests||g._QUESTS_API,ready=()=>Q.allQuests().filter(d=>/^AFT-PAI-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
 function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQuests().find(q=>q.id===id),p=(S.quests.active||{})[id],s=d.scenes.find(x=>x.id===(p&&(p.scene||p.sceneId)))||d.scenes[n];r=null;for(const ch of s.choices){r=Q.choose(id,ch.id,S);if(r.ok)break;}assert(r&&r.ok,id+' can be played: '+JSON.stringify(r));n++;}while(!r.completed&&n<6);assert(r.completed,id);assert(!ready().includes(id),'once');}

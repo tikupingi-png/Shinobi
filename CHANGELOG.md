@@ -1,3 +1,14 @@
+## Once Round the Village: Might Guy's story
+- 🌿 Might Guy has ten chapters of his own now, from Year 54 to Year 85 and later. It starts with a boy who goes past the Academy gate on his hands, because he's number thirty-one and there are only thirty places.
+- 🧺 You meet his father, who pulls up weeds. You see what the rule for the Eight Gates is about, and who made it up.
+- 🚪 You lie in front of Kakashi's shutters. You see Lee kick a log at midnight, and what happens to him later. You wait outside an operating theatre with Guy for nine hours.
+- 🌑 Year 79, the last night of the war, is a playable event. Wooden spikes fly in the first hour, and Neji Hyūga is standing in front of two people. You can save him in four ways.
+- 🔴 Later Guy sits on a rock and folds up his weights. He can come home on his own feet, or lose his leg, or not come home. That depends on who is there to catch him.
+- 🪑 Chapters nine and ten are different ones for each of these lives, and for a world in which there was no war.
+- 🎁 Three small stories come afterwards: Lee and the score, Neji and fourteen kinds of noodles, and Kakashi with an exercise book.
+- 💬 In events you can ask a question now without losing the moment.
+- 🐛 The Fourth War waits until Pain's day is over. Before, both could start on top of each other.
+
 ## Good Question: Orochimaru's story
 - 🥚 Orochimaru has ten chapters of his own now, from Year 33 to Year 81 and later. It starts with a boy on a grave who's hatching an egg, and who gets the same two words from every grown-up. What you answer him stays with him all his life.
 - 🍲 You sit in a well with him, Jiraiya and Tsunade. You're there when he irons a jacket in size small. You sit at a table that he's laid for three.

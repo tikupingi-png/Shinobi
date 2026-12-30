@@ -38,14 +38,14 @@ Sakura: on hold, by the owner's wish. Don't build it until they ask.
 
 ## Missing (54)
 
-- **Konoha:** Sasuke, Sakura, Hinata, Rock Lee, Might Guy, Shikamaru, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
+- **Konoha:** Sasuke, Sakura, Hinata, Rock Lee, Shikamaru, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
 - **Suna:** Temari, Kankurō, Baki, Maki, Yashamaru
 - **Kiri:** Suigetsu, Yagura, Utakata, Ao, Chōjūrō
 - **Iwa:** Kurotsuchi, Akatsuchi, Rōshi, Han, Gari
 - **Kumo:** Yugito, Darui, Samui, Omoi, Karui, C, Mabui
 - **Without a village:** Karin, Hidan, Kakuzu, Jūzō
 
-(Might Guy is in the S-rank story of the Eight Gates; a story of his own should wait until that one is in.)
+(Might Guy has his ten chapters. The S-rank story of the Eight Gates has to fit to them when it comes.)
 
 ## Rules for the next ones
 

@@ -488,6 +488,7 @@ function w4BuildBeat3(){
     if(w4AliveCanon('char_gaara_kazekage', curYear()))w4AddBond(st, 'char_gaara_kazekage', 'Gaara', 6);
     log('🔥 Fourth War (Turning the Tide): '+note, scoreDelta>=2?'good':'info');
     save();
+    if(window.CRATER && CRATER.begin())return; // the last night is played; it takes the place of the fourth part (w4After)
     w4QueueNext(w4BuildBeat4());
   }
 
@@ -687,6 +688,7 @@ function w4Start(opts){
   if(!S || !S.alive)return false;
   var force=opts && opts.force;
   if(!force && !w4Eligible(S))return false;
+  if(!force && window.CRISIS && CRISIS.active())return false; // Pain's day first
   var w=w4Ensure(S);
   if(w.resolved && !force)return false;
   if(w.active && !force)return w4Resume();
@@ -711,8 +713,28 @@ function w4Start(opts){
   return true;
 }
 
+/* an event is over (crisis.js): the campaign that waited for it begins, or goes on */
+function w4After(){
+  try{
+    if(!S || !S.alive || window.CRISIS && CRISIS.active())return;
+    var st=S.war4,night=window.CRISIS && CRISIS.past('crater');
+    if(st && st.active && !st.resolved && st.beat===4 && night){ // the night in the crater was the last night: the next thing is the peace
+      var div=w4DivById(st.division),good=(night.pts||0)>=30;
+      st.score+=good?3:2;st.beat=5;st.choices.push('b4:crater_'+night.end);
+      st.lastNote='You were in the crater until the sun came up.';
+      st.medal=(st.score>=9)?div.medalHigh:div.medalStd;
+      if(typeof addMerit==='function')addMerit(st.score>=9?5:3);
+      log('🏆 Fourth War: '+st.lastNote+' Awarded: '+st.medal+'.','good');save();
+    }
+    if(st && st.active && !st.resolved)w4Resume();
+    else if(w4Eligible(S))w4Start();
+  }catch(e){ if(window.SL_DEBUG)throw e; }
+}
+window.w4After=w4After;
+
 function w4Resume(){
   if(!S || !S.alive || !S.war4 || !S.war4.active || S.war4.resolved)return false;
+  if(window.CRISIS && CRISIS.active())return false;
   var b=S.war4.beat||1;
   if(b>=2 && !S.war4.division)b=1;
   queueModal(w4BuildBeat(b));

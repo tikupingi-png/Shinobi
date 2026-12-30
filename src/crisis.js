@@ -12,6 +12,7 @@
        stage {who:id|[id,label],when(X),x,ch}; a stage whose when() is false is passed over
      choice {id,t|t(X),why(X),hide(X),stat,dc,fight,ok(X)->text,bad(X)->text,final,excl,free,who}; who = the person it is about: not offered without them
        free: a line of conversation; it costs no time and the talk goes straight on
+       talk: a question before the decision: no time, the same moment stays open, and it can be asked once
      def.words {open,aid,aidLog,log,late}: how this event names its own moments
      def.tells village of the CANON_EV headline this event replaces (default def.village), def.fates people whose end is decided here,
      def.news(line,mode): the headline for a life in which nobody played the event
@@ -115,6 +116,7 @@ var CRISIS=(function(){
     if(!HEADLESS&&S.alive)queueModal({title:o.title,tag:'Aftermath',html:aftermathHTML(rec),choices:[{text:'Let the year go on'}]});
     if(def.after&&S.alive&&!A.absent)def.after(X,rec);
     if(!A.absent){seat();save();} // first what happened, then who follows
+    if(window.w4After&&A.y===79&&!A.absent)w4After(); // the Fourth War waits for its events
   }
   function reward(def,A){ // paid for contribution, not attendance; the past record makes it once per life
     var p=A.pts,r={xp:80+p*45,rep:Math.round(p*1.5),qc:Math.min(12,Math.floor(p/2)),ryo:p*120};
@@ -144,7 +146,7 @@ var CRISIS=(function(){
       return {r:r,id:r.id,st:st,why:why,stage:i,travel:tr,left:r.to-A.t};});}
   function choices(id){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!e)return [];
-    return e.r.stages[e.stage].ch.filter(function(c){return !(c.hide&&c.hide(X))&&(!c.who||X.up(c.who));}).map(function(c){
+    return e.r.stages[e.stage].ch.filter(function(c){return !(c.hide&&c.hide(X))&&(!c.who||X.up(c.who))&&!(c.talk&&A.took['?'+id+'/'+c.id]);}).map(function(c){
       var why=c.excl&&A.took[c.excl]?'You already chose another way.':c.why?c.why(X)||'':'';
       return {c:c,id:c.id,ok:!why,why:why,odds:c.stat?odds(c,X):null};});}
   function odds(c,X){var v=(S.stats[c.stat]||0)*0.6+S.level*0.5;return clamp(0.5+(v-call(c.dc,X))/60,0.08,0.95);}
@@ -187,11 +189,11 @@ var CRISIS=(function(){
   function apply(def,A,r,c,pass){
     var X=ctx(def,A),from=at(A,r,X);if(c.excl)A.took[c.excl]=c.id;
     var text=call(pass?c.ok:(c.bad||c.ok),X);
-    A.prog[r.id]=c.final?r.stages.length:from+1;
+    if(c.talk)A.took['?'+r.id+'/'+c.id]=1;else A.prog[r.id]=c.final?r.stages.length:from+1;
     A.log.push({t:A.t,x:r.i+' '+text,c:'you'});
     var slain=A.slain;if(slain){A.slain=null;die(slain);if(!S.alive)return {ok:true,pass:pass,text:text,r:r.id,route:r.id,over:true};}
-    if(c.free){Shock.flush(A);save();}else tick(def,A);
-    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:!!slain||store().active!==A};}
+    if(c.free||c.talk){Shock.flush(A);save();}else tick(def,A);
+    return {ok:true,pass:pass,text:text,free:!!(c.free||c.talk),talk:!!c.talk,r:r.id,route:r.id,over:!!slain||store().active!==A};}
   function autoplay(){ // headless lives: wander through the night with random but legal choices
     var g=0,A=active();
     while(A&&active()===A&&g++<160){
@@ -236,15 +238,15 @@ var CRISIS=(function(){
     if(o.over&&modalOn)modalQ.unshift(m);else queueModal(m);} // your last deed is told before the aftermath
   function route(id){var r=null;Object.keys(DEFS).forEach(function(k){DEFS[k].routes.forEach(function(x){if(x.id===id&&(!r||active()&&active().id===k))r=x;});});return r?r.i+' '+r.t:'What happens';}
   function whoHTML(w){if(!w)return '';var id=Array.isArray(w)?w[0]:w,n=Array.isArray(w)?w[1]:CHAR[id]?CHAR[id].name:'';return '<div class="cr-w">'+face(id)+'<b>'+esc(n)+'</b></div>';}
-  function openRoute(id,lead){
+  function openRoute(id,lead,talk){ // talk: an answer to a question; the scene itself isn't told again
     var A=active(),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!A||!e)return;
     var st=e.r.stages[e.stage],X=ctx(DEFS[A.id],A);
     var ch=choices(id).map(function(c){
       return {text:(c.ok?'':'🔒 ')+call(c.c.t,X)+(c.ok?(c.odds!=null?' ('+oddsWord(c.odds)+')':c.c.fight?' (fight)':''):' · '+c.why)+(c.ok&&(c.c.excl||c.c.final)?' · cannot be undone':''),
         fn:function(){if(!c.ok){toast(c.why);openRoute(id);return;}var o=choose(id,c.id);if(!o.ok)return toast(o.reason);if(o.fight)return;
-          if(o.free&&routes().some(function(x){return x.id===id&&x.st==='open';}))openRoute(id,o.text);else queueResult(o);}};});
+          if(o.free&&routes().some(function(x){return x.id===id&&x.st==='open';}))openRoute(id,o.text,o.talk);else queueResult(o);}};});
     ch.push({text:lead?'← Break off':'← Decide otherwise'});
-    queueModal({title:e.r.i+' '+e.r.t,tag:e.r.place+(e.travel?' · the road costs 1 moment':''),html:whoHTML(call(st.who,X)),text:(lead?lead+'\n\n':'')+call(st.x,X),choices:ch});}
+    queueModal({title:e.r.i+' '+e.r.t,tag:e.r.place+(e.travel?' · the road costs 1 moment':''),html:whoHTML(call(st.who,X)),text:talk?lead:(lead?lead+'\n\n':'')+call(st.x,X),choices:ch});}
 
   /* ---- world chronicle: what the world remembers, beside the personal life log ---- */
   var CHRON={crisis:'⛩️',death:'🕯️',canon_death_averted:'✨',war_massacre:'🔥',territory_claim:'🗺️',defection:'🩸',amnesty:'🕊️',treaty:'📜',leadership:'🏛️',worldchange:'🌍'};

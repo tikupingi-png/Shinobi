@@ -76,7 +76,7 @@ RELEASE 3 | Generations and connected books
 7. Character stories
 [x] Orochimaru — ten handwritten main chapters. Connect his former teammates,
     experiments and defection to the choices available to his students.
-[ ] Might Guy — ten handwritten main chapters. Connect training and the cost
+[x] Might Guy — ten handwritten main chapters. Connect training and the cost
     of the Gates to Lee, Kakashi and Guy's actual condition.
 [ ] Neji — ten handwritten main chapters. Connect branch obligations and his
     family to the existing rescue route and an alternate adult future.
@@ -305,6 +305,21 @@ Inherited world: a child who takes over in Year 72 keeps the held history,
 finds him in his cell, and gets no invasion.
 Not tested: a whole life played by hand from Year 33 to 90.
 Next: Might Guy, then Neji, Gaara, and the gaps in Obito, Nagato and Konan.
+
+Release 3, item 7, Might Guy: done.
+quests/story-might_guy.json (canon-might_guy, ten chapters), the event
+src/crisis-crater.js (Year 79; it is also meant for Neji's book) and three
+consequence stories. war-fourth.js calls CRATER.begin() after its third part;
+the night takes the place of the fourth part (w4After). Facts: crt.played,
+crt.neji, crt.leg, crt.walks, crt.burned. crisis.js has a new kind of choice,
+talk:1 (a question; no time, the scene stays open).
+tools/story-walk.cjs is the shared walker for new book checks.
+Passed: check-guy-story, smoke-crisis-crater, check-friction, smoke-crisis,
+-pain, -rainwar, -leaving, -crush, smoke-war-phase5b, smoke-outcomes,
+check-kakashi-story, check-orochimaru-story; browser at 390 and 834 px with
+the fetched pack, save and reload; an heir keeps the outcome.
+Not tested: a whole life by hand.
+Next: Neji, Gaara, and the gaps in Obito, Nagato and Konan.
 
 30 December, Kagutsuchi and Gunbai cinematics (Codex)
 Branch codex/four-wishes, approved by the player and merged on 30 December.

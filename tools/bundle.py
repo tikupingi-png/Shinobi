@@ -202,7 +202,7 @@ def write_index(js, meta):
         if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
         game = game.replace('ENGINE.seal();', js_src('village-exec.js') + '\nENGINE.seal();', 1)
     game = game.replace("ENGINE.seal();", js_src("village-vote.js") + "\nENGINE.seal();", 1)
-    for module in ('akatsuki.js', 'crisis-rainwar.js', 'survivors.js', 'uchiha-verdict.js', 'bonds.js', 'kin-scenes.js', 'scars.js', 'pathfx.js', 'blood-paths.js', 'shock.js', 'field-intel.js', 'letters.js', 'loyal-crow.js', 'field.js', 'owneyes.js', 'enton.js', 'gunbai.js', 'flash.js', 'apprentice.js', 'apprentice-scenes.js', 'students-scenes.js', 'cloak.js', 'cloak-scenes.js', 'house.js', 'house-scenes.js', 'lineage.js', 'lineage-scenes.js',
+    for module in ('akatsuki.js', 'crisis-rainwar.js', 'crisis-crater.js', 'survivors.js', 'uchiha-verdict.js', 'bonds.js', 'kin-scenes.js', 'scars.js', 'pathfx.js', 'blood-paths.js', 'shock.js', 'field-intel.js', 'letters.js', 'loyal-crow.js', 'field.js', 'owneyes.js', 'enton.js', 'gunbai.js', 'flash.js', 'apprentice.js', 'apprentice-scenes.js', 'students-scenes.js', 'cloak.js', 'cloak-scenes.js', 'house.js', 'house-scenes.js', 'lineage.js', 'lineage-scenes.js',
                    'cine-iii.js', 'cine-camera.js', 'cine-guardian.js', 'cine-earth.js', 'cine-legend.js', 'cine-ocular.js', 'cine-wishes.js', 'cine-arms.js', 'cine-life.js', 'cine-strike.js', 'cine-sound.js', 'cinema.js'):
         game = game.replace('ENGINE.seal();', js_src(module) + '\nENGINE.seal();', 1)
     html = html.replace('/*__CSS__*/', css)

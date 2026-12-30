@@ -245,7 +245,7 @@ var KH_COUP_ROSTER=[
   ['kc_orochimaru','Orochimaru','village_konoha',24,63,'g','Legendary Sannin','S',['wind','earth'],'clanless','How fascinating — a clan head grasping for the hat. Let us see what you can do.'],
   ['char_tsunade_senju','Tsunade','village_konoha',24,110,'b','Legendary Sannin','S',['earth','lightning'],'clan_senju','You’re bringing blades into my grandfather’s tower? Bad mistake.'],
   ['kc_dan','Dan Katō','village_konoha',22,43,'g','Konoha Jōnin Commander','A',['fire','wind'],'clan_kato','I swore to protect the people of this village — even from its own clans.'],
-  ['kc_duy','Might Duy','village_konoha',15,56,'g','Eight Gates Specialist','A',['fire'],'clanless','Youth means defending the village with everything you have!'],
+  ['kc_duy','Might Duy','village_konoha',15,58,'g','Eight Gates Specialist','A',['fire'],'clanless','Youth means defending the village with everything you have!'],
   ['kc_guy','Might Guy','village_konoha',49,110,'g','Konoha’s Noble Green Beast','S',['fire','lightning'],'clanless','The gates of the tower do not open for traitors — open the Eight Gates!'],
   ['char_shikaku_nara','Shikaku Nara','village_konoha',38,85,'c','Jōnin Commander & Nara Head','S',['earth','fire'],'clan_nara','What a drag. You really thought the council wouldn’t see this move coming?'],
   ['char_inoichi_yamanaka','Inoichi Yamanaka','village_konoha',38,85,'c','Intel Head & Yamanaka Head','S',['water','wind'],'clan_yamanaka','Every whisper of your plot reached Intelligence before midnight.'],

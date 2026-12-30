@@ -113,6 +113,10 @@ function runFullCampaign(env, opts) {
   mq.length = 0;
   ctx.__setModalOn(false);
 
+  // All five parts are checked here, for lives in which the night in the crater doesn't interrupt; opts.crater plays it.
+  const life = ctx.__getS();
+  if (life && !opts.crater) { life.crisis = life.crisis || { active: null, past: {} }; life.crisis.past = life.crisis.past || {}; life.crisis.past.crater = life.crisis.past.crater || { y: 79, end: 'leg', title: 't', text: ['x'] }; }
+
   // Set modalOn=true BEFORE calling start/resume so queueModal pushes onto mq without auto-consuming
   ctx.__setModalOn(true);
   if (opts.resume) {
@@ -263,6 +267,14 @@ ok(medals.size === 5, 'all 5 divisions award distinct commendation medals (' + m
   const ledgerSnap = JSON.stringify(SLG.ledger || null);
   runFullCampaign(env, { label: 'ledger-guard', picks: [0, 1, 1, 1, 1] });
   ok(JSON.stringify(SLG.ledger || null) === ledgerSnap, 'Phase 5B campaign did not mutate any WLEDGER keys');
+  // With the night in the crater: it takes the place of the fourth part, and the war still ends properly
+  ctx.__newLife({ name: 'CraterNight', clan: 'clan_senju', village: 'village_konoha', by: 59, sex: 'm' });
+  const SCN = ctx.__getS();
+  SCN.age = 20; SCN.rank = 'jonin'; SCN.level = 45; SCN.wars = SCN.wars || {}; delete SCN.wars.ww4; delete SCN.war4;
+  const night = runFullCampaign(env, { label: 'crater', crater: true, force: true, picks: [0, 1, 1, 1] });
+  ok(ctx.__getS().crisis.past.crater && ctx.__getS().crisis.past.crater.y === 79, 'the crater was played inside the campaign');
+  ok(night.filter(m => /Beat 4/.test(m.tag || '')).length === 0 && night.some(m => /5 of 5/.test(m.tag || '')), 'the crater replaces the fourth part, the peace follows');
+  ok(ctx.__getS().war4.resolved === true && !!ctx.__getS().war4.medal, 'the war is over and a medal was given');
 
   // Verify save/reload persistence after completion & no double-fire
   const savedAfter = JSON.parse(JSON.stringify(after));
