@@ -50,6 +50,9 @@ function play(ctx,o){
       ev(`(function(q){var a=APPR.state(),st={one:0,two:1,trial:2,own:3,alone:q[2]%4,apart:1}[q[1]],y=curYear();a.now=st==null?null:{m:q[0],st:st,y0:y-3,y:y-1,a:q[2]%2,b:1-q[2]%2,f:q[2]%3,sig:q[1]==='own'||q[2]%2?1:0};if(q[1]==='peer')a.done[q[0]]={y:y-5,y0:y-10,end:'own'};ENGINE.state().ap={m:q[0],st:q[1],b:{}};})(window.__a)`);}
     if(/students|parents_student/.test(m.en.id)){ctx.__a=[m.d.w.P,t];ev(`(function(q){var y=curYear(),g={name:'Riku Mori',sex:q[1]%2?'f':'m',age:q[0]==='changed'||q[0]==='restless'?17:33,clan:'clanless',lv:20,bond:50,js:['x'],y:y-6,tal:2};tcS().st=[];tcS().grad=[];APPR.state().old=[];S.gen=2;
       if(q[0]==='oldstudent'){APPR.state().old=[Object.assign(g,{by:'Somebody'})];S.iv={now:null,made:q[1]%2?[]:[{id:'zz_1_0',name:'Old Tune',na:'body',sh:'flash',aim:'hit',r:'B',y:y-20,n:4,f:0,by:'Somebody',me:1,to:[{n:g.name,y:y-9}]}]};}else (q[0]==='changed'||q[0]==='restless'?tcS().st:tcS().grad).push(g);})(window.__a)`);}}
+  /* Akatsuki: a partner, somebody they took in, a host in their hands */
+  function cloak(m,t){if(m.kind!=='cloak')return;ctx.__a=[m.en.id,m.d.id,m.d.host||'',t];
+      ev(`(function(q){var k=CLOAK.state(),H=Object.keys(CLOAK.HOST),c=q[2]?'char_'+q[2]:H[q[3]%4];k.side=q[0]==='peace'?'peace':'red';k.y0=curYear()-3;k.t=30;delete k.out;k.mate=['char_kisame_hoshigaki','char_konan','char_kakuzu'][q[3]%3];k.crew={n:['Sen','Kaji','Doroku'][q[3]%3],t:50};k.q=q[1]==='statue'&&q[0]==='red'||q[1]==='lair'?{c:c,k:CLOAK.HOST[c],y:curYear(),by:q[0]}:null;ENGINE.state().ck={id:q[0],s:q[1],h:q[2]?c:null,b:{}};if(q[0]==='statue'&&!S.jin)S.jin={k:'matatabi',n:2,bond:20,ex:[]};})(window.__a)`);}
   /* a summit: one practice table after the other instead of any of them, so that the rare ones come, too */
   function summit(m,t){if(m.kind!=='summit')return;ctx.__s=[m.en.data.role,t];ev('SUMMIT.practice(window.__s[0],window.__s[1])');}
   let nf=0;function before(m,s){const id=m.en.id,all=JSON.stringify(m.en.data),L=[];s.order.forEach(n=>s.s[n].c.forEach(c=>(String(c.if||'').match(/[a-z_]+/g)||[]).forEach(f=>{if(new RegExp('keep:[\\w ]*\\b'+f+'\\b').test(all)&&L.indexOf(f)<0)L.push(f);})));
@@ -64,7 +67,7 @@ function play(ctx,o){
     const open=()=>Object.keys(seen[m.k]).some(c=>!seen[m.k][c]);let P=0; // a rare choice gets more plays before it counts as impossible
     for(let t=0;t<N||t<N*4&&open();t++){P=t+1;try{
       ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');S().lineage='p'+t; // other dice each time
-      quarrel(m,t);lesson(m,t);invention(m,t);summit(m,t);master(m,t);
+      quarrel(m,t);lesson(m,t);invention(m,t);summit(m,t);master(m,t);cloak(m,t);
       if(t%4===1)before(m,s);
       if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
       for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
@@ -95,7 +98,7 @@ function play(ctx,o){
           if(IV.now()&&IV.now().ok&&IV.name(IV.ideas(IV.now())[0]))own++;}
       }catch(x){bad.push('in a life ('+(S().en&&S().en.cur&&S().en.cur.k||'planner')+'): '+x.message);const k=S().en&&S().en.cur&&S().en.cur.k;if(!k)break;S().en.d[k]=S().by+S().age;S().en.cur=null;}}
     Object.keys(mine).forEach(k=>{if(mine[k]>4)again[k]=Math.max(again[k]||0,mine[k]);});}
-  M.forEach(m=>{if(!came[m.k]&&m.kind!=='lesson'&&m.kind!=='invention'&&m.kind!=='mentor'&&m.kind!=='apart'){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
+  M.forEach(m=>{if(!came[m.k]&&m.kind!=='lesson'&&m.kind!=='invention'&&m.kind!=='mentor'&&m.kind!=='apart'&&m.kind!=='cloak'){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
   if(M.length>7)Object.keys(came).forEach(k=>{if(!/^(lesson|invention)/.test(k)&&came[k]/scenes>.25)weak.push('crowds out the rest, '+Math.round(came[k]/scenes*100)+' of 100 scenes: '+k);});
   Object.keys(again).forEach(k=>weak.push('the same again, '+again[k]+' times: '+k));ctx.SL_EN_MANUAL=false;
   return {bad:[...new Set(bad)],weak:[...new Set(weak)],came,tries,n:M.length,scenes,lessons,works,own,years,quiet,lives:o.lives};}

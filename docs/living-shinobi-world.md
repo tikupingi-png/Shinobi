@@ -28,7 +28,9 @@ src/akatsuki.js owns the answer. `AKA.path()` is `red` (nobody changed it), `pea
 
 In `peace` nobody has the beasts, so there is no Ten-Tails and no Great War. Year 79 belongs to the War for the Rain (`src/crisis-rainwar.js`): the masked man comes to Amegakure for Nagato's eyes. The record is `S.wars.ww4 = {out:'prevented', rain:1}`; the results are the ledger flags `rainwar.*`. Later stories should read `rainwar.mask` (`home`, `fell`, `fled`, `none`) before they use Obito, and `rainwar.eyes` before they use Nagato. In a life where Obito came home from Kannabi Bridge, somebody else wears the mask. The five people who die in the Great War (`AKA.GREATWAR`) live on unless a death is recorded. A later story that does so sets `S.arc.f.akaTurn = 'red'`. Membership is `S.arc.f.akatsuki`, leading the road crews is `S.arc.f.akaLead`, and past decisions are `S.arc.f.aka_*`.
 
-Run tools/smoke-akatsuki.js after touching any of this.
+Membership is played in `src/cloak.js` (state `S.ck`). `S.ck.h` records once what became of Yugito, Rōshi, Han and Utakata. If the player stops the hunt by year 77 (ledger flag `cloak.early`), the path is `peace` although Yahiko is dead, so ask for him before you use him. A later reform sets `rain.peace`.
+
+Run tools/smoke-akatsuki.js and tools/smoke-cloak.js after touching any of this.
 
 ## Survivors
 

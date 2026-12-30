@@ -18,7 +18,7 @@ var AKA=(function(){
     return !!(s.arc&&s.arc.f&&s.arc.f.yahiko||s.saved&&s.saved[YAH]!=null||c&&c.worldLedgerState==='alive_saved'||flag('world.akatsuki_remained_peaceful',s));}
   function path(s){
     s=s||S;if(!s)return 'red';if(s.arc&&s.arc.f&&s.arc.f.akaTurn==='red')return 'red';
-    if(rescued(s))return 'peace';
+    if(rescued(s)||flag('cloak.early',s))return 'peace'; // cloak.js: somebody talked Pain down before the hunt began
     return flag('rain.peace',s)||flag('pain.peace',s)||gone(NAG,s)||s.arc&&s.arc.prev&&s.arc.prev.pain?'ended':'red';}
   function peace(s){return path(s)==='peace';}
   function hunts(){return path()==='red';}
@@ -114,7 +114,7 @@ var AKA=(function(){
   // A host is not hunted in this life. Somebody else still wants the beast, and Akatsuki comes to say so.
   {id:'aka_host',t:'Nobody’s hunting you',y:[77,79],p:1,
    pre:function(){return peace()&&!!S.jin&&!bjHid()&&S.age>=9&&up(KON);},
-   run:function(){if(!S.jin)return;var d=BJ_D[S.jin.k],b=bjS();stModal('🕊️ Nobody’s hunting you','A paper crane’s sitting on your windowsill. It’s soaked through and it’s in a bad mood. It unfolds.\n\n“There are people who’ll pay for the '+d.n+',” somebody has written, in very small, very straight letters. “They came to us because of the cloaks. We’ve thrown them in the river. They can swim. Be careful in the autumn. Konan.”\n\nUnderneath, much bigger: “COME FOR SOUP! Y.”',[
+   run:function(){if(!S.jin)return;var d=BJ_D[S.jin.k],b=bjS();stModal('🕊️ Nobody’s hunting you','A paper crane’s sitting on your windowsill. It’s soaked through and it’s in a bad mood. It unfolds.\n\n“There are people who’ll pay for the '+d.n+',” somebody has written, in very small, very straight letters. “They came to us because of the cloaks. We’ve thrown them in the river. They can swim. Be careful in the autumn. Konan.”\n\n'+(up(YAH)?'Underneath, much bigger: “COME FOR SOUP! Y.”':'Underneath, smaller: “There is soup.”'),[
     {text:'🍲 Go for soup',fn:function(){keep('host','friend');b.hate={};S.happiness=clamp(S.happiness+8,0,100);tie(YAH,12,'You came for soup, and brought the beast.');tie(KON,12,'You believed a wet crane.');if(!S.jin.bk||S.jin.bk.know)S.jin.bond=clamp((S.jin.bond||0)+4,0,100);
       stOk('🕊️ Nobody at the table moves away from you. A child asks whether the '+d.n+' would like some as well. Afterwards Akatsuki’s people watch the roads to your house, and the buyers stay away.');}},
     {text:'📜 Show the letter to your village',fn:function(){keep('host','warned');S.rep+=4;tie(KON,3,'You passed her warning on.');stOk('🕊️ The gate guard’s doubled in the autumn. In November two men are caught in the reeds, still damp.','info');}},

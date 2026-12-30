@@ -1,3 +1,12 @@
+## Inside Akatsuki
+- ☁️ Joining Akatsuki is a real membership now. You choose your partner (Kisame, Kakuzu, Sasori, Deidara, Itachi or Konan), go to meetings and do jobs together. One visit a year, from This Year or from People.
+- 🐾 You can play the hunt from both sides. Hunt Yugito, Rōshi, Han or Utakata, warn them, or cut their chain in the second night. Or stand beside them when the cloaks come, and fetch them out of the cave.
+- 🕯️ Every hunt is settled once. Whoever you save lives on with their beast. Whoever dies stays dead.
+- 🌧️ If Akatsuki catches you as a host, you fight for your beast yourself.
+- 👑 Konan hears something on the stairs. You can plot with her, betray her, challenge Pain, lead Akatsuki, or talk him out of the hunt. If you do it before the hunt, Pain never comes to Konoha and there's no Great War.
+- 🚪 You can leave. Your old partner will come for you.
+- 🍲 The peaceful Akatsuki has its own years: somebody to take in, the most hated man in the valley, a war over salt, a traitor in the kitchen, a vote with onions, and three endings.
+
 ## Years with a master
 - 🥋 Eight legends take apprentices now: Tobirama, Jiraiya, Tsunade, Might Guy, Chiyo, Ōnoki, the Third Raikage and Mei Terumī. You need a bond of 45. It takes at least five years, one visit a year.
 - 🎯 Each of them has a trial of their own: two jars of ink at once, Gamabunta's head until sunset, ten eggs in the desert. If you fail, you come back next year. If you pass, you learn their technique.

@@ -47,11 +47,11 @@ RELEASE 2 | Teachers, Akatsuki and clans
     Let players take students who develop independently and teach in turn.
 
 4. Akatsuki
-[ ] Connect recruitment to persistent membership, partner choice, meetings
+[x] Connect recruitment to persistent membership, partner choice, meetings
     and missions. Respect current loyalties, injuries, deaths and departures.
-[ ] Play hunts from both sides. Resolve capture, rescue and extraction once
+[x] Play hunts from both sides. Resolve capture, rescue and extraction once
     against real hosts, partners and beast ownership. Carry results forward.
-[ ] Write conspiracies, betrayal, reform, leadership challenges and dissolution.
+[x] Write conspiracies, betrayal, reform, leadership challenges and dissolution.
     Give peaceful Akatsuki its own recruitment, mediation, protection missions,
     succession and endings. Test the two paths through the same years.
 
@@ -265,3 +265,10 @@ src/apprentice-scenes.js (eight masters, seven scenes each) and
 src/students-scenes.js (your own students). A player's version of a master's
 art is an INVENT entry with ap set. How to add a master: docs/engine.md,
 "mentor and apart". Test: smoke-apprentice. Next: item 4, Akatsuki.
+
+30 December, Release 2 item 4, Akatsuki (Claude)
+src/cloak.js (engine kind cloak, state S.ck), scenes in src/cloak-scenes.js:
+red, blue, statue, peace. The hunt can be played in 76 and 77; in 78 the
+calendar takes whoever is left. Ledger flags: cloak.reformed, cloak.early
+(stopped before 78, AKA.path() is peace). Test: smoke-cloak. Next: item 5,
+clan politics.

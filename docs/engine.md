@@ -510,6 +510,24 @@ Conditions: `leans.a` (you went that way more often), `tried.1` (the trial has g
 
 **Your own students** can be cast in every scene: `student`, `changed` (knows something from you), `restless` (two years or more with you), `graduate`, `grown` (finished three years ago), `teaching` (old enough for a student), `oldstudent` (learned from the player's parent). `tie:P+5` moves the bond with them. `pupil:P own` (they made something new of it), `pupil:P left`, `pupil:P won` `pupil:P lost` (they fought you), `pupil:P line` (they teach somebody now), `pupil:P show` (they show an heir the parent's jutsu, `gives.x` asks whether they can). Words: `{theirs}` (what they made), `{small}` (whom they teach), `{parentart}` (what they can show).
 
+### cloak
+
+Years in Akatsuki (`src/cloak.js`), one visit a year. Four entries: `red` (the hunters), `blue` (you stand beside the host they come for), `statue` (you are the host), `peace` (Yahiko's side, and what becomes of `red` when somebody stops the hunt). `if` is the condition that makes a scene the next one, and `keep:` in the script marks it as told. A scene with a `host` belongs to one of the four hosts whose hunt can be played. Slots: `cellmate` is the partner, `quarry` the host, also when they're captured.
+
+| Effect | What |
+|---|---|
+| `mate:kisame` `mates:+5` | who you walk with; the bond with them |
+| `esteem:-5` | what the leader thinks of you, 0 to 100. A lie at 5 or less gets you thrown out |
+| `catch` `nabbed` `missed` | the host is captured by you, is taken from you, or got away this time |
+| `warned` `shield` `loose` | the host lives for good: you gave a warning, you stood in the way, or you cut the chain |
+| `drain` | the host dies and the beast is in the statue. A capture nobody settles ends like this at New Year |
+| `lead` `heads:konan` `reform` | you lead, somebody else does, nobody hunts any more |
+| `crew:Sen` `crewtie:+5` `crewgone` | somebody you took in, the bond, they leave |
+| `out:left` | you're out: `left`, `thrown` or `end` |
+| `kept` `torn` | in `statue`: you still have your beast, or you don't |
+
+Conditions: `open.kisame` (available for this), `mate.kisame`, `matehere`, `mateback`, `nomate`, `caught`, `nabbedone`, `hunting`, `guarding`, `crewed`, `gone.1` (years since you left), `never`. Word: `{crew}`.
+
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.
 
