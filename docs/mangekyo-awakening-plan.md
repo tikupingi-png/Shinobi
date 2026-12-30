@@ -25,6 +25,7 @@ Names come from Shinto myth, like Amaterasu, Tsukuyomi and Susanoo.
 |---|---|---|---|
 | Hollow Echo (name open) | revenge without being caught | ⚔️ **Hitoshizuku**: one burning tear that explodes where it lands | **Utsusemi**: leaves a hollow copy of you; whoever strikes it gets their own attack back |
 | Floating World (name open) | to be decided | ⚔️ **Shūen no Hi**, the flame of ending: stamps a black tomoe on the enemy. It feeds on their chakra, hatred and fear, and erupts out of them in black-red fire. The stronger and more desperate they are, the bigger the blast | **Ukiyo**: in one second the enemy lives a whole false life, decades of it. In that life they never learned their jutsu, so afterwards they’re sealed out of them for the rest of the fight |
+| Love’s Last Wound (name open) | to be decided | ⚔️ **Shikizuki**: sees the wound the enemy will one day die of, and opens it now | **Aizōgan**, the eye of love and hate: the enemy sees the person they love most die by their own hand, again and again. The love turns to hatred, and for the rest of the fight they take their own allies for the killers and attack them |
 | Falling Blossom | “Stay with me.” | ⚔️ **Sakuya**: burning petals cling to the enemy, bind and burn every turn | **Iwanaga**: one ally can’t fall this turn |
 | Dawn Thunder | “I was too late.” | ⚔️ **Takemikazuchi**: a bolt that lands before it’s seen, nobody can dodge it | **Shinatsu**: you stand in front of whoever is about to be hit |
 | Returned Arrow | “Why you?” (betrayal) | ⚔️ **Kaeshiya**: throws the last jutsu back at whoever cast it | **Wakahiko**: for one turn an enemy takes his friends for enemies |
@@ -42,6 +43,15 @@ Names come from Shinto myth, like Amaterasu, Tsukuyomi and Susanoo.
 
 Measure for every eye: as extreme as Tsukuyomi. If an ordinary genjutsu or Amaterasu could do it, it isn’t good enough.
 To balance: how many jutsu Ukiyo seals and how bosses resist it, since Habakiri already cuts out one technique.
+
+How to survive Shikizuki:
+
+- It isn’t instant death. The wound opens slowly and bleeds over several turns. A medic, a healing jutsu or a tailed beast’s chakra can close it in time.
+- It’s only as deep as the eye power spent on it.
+- Fate counts: whoever is meant to die old only becomes weak and tired for a while.
+- Once per fight, at a very high price in eyesight. With eyes that are already strained it can blind you.
+
+To decide: what Aizōgan does to an enemy who fights alone. Suggestion: they turn on themselves and lose turns.
 
 Rewinding time (Madara) and seeing the next move (Fugaku) exist already, so they aren’t repeated.
 Shisui’s and Kagami’s pairs should be checked against the same rule.
