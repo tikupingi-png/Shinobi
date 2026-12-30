@@ -56,6 +56,18 @@ To decide: what Aizōgan does to an enemy who fights alone. Suggestion: they tur
 Rewinding time (Madara) and seeing the next move (Fugaku) exist already, so they aren’t repeated.
 Shisui’s and Kagami’s pairs should be checked against the same rule.
 
+### One pair, one pattern
+
+Every pair has its own Mangekyō pattern. Both eyes show the same one, and no two pairs share one. Whoever sees the pattern knows which powers are coming. The Eternal Mangekyō adds a second shape to it.
+
+First ideas, for the three strongest pairs:
+
+- **Hollow Echo:** three curved fan blades round an empty ring. The middle’s missing, like the copy that’s left behind.
+- **Floating World:** thin rings running outwards, as if a stone had fallen into black water.
+- **Love’s Last Wound:** two tomoe grown together, with one straight crack through both of them.
+
+The other pairs get theirs once it’s settled which of them stay.
+
 ### Kagutsuchi: a tree of its own
 
 - Today only whoever has Sasuke’s pair gets it, as the right eye.
