@@ -62,9 +62,9 @@ Every pair has its own Mangekyō pattern. Both eyes show the same one, and no tw
 
 Built only from tomoe and blades, like the real eyes. Nothing modern, and no symbol that says what the power does. Sketches: `docs/mangekyo-sketches/`.
 
-- **Hollow Echo** (chosen): three hooked blades, each with a hollow shadow.
-- **Floating World** (chosen): two tomoe drifting inside black moons.
-- **Love’s Last Wound** (chosen): three solid tomoe, and between them three empty ones: the one who’s left, and the one who’s gone.
+- **Hollow Echo** (chosen): a black eye with three red tomoe cut out of it, each with a smaller black one inside, like a husk and what it held.
+- **Floating World** (chosen): three dark petals turning into each other, each split by a thin red line.
+- **Love’s Last Wound** (chosen): a four-pointed blade, and behind it the hollow outline of a second one: the one who’s left, and the one who’s gone.
 
 The other pairs get theirs once it’s settled which of them stay.
 
