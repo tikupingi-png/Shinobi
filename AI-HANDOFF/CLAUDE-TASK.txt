@@ -1,11 +1,10 @@
 SHINDAI | The Living Shinobi World
-Status: Release 1 and the four pairs’ combat animations were checked on
-codex/release-1-friendships. Pending release approval. Check that branch
-before duplicating the changes or assuming they are live on Pages.
+Status: Release 1 and the four pairs’ combat animations are on main and live.
+codex/release-1-friendships is merged; start from main.
 Repository: tikupingi-png/Shinobi, latest main
 
 When asked to continue this handoff, implement the first unchecked item and
-work forward. Next is Release 2 mentorship. Preserve the branch changes above.
+work forward. Next is Release 2 mentorship.
 Read AGENTS.md, docs/living-shinobi-world.md, docs/quest-standard.md and the
 relevant system notes. Check 00-START-HERE, recent commits and active claims
 before editing. Verify older roadmap entries against source and the built game.
@@ -232,3 +231,10 @@ Try both sockets, then a repeat. Shikizuki leaves a long-lived opponent's
 mask intact. Kuyō no Hi uses the fight's actual family loss count.
 check-wish-effects, smoke-owneyes, smoke-eyefx, smoke-ms-trees, check-cinema
 and check-cinema-iii passed. The preview uses the Canvas fallback.
+
+30 December, release of codex/release-1-friendships (Claude)
+The user saw the preview and approved it. Also: a Sharingan now awakens with
+one tomoe (firstTomoe in src/game.js); older lives catch up when they load.
+Test: tools/smoke-first-tomoe.js. smoke-eyes fails about every second run on
+both versions (chance in "eye hunters"); check-cinema, smoke-integrated and
+smoke-newkg fail or time out as before.

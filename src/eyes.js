@@ -128,7 +128,7 @@ function eySwap(side,kg){var sk=eySock(),old=sk[side],other=sk[side==='L'?'R':'L
 function eyRemove(kg){if(!hasKG(kg))return;var e=eyS(),j={kg:kg,from:S.eyeTaken&&S.eyeTaken[kg]?'Transplanted':'Your own',lv:S.level,kgs:[kg],cid:null,y:curYear(),ent:S.kg[kg],taken:!!(S.eyeTaken&&S.eyeTaken[kg]),mast:S.mast&&S.mast['eye:'+kg]};
   if(kg==='kg_sharingan'){j.ms=S.kg.kg_mangekyo_sharingan||null;j.ems=S.kg.kg_eternal_mangekyo_sharingan||null;j.mk=S.mk||null;delete S.kg.kg_mangekyo_sharingan;delete S.kg.kg_eternal_mangekyo_sharingan;S.mk=null;}
   delete S.kg[kg];if(S.eyeTaken)delete S.eyeTaken[kg];EYE_CACHE={};e.jar.push(j);log('🫙 Your '+eyNm(kg)+' went into a jar. You can put it back with surgery (Bloodline tab).','kg');}
-function eyRestore(kg,j){S.kg[kg]=j.ent;if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){}}}
+function eyRestore(kg,j){S.kg[kg]=j.ent;firstTomoe(S);if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){}}}
   if(kg==='kg_sharingan'){if(j.ms)S.kg.kg_mangekyo_sharingan=j.ms;if(j.ems)S.kg.kg_eternal_mangekyo_sharingan=j.ems;if(j.mk)S.mk=j.mk;}
   EYE_CACHE={};log('👁️ Surgery done: your '+eyNm(kg)+' is back.','kg');}
 function eySockSideHTML(side,kg){var ms=typeof mkuHasSocket==='function'&&mkuHasSocket(side)&&S.mk&&S.mk[side],ems=typeof mkuEMS==='function'&&mkuEMS();if(ms){var ab=MKU_AB[ms.ab],ico=mkuEyeIconHTML(ms.set,'ms-eye-sock',ems,ab?ab.n:'Mangekyō');return '<span class="ms-sock-chip">'+ico+'<span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(ab?ab.n:eyNm(kg))+'</span></span>';}return '<span class="ms-sock-chip"><span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(eyNm(kg))+'</span></span>';}

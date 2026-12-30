@@ -152,7 +152,7 @@ var _cbFN=findNode; findNode=function(id){var n=_cbFN(id);if(n||!S||!S.eyeTaken)
 function takeEyes(kg,from){
   if(!kg||!S)return false;S.eyeTaken=S.eyeTaken||{};var nm=(D.kgs[kg]||{}).name||kg;
   if(hasKG(kg)){S.ryo+=5000;log('👁️ You took '+from+'’s '+nm+' — you already have those eyes, so you seal them away (sold to a collector for 5,000 ryō).','kg');return true;}
-  S.kg[kg]={stage:0,mastery:5};S.eyeTaken[kg]=1;mtEnsure();S.mast['eye:'+kg]={lv:1,xp:0};
+  S.kg[kg]={stage:0,mastery:5};firstTomoe(S);S.eyeTaken[kg]=1;mtEnsure();S.mast['eye:'+kg]={lv:1,xp:0};
   S.happiness=clamp(S.happiness-6,0,100);S.trauma=(S.trauma||0)+4;EYE_CACHE={};
   log('👁️ You took '+from+'’s '+nm+' and had them transplanted. A new skill tree opened in the Skills tab (👁️ '+nm+' track starts at mastery 1).','kg');
   if(typeof tlAdd==='function')tlAdd('👁️ Took '+from+'’s '+nm+'.','kg');

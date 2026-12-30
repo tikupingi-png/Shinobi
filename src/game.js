@@ -294,6 +294,8 @@ function rollDestinyFor(blood,eligible){
 
 /* ---------- KG helpers ---------- */
 function hasKG(id){return !!S.kg[id];}
+/* A Sharingan always opens with its first tomoe. The data's stage 0 (red, but empty) only survives in older lives, which catch up here. */
+function firstTomoe(s){var k=s&&s.kg&&s.kg.kg_sharingan,t=D.kgs.kg_sharingan.stages[1].th;if(k&&!(k.stage>=1)){k.stage=1;k.mastery=Math.max(k.mastery||0,t);}}
 function kgStage(id){return S.kg[id]?S.kg[id].stage:-1;}
 // Procedural versions of the awakening previews. No media downloads or game RNG.
 var kgAwakenHTML = (function () {
@@ -615,7 +617,7 @@ var kgAwakenHTML = (function () {
 
 function awaken(id,why){
   if(hasKG(id)||!D.kgs[id])return false;
-  S.kg[id]={stage:0,mastery:0};
+  S.kg[id]={stage:0,mastery:0};firstTomoe(S);
   var k=D.kgs[id];
   log('✨ '+(why?why+' ':'')+'You awakened the '+k.name+(k.jp?' ('+k.jp+')':'')+'!','kg');
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
@@ -623,7 +625,7 @@ function awaken(id,why){
   if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);window.Shock?.committed();return true;}
   window.Shock?.committed();
   if(window.Shock?.fighting())return true; // the existing skippable cast overlay plays on the battlefield
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.slice(id==='kg_sharingan'?1:0).map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
 function addMastery(id,n){if(usesClanMastery(id))return;

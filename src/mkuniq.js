@@ -367,6 +367,7 @@ function mkuCleanMkObj(mk){
 }
 
 function mkuEnsure(s){
+  firstTomoe(s);
   if(!s)return s;
   var keep=S;S=s;
   try{

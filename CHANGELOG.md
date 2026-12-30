@@ -1,3 +1,9 @@
+## Eight Mangekyō animations, and letters from friends
+- 🎬 Both powers of all four new Mangekyō pairs have their own animation and sound: the burning tear, the cicada shell, the black tomoe, the tree under the moon, the cracking mask, the two cranes, the eyes of the dead and the memorial fire. The first use in a fight shows the whole scene, after that only the impact.
+- 👁️ A Sharingan now awakens with one tomoe instead of none. Lives that still had an empty Sharingan get their first tomoe too.
+- ✉️ Friends in other villages write to you: Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi each have a letter of their own. What you advise can matter later.
+- 🤝 Friends help each other without you: Kagami and Tobirama, Shikamaru with Temari’s signal, Kurotsuchi and Akatsuchi step in during three big events.
+
 ## Eyes of your own
 - 🩸 Four new Mangekyō pairs, each with its own pattern, two powers and a full skill tree: Hollow Echo (Hitoshizuku, Utsusemi), Floating World (Shūen no Hi, Ukiyo), Love’s Last Wound (Shikizuki, Aizōgan) and Ancestors’ Gaze (Senzogan, Kuyō no Hi).
 - 🕯️ The Mangekyō awakening is now a scene of its own. It’s about the person who died, it uses a memory you really had with them, and what you wish for in that moment decides your eyes. Wish for nothing and you get a canon pattern, or one from your own family.

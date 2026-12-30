@@ -3061,6 +3061,8 @@ function rollDestinyFor(blood,eligible){
 
 /* ---------- KG helpers ---------- */
 function hasKG(id){return !!S.kg[id];}
+/* A Sharingan always opens with its first tomoe. The data's stage 0 (red, but empty) only survives in older lives, which catch up here. */
+function firstTomoe(s){var k=s&&s.kg&&s.kg.kg_sharingan,t=D.kgs.kg_sharingan.stages[1].th;if(k&&!(k.stage>=1)){k.stage=1;k.mastery=Math.max(k.mastery||0,t);}}
 function kgStage(id){return S.kg[id]?S.kg[id].stage:-1;}
 // Procedural versions of the awakening previews. No media downloads or game RNG.
 var kgAwakenHTML = (function () {
@@ -3382,7 +3384,7 @@ var kgAwakenHTML = (function () {
 
 function awaken(id,why){
   if(hasKG(id)||!D.kgs[id])return false;
-  S.kg[id]={stage:0,mastery:0};
+  S.kg[id]={stage:0,mastery:0};firstTomoe(S);
   var k=D.kgs[id];
   log('✨ '+(why?why+' ':'')+'You awakened the '+k.name+(k.jp?' ('+k.jp+')':'')+'!','kg');
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
@@ -3390,7 +3392,7 @@ function awaken(id,why){
   if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);window.Shock?.committed();return true;}
   window.Shock?.committed();
   if(window.Shock?.fighting())return true; // the existing skippable cast overlay plays on the battlefield
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.slice(id==='kg_sharingan'?1:0).map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
 function addMastery(id,n){if(usesClanMastery(id))return;
@@ -7319,6 +7321,7 @@ function mkuCleanMkObj(mk){
 }
 
 function mkuEnsure(s){
+  firstTomoe(s);
   if(!s)return s;
   var keep=S;S=s;
   try{
@@ -9953,7 +9956,7 @@ var _cbFN=findNode; findNode=function(id){var n=_cbFN(id);if(n||!S||!S.eyeTaken)
 function takeEyes(kg,from){
   if(!kg||!S)return false;S.eyeTaken=S.eyeTaken||{};var nm=(D.kgs[kg]||{}).name||kg;
   if(hasKG(kg)){S.ryo+=5000;log('👁️ You took '+from+'’s '+nm+' — you already have those eyes, so you seal them away (sold to a collector for 5,000 ryō).','kg');return true;}
-  S.kg[kg]={stage:0,mastery:5};S.eyeTaken[kg]=1;mtEnsure();S.mast['eye:'+kg]={lv:1,xp:0};
+  S.kg[kg]={stage:0,mastery:5};firstTomoe(S);S.eyeTaken[kg]=1;mtEnsure();S.mast['eye:'+kg]={lv:1,xp:0};
   S.happiness=clamp(S.happiness-6,0,100);S.trauma=(S.trauma||0)+4;EYE_CACHE={};
   log('👁️ You took '+from+'’s '+nm+' and had them transplanted. A new skill tree opened in the Skills tab (👁️ '+nm+' track starts at mastery 1).','kg');
   if(typeof tlAdd==='function')tlAdd('👁️ Took '+from+'’s '+nm+'.','kg');
@@ -17720,7 +17723,7 @@ function eySwap(side,kg){var sk=eySock(),old=sk[side],other=sk[side==='L'?'R':'L
 function eyRemove(kg){if(!hasKG(kg))return;var e=eyS(),j={kg:kg,from:S.eyeTaken&&S.eyeTaken[kg]?'Transplanted':'Your own',lv:S.level,kgs:[kg],cid:null,y:curYear(),ent:S.kg[kg],taken:!!(S.eyeTaken&&S.eyeTaken[kg]),mast:S.mast&&S.mast['eye:'+kg]};
   if(kg==='kg_sharingan'){j.ms=S.kg.kg_mangekyo_sharingan||null;j.ems=S.kg.kg_eternal_mangekyo_sharingan||null;j.mk=S.mk||null;delete S.kg.kg_mangekyo_sharingan;delete S.kg.kg_eternal_mangekyo_sharingan;S.mk=null;}
   delete S.kg[kg];if(S.eyeTaken)delete S.eyeTaken[kg];EYE_CACHE={};e.jar.push(j);log('🫙 Your '+eyNm(kg)+' went into a jar. You can put it back with surgery (Bloodline tab).','kg');}
-function eyRestore(kg,j){S.kg[kg]=j.ent;if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){SLERR(e,'eyes');}}}
+function eyRestore(kg,j){S.kg[kg]=j.ent;firstTomoe(S);if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){SLERR(e,'eyes');}}}
   if(kg==='kg_sharingan'){if(j.ms)S.kg.kg_mangekyo_sharingan=j.ms;if(j.ems)S.kg.kg_eternal_mangekyo_sharingan=j.ems;if(j.mk)S.mk=j.mk;}
   EYE_CACHE={};log('👁️ Surgery done: your '+eyNm(kg)+' is back.','kg');}
 function eySockSideHTML(side,kg){var ms=typeof mkuHasSocket==='function'&&mkuHasSocket(side)&&S.mk&&S.mk[side],ems=typeof mkuEMS==='function'&&mkuEMS();if(ms){var ab=MKU_AB[ms.ab],ico=mkuEyeIconHTML(ms.set,'ms-eye-sock',ems,ab?ab.n:'Mangekyō');return '<span class="ms-sock-chip">'+ico+'<span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(ab?ab.n:eyNm(kg))+'</span></span>';}return '<span class="ms-sock-chip"><span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(eyNm(kg))+'</span></span>';}
@@ -51287,7 +51290,7 @@ var EYEFX=(function(){
   function picture(id){var ems=/\+ems$/.test(id),set=id.replace('+ems','');if(!IMG[id]){var im=IMG[id]=new Image();im.src=mkuImgFor(set,ems);}return IMG[id];}
   /* the pattern, middle at 0,0: a = how far it has appeared, turn = angle, t = time */
   function iris(c,eye,a,turn,t){var r=IR,k,i;
-    if(/^s\d$/.test(eye)){disc(c,0,0,r,'#ff1a08');c.globalAlpha=a;ring(c,r-1.5,3,'#1a0000');ring(c,r*.56,2.2,'rgba(20,0,0,.75)');disc(c,0,0,r*.17,'#0a0000');c.rotate(turn);tomoe(c,r,+eye.charAt(1),r*.56,r*.135);return;}
+    if(/^s\d$/.test(eye)){disc(c,0,0,r,'#ff1a08');c.globalAlpha=a;ring(c,r-1.5,3,'#1a0000');ring(c,r*.56,2.2,'rgba(20,0,0,.75)');disc(c,0,0,r*.17,'#0a0000');c.rotate(turn+(eye==='s1'?2.3:0));tomoe(c,r,+eye.charAt(1),r*.56,r*.135);return;}
     if(eye==='byakugan'){k=c.createRadialGradient(0,0,4,0,0,r);k.addColorStop(0,'#f3efff');k.addColorStop(.75,'#d6cfee');k.addColorStop(1,'#a79cc9');disc(c,0,0,r,k);c.globalAlpha=a;ring(c,r*.4,2,'rgba(120,108,160,.65)');for(i=0;i<36;i++){c.save();c.rotate(i*Math.PI/18);c.fillStyle='rgba(130,118,170,.35)';c.fillRect(r*.45,-.6,r*.45,1.2);c.restore();}return;}
     if(eye==='tenseigan'){ // a blossom of light: two rings of pale petals, a small inner one, a glowing middle
       k=c.createRadialGradient(0,0,4,0,0,r);k.addColorStop(0,'#c9f3ff');k.addColorStop(.55,'#62c8ee');k.addColorStop(.86,'#5fb4d2');k.addColorStop(1,'#56808f');disc(c,0,0,r,k);ring(c,r-1.6,3.4,'#2b3d45');c.globalAlpha=a;c.rotate(turn);
