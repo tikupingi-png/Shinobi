@@ -249,3 +249,7 @@ one. They reuse the existing Kagutsuchi eye animation. Test: smoke-enton.
 src/gunbai.js: fan techniques need a Gunbai (S.wn.gb1 = the free one was given),
 Madara's makes them 25% stronger, three new techniques, and Reflection gives the
 next jutsu back. Stances live on the fighter (gbBack, gbWait). Test: smoke-gunbai.
+
+30 December, the flash, asked for by the user (Claude)
+src/flash.js: S.flash = {y, age, set, kin, told}. Wraps die() outside Izanagi,
+so Izanagi asks first. The later awakening uses S.flash.set. Test: smoke-flash.

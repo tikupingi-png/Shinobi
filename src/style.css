@@ -1136,3 +1136,8 @@ header{gap:8px}
 #owneyes .oe-ab b{display:block;font-size:15.5px;color:#fff;margin-bottom:3px}
 #owneyes .oe-ab span{font-size:15px;line-height:1.45;color:#d9c8c1}
 @media (prefers-reduced-motion:reduce){#owneyes .oe-page{animation:none}}
+
+/* the flash: two eyes in the middle of the text, half gone already */
+.fl-eyes{display:flex;justify-content:center;gap:22px;margin:14px 0;opacity:.8}
+.fl-eyes .fl-eye,.fl-eyes img.fl-eye{width:64px;height:64px;border-radius:50%}
+.fl-eyes .fl-eye img,.fl-eyes .fl-eye svg{width:100%;height:100%}

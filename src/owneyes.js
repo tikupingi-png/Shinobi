@@ -214,13 +214,13 @@ function open(){
   const gone=()=>me!==S||!S.alive||!S.mk?.ask;
   const wish=()=>{if(gone())return close();
     page(para((m?'Age '+m.a+'. '+m.t+(/[.!?…”]$/.test(m.t)?'':'.')+'\n\nThat really happened. You were there. You’re the only one now who was.':'You try to hold on to one ordinary day'+(p.n?' with '+p.n:'')+'. It’s already going soft at the edges.')+
-      '\n\nSomething hot runs down your face. You wipe it away, and your hand is red.\n\nThere’s one thing you want. Nothing else fits in your head.'),
-      WISH.map((w,i)=>[w.t,()=>reveal(i)]).concat([[S.mk.ask.kin?'Say nothing. Look into the water.':'Wish for nothing. Just look.',()=>reveal(-1),'oe-none']]));};
+      '\n\nSomething hot runs down your face. You wipe it away, and your hand is red.\n\n'+(S.mk.ask.flash?'You know this. It was like this once before, when you were '+S.mk.ask.flash+', for one breath.':'There’s one thing you want. Nothing else fits in your head.')),
+      S.mk.ask.flash?[['Look into the water',()=>reveal(-1)]]:WISH.map((w,i)=>[w.t,()=>reveal(i)]).concat([[S.mk.ask.kin?'Say nothing. Look into the water.':'Wish for nothing. Just look.',()=>reveal(-1),'oe-none']]));};
   page('<div class="oe-tag">Age '+S.age+' · Year '+curYear()+'</div>'+para(OPEN[g](p.n?p.n.split(' ')[0]:'')),[['Go on',wish]]);
 }
 function reveal(i){
   if(!S?.mk?.ask)return close();
-  const x=settle(i),said=x.w?x.w.r:x.ask.kin?'You bend over the water. The face in it is yours. The eyes aren’t. You know that pattern: it used to look down at you, from '+x.ask.kin.n+'’s face.':'You wish for nothing. You only look, at everything, and don’t look away.\n\nAnd something that’s older than you looks back, and stays.';
+  const x=settle(i),said=x.w?x.w.r:x.ask.flash?'There it is again. The same pattern, the one from back then. This time it doesn’t go away.\n\n'+(x.ask.told?x.ask.told.split(' ')[0]+' was the only one you ever told. You wonder whether they’d known all along what was coming.':'You never told anybody. You’ve waited for it all these years without saying so, and now you’d give it back at once.'):x.ask.kin?'You bend over the water. The face in it is yours. The eyes aren’t. You know that pattern: it used to look down at you, from '+x.ask.kin.n+'’s face.':'You wish for nothing. You only look, at everything, and don’t look away.\n\nAnd something that’s older than you looks back, and stays.';
   const last=()=>{if(!box)return;
     page('<div class="oe-eyes">'+mkuEyeIconHTML(x.st.id,'oe-eye',false,x.st.name)+mkuEyeIconHTML(x.st.id,'oe-eye',false,x.st.name)+'</div><h3>'+esc(x.st.name)+'</h3>'+para(said)+
       '<div class="oe-ab"><b>Left eye · '+esc(x.L.n)+'</b><span>'+esc(x.L.d)+'</span></div><div class="oe-ab"><b>Right eye · '+esc(x.R.n)+'</b><span>'+esc(x.R.d)+'</span></div>'+

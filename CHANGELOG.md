@@ -1,3 +1,9 @@
+## One breath
+- 👁️ A gifted Uchiha with two tomoe can survive a blow that should have killed them: for one breath the Mangekyō opens, long before its time. Once in a life, and nobody can call it.
+- 🩸 It costs: days in bed, burning eyes, and a Sharingan that stays shut until next year.
+- 🌊 You see which pair is coming. When it really awakens later, it's that pair, and the scene remembers that breath and whether you told anybody.
+- ✨ Gifted means born a Prodigy or Sharp Eyed, or with two tomoe while still a child.
+
 ## The Gunbai
 - 🪭 The fan techniques of the Uchiha now need a Gunbai. Carrying one is enough. If you know a fan technique, you get a plain one from the clan, and the smith sells them to Uchiha.
 - 🔁 Uchiha Reflection really gives a jutsu back now: the next one is swallowed whole and hits whoever cast it. It doesn't work against fists or genjutsu.

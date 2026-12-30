@@ -1,6 +1,6 @@
 # Plan: awakenings as a story, and what follows a rescued Uchiha clan
 
-Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Kagutsuchi’s tree and the Gunbai are in too. Still a plan: the flash (3), the Sharingan (4) and the Uchiha across the river (6).
+Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Kagutsuchi’s tree, the Gunbai and the flash (3) are in too. Still a plan: the Sharingan (4) and the Uchiha across the river (6).
 
 See [the four wishes](animation-rules.md#the-four-wishes) for the eight combat effects. The early sketches below include alternatives that were never selected.
 
@@ -90,6 +90,8 @@ The other pairs get theirs once it’s settled which of them stay.
 - New: Clear the Air, Uchiha Return, and Susanoo: The Great Fan (only Madara’s, both eyes, 20 strain).
 
 ## 3. The flash: gifted, and about to die
+
+**In the game** (`src/flash.js`, test `tools/smoke-flash.js`). It works against every violent death, in fights and in stories, once in a life. Whoever had it gets no wish later: the pair is the one they saw.
 
 - Idea from Obito, who seems to slip partly through the rock that crushes him long before his eyes really open. Canon only hints at this.
 - Only for a very gifted Uchiha with at least two tomoe, once per life, when a blow would kill.
