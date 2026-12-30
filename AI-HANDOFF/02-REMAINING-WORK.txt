@@ -1,3 +1,6 @@
+Living Shinobi World — Release 1 friendship branch
+The remaining letters and NPC interactions are implemented on codex/release-1-friendships. Keep the existing sim ties and crisis clocks. Next on this track is Release 2 mentorship in CLAUDE-TASK.txt. Confirm branch integration before starting from main.
+
 Status update for King / Grok — The Warring States battlefields and the four linked books have shipped. The earlier claims below are historical. Keep the existing event IDs and ledger keys. See docs/brothers-of-the-founding.md and docs/warring-ledger-keys.md.
 
 CLAIMED BY KING (see docs/frozen-events-plan.md — do not duplicate):

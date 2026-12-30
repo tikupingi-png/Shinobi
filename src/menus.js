@@ -254,7 +254,10 @@ function mnPeople(){var m=$('main');if(!m||!m.querySelector||tab!=='people'||!S)
 function deskPeople(){
   var m=$('main');if(!m||tab!=='people'||m.querySelector('.desk-people'))return;
   var group='connections',sections={connections:'Contacts',family:'Family',allies:'Powerhouses',social:'Meet'};
-  var all=Array.from(m.children).filter(function(el){return el.tagName!=='H2';});
+  // Keep the inbox beside the People heading even when Family opens first.
+  var inbox=m.querySelector('[data-letters]'),heading=m.querySelector('h2');
+  if(inbox&&heading)heading.after(inbox);
+  var all=Array.from(m.children).filter(function(el){return el.tagName!=='H2'&&el!==inbox;});
   all.forEach(function(el){
     if(el.tagName==='H3'){
       var label=el.textContent;

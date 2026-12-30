@@ -35,3 +35,5 @@ For the Life report groups and rules for interrupting play, read [Interruptions 
 For the GitHub handoff to Claude Code and optional paid tasks, read [Claude tasks](docs/claude-tasks.md).
 
 For the approved three-release expansion and Claude’s implementation checklist, read [The Living Shinobi World](docs/living-shinobi-world.md).
+
+For friendships across villages, private letters and NPC pairs in crises, see [The Living Shinobi World](docs/living-shinobi-world.md#friends-across-borders).

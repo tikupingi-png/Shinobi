@@ -268,6 +268,49 @@ var BONDS=(function(){
     if(close(X,'temari')){X.add('safe',7);X.say('The rain above the queue stops falling and flies off to one side. “Go on, move up!” calls Temari. She’s holding the whole weather away from four hundred people with one fan.','good');}
     if(close(X,'darui')){X.add('safe',7);X.say('“Sorry,” says somebody in the dark. “Sorry. May I get through.” Darui’s carrying an old woman on each arm.','good');}});
   help('pain',function(X){if(S.village==='village_konoha'&&close(X,'temari')){X.add('safe',6);X.say('Temari was only in Konoha because of the glass. Now the dust from three streets is flying backwards, so that people can see where they’re running.','good');}});
+  // The simulation owns who is friends with whom. A pair can act even if
+  // neither has met the player. Read both actors again on the actual beat.
+  function together(event,beat,k,other,act){
+    const d=CRISIS.defs[event],tick=d.tick,id=P[k].id;
+    d.tick=function(t,X){
+      const result=tick.apply(this,arguments);
+      if(t!==beat||X.f.friends||X.f.gone)return result;
+      const ready=i=>i!==S.canonId&&X.up(i)&&NPCSIM.can(i,X.year).ok&&!hxAway(i,X.year);
+      if(!ready(id)||!ready(other)||!NPCSIM.ties(id,X.year).some(r=>r.id===other&&r.kind==='friend'))return result;
+      const lesson=S.letters?.lessons?.[id];
+      const plan=lesson?.kind===k&&lesson.year<X.year?lesson.field:null;
+      const move=act(X,plan);
+      if(move){
+        X.f.friends={pair:[id,other],move:move[0],amount:move[1]};
+        X.add(move[0],move[1]);
+        X.say(move[2],'good');
+      }
+      return result;
+    };
+  }
+  together('decoy',4,'kagami',TOB,function(X,field){
+    if(X.rank<2||S.age<12)return;
+    if(field===false)return ['squad',7,'Kagami lands on his left foot, just as you suggested. Tobirama catches the change of step and leans on him without breaking stride.'];
+    return ['lead',field?10:5,field?
+      'Kagami has been practising the trick with the sandals. Two sets of Tobirama’s prints lead into the wood. The dogs take the wrong one.':
+      'Tobirama lifts two fingers behind his back. Kagami has seen that signal a hundred times. A second trail of footprints runs out across the snow.'];
+  });
+  together('pain',1,'temari',SHI,function(X,field){
+    if(X.f.white)return;
+    // The signal was learned before the attack. Temari need not be in the Leaf.
+    if(field===false)return ['knows',-7,'Something scrapes along the shutters. Shikamaru learned that sound from Temari. Even the market children know to get down and keep quiet. The man asking for the Nine-Tails finds an empty street.'];
+    return ['safe',field?9:5,field?
+      'Three snaps. Shikamaru makes them with a folding board. Temari taught him the signal you sent her. The market empties before the first roof comes down.':
+      'Shikamaru snaps a market awning shut the way Temari showed him. He has the street to himself for a second. Then he goes back for the man who sells the awnings.'];
+  });
+  together('rainwar',2,'kurotsuchi','char_akatsuchi',function(X,field){
+    if(X.f.wet||X.m.dam<=0)return;
+    if(field===true)return ['safe',10,'Akatsuchi cuts six little channels where Kurotsuchi points. The water forks around a sleeping baby in a basket. “Same as the cup,” she says.'];
+    if(field===false)return ['dam',12,'Kurotsuchi runs a thumb over the dam as if it were the lip of a cup. Akatsuchi already has the clay ready when her hand stops.'];
+    return X.m.safe<30?
+      ['safe',6,'Kurotsuchi whistles. Without looking round, Akatsuchi kneels so the children can climb on his back. She takes the ones who can walk.']:
+      ['dam',6,'Akatsuchi puts a shoulder to the dam. Kurotsuchi feels the shiver in the stone and plugs the seam at his feet. Neither has to look up.'];
+  });
   return {events:L,refuses:refuses,rec:rec,note:note,people:P};
 })();
 window.BONDS=BONDS;

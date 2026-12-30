@@ -44,4 +44,12 @@ Ask `kageOf(village, year)` who rules, never a fixed name. Terms come from `kage
 
 `src/kin-scenes.js` adds conversations to the family visits of `family-life.js`: parents, siblings, twins and partners each have their own, and the children of Fugaku and Mikoto get one evening each that depends on whose twin they are. A relative who is dead, missing or away starts no conversation.
 
-Still open: letters from friends in other villages, and friendships between two people who aren't the player that change an event.
+### Friends across borders
+
+People keeps the inbox above its tabs. Life and squad battles still let you answer or wait. Trusted contacts from other villages can write about a shared crossing. Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi each have their own letter. Completing a friendly encounter can qualify them even below 60 bond. An active enemy front suspends delivery from that village, and a broken friendship pauses contact. Check availability again before accepting a reply.
+
+S.letters stores the sender's village, correspondence and advice in this life. Growth consumes the next year's field or training plan. A lesson remembers the choice the friend actually made, even when the message leaves the short history. NPCSIM.ties owns the friendship between two NPCs. Both must be available, still friends and able to act on the relevant turn. The crisis records the intervention in its own flags. No new crisis or separate attack is created.
+
+At Year 78 befriend Temari from another village. Try three snaps, then compare the long scrape in a separate life. At Pain's attack, Shikamaru can help the market evacuate or keep the enemy from learning where to look. Advice delivered in Year 79 is too late. Without a letter the friends still act on their own. Kagami and Tobirama can cover the escape in Year 32. In the alternate Year 79, Kurotsuchi and Akatsuchi can protect the dam or move people to safety. Try again with one friend missing, then reload during the crisis and check the meters.
+
+Run tools/smoke-friend-letters.js on the bundle and tools/check-friend-letters.js against a local HTTP server on port 3101 or APP_URL.
