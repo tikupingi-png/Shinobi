@@ -65,7 +65,7 @@ Built only from tomoe and blades, like the real eyes. Nothing modern, and no sym
 - **Hollow Echo** (chosen): a black eye with three red tomoe cut out of it, each with a smaller black one inside, like a husk and what it held.
 - **Floating World** (chosen): three dark petals turning into each other, each split by a thin red line.
 - **Love’s Last Wound** (chosen): a four-pointed blade, and behind it the hollow outline of a second one: the one who’s left, and the one who’s gone.
-- **Ancestors’ Gaze** (the fourth pair, pattern suggested): five black flames, each holding a small red tomoe, like the dead looking out of the fire. ⚔️ **Kuyō no Hi**, the memorial fire: fallen Uchiha rise as burning shadows with their own Sharingan and strike together, stronger the more of your family has died. **Senzogan**, the ancestors’ eye: you see through the eyes of every Uchiha who died before you, so no hidden enemy and no genjutsu escapes you.
+- **Ancestors’ Gaze** (chosen, the fourth pair): five black flames, each holding a small red tomoe, like the dead looking out of the fire. ⚔️ **Kuyō no Hi**, the memorial fire: fallen Uchiha rise as burning shadows with their own Sharingan and strike together, stronger the more of your family has died. **Senzogan**, the ancestors’ eye: you see through the eyes of every Uchiha who died before you, so no hidden enemy and no genjutsu escapes you.
 
 The other pairs get theirs once it’s settled which of them stay.
 
