@@ -114,7 +114,7 @@ var NPCSIM=(function(){
       if(war<0.2){fell=1;dies=b+17+Math.floor(dice(id,'f')*32);}
       P=CREG.m[id]={id:id,name:pick(sex==='f'?FN:MN,dice(id,'n'))+' '+(cl?cname(cl[0]):pick(SN[v]||SN.x,dice(id,'s'))),sex:sex,village:v,clan:cl?cl[0]:'clanless',born:b,dies0:dies,fell0:fell,end:cl&&cl[3],tal:tal,ret:b+ret,
         tier:tal>0.93?'A':tal>0.66?'B':tal>0.25?'C':'D'};}
-    var end=P.end!=null&&(P.clan!=='clan_uchiha'||massacre())?P.end:9999;P.dies=Math.min(P.dies0,end);P.fell=P.fell0||end<P.dies0?1:0;
+    var end=P.end!=null&&(P.clan!=='clan_uchiha'||massacre()&&!(S.ledger&&S.ledger.flags&&S.ledger.flags['massacre.refuge']&&dice(id,'river')<0.7))?P.end:9999;P.dies=Math.min(P.dies0,end);P.fell=P.fell0||end<P.dies0?1:0;
     return P;}
   function gen(id,name,sex,village,clan,born,tal,x){
     var P={id:id,name:name,sex:sex,village:village,clan:clan||'clanless',born:born,tal:tal,dies:9999,last:born+66+Math.floor(dice(id,name,'d')*20),ret:born+50+Math.floor(dice(id,name,'r')*12),tier:tal>0.9?'A':tal>0.62?'B':tal>0.3?'C':'D'};

@@ -136,7 +136,7 @@ var SURVIVORS=(function(){
 
   // the year bar doesn't name an era after a night that never came
   var _era=eraName;eraName=function(y){var r=_era.apply(this,arguments),f=S&&S.ledger&&S.ledger.flags||{};
-    return r==='Uchiha Massacre era'&&S&&(f['massacre.occurred']===false||S.arc&&S.arc.prev&&S.arc.prev[70]&&f['massacre.occurred']!==true)?'Post-war era':r;};
+    return r==='Uchiha Massacre era'&&S&&(f['massacre.occurred']===false||f['massacre.refuge']||S.arc&&S.arc.prev&&S.arc.prev[70]&&f['massacre.occurred']!==true)?'Post-war era':r;};
   if(_era.ww)eraName.ww=1;
   return {events:L,get:get,past:past};
 })();

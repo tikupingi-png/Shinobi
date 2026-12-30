@@ -1,6 +1,6 @@
 # Plan: awakenings as a story, and what follows a rescued Uchiha clan
 
-Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Kagutsuchi’s tree, the Gunbai and the flash (3) are in too. Still a plan: the Sharingan (4) and the Uchiha across the river (6).
+Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Kagutsuchi’s tree, the Gunbai, the flash (3) and the Uchiha across the river (6) are in too. Still a plan: the Sharingan (4).
 
 See [the four wishes](animation-rules.md#the-four-wishes) for the eight combat effects. The early sketches below include alternatives that were never selected.
 
@@ -111,11 +111,12 @@ The other pairs get theirs once it’s settled which of them stay.
 
 ## 6. When the Uchiha got across the river
 
+**In the game** (`src/uchiha-verdict.js`, test `tools/smoke-uchiha-verdict.js`).
+
 - Problem: the summary still says the clan was killed and Itachi fled, although most of them live.
 - What Danzō and Hiruzen can accept: **the militant part of the clan is dead.** That is what the village is told. The others live.
 - Itachi has no reason to go rogue. He waits for a decision.
 - Year 71, a playable day: Danzō wants to finish his list and asks for the dead men’s eyes. Hiruzen looks for a sentence he can say aloud. The clan comes home, lives under watch, or Itachi takes the blame of his own free will.
-- A draft exists outside the game.
 
 ## Open questions
 

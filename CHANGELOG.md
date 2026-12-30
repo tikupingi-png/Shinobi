@@ -1,3 +1,9 @@
+## The Uchiha across the river
+- 🌊 If you get most of the Uchiha across the river, the summary now says so: the clan is alive. The dead are the armed ones who wanted the coup. Itachi hasn't fled, and he's no missing-nin.
+- ⚖️ New event in year 71: What the tower can live with. Danzō wants to finish his list and asks for the dead men's eyes, and the Hokage looks for a sentence he can say aloud. Talk to the council, the people at the ferry, Fugaku and Itachi.
+- 🏮 Three ways it can end: they come home by the front gate, they live under watch, or Itachi takes the blame because you let him.
+- 🎬 The year bar, the canon moments, Sasuke's story and other Uchiha in the village follow what really happened.
+
 ## One breath
 - 👁️ A gifted Uchiha with two tomoe can survive a blow that should have killed them: for one breath the Mangekyō opens, long before its time. Once in a life, and nobody can call it.
 - 🩸 It costs: days in bed, burning eyes, and a Sharingan that stays shut until next year.

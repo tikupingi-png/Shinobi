@@ -469,7 +469,7 @@
     }
     if(d.arcId===SASUKE){
       const f=s.ledger?.flags||{};
-      flag('whole',f['massacre.occurred']===false||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
+      flag('whole',f['massacre.occurred']===false||f['massacre.refuge']&&f['massacre.verdict']!=='blame'||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
       flag('teacherHere',available('char_itachi_uchiha')&&(f['uchiha.itachi']?['loyal','cleared'].includes(f['uchiha.itachi']):tags.has('whole')));
       flag('evidence',f['massacre.truth']||f['massacre.signed']||f['uchiha.itachi']==='cleared'||mem.copy||mem.trail);
       flag('rescued',f['massacre.care']||f['massacre.sasuke_knows_you']);

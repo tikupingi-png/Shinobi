@@ -30155,10 +30155,13 @@ var EJ_CM=[
   [78,'char_jiraiya','🐸 Jiraiya and Pain','Jiraiya faces the six Paths of Pain alone in Amegakure and sends one last message home.'],
   [79,'char_neji_hyuga','🕊️ Neji in the Fourth War','Neji throws himself in front of the wood spikes meant for Naruto and Hinata.']
 ];
+/* the night of the Uchiha, when most of them got across the river */
+function ejRiver(){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags['massacre.refuge']);}
 function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
   if(id==='char_izuna_uchiha'&&S.ford?.resolved)return S.ford.saved?'changed':'ford';
   if(id==='char_tobirama_senju'&&S.ford?.tobiramaDead)return 'ford';
   if(y<=end)return 'soon';
+  if(id==='char_fugaku_uchiha'&&ejRiver())return 'changed';
   var alive=false;try{alive=canonAlive(id,end+1);}catch(e){SLERR(e,'erajump');}
   if(alive||(S.saved&&S.saved[id]!=null))return 'changed';
   if(S.killed&&S.killed[id]!=null){var d=window.WLEDGER&&WLEDGER.getDeath(id);if(!d||!d.killer||d.killer==='player')return 'you';}return 'canon';}
@@ -30175,7 +30178,7 @@ function ejCmModal(){var y=curYear(),L={ford:'🌊 Fell at the crossing',soon:'�
     }
     var nm=CHAR&&CHAR[m[1]]?CHAR[m[1]].name:'';
     return '<div class="card"><b>'+m[2]+'</b> <span class="chip'+(st==='changed'?' ok':st==='you'?' no':'')+'">'+L[st]+'</span> <span class="muted">· Year '+m[0]+'</span>'+
-      (st==='changed'?'<div class="muted">'+esc(nm)+' lived past that day in your world.</div>':'')+(st==='soon'&&m[0]-y<=3?'<div class="muted">Coming within '+Math.max(0,m[0]-y)+' year'+(m[0]-y===1?'':'s')+'.</div>':'')+
+      (st==='changed'?'<div class="muted">'+(m[1]==='char_fugaku_uchiha'&&ejRiver()?'The armed men under the shrine died that night. Most of the clan got across the river.':esc(nm)+' lived past that day in your world.')+'</div>':'')+(st==='soon'&&m[0]-y<=3?'<div class="muted">Coming within '+Math.max(0,m[0]-y)+' year'+(m[0]-y===1?'':'s')+'.</div>':'')+
       '<button class="chip actchip" data-cm="'+i+'">🎬 Watch the canon scene</button></div>';}).join('');
   queueModal({title:'🎬 Canon moments',html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cm]'),function(b){b.onclick=function(){var m=EJ_CM[+b.getAttribute('data-cm')];modalOn=false;
     queueModal({title:m[2]+' · Year '+m[0],text:m[3]+(ejStatus(m)==='changed'?'\n\nBut in your world, it did not end this way.':''),choices:[{text:'Back',fn:function(){ejCmModal();}}]});};});}});}
@@ -37194,7 +37197,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     if(d.arcId===SASUKE){
       const f=s.ledger?.flags||{};
-      flag('whole',f['massacre.occurred']===false||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
+      flag('whole',f['massacre.occurred']===false||f['massacre.refuge']&&f['massacre.verdict']!=='blame'||f['massacre.occurred']==null&&(s.arc?.f?.uchihaSafe||s.arc?.prev?.[70]||f['world.uchiha_accord']));
       flag('teacherHere',available('char_itachi_uchiha')&&(f['uchiha.itachi']?['loyal','cleared'].includes(f['uchiha.itachi']):tags.has('whole')));
       flag('evidence',f['massacre.truth']||f['massacre.signed']||f['uchiha.itachi']==='cleared'||mem.copy||mem.trail);
       flag('rescued',f['massacre.care']||f['massacre.sasuke_knows_you']);
@@ -42523,7 +42526,7 @@ var NineDefense=window.NineDefense=(function(){
     logStart:'🌑 The lamps on the Uchiha street are lit early tonight.',fates:[FU,MI,IZ],
     words:{open:'Walk down the Uchiha street',aid:function(X){return X.f.mark&&!X.f.faced?'Stand quite still (he won’t go away)':'Stay close and watch the street';},log:'The evening so far',late:'It was over before you arrived.',
       aidLog:function(X){return begun(X)?'You carry a stranger’s child as far as the river and go back.':'You walk the street from end to end. You learn which doors have children behind them.';}},
-    news:function(line){return peace()?null:line;},
+    news:function(line){return peace()?null:S.ledger?.flags?.['massacre.refuge']?'A rising of armed Uchiha is put down in a single night. Most of the clan escapes across the river.':line;},
     clock:function(t){var m=17*60+30+t*30;return Math.floor(m/60)+':'+('0'+m%60).slice(-2);},
     phases:[{from:0,n:'The last ordinary evening',x:'Rice is steaming. Children are being called in. Nobody here knows what time it is.'},
       {from:4,n:'The gates close',x:'The evening patrol has been sent to the other side of the village. Something settles over the district like a lid.'},
@@ -42836,10 +42839,12 @@ var NineDefense=window.NineDefense=(function(){
         if(mem('shoes'))T.push('👟 The shoemaker offers him his money back. Itachi thinks about it. Then he leaves the five boxes where they are. “But I’ll come and fetch them with him,” he says.');
         if(masked())T.push('🌀 The man on the gatepost has not been seen again. People who were there still look at gateposts.');
       }else{
-        if(X.alive(IT))WLEDGER.setFlag('uchiha.itachi','exiled');
-        id=safe>=60?'refuge':'massacre';title=id==='refuge'?'🌊 Those who crossed the river':'🌑 The night the lamps went out';
-        T.push(id==='refuge'?'🌊 By dawn the Uchiha street is silent. But on the other bank smoke rises from the ferryman’s chimney, and there are so many people in his house that they are sitting on the stairs.':
+        id=safe>=60?'refuge':'massacre';title=id==='refuge'?'🌊 Those who crossed the river':safe>=25?'🌘 The night most of the lamps went out':'🌑 The night the lamps went out';
+        flag('refuge',id==='refuge'); // the clan lives: what becomes of it, and of Itachi, is decided in 71 (uchiha-verdict.js)
+        if(X.alive(IT))WLEDGER.setFlag('uchiha.itachi',id==='refuge'&&X.up(IT)?'held':'exiled');
+        T.push(id==='refuge'?'🌊 The Uchiha clan is alive. The street’s empty at dawn, but on the other bank smoke rises from the ferryman’s chimney, and there are so many people in his house that they are sitting on the stairs.':
           safe>=25?'🌑 By dawn the Uchiha street is silent. The clan that built the police of Konoha is gone in one night, apart from a few families who are wearing other people’s coats.':'🌑 By dawn the Uchiha street is silent. The clan that built the police of Konoha is gone in one night.');
+        if(id==='refuge')T.push('⚔️ The dead are the ones who wouldn’t leave: the men who sat under the shrine with their swords on their knees and wanted a coup, and a few who were too old or too proud to run. The armed part of the clan ended tonight. The rest of it is sitting on a staircase, eating somebody else’s bread.');
         var gone=[];
         if(X.alive(FU)){if(f.parents)X.spare(FU,'You got Fugaku Uchiha out of his house on the night of the Uchiha.');else if(X.up(FU))gone.push(FU);}
         if(X.alive(MI)){if(f.parents||f.mi_out)X.spare(MI,'You got Mikoto Uchiha out of her house on the night of the Uchiha.');else if(X.up(MI))gone.push(MI);}
@@ -42857,8 +42862,9 @@ var NineDefense=window.NineDefense=(function(){
         if(f.print)T.push('🖐️ There are three hands in the wall at the corner with the painted fan. In spring the village paints over everything in that street. Somebody has moved a cart in front of this bit.');
         else if(mem('shoes')&&X.up(SA)&&it)T.push('👟 In the shoe shop stand five boxes with a double bow round them. They’ve been paid for. The shoemaker doesn’t know whom he ought to tell. You do.');
         if(f.care)T.push('🤝 You gave your word on the street, to a murderer, about a child. It is a strange promise. It is still a promise.');
-        T.push(X.up(IT)?X.rank>=6?'📜 They hand you one sentence to read out from the balcony: “Itachi Uchiha killed his clan, and fled.” You read it. It fits so well that nobody asks to see what is on the back.':f.know?'📜 The village is given one sentence: “Itachi Uchiha killed his clan, and fled.” You know that there was a paper. You also know whose names were on it. Who would thank you for saying so?':'📜 The village is given one sentence: “Itachi Uchiha killed his clan, and fled.” People repeat it to each other in the queue for bread. It fits so well that nobody turns it over to see what is on the back.':
+        T.push(id==='refuge'?'📜 The village is told of a rising that has been put down. In the tower '+schemer(X)+' lays down his list. “There are names without a tick,” he says. '+(X.rank>=6?'He’s looking at you.':'The Hokage looks at it for a long time. “The ones with the swords are dead,” he says. “Let me think about the others.”')+(X.up(IT)?' Itachi hasn’t fled. There’s nobody he’d have to run from, and nobody he’d have to hate him. He’s sitting in a room without a handle on the inside, waiting for somebody to decide what he is.':''):X.up(IT)?X.rank>=6?'📜 They hand you one sentence to read out from the balcony: “Itachi Uchiha killed his clan, and fled.” You read it. It fits so well that nobody asks to see what is on the back.':f.know?'📜 The village is given one sentence: “Itachi Uchiha killed his clan, and fled.” You know that there was a paper. You also know whose names were on it. Who would thank you for saying so?':'📜 The village is given one sentence: “Itachi Uchiha killed his clan, and fled.” People repeat it to each other in the queue for bread. It fits so well that nobody turns it over to see what is on the back.':
           f.know?'📜 The village is told of unknown attackers. You know that there was an order. In the tower they have already begun to be sorry in public.':'📜 The village is told of unknown attackers. The tower orders three days of mourning, remarkably quickly.');
+        if(id!=='refuge'&&safe>=25)T.push('🕯️ But the sentence isn’t true. The clan’s small now, and it’s wearing other people’s coats, and it isn’t dead.');
         if(f.signed)T.push('🖋️ The original stays in your drawer. You could burn it. You find that you can’t.');
         else if(f.hidden||f.public)T.push(f.public?'🌊 Too many people saw the survivors. The council announces that it has always intended to protect them.':'🌊 In no report does it say that anyone crossed the river. You are the only person who knows all the names.');
         S.trauma=Math.max(S.trauma||0,clan()?(X.f.famLost||house(X)&&gone.length?90:60):f.table||f.words||f.sa_with?35:20);
@@ -42901,7 +42907,7 @@ var NineDefense=window.NineDefense=(function(){
           c('words','Tell him what his parents said',null,'You say it exactly as it was said. “You never had to be your brother.” He goes on chewing for a long time. Then he gets up and opens the cold box, and stands in front of it with his back to you, and you look out of the window until he is finished.',{when:F('words'),flags:{'massacre.words_given':true},relDelta:{[SA]:20},rewards:{xp:320,qc:5}}),
           c('again','“I’ll be here again on Thursday. You’re cooking.”',null,'“I didn’t invite you,” says Sasuke. On Thursday there are two bowls on the table. He has bought the wrong kind of noodles and dares you to mention it.',{flags:{'massacre.care_kept':true},relDelta:{[SA]:14},rewards:{xp:280,qc:4}}),
           c('truth','“There was more to that night than they told you.”',null,'He puts the chopsticks down very slowly. “Then say it.” And you open your mouth, and you see what it would do to him, tonight, at this table. “When you’re older,” you say, and you have never hated a sentence so much. “I’ll remember that you said that,” says Sasuke. He will.',{when:F('truth'),flags:{'massacre.sasuke_suspects':true},relDelta:{[SA]:6},rewards:{xp:300,qc:4}})]}]},
-    {id:'AFT-UCH-RIVER',firstMeeting:true,title:'The Ferryman’s Stairs',storyActor:SA,storyName:'Sasuke Uchiha',village:KON,landmark:'The Naka river',yearMin:70,yearMax:73,when:{all:[F('occurred'),F('survivors')]},waitReason:'This story belongs to another history.',
+    {id:'AFT-UCH-RIVER',firstMeeting:true,title:'The Ferryman’s Stairs',storyActor:SA,storyName:'Sasuke Uchiha',village:KON,landmark:'The Naka river',yearMin:70,yearMax:73,when:{all:[F('occurred'),F('survivors'),not(F('verdict'))]},waitReason:'This story belongs to another history.',
       premise:'The people who crossed the river cannot sleep on a staircase for ever. And there is one boy who thinks he is the last.',scenes:[
         {id:'story_stairs',prompt:'Teyaki has set up a hot plate in the ferryman’s yard. The crackers are terrible, the flour is wrong. “We can go home,” he says, “to a street like that. Or we can stop being Uchiha, and live. Which one would you sell to your wife?”',choices:[
           c('home','“Go home. All of you, on one day, by the front gate.”','story_boy','They go on a Sunday. Nobody in the village says anything. An old woman from the bakery begins to sweep the street in front of them, and then somebody else fetches a broom.',{flags:{'massacre.returned':true},relDelta:{[SA]:6},rewards:{rep:6}}),
@@ -55353,7 +55359,7 @@ var NPCSIM=(function(){
       if(war<0.2){fell=1;dies=b+17+Math.floor(dice(id,'f')*32);}
       P=CREG.m[id]={id:id,name:pick(sex==='f'?FN:MN,dice(id,'n'))+' '+(cl?cname(cl[0]):pick(SN[v]||SN.x,dice(id,'s'))),sex:sex,village:v,clan:cl?cl[0]:'clanless',born:b,dies0:dies,fell0:fell,end:cl&&cl[3],tal:tal,ret:b+ret,
         tier:tal>0.93?'A':tal>0.66?'B':tal>0.25?'C':'D'};}
-    var end=P.end!=null&&(P.clan!=='clan_uchiha'||massacre())?P.end:9999;P.dies=Math.min(P.dies0,end);P.fell=P.fell0||end<P.dies0?1:0;
+    var end=P.end!=null&&(P.clan!=='clan_uchiha'||massacre()&&!(S.ledger&&S.ledger.flags&&S.ledger.flags['massacre.refuge']&&dice(id,'river')<0.7))?P.end:9999;P.dies=Math.min(P.dies0,end);P.fell=P.fell0||end<P.dies0?1:0;
     return P;}
   function gen(id,name,sex,village,clan,born,tal,x){
     var P={id:id,name:name,sex:sex,village:village,clan:clan||'clanless',born:born,tal:tal,dies:9999,last:born+66+Math.floor(dice(id,name,'d')*20),ret:born+50+Math.floor(dice(id,name,'r')*12),tier:tal>0.9?'A':tal>0.62?'B':tal>0.3?'C':'D'};
@@ -64408,13 +64414,13 @@ function uchihaHome(id,y,s=S){
  const f=s?.ledger?.flags||{},peace=f['massacre.occurred']===false||s?.arc?.prev?.[70]||s?.arc?.f?.uchihaSafe||f['world.uchiha_accord'];
  if(id==='char_itachi_uchiha'&&y>=70){
    const state=f['uchiha.itachi'];
-   if(state)return state==='loyal'||(state==='cleared'&&y>=71);
+   if(state)return state==='loyal'||(state==='cleared'&&y>=71)||(state==='held'&&y>=74); // held: three years in somebody else’s service
    if(peace)return true;
  }
  if(id==='char_sasuke_uchiha'&&y>=76){
    const state=f['uchiha.sasuke'];
    if(state)return state==='stay'||(state==='return'&&y>=(f['uchiha.returnYear']||76));
-   if(peace)return true;
+   if(peace||f['massacre.refuge']&&f['massacre.verdict']!=='blame')return true; // his people are alive, and so is his brother’s good name
  }
  return null;
 }
@@ -64465,7 +64471,7 @@ function uchihaDoor(event){
 function uchihaEnemy(id,y){
  if(id!=='char_itachi_uchiha'&&id!=='char_sasuke_uchiha')return true;
  if(y<(id==='char_itachi_uchiha'?70:76))return false;
- if(id==='char_itachi_uchiha'&&(S?.ledger?.flags?.['uchiha.itachi']==='framed'||S?.ledger?.flags?.['massacre.in_hiding']))return false;
+ if(id==='char_itachi_uchiha'&&(S?.ledger?.flags?.['uchiha.itachi']==='framed'||S?.ledger?.flags?.['uchiha.itachi']==='held'||S?.ledger?.flags?.['massacre.in_hiding']))return false;
  return !uchihaHome(id,y)&&canonAlive(id,y);
 }
 
@@ -76865,11 +76871,116 @@ var SURVIVORS=(function(){
 
   // the year bar doesn't name an era after a night that never came
   var _era=eraName;eraName=function(y){var r=_era.apply(this,arguments),f=S&&S.ledger&&S.ledger.flags||{};
-    return r==='Uchiha Massacre era'&&S&&(f['massacre.occurred']===false||S.arc&&S.arc.prev&&S.arc.prev[70]&&f['massacre.occurred']!==true)?'Post-war era':r;};
+    return r==='Uchiha Massacre era'&&S&&(f['massacre.occurred']===false||f['massacre.refuge']||S.arc&&S.arc.prev&&S.arc.prev[70]&&f['massacre.occurred']!==true)?'Post-war era':r;};
   if(_era.ww)eraName.ww=1;
   return {events:L,get:get,past:past};
 })();
 window.SURVIVORS=SURVIVORS;
+
+/* Year 71, after a night on which most of the Uchiha got across the river (massacre.refuge).
+   The tower can't accept a clan that planned a coup. It can accept that the ones who planned it are dead. Danzō wants the rest of his list.
+   Endings: accepted (they come home, Itachi with them), blame (Itachi takes the whole night on himself and leaves), watched (nobody decided:
+   Root does the counting, Itachi serves until 74). The clan lives in every one of them. Read by uchihaHome and uchihaEnemy (uchiha-legacy.js). */
+var UCHIHA_VERDICT=(function(){
+  'use strict';
+  var IT='char_itachi_uchiha',FU='char_fugaku_uchiha',MI='char_mikoto_uchiha',SA='char_sasuke_uchiha',DA='char_danzo_shimura',HO='char_homura_mitokado',KON='village_konoha';
+  function fl(){return S&&S.ledger&&S.ledger.flags||{};}
+  function refuge(){var f=fl();return !!f['massacre.occurred']&&(!!f['massacre.refuge']||f['massacre.refuge']==null&&f['massacre.homes_warned']>=60);} // a night played before this chapter existed counts as well
+  function set(k,v){WLEDGER.setFlag(k,v);}
+  function schemer(X){return X.up(DA)?'Danzō':'Homura';}
+  function hat(X){if(X.rank>=6)return S.name.split(' ')[0];var k=kageOf(KON,71);return k&&k.c&&k.c.id!==DA?k.c.name.split(' ')[0]:'the acting Hokage';}
+  function me(X){return X.rank>=6;}
+  function home(){set('massacre.verdict','accepted');set('massacre.returned',true);set('massacre.in_hiding',false);if(WLEDGER.actorStatus(IT).state!=='dead')set('uchiha.itachi','cleared');}
+
+  CRISIS.register({
+    id:'verdict',title:'⚖️ What the tower can live with',village:KON,year:71,tells:'uchiha_verdict',len:7,honor:'The One Who Counted',met:'the winter after the night of the Uchiha',
+    logStart:'⚖️ The Uchiha across the river are still on somebody’s list. Today the tower decides about them.',
+    words:{open:'Go up to the tower',aid:'Carry firewood across the river',aidLog:'You carry wood. Whoever’s carrying something gets asked fewer questions.',log:'The day so far',late:'It was decided without you.'},
+    clock:function(t){return (9+t)+':00';},
+    phases:[{from:0,n:'The list on the table',x:'There are ticks on it. There are a great many names without a tick.'},
+      {from:3,n:'White masks by the ferry',x:'Nobody’s given an order yet. They’re already there.'},
+      {from:6,n:'The last hour',x:'The clerk’s putting his brushes away.'}],
+    meters:{hat:{n:'📜 The tower can live with it',v:15,good:1},root:{n:'🎭 Root is counting',v:15}},
+    actors:[{id:IT,n:'Itachi',doing:function(){return 'In a room that has no handle on the inside';}},
+      {id:DA,n:'Danzō',doing:function(X){return X.f.burnt?'Looking at a very small heap of ash':'Reading out names';}},
+      {id:FU,n:'Fugaku',doing:function(X){return X.f.fugaku?'Sitting on the bench outside the council room, very upright':'At the ferryman’s, chopping wood badly';}}],
+
+    check:function(){
+      if(!refuge()||wsDiverged()||(S.rogue&&S.rogue.active))return null;
+      var up=function(id){return WLEDGER.actorStatus(id).available;};
+      if(!up(DA)&&!up(HO))return {title:'⚖️ A list without a reader',prevented:'⚖️ The one who wanted to finish the list isn’t there to read it out. The Hokage puts it in the stove. On Sunday the Uchiha come home by the front gate. The ones who wanted a coup are dead, says the tower. The others only live here.',apply:home};
+      return S.age>=10?{run:1}:null;},
+    intro:function(X){return 'The armed Uchiha are dead, the ones who sat under the shrine with their swords on their knees. The others are living on a ferryman’s stairs, and it’s winter.\n\n'+schemer(X)+'’s put a list on the '+(me(X)?'table in front of you':'Hokage’s table')+'. “The work isn’t finished,” it says at the top, in very neat writing.\n\nYou’ve got until four in the afternoon.';},
+    begin:function(X){
+      if(fl()['massacre.signed']){X.add('hat',10);X.say('You’ve brought the original order with you, in your sleeve. You don’t have to show it to anybody. They can see how you’re holding your arm.');}
+      if(X.kin(SA)&&X.up(SA))X.say('Sasuke’s sewn a button on for you. “So that they listen,” he says. It’s the wrong colour.');},
+    tick:function(t,X){
+      if(t===3){X.add('root',20);X.say('Three white masks are standing at the ferry. They aren’t doing anything. They’re counting washing.','bad');}
+      if(t===5&&!X.f.held){X.add('root',25);X.say('At the ferryman’s they’ve put the lights out, in the middle of the day.','bad');}},
+    over:function(X){return !!X.f.end;},
+
+    routes:[
+      {id:'tower',i:'🏯',t:'Speak to the tower',place:'The council room',from:0,to:6,stages:[
+        {x:function(X){return me(X)?'You’re sitting in the big chair. The others aren’t looking at you, they’re looking at the pen in your hand. “They planned a coup,” says '+schemer(X)+'. “You can’t govern a village and forgive that.”':'“They planned a coup, '+(S.age<16?'child':S.name.split(' ')[0])+',” says '+hat(X)+'. The pipe’s gone out long ago. “I can’t tell the village that we simply forgot about it.” He isn’t saying no. He’s looking for a sentence that he can say aloud.';},ch:[
+          {id:'militant',t:'“The ones with the swords are dead. Say THAT aloud.”',ok:function(X){X.f.line=1;X.add('hat',25);X.pts(4);return 'It’s quiet for a while. “The armed part of the clan no longer exists,” says the clerk slowly, and he’s writing. Nobody stops him. '+schemer(X)+' says that’s a sentence and not a solution. “It’s the first one today that’s true,” says old Koharu.';}},
+          {id:'count',t:'Read out the names that have no tick',ok:function(X){X.f.names=1;X.add('hat',20);X.pts(3);return 'You read. After each name you say the age. Seven. Seventy-one. Four. Four, they’re twins. At the thirtieth somebody asks you to stop. You go on to the end.';}},
+          {id:'shame',t:'“You ordered it. Now look at what’s left.”',stat:'willpower',dc:34,ok:function(X){X.add('hat',30);X.pts(5);return 'You say it so quietly that they have to lean forward. Nobody in this room has said the word “ordered” since that night. '+(me(X)?'You’re saying it to yourself as well.':hat(X)+' takes his hat off and puts it on the table. Without it he’s a small old man.');},bad:function(X){X.add('hat',5);X.pts(1);return 'It comes out too loud. Now they’re all offended, and that’s easier for them than being ashamed.';}}]},
+        {x:'“And who promises me that there isn’t another sword under another floor?” asks Homura. It’s a fair question, really. That’s the unpleasant thing about it.',ch:[
+          {id:'vouch',t:'“I do. With my name.”',ok:function(X){X.f.vouch=1;X.add('hat',20);X.pts(3);return 'The clerk writes your name under a hundred others. It looks like one of them.';}},
+          {id:'police',t:'“Take other clans into the police. Let them watch each other.”',ok:function(X){X.f.police=1;X.add('hat',20);X.pts(3);return '“They’ll hate that,” says Homura. “Yes,” you say. “But they’ll be alive to do it.” It’s the only time today that somebody laughs.';}},
+          {id:'free',t:'“Nobody. You’ll have to live with it, as they do.”',ok:function(X){X.f.free=1;X.add('hat',8);X.pts(4);if(S.clan==='clan_uchiha'&&typeof S.clanStanding==='number')S.clanStanding=clamp(S.clanStanding+8,0,100);return 'It goes down badly. Across the river they’ll be telling each other that sentence for thirty years.';}}]}]},
+
+      {id:'ferry',i:'⛴️',t:'Go to the people across the river',place:'The ferryman’s house',from:0,to:6,stages:[
+        {x:'There are nets full of children’s socks hanging over the stove. Uruchi’s baking on a shovel. “So what do they want from us?” she asks. “We’ve only got what we were wearing.” That isn’t quite true. Everybody’s looking at the woodpile.',ch:[
+          {id:'swords',t:'“The swords. All of them. I’ll carry them across myself.”',ok:function(X){X.f.swords=1;X.add('hat',25);X.pts(4);return 'There are nineteen of them behind the wood. An old man doesn’t want to let go of his. He’s had it for fifty years, and he’s never drawn it. “Then it’s easy,” says Uruchi. He gives it to you wrapped up in his scarf.';}},
+          {id:'write',t:'“Write to the tower. Each of you. Write what you do all day.”',ok:function(X){X.f.letters=1;X.add('hat',20);X.pts(3);return 'You get a whole basket full. I bake. I mend roofs. I’m five and I can whistle. One sheet only says: I was against it. That one’s been written with such a shaky hand that you put it on top.';}},
+          {id:'fugaku',who:FU,t:'Ask Fugaku what HE wants to do',ok:function(X){X.f.fugaku=1;X.add('hat',40);X.pts(5);X.relate(FU,{trust:12},'You asked him, and he went to the tower himself.');return 'He puts the axe down. “It was my coup,” says Fugaku. “They keep on asking who’s left. I am.” He walks through the whole village in daylight, in his old uniform, and sits down on the bench outside the council room. He gives up the police, the headship, and his seat. He doesn’t ask for anything. That’s what they can’t cope with.';}}]}]},
+
+      {id:'cell',i:'🚪',t:'Visit Itachi',place:'A room without a handle',from:0,to:7,why:function(X){return X.up(IT)?'':'Itachi isn’t here.';},stages:[
+        {who:IT,x:function(){return 'He’s folded his blanket so exactly that it looks like a box. '+(uchihaKin()?'He shifts over, as he used to at home, although there’s room enough.':'He offers you the only chair.')+'\n\n“There’s a simple way,” says Itachi. “Say that I did it to all of them. Say there’s nobody left. Then he’ll stop counting.” He’s thought it all out. He’s got it ready, like a report. “I only have to go away.”';},ch:[
+          {id:'no',t:'“No. You’re not going to pay for that as well.”',ok:function(X){X.f.stay=1;X.add('hat',5);X.pts(4);X.relate(IT,{trust:15,friendship:8},'You wouldn’t let him take the blame.');return 'He’s got four more arguments. You say no to each of them. After the fourth he looks at the blanket. “Nobody’s ever argued with me about it,” says Itachi. He sounds as if he had a cold.';}},
+          {id:'report',t:'“Then report. But what really happened.”',ok:function(X){X.f.report=1;X.f.stay=1;X.add('hat',25);X.pts(5);X.relate(IT,{trust:10},'You wrote down what he really did that night.');return 'He dictates for an hour. Who’d drawn. Who hadn’t. Whose door he walked past, twice, because there was a light on. You write down every word. When he’s finished, he asks you to read it back to him, and then he can’t listen to it.';}},
+          {id:'blame',t:'“All right. Go.” (Itachi leaves the village as a murderer)',ok:function(X){X.f.end='blame';X.pts(2);X.relate(IT,{trust:6},'You let him carry it.');return 'He nods, and he’s relieved. That’s the terrible thing. “Would you look in on Sasuke,” he says. It isn’t a question. In the evening the room’s empty, and the blanket’s still a box.';}}]}]},
+
+      {id:'root',i:'🎭',t:'Deal with the one who’s counting',place:'The ferry landing',from:2,to:6,stages:[
+        {x:function(X){return schemer(X)+'’s standing on the landing. '+(X.up(DA)?'He’s leaning on his stick.':'He’s cold, and it’s making him impatient.')+' “I’m a reasonable man,” he says. “The dead ones don’t need their eyes any more. Give me the box, and I’ll forget how to count.”\n\nThere really is a box. The old women kept it, so as to bury it.';},ch:[
+          {id:'give',t:'Give him the box',ok:function(X){X.f.held=1;X.f.eyes=1;X.add('root',-40);X.add('hat',15);X.pts(1);if(X.up(DA))X.relate(DA,{respect:8},'You handed over the box.');return 'He doesn’t open it. He weighs it in his hand, and he’s satisfied. The masks are gone within the hour. Across the river an old woman’s asking everybody whether they’ve seen a box.';}},
+          {id:'burn',t:'Burn it in front of him',ok:function(X){X.f.burnt=1;X.f.held=1;X.add('root',-10);X.pts(5);if(X.up(DA))X.relate(DA,{resentment:20},'You burnt what he’d come for.');return 'It doesn’t take long. He watches it until the very end, and there’s something in his face that you’ll dream about. Now he’s got nothing left to bargain with. Neither have you. Behind you the women have started to pray.';}},
+          {id:'fight',t:'“You’ll have to get past me.”',fight:{name:'The masked man at the ferry',tier:'A',title:'🎭 The ferry landing'},ok:function(X){X.f.held=1;X.add('root',-45);X.pts(6);return 'The first one lands in the river. The other two look at the water. It’s got ice on it. They look at their orders, and there aren’t any. “Then we were never here,” says one of them, and fishes his colleague out.';},bad:function(X){X.add('root',15);X.wound(16);X.pts(2);return 'You’re lying on the planks with a boot on your chest. “Two hundred and eleven,” says a voice above you, quite calmly. He’s finished counting.';}},
+          {id:'lanterns',t:'Fetch the neighbours. With lanterns, with soup, with everything',ok:function(X){X.f.held=1;X.f.lanterns=1;X.add('root',-35);X.add('hat',15);X.pts(5);return 'The baker comes. Then his sister, and the whole night shift of the hospital. They stand on the landing and hand soup across. A mask that nobody’s afraid of looks quite silly. A small boy asks one of them if he’d like some.';}}]}]},
+
+      {id:'sign',i:'🖋️',at:'*',t:'Put the paper on the table',place:'The council room',from:1,to:7,why:function(X){return X.m.hat>=60?'':'Nobody in that room can agree to it yet (60 needed).';},stages:[
+        {x:function(X){return 'It’s only four lines. The armed Uchiha are dead. The others are citizens of this village. The list is to be burnt. '+(X.up(IT)?'The fourth line’s about Itachi, and it’s empty.':'The fourth line’s a date.');},ch:[
+          {id:'home',t:function(X){return X.up(IT)?'Write: “Itachi Uchiha was given an order. He comes home.”':'Write: “Sunday. By the front gate.”';},ok:function(X){X.f.end='accepted';X.pts(6);return me(X)?'You sign it. It’s the shortest law of your time in office.':hat(X)+' signs it. It takes him longer than four lines ought to take.';}}]}]}
+    ],
+
+    resolve:function(X){
+      var f=X.f,T=[],end=f.end||'watched',it=X.alive(IT);
+      if(end==='accepted'){
+        home();
+        T.push('⚖️ The village is told that the armed part of the Uchiha is dead, and that the coup died with it. It’s told that the others are coming home. It’s the first notice about that night in which every word’s true.');
+        T.push('🏮 On Sunday they come over the bridge, all of them at the same time, with pans and bundles of washing. For a moment nobody in the street knows what to do. Then somebody picks up a broom.');
+        if(it)T.push('🚪 Somebody’s screwed a handle on to the inside of the door. Itachi looks at it for quite a while before he uses it. '+(X.up(SA)?'Sasuke’s waiting on the other side. He’s practised a sentence, and he’s forgotten it. He holds on to his brother’s sleeve all the way home, in silence, and doesn’t let go of it at dinner either.':'He goes home the long way round, past every door.'));
+        if(f.eyes)T.push('🎭 Nobody mentions the box. '+schemer(X)+'’s sitting further back in the council nowadays. He’s in a remarkably good mood.');
+        else T.push('🎭 '+schemer(X)+' votes against it. He’s the only one. “I’ll remind you of this,” he says at the door. He means it as a promise.');
+      }else if(end==='blame'){
+        set('massacre.verdict','blame');set('massacre.in_hiding',true);if(it)set('uchiha.itachi','exiled');
+        T.push('⚖️ “Itachi Uchiha killed his clan, and fled.” That’s what they read out. It’s a lie, and it holds like a roof. Under it two hundred people are living in four villages, with other names.');
+        T.push('🎭 '+schemer(X)+' puts a line under the list. There’s nobody left on it, officially.');
+        if(X.up(SA))T.push('🎒 They’ve told Sasuke the same sentence as everybody else. You know where his great-aunt lives. You’re not allowed to tell him.');
+      }else{
+        set('massacre.verdict','watched');if(it)set('uchiha.itachi','held');
+        T.push('⚖️ At four o’clock the clerk shuts his box. Nothing’s been signed. So the Uchiha may live, but nobody’s said so, and Root’s putting a hut up next to the ferry.');
+        T.push(X.m.root>=60?'🎭 The masks come at night, twice that winter. There are questions, and doors that don’t shut properly afterwards. Eleven people move to the coast. They write that they’ve got there. Nine of them do.':'🎭 They count the washing every morning. After a while the old women start hanging it up in a pattern, to annoy them.');
+        if(it)T.push('🚪 Itachi’s offered '+schemer(X)+' something in exchange: three years, wherever he’s sent, without asking. It says 74 on the paper. He’s written it on the wall of the room as well, quite small.');
+      }
+      if(f.fugaku&&X.alive(FU)&&end!=='blame')T.push('🪓 Fugaku Uchiha’s neither chief nor head of anything any more. In the mornings he stands in front of the police station out of habit. '+(X.alive(MI)?'Mikoto comes and fetches him for breakfast.':'After a month somebody puts a chair out there for him.'));
+      if(f.vouch&&end==='accepted')T.push('🖋️ Your name’s at the bottom of their list. In the Uchiha street they’ve started to set a place for you.');
+      if(S.clan==='clan_uchiha')S.happiness=clamp((S.happiness||0)+(end==='accepted'?14:end==='watched'?-4:-8),0,100);
+      return {id:end,title:{accepted:'⚖️ Home by the front gate',blame:'⚖️ A lie that holds',watched:'⚖️ A hut beside the ferry'}[end],text:T};}
+  });
+  return {refuge:refuge};
+})();
 
 /* Friends with a life of their own: Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi.
    Each wants something that has nothing to do with you, asks you once, and remembers what you did. Later you fall out over a real question.

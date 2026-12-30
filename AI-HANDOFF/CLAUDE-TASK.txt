@@ -253,3 +253,8 @@ next jutsu back. Stances live on the fighter (gbBack, gbWait). Test: smoke-gunba
 30 December, the flash, asked for by the user (Claude)
 src/flash.js: S.flash = {y, age, set, kin, told}. Wraps die() outside Izanagi,
 so Izanagi asks first. The later awakening uses S.flash.set. Test: smoke-flash.
+
+30 December, the Uchiha across the river, asked for by the user (Claude)
+src/uchiha-verdict.js: year 71 event "verdict" after massacre.refuge. New flags:
+massacre.refuge, massacre.verdict (accepted, blame, watched), and uchiha.itachi
+can now be 'held' (home again from 74). Test: smoke-uchiha-verdict.

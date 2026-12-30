@@ -8,13 +8,13 @@ function uchihaHome(id,y,s=S){
  const f=s?.ledger?.flags||{},peace=f['massacre.occurred']===false||s?.arc?.prev?.[70]||s?.arc?.f?.uchihaSafe||f['world.uchiha_accord'];
  if(id==='char_itachi_uchiha'&&y>=70){
    const state=f['uchiha.itachi'];
-   if(state)return state==='loyal'||(state==='cleared'&&y>=71);
+   if(state)return state==='loyal'||(state==='cleared'&&y>=71)||(state==='held'&&y>=74); // held: three years in somebody else’s service
    if(peace)return true;
  }
  if(id==='char_sasuke_uchiha'&&y>=76){
    const state=f['uchiha.sasuke'];
    if(state)return state==='stay'||(state==='return'&&y>=(f['uchiha.returnYear']||76));
-   if(peace)return true;
+   if(peace||f['massacre.refuge']&&f['massacre.verdict']!=='blame')return true; // his people are alive, and so is his brother’s good name
  }
  return null;
 }
@@ -65,6 +65,6 @@ function uchihaDoor(event){
 function uchihaEnemy(id,y){
  if(id!=='char_itachi_uchiha'&&id!=='char_sasuke_uchiha')return true;
  if(y<(id==='char_itachi_uchiha'?70:76))return false;
- if(id==='char_itachi_uchiha'&&(S?.ledger?.flags?.['uchiha.itachi']==='framed'||S?.ledger?.flags?.['massacre.in_hiding']))return false;
+ if(id==='char_itachi_uchiha'&&(S?.ledger?.flags?.['uchiha.itachi']==='framed'||S?.ledger?.flags?.['uchiha.itachi']==='held'||S?.ledger?.flags?.['massacre.in_hiding']))return false;
  return !uchihaHome(id,y)&&canonAlive(id,y);
 }
