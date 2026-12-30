@@ -24,6 +24,7 @@ Names come from Shinto myth, like Amaterasu, Tsukuyomi and Susanoo.
 | Pair | The wish | One eye | Other eye |
 |---|---|---|---|
 | Hollow Echo (name open) | revenge without being caught | ⚔️ **Hitoshizuku**: one burning tear that explodes where it lands | **Utsusemi**: leaves a hollow copy of you; whoever strikes it gets their own attack back |
+| Floating World (name open) | to be decided | ⚔️ **Shūen no Hi**, the flame of ending: stamps a black tomoe on the enemy. It feeds on their chakra, hatred and fear, and erupts out of them in black-red fire. The stronger and more desperate they are, the bigger the blast | **Ukiyo**: in one second the enemy lives a whole false life, decades of it. In that life they never learned their jutsu, so afterwards they’re sealed out of them for the rest of the fight |
 | Falling Blossom | “Stay with me.” | ⚔️ **Sakuya**: burning petals cling to the enemy, bind and burn every turn | **Iwanaga**: one ally can’t fall this turn |
 | Dawn Thunder | “I was too late.” | ⚔️ **Takemikazuchi**: a bolt that lands before it’s seen, nobody can dodge it | **Shinatsu**: you stand in front of whoever is about to be hit |
 | Returned Arrow | “Why you?” (betrayal) | ⚔️ **Kaeshiya**: throws the last jutsu back at whoever cast it | **Wakahiko**: for one turn an enemy takes his friends for enemies |
@@ -38,6 +39,9 @@ Names come from Shinto myth, like Amaterasu, Tsukuyomi and Susanoo.
 | The Mountain | “I can’t carry this.” | ⚔️ **Ōyamatsumi**: your look weighs as much as a mountain | **Ninigi**: all weight leaves you, you act first |
 
 ⚔️ = attack.
+
+Measure for every eye: as extreme as Tsukuyomi. If an ordinary genjutsu or Amaterasu could do it, it isn’t good enough.
+To balance: how many jutsu Ukiyo seals and how bosses resist it, since Habakiri already cuts out one technique.
 
 Rewinding time (Madara) and seeing the next move (Fugaku) exist already, so they aren’t repeated.
 Shisui’s and Kagami’s pairs should be checked against the same rule.
