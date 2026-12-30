@@ -45,3 +45,18 @@ A promotion from a lower rank to Jōnin plays a four-second scene with the playe
 The game and [offline exporter](../tools/preview-iii/README.md) share the scene renderer. In play, the camera adapts to frame time and honors animation, sound and reduced motion preferences. The game never requests a video to play an effect.
 
 Try interrupting one partner and then completing Firestorm. Compare a rescue against a withdrawal with insufficient chakra. Skip the effects and check health, costs and the next turn. Run tools/check-cinema.js, tools/check-cinema-iii.js and tools/check-threads.py on the built page.
+
+### The four wishes
+
+Each paid manual cast from these four Mangekyō pairs opens with the equipped eyes and then shows its own technique. A first cast lasts six seconds including the eye opening. Further casts of that technique in the same battle go straight to the 1.35 second impact. Animations respect skip, automatic play, reduced motion and sound settings.
+
+| Pair | Left | Right |
+| --- | --- | --- |
+| Hollow Echo | Hitoshizuku breaks a shield and flares twice. | Utsusemi leaves a translucent cicada shell that returns a slash. |
+| Floating World | Shūen no Hi draws chakra into a tomoe and ignites it. | Ukiyo grows a tree under a moon marked with sixty years. The blossoms drop in a single gust. |
+| Love’s Last Wound | Shikizuki cracks a mask. If the target will die old, sand falls across intact porcelain. | Aizōgan cuts the thread between two cranes and turns one black. |
+| Ancestors’ Gaze | Senzogan opens the surrounding eyes and breaks the illusion. | Kuyō no Hi raises more shadows for a larger loss and strikes three times. |
+
+Combat owns the outcome. After resolving the socket, pass only the outcome needed for drawing into the scene. The mask reads the resulting wound. The fire uses the same fallen count as the damage calculation. A flash inside a sequence never inflicts another hit. Timing and visual randomness are independent of the save and the combat random stream.
+
+Try both sockets in one duel. Skip one opening, cast again and start another duel. The other socket and the new duel must still play full openings. Compare Shikizuki against a regular opponent and a long-lived opponent. Test the rebuilt page with `node tools/check-wish-effects.js` and `node tools/check-cinema.js`. For the [eight-cast preview](four-wishes-preview.mp4), use `SET=wishes bash tools/cine-videos.sh`. Setting `CPU_ONLY=1` selects the game's Canvas fallback for export.

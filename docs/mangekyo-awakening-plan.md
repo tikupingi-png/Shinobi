@@ -2,6 +2,8 @@
 
 Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Still a plan: Kagutsuchi’s tree, the Gunbai, the flash (3), the Sharingan (4) and the Uchiha across the river (6).
 
+See [the four wishes](animation-rules.md#the-four-wishes) for the eight combat effects. The early sketches below include alternatives that were never selected.
+
 ## How it works today
 
 - With three tomoe, one roll decides after a loss (55 %), a lost comrade (70 %) or a story moment (80 %).

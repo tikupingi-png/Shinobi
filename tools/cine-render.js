@@ -61,4 +61,4 @@ if(require.main===module)withPage(async p=>{
   if(wav)fs.writeFileSync(path.join(dir,'sound.s16'),Buffer.from(wav,'base64'));
   console.log(name,'finished',((Date.now()-start)/1000).toFixed(2)+'s');
  }
-}).catch(e=>{console.error(e);process.exit(1)});
+},{gpu:!C.CPU_ONLY}).catch(e=>{console.error(e);process.exit(1)});

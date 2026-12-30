@@ -11,11 +11,16 @@ var Cinematic=window.ShindaiCinema=(function(){
     tq_uchiha_susanoo_armoured:'guardian',tq_uchiha_susanoo_perfect:'guardian'
   };
   const eyes={amaterasu:'pyre',kamui_long:'warp',kamui_short:'warp',tsukuyomi:'moon',koto_subtle:'mind',koto_command:'mind'};
-  function eyeCast(c,act,ab,setId,side){
+  // These powers use the same scene names as their combat effect kinds.
+  function eyeCast(c,act,ab,setId,side,target){
     if(ab==='susanoo')return cast(c,'eye:sus');
-    if(!eyes[ab])return msCastVisual(act);
-    const eye=setId+(mkuEMS()?'+ems':'');
-    return queue(c,eyes[ab],{eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab});
+    const power=MKU_AB[ab];
+    const kind=eyes[ab]||(power&&MKU_SETS[power.set]?.own&&power.kind);
+    if(!kind||!CineCamera.titles[kind])return msCastVisual(act);
+    const eye=setId+(mkuEMS()?'+ems':''),meta={};
+    if(kind==='deathday')meta.faded=!target?.lastday;
+    if(kind==='memorial')meta.fallen=OWNEYES.fallen(c.p);
+    return queue(c,kind,{eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab,meta});
   }
   const tiers={tq_uchiha_susanoo_ribcage:1,tq_uchiha_susanoo_skeletal:2,tq_uchiha_susanoo_armoured:4,tq_uchiha_susanoo_perfect:5};
   const shown=new WeakMap(),key='shindai.cinema';

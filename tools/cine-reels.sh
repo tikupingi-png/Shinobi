@@ -5,6 +5,9 @@ dest=${DEST:-cinema}
 export FRAMES=${FRAMES:-frames}
 shots=(flash guardian bomb gravity edo)
 if [[ ${SET:-} == legends ]];then shots=(push forest reaper chains fern);fi
+if [[ ${SET:-} == wishes ]];then
+ shots=(tear husk endflame lifetime deathday lovehate thousandeyes memorial)
+fi
 if [[ ${SET:-} == eyes ]];then shots=(pyre warp moon mind rewrite);fi
 if [[ ${SET:-} == life ]];then shots=(last crown banners fallen still);fi
 function reel(){

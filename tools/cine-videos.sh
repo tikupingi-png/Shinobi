@@ -12,6 +12,11 @@ if [[ ${SET:-} == legends ]];then
  names=(Almighty-Push Deep-Forest-Emergence Reaper-Death-Seal Adamantine-Sealing-Chains Dance-of-the-Seedling-Fern)
  poster=(82 119 82 114 121)
 fi
+if [[ ${SET:-} == wishes ]];then
+ shots=(tear husk endflame lifetime deathday lovehate thousandeyes memorial)
+ names=(Hitoshizuku Utsusemi Shuen-no-Hi Ukiyo Shikizuki Aizogan Senzogan Kuyo-no-Hi)
+ poster=(84 87 129 98 126 116 100 105)
+fi
 if [[ ${SET:-} == eyes ]];then
  shots=(pyre warp moon mind rewrite)
  names=(Amaterasu Kamui Tsukuyomi Kotoamatsukami Izanagi)

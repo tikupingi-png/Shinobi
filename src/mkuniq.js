@@ -514,7 +514,7 @@ function mkuUseSocket(c,f,o,act){
   Paths.socket(c,f,o,act);
   if(f.isP&&c.manualCast===act&&!HEADLESS&&!window.SL_AUTO&&EYEFX.on()){
     const set=side==='I'?S.mk.donorSet:S.mk[side]?.set;
-    Cinematic.eyeCast(c,act,ab.id,set||ab.set||mkuActiveSet(),side);
+    Cinematic.eyeCast(c,act,ab.id,set||ab.set||mkuActiveSet(),side,o);
   }
   if(S.mk){
     if(side==='L'&&S.mk.L){S.mk.L.uses=(S.mk.L.uses||0)+1;S.mk.L.m=clamp((S.mk.L.m||0)+2,0,100);}

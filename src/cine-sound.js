@@ -49,7 +49,32 @@ var CineSound=(function(){
       }
     }
     if(o.intro)air(-.8,.72,.24,1340,.39);
-    if(o.kind==='Kirin'){
+    if(o.kind==='tear'){
+      ring(.55,1.8,1303,380,.16,.08);air(1.35,1.41,.2,2100,.88);
+      strike(2.58,.85);debris(2.58,.69,22,.48);strike(3.55,1.1);air(3.59,1.11,.32,638);
+    }else if(o.kind==='husk'){
+      air(.35,2.4,.15,1220,.38);air(2.6,.89,.28,4500,.77);
+      metal(3.47,1.45);air(3.54,.69,.32,3056,.18);strike(3.84,.7);
+    }else if(o.kind==='endflame'){
+      air(.1,3.54,.31,511,.95);ring(1.25,2.31,136,51,.18,.7);
+      strike(3.55,1.23);debris(3.55,1.36,44,.46);air(3.56,1.61,.48,286);
+    }else if(o.kind==='lifetime'){
+      air(.05,4.7,.26,1245,.52,.06);debris(.45,2.49,33,.21);
+      air(3.32,1.63,.32,3150,.16);ring(3.54,.68,241,50,.24);
+    }else if(o.kind==='deathday'){
+      for(const at of [.4,1.52,2.42,3.1,3.55]){ring(at,.32,94,47,.27);ring(at+.14,.26,86,52,.16);}
+      if(o.meta.faded)air(3.04,1.98,.37,1470,.32);
+      else{metal(3.53,.61);strike(3.55,.78);debris(3.55,.46,21,.58);}
+    }else if(o.kind==='lovehate'){
+      for(const at of [.18,1.03,1.6,2.13,2.6,2.98])air(at,.39,.17,3157,.54);
+      air(2.92,.68,.26,650,.94);metal(3.53);strike(3.58,.65);air(3.58,1.1,.24,3800);
+    }else if(o.kind==='thousandeyes'){
+      for(let j=0;j<9;j++)air(.2+j*.32,.4,.14+j*.009,1000+j*300,.62);
+      strike(3.55);debris(3.53,.59,49,.55);metal(3.57,.72);
+    }else if(o.kind==='memorial'){
+      air(.02,5.1,.32,452,.59);debris(.12,4.4,70,.32);
+      for(const at of [3.23,3.55,3.89]){air(at-.21,.32,.28,4120,.63);strike(at,.89);}
+    }else if(o.kind==='Kirin'){
       air(.02,5.1,.19,166,.4,.018);
       for(const at of [.61,1.26,1.67,2.81,3.54]){
         air(at,.12,.17,7230);air(at+.04,.67,.28,150);

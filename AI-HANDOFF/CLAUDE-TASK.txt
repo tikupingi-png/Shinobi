@@ -1,9 +1,11 @@
 SHINDAI | The Living Shinobi World
-Status: Release 1 implemented and checked on the friendship branch. Release approval is separate.
+Status: Release 1 and the four pairs’ combat animations were checked on
+codex/release-1-friendships. Pending release approval. Check that branch
+before duplicating the changes or assuming they are live on Pages.
 Repository: tikupingi-png/Shinobi, latest main
 
 When asked to continue this handoff, implement the first unchecked item and
-work forward. Start with Release 2 mentorship. Continue beyond the audit.
+work forward. Next is Release 2 mentorship. Preserve the branch changes above.
 Read AGENTS.md, docs/living-shinobi-world.md, docs/quest-standard.md and the
 relevant system notes. Check 00-START-HERE, recent commits and active claims
 before editing. Verify older roadmap entries against source and the built game.
@@ -94,7 +96,7 @@ original and altered history, real deaths, save/reload and inherited worlds.
 Record failures and untested cases. Keep release approval separate from
 implementation. Never trigger a paid workflow for this assignment.
 
-[x] Release 1 verified and handoff updated.
+[x] Release 1 verified on codex/release-1-friendships and handoff updated.
 [ ] Release 2 verified and handoff updated.
 [ ] Release 3 verified and handoff updated.
 
@@ -207,7 +209,7 @@ Data in src/mkuniq.js and src/msys.js, pictures in mangekyo/.
 src/eyefx.js, src/kg-awakenings.js: eye animations wait for a running scene
 (MOMENTS.busy) and open as a dialog, so nothing covers them.
 Tests: smoke-owneyes (new), 16 neighbouring tests, browser at 390 and 834 px.
-No jutsu animations for the eight new powers yet; only the eyes are shown.
+At 1b8eb3e only the eyes were shown. See the later animation entry below.
 
 30 December, Release 1, remaining friendship work (Codex)
 src/letters.js, src/menus.js and src/bonds.js. Six personal letters and a
@@ -219,3 +221,14 @@ Letters, bonds, kin-scenes, loyal-crow, field, households, reports, outcomes,
 survivors, akatsuki and all three touched crisis suites passed. Previously
 recorded unrelated failures above have not been retested or marked fixed.
 Resume with the Release 2 mentorship checklist. This is not a release record.
+
+30 December, eight Mangekyō powers (Codex, based on 1b8eb3e)
+On codex/release-1-friendships, see docs/four-wishes-preview.mp4 and
+docs/animation-rules.md. Combat still owns each outcome. src/mkuniq.js and
+src/cinema.js pass the paid socket’s result to src/cine-wishes.js via
+src/cine-camera.js. src/cine-sound.js supplies the cues. tools/bundle.py
+includes the scenes and the cine export tools accept SET=wishes.
+Try both sockets, then a repeat. Shikizuki leaves a long-lived opponent's
+mask intact. Kuyō no Hi uses the fight's actual family loss count.
+check-wish-effects, smoke-owneyes, smoke-eyefx, smoke-ms-trees, check-cinema
+and check-cinema-iii passed. The preview uses the Canvas fallback.

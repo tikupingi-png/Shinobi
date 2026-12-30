@@ -3,7 +3,9 @@ var CineScenes=Object.create(null);
 var CineCamera=(function(){
   const clip=x=>Math.max(0,Math.min(1,x)), smooth=x=>clip(x)**2*(3-2*clip(x));
   const rand=i=>{const s=Math.sin(i*12.764+1023.24)*17394.93;return s-Math.floor(s);};
-  const openings={guardian:'sasuke',push:'rinnegan',pyre:'itachi',warp:'obito',moon:'itachi',mind:'shisui',rewrite:'s3'};
+  const openings={guardian:'sasuke',push:'rinnegan',pyre:'itachi',warp:'obito',moon:'itachi',mind:'shisui',rewrite:'s3',
+    tear:'hollow',husk:'hollow',endflame:'floating',lifetime:'floating',
+    deathday:'lastlove',lovehate:'lastlove',thousandeyes:'ancestors',memorial:'ancestors'};
   const events={
     last:['A Life Remembered','終幕',209],
     crown:['Inauguration','就任',39],
@@ -12,6 +14,14 @@ var CineCamera=(function(){
     still:['Time Frozen','時が止まる',195]
   };
   const titles={
+    tear:['Hitoshizuku','一滴',349],
+    husk:['Utsusemi','空蝉',192],
+    endflame:['Shūen no Hi','終焉の火',6],
+    lifetime:['Ukiyo','浮世',332],
+    deathday:['Shikizuki','終の傷',40],
+    lovehate:['Aizōgan','愛憎眼',350],
+    thousandeyes:['Senzogan','先祖眼',354],
+    memorial:['Kuyō no Hi','供養の火',20],
     pyre:['Amaterasu','天照',352],
     warp:['Kamui','神威',214],
     moon:['Tsukuyomi','月読',356],
@@ -161,7 +171,7 @@ var CineCamera=(function(){
     const d=t-3.55,pulse=o.event?0:Math.exp(-d*d*13),light=smooth(t/1.7);
     const size=Math.min(w/800,h/1160);
     const shake=o.event||d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
-    const dolly=o.event?0:({pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
+    const dolly=o.event?0:({tear:.15,husk:-.09,endflame:.22,lifetime:-.16,deathday:.18,lovehate:.09,thousandeyes:-.23,memorial:.15,pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
     c.save();c.translate(w/2+size*shake*Math.sin(d*127),h/2+size*shake*Math.cos(d*94));
     c.scale(size,size);
     const bg=castImage('ravine'),width=w/size,height=h/size;
