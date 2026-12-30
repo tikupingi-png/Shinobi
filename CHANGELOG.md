@@ -1,3 +1,11 @@
+## What they want, and what you leave behind
+- 💭 Every child of yours has a wish of its own now: healing, inventing, baking, the road, the front row, the council, or a mask. You find out what it is, and then they decide, with you, without you or against you. The button shows whether they trust you enough.
+- 🏠 Grown children have a life's work, and it does something every year. A healer keeps you healthy, a traveller makes friends abroad, somebody leaves an envelope on the table. If you parted in anger they don't come home, but you can put it right.
+- 🧬 Make your own version of a jutsu your family invented. One thing changes, and the old one stays. Children who invent do it, too, and can teach it to you. The jutsu shows who had it from whom.
+- 🎗️ As an heir you meet what your parent left: a promise nobody kept, an old friend on a bench, a drawer in the Kage's office, an envoy who only trusted one hand, and somebody on a bridge who has been waiting for your name.
+- 📖 You decide what the chronicle says about your parent. Two generations later a school class hears it.
+- 🏯 The dynasty page shows what people say about your family, the family tree of your jutsu and what became of your children.
+
 ## Your clan decides
 - 🏯 Every clan has four people now who speak for the elders, the main family, the branch and the young ones. They have names, wishes, friends and grudges. You'll find them on the Clan tab.
 - ✋ Your clan votes, and it's never a roll of the dice. You see the hands before you decide, and you've got two visits to change somebody's mind.

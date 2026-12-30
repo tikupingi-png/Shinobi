@@ -82,6 +82,8 @@ var FamilyLife=window.FamilyLife=(function(){
   function goal(f){
     const h=home(),id=key(f);
     if(h.goals[id])return h.goals[id];
+    const wish=child(f)&&window.LINEAGE&&LINEAGE.rec(f)?.w;
+    if(wish)return h.goals[id]=({healer:'chakra_control',quiet:'chakra_control',maker:'ninjutsu',blade:'stamina',seat:'stamina'})[wish]||'speed';
     let stat=({kind:'chakra_control',studious:'chakra_control',quiet:'speed',rebel:'speed',bold:'stamina',loyal:'stamina',ambitious:'ninjutsu'})[f.pers];
     if(f.stats){
       const score=k=>(f.stats[k]||0)+(stat===k?15:0)+(k==='ninjutsu'&&Object.keys(f.destiny||{}).length?10:0);
@@ -178,7 +180,7 @@ var FamilyLife=window.FamilyLife=(function(){
   function card(f){
     if(!S.alive||age(f)<0||!key(f))return '';
     const id=key(f),why=reason(f),p=promise(id);
-    const detail=why||[child(f)&&age(f)>=5?'Aspiring '+jobs[goal(f)]:'',age(f)>=6?Growth.read(id).xp+' XP':'',
+    const detail=why||[child(f)&&age(f)>=5&&!(window.LINEAGE&&LINEAGE.rec(f))?'Aspiring '+jobs[goal(f)]:'',age(f)>=6?Growth.read(id).xp+' XP':'',
       refuses(id)?'Trust broken':p?.state==='open'?'Promise due in '+p.due:''].filter(Boolean).join(' · ');
     return '<div class="house-row">'+(detail?'<div class="muted">'+esc(detail)+'</div>':'')+
       (why&&!profile(id).includes('<p>')?'':'<button class="chip actchip" data-house="'+esc(id)+'">'+

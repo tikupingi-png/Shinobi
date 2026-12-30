@@ -18,7 +18,7 @@ var HOUSE=(function(){
   function gone(){var f=S.ledger&&S.ledger.flags||{},y=curYear();return S.clan==='clan_uchiha'&&y>=70&&!(f['massacre.occurred']===false||f['massacre.refuge']||S.arc&&(S.arc.prev&&S.arc.prev[70]||S.arc.f&&S.arc.f.uchihaSafe)||f['world.uchiha_accord'])||f['massacre.occurred']===true&&S.clan==='clan_uchiha';}
   function on(){return !!(S&&S.alive&&S.clan&&S.clan!=='clanless'&&CLAN[S.clan]&&!NOT.test(S.clan)&&!bjWS()&&S.village!=='village_none'&&!(S.rogue&&S.rogue.active)&&!gone());}
   function cur(){return S&&S.en&&S.en.hs||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.ln));}
   function v(k){return hs().v[k];}
   function away(k){var s=hs().split;return !!s&&s.r===k;}
   function wrong(a,b){return hs().g.some(function(x){return x.a===a&&(!b||x.b===b);});}

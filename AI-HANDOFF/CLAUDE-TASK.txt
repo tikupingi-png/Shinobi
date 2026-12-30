@@ -65,11 +65,11 @@ RELEASE 2 | Teachers, Akatsuki and clans
 RELEASE 3 | Generations and connected books
 
 6. Generations and family legacy
-[ ] Give children distinct personalities, ambitions, decisions and careers.
+[x] Give children distinct personalities, ambitions, decisions and careers.
     Preserve the same world when continuing as a living heir.
-[ ] Let family inventions evolve over generations with traceable teachers
+[x] Let family inventions evolve over generations with traceable teachers
     and variants. Avoid duplicate unlocks and preserve existing techniques.
-[ ] Remember former players as historical figures. Give descendants playable
+[x] Remember former players as historical figures. Give descendants playable
     consequences of promises, offices, alliances and conflicts. Test three
     generations, including retirement, death, save and reload.
 
@@ -279,6 +279,13 @@ New try in the engine: vote:MATTER counts hands (HOUSE.tally). Heirs get S.hs
 through HOUSE.carry. No clan hall for clanless, Warring States, rogues, very
 small clans and the Uchiha after the massacre. Test: smoke-house.
 Release 2 is complete. Next: Release 3.
+
+30 December, Release 3 item 6, generations (Claude)
+src/lineage.js (engine kind lineage, state S.ln), scenes in
+src/lineage-scenes.js. New try will:50, a child decides by trust. Versions of
+a family jutsu: INVENT.vary, q.of, INVENT.trace. Forebears in S.ln.an, marks
+of the family in S.ln.m. Three generations with a death, a retirement and
+reloads: smoke-lineage. Next: item 7, the four books, Orochimaru first.
 
 30 December, Kagutsuchi and Gunbai cinematics (Codex, for player review)
 Branch codex/four-wishes, based on 9bf5494. Release approval is separate.

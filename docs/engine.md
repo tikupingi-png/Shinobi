@@ -56,6 +56,7 @@ The grass is softer than it looks. Not by much.
 | `> ?cond\| label …` | a choice that is only there when the condition holds. One choice must always be there |
 | `>* label …` | a choice that is gone once you have taken it |
 | `-> won / lost ; test:speed\|30` | a try. Stat 30 is an even chance. The button says how likely it is |
+| `-> yes / no ; will:50` | your child decides: yes if it trusts you at least that much. The button says so. Only in a `lineage` (section 8) |
 | `-> won / lost ; vote:open` | hands are counted. Only in a `house` (section 8) |
 | `-> won / lost ; fight:Name` | a real fight. `fight:Name\|spar` for a friendly one, `fight:Name\|\|B` for a rank |
 | `; ?cond? effect` `; ?0.3? effect` | an effect with a condition, or with a chance |
@@ -550,6 +551,24 @@ Evenings in the clan hall (`src/house.js`), at most every second year, or the ye
 | `divide` `reunite` | two clans, one clan |
 
 Conditions: `law.open` `sore.br` (a grudge against you) `likes.main` `rebel.br` `evening` (time for a visit) `bitter` (two grudges) `clanwar` `parted.2` (divided for so many years) `carries.blame` `carries.promise` `carries.split` (left by a parent) `oldhead` `mayrun` `wedin` `heirless`. Words: `{headname}` `{house}` (who asks for the marriage) `{split}` `{wish:el}` `{childname}` `{oldwrong}` `{parentname}`.
+
+### lineage
+
+Your family across the generations (`src/lineage.js`), one evening a year. Entries about one child: `wish` (7 to 12), `turn` (13 to 17), `work` (18 to 24), `door` (grown up; slot `child`). Every child has one of seven wishes: `healer` `maker` `quiet` `road` `blade` `seat` `mask`. What you miss is decided without you. Entries for heirs, once a life, at most every second year: `kept` (what the last one left) and `third` (what is left of it one generation later). `if` makes a scene the next one, `hot: true` puts it first. Slots: `child` `creditor` (your parent promised them something) `oldfriend` `avenger` `elderone` (your retired parent).
+
+| Effect | What |
+|---|---|
+| `calling:wish` `calling:road` `wishes:road` | the child begins its life's work (its own wish, or something else); it wants something else now |
+| `stands:with` `stands:alone` `stands:against` | how it was decided. `against` and little trust: the child doesn't come home |
+| `notes:cup` | remembered about this child, `noted.cup` asks for it |
+| `mark:peace` `unmark:open` | the family carries it on, with the name of who did it |
+| `wordkept:yes` `treaties:+20` `foetrust:+20` | your parent's promise, the village that knew your parent, the avenger |
+| `says:…` | what people will say about your parent, `{saying}` |
+| `learnnew` | you learn what the child made |
+
+Conditions: `wants.road` `calling.road` `stood.against` `noted.cup` `doors.1` `hasnew` for the child; `dreamt.any` (your own wish as a child) `forewas.kage` (`head` `dead` `living`) `owes` `avenged` `handshake` for heirs; `marked.peace` `markedby.peace` (a parent did it) `markedlong.peace` (a grandparent). Words: `{ancestor}` `{grandancestor}` `{promise}` `{treaty}` `{fallen}` `{dream}` `{saying}` `{callname}` `{marker:peace}` `{newjutsu}` `{oldjutsu}`.
+
+A jutsu of the family can change once per life: `INVENT.vary(id, 'na'|'sh'|'aim', value)`. `q.of` is what it came from, `q.to` who learned it from whom, and `INVENT.trace(q)` tells it as a sentence.
 
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.

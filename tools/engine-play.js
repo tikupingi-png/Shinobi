@@ -56,6 +56,17 @@ function play(ctx,o){
   /* the clan hall: somebody with a clan, a grudge, and a clan in the state the scene needs */
   function house(m,t){if(m.kind!=='house')return;ctx.__a=[m.en.id,m.d.id,t];
       ev(`(function(q){if(!CLAN[S.clan]||S.clan==='clanless'||/otsutsuki|hatake|namikaze|kaguya|yuki|_oc/.test(S.clan)||S.clan==='clan_uchiha')S.clan='clan_nara';if(S.village==='village_none')S.village='village_konoha';if(S.rogue)S.rogue.active=false;p4ensure(S);var h=HOUSE.state();HOUSE.suitor();h.k=0;h.war=q[1]==='night'?{r:['br','main'][q[2]%2],y:curYear()}:null;h.split=/river|roof/.test(q[1])?{r:['br','main','el'][q[2]%3],n:'the River clan',who:'x',y:curYear()-5}:null;h.par=q[0]==='later'?'Shin Nara':undefined;h.g=q[0]==='later'?[{a:'br',b:'you',w:'the scrolls you kept',y:50,old:1}]:[];h.f=q[1]==='owed'?{br:'old'}:{};ENGINE.state().hs={id:q[0],s:q[1],b:{}};})(window.__a)`);}
+  /* a family: a child with a wish, or an heir with a parent who left something behind */
+  function lineage(m,t){if(m.kind!=='lineage')return;ctx.__a=[m.en.id,m.d.id,t];
+      ev(`(function(q){var l=LINEAGE.state(),y=curYear(),own=/^(wish|turn|work|door)$/.test(q[0]),st=['wish','turn','work','door'].indexOf(q[0]),k;S.gen=Math.max(S.gen||1,q[0]==='third'?3:2);
+        if(!S.kids.length){k={id:uid('k'),name:'Aki Mori',clan:S.clan,blood:{},eligible:{},alive:true,stats:{},traits:[],talents:[],destiny:{},nature:'fire',rel:60,born:0,from:[S.name,'x'],sex:q[2]%2?'f':'m',pers:'kind',lv:12,pot:1,jutsu:[],xp:0,rank:'genin'};STATS.forEach(function(s){k.stats[s]=50;});S.kids.push(k);}
+        if(own){k=S.kids[0];k.age=[9,14,20,30][st];k.alive=true;k.defected=0;k.rel=[30,60,95][q[2]%3];var w=LINEAGE.CALL[q[1]]?q[1]:'maker',r=l.k[Growth.key(k)]={w:w,st:st,how:q[1]==='cold'?'against':q[1]==='visit'||q[1]==='later'?'with':['with','alone','against'][q[2]%3],f:{},y:y,n:k.name};if(st===3){r.c=w;if(q[1]==='later')r.f.door=1;}
+          if(q[1]==='new'){S.iv={now:null,made:[{id:'zz_1_0',name:'Old Tune',na:'body',sh:'flash',aim:'hit',r:'B',y:y-20,n:4,f:0,by:S.name,me:1,to:[]},{id:'zz_1_1',name:'New Tune',na:'body',sh:'wave',aim:'hit',r:'B',y:y-1,n:4,f:0,by:k.name,me:'k:'+Growth.key(k),to:[],of:'zz_1_0'}]};}}
+        else{var M=['peace','blood','open'],B=['gilded','honest','lanterns','blank','burned','truth'],live=q[1]==='elder'||q[2]%2,A={g:S.gen-1,n:'Shin Mori',x:'m',y0:y-70,y1:y-9,dead:!live,kage:1,head:1,pr:[],fr:null,tr:'village_suna',say:'came back for the donkey'};if(q[1]==='book')live=0,A.dead=true;
+          var C=Object.keys(CHAR).filter(function(c){return canonAlive(c)&&WLEDGER.actorStatus(c,S).available&&S.canonId!==c&&charAgeIn(CHAR[c],y)>15;});A.fr=C[q[2]%C.length];A.pr=[{to:C[(q[2]*7+3)%C.length],text:'Bring back the bottle.'}];l.an=[{g:1,n:'Old Mori'},A];l.foe={n:'Mio',x:'f',by:y-25,of:'Tetsuji',t:0};l.me={w:LINEAGE.KEYS[q[2]%7],f:{}};
+          l.m={};l.m[M[q[2]%3]]={n:'Shin Mori',g:S.gen-1,y:y-20};l.m[B[q[2]%6]]={n:'Shin Mori',g:S.gen-1,y:y-20};if(q[1]==='feud')l.m={};
+          S.family=(S.family||[]).filter(function(f){return f.id!=='f_p1';});if(live)S.family.push({id:'f_p1',name:'Shin Mori',sex:'m',role:'Father',age:70,alive:true,rel:60});}
+        ENGINE.state().ln={id:q[0],s:q[1],kid:own?S.kids[0].id:null,b:{}};})(window.__a)`);}
   /* a summit: one practice table after the other instead of any of them, so that the rare ones come, too */
   function summit(m,t){if(m.kind!=='summit')return;ctx.__s=[m.en.data.role,t];ev('SUMMIT.practice(window.__s[0],window.__s[1])');}
   let nf=0;function before(m,s){const id=m.en.id,all=JSON.stringify(m.en.data),L=[];s.order.forEach(n=>s.s[n].c.forEach(c=>(String(c.if||'').match(/[a-z_]+/g)||[]).forEach(f=>{if(new RegExp('keep:[\\w ]*\\b'+f+'\\b').test(all)&&L.indexOf(f)<0)L.push(f);})));
@@ -70,7 +81,7 @@ function play(ctx,o){
     const open=()=>Object.keys(seen[m.k]).some(c=>!seen[m.k][c]);let P=0; // a rare choice gets more plays before it counts as impossible
     for(let t=0;t<N||t<N*4&&open();t++){P=t+1;try{
       ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');S().lineage='p'+t; // other dice each time
-      quarrel(m,t);lesson(m,t);invention(m,t);summit(m,t);master(m,t);cloak(m,t);house(m,t);
+      quarrel(m,t);lesson(m,t);invention(m,t);summit(m,t);master(m,t);cloak(m,t);house(m,t);lineage(m,t);
       if(t%4===1)before(m,s);
       if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
       for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
@@ -101,7 +112,7 @@ function play(ctx,o){
           if(IV.now()&&IV.now().ok&&IV.name(IV.ideas(IV.now())[0]))own++;}
       }catch(x){bad.push('in a life ('+(S().en&&S().en.cur&&S().en.cur.k||'planner')+'): '+x.message);const k=S().en&&S().en.cur&&S().en.cur.k;if(!k)break;S().en.d[k]=S().by+S().age;S().en.cur=null;}}
     Object.keys(mine).forEach(k=>{if(mine[k]>4)again[k]=Math.max(again[k]||0,mine[k]);});}
-  M.forEach(m=>{if(!came[m.k]&&m.kind!=='lesson'&&m.kind!=='invention'&&m.kind!=='mentor'&&m.kind!=='apart'&&m.kind!=='cloak'&&m.kind!=='house'){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
+  M.forEach(m=>{if(!came[m.k]&&m.kind!=='lesson'&&m.kind!=='invention'&&m.kind!=='mentor'&&m.kind!=='apart'&&m.kind!=='cloak'&&m.kind!=='house'&&m.kind!=='lineage'){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
   if(M.length>7)Object.keys(came).forEach(k=>{if(!/^(lesson|invention)/.test(k)&&came[k]/scenes>.25)weak.push('crowds out the rest, '+Math.round(came[k]/scenes*100)+' of 100 scenes: '+k);});
   Object.keys(again).forEach(k=>weak.push('the same again, '+again[k]+' times: '+k));ctx.SL_EN_MANUAL=false;
   return {bad:[...new Set(bad)],weak:[...new Set(weak)],came,tries,n:M.length,scenes,lessons,works,own,years,quiet,lives:o.lives};}
