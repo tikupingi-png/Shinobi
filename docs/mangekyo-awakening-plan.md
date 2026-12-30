@@ -4,7 +4,7 @@ Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/
 
 See [the four wishes](animation-rules.md#the-four-wishes) for the eight combat effects. The early sketches below include alternatives that were never selected.
 
-## How it works today
+## Before the wish scene
 
 - With three tomoe, one roll decides after a loss (55 %), a lost comrade (70 %) or a story moment (80 %).
 - The pair of eyes is drawn at random. It has nothing to do with what happened.
@@ -17,7 +17,7 @@ See [the four wishes](animation-rules.md#the-four-wishes) for the eight combat e
 - **A way without a death.** Whoever saves everybody can still awaken in Shisui’s story, through a choice that costs something whichever way it goes.
 - **A price.** A short scene afterwards: the edge of the page has gone blurred. The existing strain and blindness follow from there.
 
-## 2. Eyes of your own (ideas, not decided)
+## 2. Eyes of your own (original proposals)
 
 Rule: two abilities, one per eye, and **at least one of the two is an attack.**
 
@@ -69,7 +69,7 @@ Built only from tomoe and blades, like the real eyes. Nothing modern, and no sym
 - **Love’s Last Wound** (chosen): a four-pointed blade, and behind it the hollow outline of a second one: the one who’s left, and the one who’s gone.
 - **Ancestors’ Gaze** (chosen, the fourth pair): five black flames, each holding a small red tomoe, like the dead looking out of the fire. ⚔️ **Kuyō no Hi**, the memorial fire: fallen Uchiha rise as burning shadows with their own Sharingan and strike together, stronger the more of your family has died. **Senzogan**, the ancestors’ eye: you see through the eyes of every Uchiha who died before you, so no hidden enemy and no genjutsu escapes you.
 
-The other pairs get theirs once it’s settled which of them stay.
+Only these four entered the wish scene. The player can also choose silence to keep the original roll. A previous flash fixes the pair before this choice. See [Eternal patterns and previews](animation-rules.md#eternal-patterns-and-bloodline-previews).
 
 ### Kagutsuchi: a tree of its own
 

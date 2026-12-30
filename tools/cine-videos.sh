@@ -12,6 +12,11 @@ if [[ ${SET:-} == legends ]];then
  names=(Almighty-Push Deep-Forest-Emergence Reaper-Death-Seal Adamantine-Sealing-Chains Dance-of-the-Seedling-Fern)
  poster=(82 119 82 114 121)
 fi
+if [[ ${SET:-} == arms ]];then
+ shots=(firewall fireblade firespear clad gust counterfan reflectfan greatfan)
+ names=(Wall Blade Spear Mantle Clear-the-Air Uchiha-Return Uchiha-Reflection Great-Fan)
+ poster=(97 98 110 112 77 74 85 115)
+fi
 if [[ ${SET:-} == wishes ]];then
  shots=(tear husk endflame lifetime deathday lovehate thousandeyes memorial)
  names=(Hitoshizuku Utsusemi Shuen-no-Hi Ukiyo Shikizuki Aizogan Senzogan Kuyo-no-Hi)

@@ -49,7 +49,26 @@ var CineSound=(function(){
       }
     }
     if(o.intro)air(-.8,.72,.24,1340,.39);
-    if(o.kind==='tear'){
+    if(o.kind==='firewall'){
+      air(.22,4.78,.31,415,.36);debris(.39,3.8,58,.38);
+      for(const at of [1.73,2.38,2.98,3.55]){air(at-.24,.29,.26,4030,.7);strike(at,.69);debris(at,.52,8,.6);}
+    }else if(o.kind==='fireblade'){
+      metal(.56,.75);air(.81,2.71,.25,610,.85);debris(1.4,1.8,24,.23);
+      air(3.16,.63,.36,3410,.59);metal(3.47,1.43);strike(3.55,.91);debris(3.76,.66,26,.42);
+    }else if(o.kind==='firespear'){
+      for(const at of [.4,1.03,1.76,2.34,2.88])air(at,.74,.18,633,.64);
+      ring(1.86,1.63,84,310,.19,.68);air(2.94,.76,.32,2840,.75);
+      strike(3.55,.91+.5*(o.meta.heat??1));air(3.57,1.41,.4,194);debris(3.56,.63,38,.68);
+    }else if(o.kind==='gust'){
+      air(.02,3.53,.21,272,.72);debris(.38,2.3,25,.32);
+      for(const at of [1.23,2.2,3.06])air(at,.95,.4,1320,.52);
+      strike(3.55,.7);air(3.58,1.42,.29,2560,.09);
+    }else if(o.kind==='counterfan'||o.kind==='reflectfan'){
+      air(.06,3.2,.26,278,.7);metal(1,.49);air(1.69,1.53,.33,815,.85);
+      if(o.kind==='reflectfan')ring(2.39,1.25,370,76,.27,.39);
+      else{metal(2.89,1.2);strike(2.92,.94);}
+      strike(3.55,1.21);metal(3.57);air(3.47,.83,.44,1851,.18);
+    }else if(o.kind==='tear'){
       ring(.55,1.8,1303,380,.16,.08);air(1.35,1.41,.2,2100,.88);
       strike(2.58,.85);debris(2.58,.69,22,.48);strike(3.55,1.1);air(3.59,1.11,.32,638);
     }else if(o.kind==='husk'){
@@ -189,7 +208,9 @@ var CineSound=(function(){
       ring(3.47,.12,4350,438,.19);
       strike(3.52);metal(3.55,1.4);air(3.51,.7,.5,4800,.09);
       ring(3.64,1.22,1312,1193,.069);
-    }else if(o.kind==='guardian'){
+    }else if(['guardian','clad','greatfan'].includes(o.kind)){
+      if(o.kind==='clad'){air(1.1,3.97,.28,530,.41);debris(1.7,2.76,56,.36);}
+      if(o.kind==='greatfan'){air(2.7,1.03,.45,815,.74);air(3.54,1.62,.45,157);}
       for(let j=0;j<5;j++){air(j*.114,.24,.21,1620,.42);ring(j*.114,.24,316,110,.18);}
       strike(.89,.84);air(.33,2.4,.34,220,.49);
       if(o.stage>=4)for(let i=0;i<6;i++){metal(1.84+i*.088,.48);strike(1.84+i*.088,.35);}

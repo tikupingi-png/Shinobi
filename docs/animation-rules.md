@@ -60,3 +60,24 @@ Each paid manual cast from these four Mangekyō pairs opens with the equipped ey
 Combat owns the outcome. After resolving the socket, pass only the outcome needed for drawing into the scene. The mask reads the resulting wound. The fire uses the same fallen count as the damage calculation. A flash inside a sequence never inflicts another hit. Timing and visual randomness are independent of the save and the combat random stream.
 
 Try both sockets in one duel. Skip one opening, cast again and start another duel. The other socket and the new duel must still play full openings. Compare Shikizuki against a regular opponent and a long-lived opponent. Test the rebuilt page with `node tools/check-wish-effects.js` and `node tools/check-cinema.js`. For the [eight-cast preview](four-wishes-preview.mp4), use `SET=wishes bash tools/cine-videos.sh`. Setting `CPU_ONLY=1` selects the game's Canvas fallback for export.
+
+### Eternal patterns and Bloodline previews
+
+For each of the four wish pairs the Eternal form has a second set of blades or tomoe. The first design should stay recognizable as the new shape settles. Use the same art on the skill tree, in the Bloodline cards and on the battlefield. If the Eternal art is unavailable, the opening keeps the pair's original iris. For a donor technique the opening uses the donor's design.
+
+In Clan → Bloodline tap Preview on either wish power. Only currently equipped or inherited powers have a preview. This plays a full example and must never spend chakra, a turn, sight or the full opening in a battle. The example uses an ordinary target for Shikizuki and the current family count for Kuyō no Hi. Keep the existing Show your eyes button for the awakening alone.
+
+Serve the built game on port 3103 and run `node tools/check-four-wishes.js`. Choose all four wishes at 390 and 834 px, reload before and after the choice, compare the ordinary and Eternal irises, and check both preview buttons against the saved life.
+
+[Compare ordinary and Eternal patterns](eternal-patterns.png). The columns show Hollow Echo, Floating World, Love’s Last Wound and Ancestors’ Gaze, in that order. The second row shows the Eternal irises.
+
+### Kagutsuchi and Gunbai
+
+[Watch all eight techniques](blaze-and-gunbai-preview.mp4). These scenes run from code in `src/cine-arms.js`. The game never downloads the preview movie. The first manual cast plays in full and later uses of the same technique in that battle play the 1.35 second impact. Auto play and interrupted turns leave the first cast available.
+
+* Wall catches incoming blades. Blade cuts through a guard and flares up against a burning target. Spear draws the remaining black fire into one thrust. With no fuel it stays thin. `src/enton.js` samples heat while resolving damage, before the spear spends the fire. The scene receives that number through `src/mkuniq.js` and never rereads the target to reconstruct it.
+* The opening uses the eye that supplies black fire, including a donor’s when inherited. Around Susanoo needs the learned final form and both eyes. Calling ordinary Susanoo without that training keeps its existing animation.
+* Clear the Air scatters smoke, leaves and ordinary flames. Uchiha Return catches a blade and knocks it away. Uchiha Reflection takes in a chakra spiral and throws it back. The two stances illustrate their response. An actual counter still depends on what the opponent does in combat.
+* The Great Fan replaces Susanoo’s weapon for the swing. Both Susanoo variations keep the player's current stage and color. The game still checks ownership, equipment and eye strain before it makes the move available.
+
+Test by training Wall through Around Susanoo. In a duel, use Spear on a fresh opponent, set the opponent alight and use Spear again. The second, shorter thrust should be wider. In a squad, interrupt Clear the Air once and then cast it. The fan should still get its full swing. Run `node tools/check-arms.js` and `node tools/check-cinema.js` after rebuilding. Export with `CPU_ONLY=1 SET=arms bash tools/cine-videos.sh`.

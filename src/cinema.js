@@ -1,6 +1,7 @@
 // Cast ownership stays in combat. Playback is optional and cannot change damage, costs or saves.
 var Cinematic=window.ShindaiCinema=(function(){
   const ids={
+    tq_gunbai_gust:'gust',tq_gunbai_answer:'counterfan',tq_uchiha_return:'reflectfan',tq_gunbai_titan:'greatfan',
     tq_lib_lightning_kirin:'Kirin',tq_wind_rasenshuriken:'Rasenshuriken',
     tq_otsutsuki_almighty_push:'push',tq_senju_deep_forest:'forest',
     tq_uzumaki_reaper_death_seal:'reaper',tq_uzumaki_chakra_chains:'chains',
@@ -10,18 +11,39 @@ var Cinematic=window.ShindaiCinema=(function(){
     'eye:sus':'guardian',tq_uchiha_susanoo_ribcage:'guardian',tq_uchiha_susanoo_skeletal:'guardian',
     tq_uchiha_susanoo_armoured:'guardian',tq_uchiha_susanoo_perfect:'guardian'
   };
-  const eyes={amaterasu:'pyre',kamui_long:'warp',kamui_short:'warp',tsukuyomi:'moon',koto_subtle:'mind',koto_command:'mind'};
+  const eyes={enton_wall:'firewall',enton_blade:'fireblade',enton_spear:'firespear',
+    amaterasu:'pyre',kamui_long:'warp',kamui_short:'warp',tsukuyomi:'moon',koto_subtle:'mind',koto_command:'mind'};
+  function eyeOptions(kind,ab,setId,side,target){
+    const eye=setId+(mkuEMS()?'+ems':''),meta={};
+    if(kind==='deathday'&&target)meta.faded=!target.lastday;
+    if(kind==='memorial')meta.fallen=OWNEYES.fallen({isP:true});
+    return {eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab,meta};
+  }
   // These powers use the same scene names as their combat effect kinds.
-  function eyeCast(c,act,ab,setId,side,target){
+  function eyeCast(c,act,ab,setId,side,target,visual){
     if(ab==='susanoo')return cast(c,'eye:sus');
     const power=MKU_AB[ab];
     const kind=eyes[ab]||(power&&MKU_SETS[power.set]?.own&&power.kind);
     if(!kind||!CineCamera.titles[kind])return msCastVisual(act);
-    const eye=setId+(mkuEMS()?'+ems':''),meta={};
-    if(kind==='deathday')meta.faded=!target?.lastday;
-    if(kind==='memorial')meta.fallen=OWNEYES.fallen(c.p);
-    return queue(c,kind,{eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab,meta});
+    // A trained form is cast through the eye that supplies the flame. It may be inherited.
+    const source=ENTON.act[act]&&ENTON.owns();
+    const opts=eyeOptions(kind,ab,source?.set||setId,source?.side||side,target);
+    if(visual?.heat!=null)opts.meta.heat=visual.heat;
+    return queue(c,kind,opts);
   }
+  // The bloodline card can replay a known power. This never enters the battle queue.
+  function previewEye(id){
+    const power=MKU_AB[id],source=msOwnedAbilities(S)[id];
+    if(!source||!power||!MKU_SETS[power.set]?.own||!CineCamera.titles[power.kind])return false;
+    const cine=CineCamera.details(power.kind,eyeOptions(power.kind,id,source.set,source.side));
+    return EYEFX.play('signature',{cine,title:cine.title});
+  }
+  if(!HEADLESS)document.addEventListener('click',e=>{
+    const button=e.target.closest?.('[data-wish-preview]');
+    if(!button||!S||EYEFX.busy())return;
+    if(!EYEFX.on())return toast('Eye and jutsu animations are off (menu, or your device asks for less motion).');
+    previewEye(button.dataset.wishPreview);
+  });
   const tiers={tq_uchiha_susanoo_ribcage:1,tq_uchiha_susanoo_skeletal:2,tq_uchiha_susanoo_armoured:4,tq_uchiha_susanoo_perfect:5};
   const shown=new WeakMap(),key='shindai.cinema';
   function quality(){
@@ -39,7 +61,7 @@ var Cinematic=window.ShindaiCinema=(function(){
     };
   }
   function cast(c,id,rank){
-    const kind=ids[id];
+    const kind=id==='eye:sus'&&ENTON.knows('giant')&&mkuDualMS()?'clad':ids[id];
     if(!kind)return signatureCast(id,rank);
     return queue(c,kind,{},id);
   }
@@ -47,7 +69,7 @@ var Cinematic=window.ShindaiCinema=(function(){
     if(!c||HEADLESS||window.SL_AUTO||!EYEFX.on())return;
     const played=shown.get(c)||new Set();
     opts.repeat=played.has(kind);
-    if(kind==='guardian'){
+    if(kind==='guardian'||kind==='clad'||kind==='greatfan'){
       opts.eye=(mkuActiveSet()||'sasuke')+(mkuEMS()?'+ems':'');
       opts.eyePair=msEyePair(opts.eye);
       opts.hue=msHue(opts.eye);

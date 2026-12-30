@@ -287,10 +287,9 @@ a family jutsu: INVENT.vary, q.of, INVENT.trace. Forebears in S.ln.an, marks
 of the family in S.ln.m. Three generations with a death, a retirement and
 reloads: smoke-lineage. Next: item 7, the four books, Orochimaru first.
 
-30 December, Kagutsuchi and Gunbai cinematics (Codex, for player review)
-Branch codex/four-wishes, based on 9bf5494. Release approval is separate.
-See docs/blaze-and-gunbai-preview.mp4 and docs/eternal-patterns.png on that
-branch. The eight earlier wish attacks are already on main.
+30 December, Kagutsuchi and Gunbai cinematics (Codex)
+Branch codex/four-wishes, approved by the player and merged on 30 December.
+See docs/blaze-and-gunbai-preview.mp4 and docs/eternal-patterns.png. The eight earlier wish attacks are already on main.
 The four wishes gain Eternal patterns and free Bloodline replays. In combat
 src/cine-arms.js draws Wall, Blade, Spear, Around Susanoo, Clear the Air,
 Uchiha Return, Uchiha Reflection and The Great Fan. src/enton.js passes

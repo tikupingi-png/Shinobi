@@ -16,7 +16,13 @@ f=fight();fire(f,'R');ok(f.p.husk===1,'no copy');c.__c=f;h=f.e.hp;const ph=f.p.h
 // Floating World
 life('floating');const erupt=(ch,hp)=>{let s=0;for(let i=0;i<30;i++){f=fight(50);fire(f,'L');f.e.ch=f.e.maxch*ch;f.e.hp=60000*hp;f.e.regen=0;f.e.dots=[];const a=f.e.hp;end(f,'e');end(f,'e');ok(!f.e.ember,'the tomoe never erupts');s+=a-f.e.hp;}return s;};
 const calm=erupt(.1,1),wild=erupt(1,.4);ok(wild>calm*1.3,'the flame doesn’t feed: '+calm+' → '+wild);
-f=fight(50);const mv=f.e.moves.length;fire(f,'R');ok(mv&&!f.e.moves.some(m=>m.id.startsWith('t:')),'Ukiyo leaves jutsu');f=fight(90);const m0=f.e.moves.length;fire(f,'R');ok(f.e.moves.length===Math.max(0,m0-2),'a legend forgets '+(m0-f.e.moves.length));f.e.moves=[{id:'t:x',name:'x',fx:[],cost:1}];fire(f,'R');ok(f.e.moves.length===1,'Ukiyo works twice');
+f=fight(50);const mv=f.e.moves.length;fire(f,'R');ok(mv&&!f.e.moves.some(m=>m.id.startsWith('t:')),'Ukiyo leaves jutsu');
+// worldOpponent caps generated A ranks at 60. Set the test fighter's level after generation
+// and give it three known jutsu so forgetting all three can't pass as forgetting two.
+f=fight(90);f.e.lv=90;
+f.e.moves=[200,600,400].map(p=>({id:'t:'+p,name:String(p),fx:[{k:'d',p,s:'ninjutsu'}],cost:1}));
+fire(f,'R');ok(f.e.moves.length===1&&f.e.moves[0].id==='t:200','a legend should keep the weakest jutsu');
+f.e.moves=[{id:'t:x',name:'x',fx:[],cost:1}];fire(f,'R');ok(f.e.moves.length===1,'Ukiyo works twice');
 // Love's Last Wound
 life('lastlove');f=fight(50);fire(f,'L');ok(f.e.lastday,'no wound');f.e.regen=0;f.e.dots=[];h=f.e.hp;for(let i=0;i<6;i++)end(f,'e');const bled=(h-f.e.hp)/60000;ok(bled>.35&&bled<.75&&!f.e.lastday,'it bleeds '+bled);
 f=fight(50);fire(f,'L');f.e.moves=[{id:'t:tq_x',tid:'tq_x',name:'Mend',cat:'hea',rank:'B',cost:1,cd:1,fx:[{k:'h',v:10}]}];c.__c=f;ev("doAction(__c,__c.e,__c.p,'t:tq_x')");ok(!f.e.lastday,'healing doesn’t close it');

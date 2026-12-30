@@ -1,3 +1,9 @@
+## Black fire, war fan and Eternal eyes
+- ⚫ Kagutsuchi and the Gunbai have their own animations in a fight now: Wall, Blade, Spear, Around Susanoo, Clear the Air, Uchiha Return, Uchiha Reflection and The Great Fan.
+- 🔥 They show what's really happening. The spear is thin when there's no black fire left, and wide when somebody's burning.
+- 👁️ Hollow Echo, Floating World, Love’s Last Wound and Ancestors’ Gaze each have an Eternal pattern of their own.
+- ▶️ On the Clan tab under Bloodline you can watch the powers of these four pairs as often as you like. It costs nothing.
+
 ## What they want, and what you leave behind
 - 💭 Every child of yours has a wish of its own now: healing, inventing, baking, the road, the front row, the council, or a mask. You find out what it is, and then they decide, with you, without you or against you. The button shows whether they trust you enough.
 - 🏠 Grown children have a life's work, and it does something every year. A healer keeps you healthy, a traveller makes friends abroad, somebody leaves an envelope on the table. If you parted in anger they don't come home, but you can put it right.
