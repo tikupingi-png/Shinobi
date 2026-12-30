@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -256 512 512">
+  <title>Ancestors’ Gaze · Eternal</title>
+  <defs>
+    <radialGradient id="red" gradientUnits="userSpaceOnUse" r="212">
+      <stop stop-color="#ff2821"/><stop offset=".7" stop-color="#d4040e"/><stop offset="1" stop-color="#96000d"/>
+    </radialGradient>
+    <g id="fire">
+      <path d="M-68 -72 C-40 -188 90 -188 158 -143 C65 -156 119 -53 13 -25Z"/>
+      <path fill="url(#red)" d="M27 -126 Q85 -153 125 -134 Q88 -140 39 -102 A20 20 0 1 1 27 -126Z"/>
+      <path d="M-26 -140 Q3 -190 40 -211 Q14 -170 18 -139Z"/>
+      <!-- Five shorter flames face inwards around the pupil. -->
+      <path fill="url(#red)" d="M-19 -85 Q15 -90 35 -66 Q3 -79 -13 -50 Q-35 -31 -57 -32 Q-39 -47 -19 -85Z"/>
+    </g>
+  </defs>
+  <circle r="230" fill="#08030a"/><circle r="211" fill="url(#red)"/>
+  <g fill="#08030a">
+    <circle r="102"/>
+    <use href="#fire"/><use href="#fire" transform="rotate(72)"/><use href="#fire" transform="rotate(144)"/>
+    <use href="#fire" transform="rotate(216)"/><use href="#fire" transform="rotate(288)"/>
+    <circle r="33" fill="#e40916"/><circle r="16"/>
+  </g>
+</svg>

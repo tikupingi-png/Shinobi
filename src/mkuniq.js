@@ -15,10 +15,10 @@ var MKU_SETS={
   fugaku:{id:'fugaku',name:'Fugaku',img:'mangekyo/fugaku.png',L:'beast_command',R:'foresight',d:'A look that makes tailed beasts stand still in the left eye; the next moment, already seen, in the right.'},
   kagami:{id:'kagami',name:'Kagami',img:'mangekyo/kagami.png',L:'mirror_world',R:'true_face',d:'An image that steps out of the mirror and fights beside you in the left eye; things as they really are in the right.'},
   tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'},
-  hollow:{id:'hollow',own:1,name:'Hollow Echo',img:'mangekyo/hollow.png',L:'hitoshizuku',R:'utsusemi',d:'One burning tear in the left eye; a hollow copy that gives every blow back in the right.'},
-  floating:{id:'floating',own:1,name:'Floating World',img:'mangekyo/floating.png',L:'shuen',R:'ukiyo',d:'A black tomoe that feeds until it erupts in the left eye; a whole false lifetime in one second in the right.'},
-  lastlove:{id:'lastlove',own:1,name:'Love’s Last Wound',img:'mangekyo/lastlove.png',L:'shikizuki',R:'aizogan',d:'The wound of somebody’s last day in the left eye; love that turns to hatred in the right.'},
-  ancestors:{id:'ancestors',own:1,name:'Ancestors’ Gaze',img:'mangekyo/ancestors.png',L:'senzogan',R:'kuyo',d:'The eyes of every Uchiha who died before you in the left eye; their memorial fire in the right.'}
+  hollow:{id:'hollow',own:1,name:'Hollow Echo',img:'mangekyo/hollow.png',emsImg:'mangekyo/hollow-ems.svg',L:'hitoshizuku',R:'utsusemi',d:'One burning tear in the left eye; a hollow copy that gives every blow back in the right.'},
+  floating:{id:'floating',own:1,name:'Floating World',img:'mangekyo/floating.png',emsImg:'mangekyo/floating-ems.svg',L:'shuen',R:'ukiyo',d:'A black tomoe that feeds until it erupts in the left eye; a whole false lifetime in one second in the right.'},
+  lastlove:{id:'lastlove',own:1,name:'Love’s Last Wound',img:'mangekyo/lastlove.png',emsImg:'mangekyo/lastlove-ems.svg',L:'shikizuki',R:'aizogan',d:'The wound of somebody’s last day in the left eye; love that turns to hatred in the right.'},
+  ancestors:{id:'ancestors',own:1,name:'Ancestors’ Gaze',img:'mangekyo/ancestors.png',emsImg:'mangekyo/ancestors-ems.svg',L:'senzogan',R:'kuyo',d:'The eyes of every Uchiha who died before you in the left eye; their memorial fire in the right.'}
 };
 var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima','hollow','floating','lastlove','ancestors'];
 var MKU_AB={
@@ -570,6 +570,7 @@ function mkuTechCardHTML(label,sideTag,setId,ab,ems){
       '<div class="muted">📖 Story: '+esc(ab.story)+'</div>'+
       '<div class="muted">⚠️ Cost: '+Math.round(ab.cp*bonus.ch*10)/10+'% chakra'+(ab.hp&&!ems?' · '+ab.hp*(bonus.tier>=2?.7:1)+'% HP':'')+' · +'+(ems?0:Math.round(ab.vs*bonus.strain))+' strain · cd '+Math.max(1,ab.cd-bonus.cdSub)+'t</div>'+
       kotoNote+
+      (MKU_SETS[ab.set]?.own?'<button type="button" class="btn ms-tech-preview" data-wish-preview="'+esc(ab.id)+'"><span aria-hidden="true">▶</span> Preview '+esc(ab.n)+'</button>':'')+
     '</div></div>';
 }
 function mkuEyeHTML(){

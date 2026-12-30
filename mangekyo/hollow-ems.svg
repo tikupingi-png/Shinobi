@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -256 512 512">
+  <title>Hollow Echo · Eternal</title>
+  <defs>
+    <radialGradient id="red" gradientUnits="userSpaceOnUse" r="217">
+      <stop stop-color="#ff2425"/><stop offset=".6" stop-color="#d50810"/><stop offset="1" stop-color="#98000b"/>
+    </radialGradient>
+    <g id="shell" fill="url(#red)">
+      <path d="M22 -167 C138 -150 211 -85 207 37 C182 -52 112 -99 49 -78 A60 60 0 1 1 22 -167Z"/>
+      <path fill="#060309" d="M15 -142 C112 -141 186 -86 191 -25 C154 -100 82 -120 17 -84 A34 34 0 1 1 15 -142Z"/>
+      <circle cy="-113" r="11"/>
+      <!-- A second, narrower blade turns through the gap between shells. -->
+      <path d="M-19 -25 Q-110 -85 -97 -178 Q-134 -70 -33 17 Q-49 -7 -19 -25Z"/>
+    </g>
+  </defs>
+  <circle r="230" fill="#060309"/>
+  <circle r="213" fill="none" stroke="#a6000a" stroke-width="8"/>
+  <use href="#shell"/><use href="#shell" transform="rotate(120)"/><use href="#shell" transform="rotate(240)"/>
+  <circle r="37" fill="url(#red)"/><circle r="17" fill="#060309"/>
+</svg>

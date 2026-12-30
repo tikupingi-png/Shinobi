@@ -60,3 +60,11 @@ Each paid manual cast from these four Mangekyō pairs opens with the equipped ey
 Combat owns the outcome. After resolving the socket, pass only the outcome needed for drawing into the scene. The mask reads the resulting wound. The fire uses the same fallen count as the damage calculation. A flash inside a sequence never inflicts another hit. Timing and visual randomness are independent of the save and the combat random stream.
 
 Try both sockets in one duel. Skip one opening, cast again and start another duel. The other socket and the new duel must still play full openings. Compare Shikizuki against a regular opponent and a long-lived opponent. Test the rebuilt page with `node tools/check-wish-effects.js` and `node tools/check-cinema.js`. For the [eight-cast preview](four-wishes-preview.mp4), use `SET=wishes bash tools/cine-videos.sh`. Setting `CPU_ONLY=1` selects the game's Canvas fallback for export.
+
+### Eternal patterns and Bloodline previews
+
+For each of the four wish pairs the Eternal form has a second set of blades or tomoe. The first design should stay recognizable as the new shape settles. Use the same art on the skill tree, in the Bloodline cards and on the battlefield. If the Eternal art is unavailable, the opening keeps the pair's original iris. For a donor technique the opening uses the donor's design.
+
+In Clan → Bloodline tap Preview on either wish power. Only currently equipped or inherited powers have a preview. This plays a full example and must never spend chakra, a turn, sight or the full opening in a battle. The example uses an ordinary target for Shikizuki and the current family count for Kuyō no Hi. Keep the existing Show your eyes button for the awakening alone.
+
+Serve the built game on port 3103 and run `node tools/check-four-wishes.js`. Choose all four wishes at 390 and 834 px, reload before and after the choice, compare the ordinary and Eternal irises, and check both preview buttons against the saved life.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -256 512 512">
+  <title>Love’s Last Wound · Eternal</title>
+  <defs>
+    <radialGradient id="red" gradientUnits="userSpaceOnUse" r="215">
+      <stop stop-color="#b40312"/><stop offset=".73" stop-color="#e00a12"/><stop offset="1" stop-color="#9d000a"/>
+    </radialGradient>
+    <g id="blade">
+      <path d="M-42 -24 Q-155 -104 -7 -214 Q-80 -125 16 -62Z" fill="none" stroke="#07030a" stroke-width="12"/>
+      <path d="M-51 -31 Q-7 -190 159 -150 Q47 -143 40 -27 L-2 -4Z"/>
+      <path d="M-11 -64 Q13 -112 69 -132 Q19 -99 11 -62Z" fill="url(#red)"/>
+    </g>
+    <path id="thorn" d="M-23 -38 Q-29 -85 -4 -151 Q9 -81 25 -38 L0 -15Z" fill="#df0813" stroke="#07030a" stroke-width="9"/>
+  </defs>
+  <circle r="230" fill="#07030a"/><circle r="211" fill="url(#red)"/>
+  <g fill="#07030a">
+    <use href="#blade"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+    <circle r="66"/>
+    <use href="#thorn"/><use href="#thorn" transform="rotate(90)"/><use href="#thorn" transform="rotate(180)"/><use href="#thorn" transform="rotate(270)"/>
+    <circle r="40"/><circle r="29" fill="#de0713"/><circle r="15"/>
+  </g>
+</svg>

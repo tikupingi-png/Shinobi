@@ -11,17 +11,33 @@ var Cinematic=window.ShindaiCinema=(function(){
     tq_uchiha_susanoo_armoured:'guardian',tq_uchiha_susanoo_perfect:'guardian'
   };
   const eyes={amaterasu:'pyre',kamui_long:'warp',kamui_short:'warp',tsukuyomi:'moon',koto_subtle:'mind',koto_command:'mind'};
+  function eyeOptions(kind,ab,setId,side,target){
+    const eye=setId+(mkuEMS()?'+ems':''),meta={};
+    if(kind==='deathday'&&target)meta.faded=!target.lastday;
+    if(kind==='memorial')meta.fallen=OWNEYES.fallen({isP:true});
+    return {eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab,meta};
+  }
   // These powers use the same scene names as their combat effect kinds.
   function eyeCast(c,act,ab,setId,side,target){
     if(ab==='susanoo')return cast(c,'eye:sus');
     const power=MKU_AB[ab];
     const kind=eyes[ab]||(power&&MKU_SETS[power.set]?.own&&power.kind);
     if(!kind||!CineCamera.titles[kind])return msCastVisual(act);
-    const eye=setId+(mkuEMS()?'+ems':''),meta={};
-    if(kind==='deathday')meta.faded=!target?.lastday;
-    if(kind==='memorial')meta.fallen=OWNEYES.fallen(c.p);
-    return queue(c,kind,{eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab,meta});
+    return queue(c,kind,eyeOptions(kind,ab,setId,side,target));
   }
+  // The bloodline card can replay a known power. This never enters the battle queue.
+  function previewEye(id){
+    const power=MKU_AB[id],source=msOwnedAbilities(S)[id];
+    if(!source||!power||!MKU_SETS[power.set]?.own||!CineCamera.titles[power.kind])return false;
+    const cine=CineCamera.details(power.kind,eyeOptions(power.kind,id,source.set,source.side));
+    return EYEFX.play('signature',{cine,title:cine.title});
+  }
+  if(!HEADLESS)document.addEventListener('click',e=>{
+    const button=e.target.closest?.('[data-wish-preview]');
+    if(!button||!S||EYEFX.busy())return;
+    if(!EYEFX.on())return toast('Eye and jutsu animations are off (menu, or your device asks for less motion).');
+    previewEye(button.dataset.wishPreview);
+  });
   const tiers={tq_uchiha_susanoo_ribcage:1,tq_uchiha_susanoo_skeletal:2,tq_uchiha_susanoo_armoured:4,tq_uchiha_susanoo_perfect:5};
   const shown=new WeakMap(),key='shindai.cinema';
   function quality(){
