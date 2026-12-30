@@ -1,0 +1,82 @@
+# Plan: awakenings as a story, and what follows a rescued Uchiha clan
+
+Status: **plan only. Nothing here is built into the game.** The eleven existing pairs stay as they are and belong to the known characters.
+
+## How it works today
+
+- With three tomoe, one roll decides after a loss (55 %), a lost comrade (70 %) or a story moment (80 %).
+- The pair of eyes is drawn at random. It has nothing to do with what happened.
+- Then a pop-up explains the powers. There is no scene before or after it.
+
+## 1. The awakening is a scene
+
+- **Who it was matters.** Brother or sister, best friend, teammate, teacher, partner: each gets a scene of its own, beginning with one real memory from this life.
+- **The wish decides the eyes.** What you want most in that second decides which pair opens, as Obito wanted to be out of this world and got Kamui. No random draw. Created characters get a pair of their own (section 2).
+- **A way without a death.** Whoever saves everybody can still awaken in Shisui’s story, through a choice that costs something whichever way it goes.
+- **A price.** A short scene afterwards: the edge of the page has gone blurred. The existing strain and blindness follow from there.
+
+## 2. Eyes of your own (ideas, not decided)
+
+Rule: two abilities, one per eye, and **at least one of the two is an attack.**
+
+Names come from Shinto myth, like Amaterasu, Tsukuyomi and Susanoo.
+
+| Pair | The wish | One eye | Other eye |
+|---|---|---|---|
+| Falling Blossom | “Stay with me.” | ⚔️ **Sakuya**: burning petals cling to the enemy, bind and burn every turn | **Iwanaga**: one ally can’t fall this turn |
+| Dawn Thunder | “I was too late.” | ⚔️ **Takemikazuchi**: a bolt that lands before it’s seen, nobody can dodge it | **Shinatsu**: you stand in front of whoever is about to be hit |
+| Returned Arrow | “Why you?” (betrayal) | ⚔️ **Kaeshiya**: throws the last jutsu back at whoever cast it | **Wakahiko**: for one turn an enemy takes his friends for enemies |
+| Closed Gate | “Never again.” | ⚔️ **Shikome**: shadows hunt every enemy at once | **Chigaeshi**: a boulder that stops one blow, however big |
+| Two Tides | “Let it all drown.” | ⚔️ **Shiomitsu**: an unseen tide crushes the enemy | **Shiohiru**: the ebb pulls the enemy’s chakra over to you |
+| Curse and Cure | “It was my fault.” | ⚔️ **Magatsuhi**: wounds stop healing and get worse every turn | **Naobi**: lifts poison, genjutsu and seals from you or an ally |
+| Eight Heads | “They’ll all pay.” | ⚔️ **Orochi**: eight strikes in one look | ⚔️ **Habakiri**: cuts one technique out of the enemy for the whole fight |
+| Dark Cave | “I don’t want to see it.” | ⚔️ **Uzume**: a burst of light, twice as hard on anyone in the dark | **Iwato**: the enemy sees nothing for two turns |
+| Winter Rain | “I don’t want to feel anything.” | ⚔️ **Kuraokami**: black ice falls, pierces and slows | **Mizuha**: still water, fear and genjutsu can’t reach you |
+| Last Breath | “Then take me too.” | ⚔️ **Ikazuchi**: eight thunders, stronger the less life you have left | **Kukuri**: the voice of the one you lost warns you, once, of a deadly blow |
+| Hidden World | “Nobody must ever find us.” | ⚔️ **Sukuna**: one needle out of nowhere, straight to a vital point | **Kakuriyo**: you and one ally vanish for a turn |
+| The Mountain | “I can’t carry this.” | ⚔️ **Ōyamatsumi**: your look weighs as much as a mountain | **Ninigi**: all weight leaves you, you act first |
+
+⚔️ = attack.
+
+Rewinding time (Madara) and seeing the next move (Fugaku) exist already, so they aren’t repeated.
+Shisui’s and Kagami’s pairs should be checked against the same rule.
+
+### Kagutsuchi: a tree of its own
+
+- Today only whoever has Sasuke’s pair gets it, as the right eye.
+- Plan: **if you have Amaterasu, you can learn Kagutsuchi**, through a new skill tree. The flames come first, then the control over them.
+- Possible steps: put the flames out (no more burning your own side), hold them as a wall, shape a blade or a spear, wrap them round Susanoo.
+- It stays an extra technique. It doesn’t take the place of the second eye.
+- Sasuke’s pair has the first step from the start.
+
+## 3. The flash: gifted, and about to die
+
+- Idea from Obito, who seems to slip partly through the rock that crushes him long before his eyes really open. Canon only hints at this.
+- Only for a very gifted Uchiha with at least two tomoe, once per life, when a blow would kill.
+- The power acts once by itself, for one breath, and nobody can explain it. It can’t be chosen or repeated.
+- It shows which eyes are coming. The real awakening still needs its scene.
+- Children can have it. It costs: days in bed, and sight that takes a while to come back.
+
+## 4. Sharingan
+
+- The same for the first tomoe: Shisui’s inn, a lethal fight, a death you see.
+
+## 5. The animation that doesn’t show
+
+- Reproduced: when another full-screen scene is running (new rank, “Time Frozen”), the eyes play underneath it.
+- In a quest, a fight or a historical event the explanation waits until everything is over.
+- Fix: awakenings wait for the other scene, then play on top, then explain themselves at once.
+
+## 6. When the Uchiha got across the river
+
+- Problem: the summary still says the clan was killed and Itachi fled, although most of them live.
+- What Danzō and Hiruzen can accept: **the militant part of the clan is dead.** That is what the village is told. The others live.
+- Itachi has no reason to go rogue. He waits for a decision.
+- Year 71, a playable day: Danzō wants to finish his list and asks for the dead men’s eyes. Hiruzen looks for a sentence he can say aloud. The clan comes home, lives under watch, or Itachi takes the blame of his own free will.
+- A draft exists outside the game.
+
+## Open questions
+
+1. Can the flash save you from any deadly blow, or only in story moments?
+2. Do you choose the wish yourself, or does the game read it from how you lived?
+3. Can somebody who never lost anybody get the Mangekyō at all, or only through Shisui’s story?

@@ -30,10 +30,10 @@ RELEASE 1 | World consistency and relationships
 2. Relationships and brotherhood
 [ ] Extend existing letters, visits, team bonds and careers across villages.
     Give recurring people independent friendships, ambitions and loyalties.
-[ ] Build personal missions, disagreements, betrayal and paths to reconciliation.
+[x] Build personal missions, disagreements, betrayal and paths to reconciliation.
     Remember rescues, abandonment, broken promises and shared battles. Let
     someone refuse help and give a specific way to earn their trust back.
-[ ] Write different exchanges for siblings, twins, parents and partners. Test
+[x] Write different exchanges for siblings, twins, parents and partners. Test
     both Uchiha twins, their oldest sibling and the surviving Senju brothers.
     Check that absent or dead relatives cannot initiate live encounters.
 
@@ -183,3 +183,20 @@ Playable: save Minato in Year 62 and play to 79 and 95, or save Rasa in 75.
 Test: tools/smoke-outcomes.js (both views, reload, heir, 125 people removed
 one at a time). Headlines of an unchanged history are identical to before.
 Not covered: rescued Kage of Kiri and Iwa have no rescue story yet.
+
+30 December, base f336d50: Release 1, item 2, friends and family (Claude)
+Second and third box done. First box stays open: letters from friends in other
+villages, and NPC friendships that change an event, are missing.
+src/bonds.js: Kagami, Pakura, Darui, Temari, Chojuro and Kurotsuchi each have a
+plan, a promise, a quarrel, a way back and an ending. Whoever is hurt refuses
+to teach and to fight in a pair; the character card names what would mend it.
+They help in the decoy, Pain and War for the Rain events.
+src/kin-scenes.js: 13 conversations for parents, siblings, twins and partners,
+and one evening each for Fugaku's eldest, Itachi's twin and Sasuke's twin.
+Dead, missing, captive or injured relatives start nothing.
+Tests: smoke-bonds (4500 friendships, every choice reached), smoke-kin-scenes,
+check-households (both Uchiha twins, oldest, Senju brothers) pass, and 22
+neighbouring tests. Checked at 390 and 834 px.
+Playable: be a friend of Temari in Years 78-97 and break your promise.
+Plan only, not built: docs/mangekyo-awakening-plan.md (player's ideas on
+awakenings, and on what Danzo and Hiruzen accept if the Uchiha survive).

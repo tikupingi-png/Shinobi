@@ -37,3 +37,11 @@ Run tools/smoke-akatsuki.js after touching any of this.
 ## Offices and headlines
 
 Ask `kageOf(village, year)` who rules, never a fixed name. Terms come from `kageTerms`. A rescued Kage who should stay in office gets a line in `KAGE_REIGN`; one who hands over alive needs none. Yearly headlines pass a last check in `src/survivors.js`: a sentence in which a dead person acts is removed, and "X becomes the Nth Kage" follows `kageOf`. `tools/smoke-outcomes.js` covers both.
+
+## Friends and family
+
+`src/bonds.js` holds six friendships across Konoha, Suna, Kumo, Kiri and Iwa. Each has a plan the friend follows, a promise, a quarrel, a way back and an ending. State belongs to the life (`S.bo`), decisions that change the world are ledger flags (`bo.*`). Whoever is hurt refuses to teach and to fight in a pair, and the character card names the one thing that would mend it. A failed attempt may be repeated.
+
+`src/kin-scenes.js` adds conversations to the family visits of `family-life.js`: parents, siblings, twins and partners each have their own, and the children of Fugaku and Mikoto get one evening each that depends on whose twin they are. A relative who is dead, missing or away starts no conversation.
+
+Still open: letters from friends in other villages, and friendships between two people who aren't the player that change an event.

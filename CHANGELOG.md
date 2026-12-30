@@ -1,3 +1,10 @@
+## Friends with plans of their own
+- 🤝 Six people from four villages now want something of their own: Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi. You can help, argue, break a promise, or be betrayed.
+- 💔 Whoever you let down stops teaching you and won't fight beside you. Their card says what it would take to earn their trust back, and you can really do it.
+- 🛡️ Friends you stood by turn up later: on the way home from Kumo, when Pain comes, and in the War for the Rain.
+- 🏠 Thirteen new family conversations. Parents, twins, brothers and sisters, and partners each have their own.
+- 👁️ Three evenings in Fugaku's house: one for his eldest, one for Itachi's twin, one for Sasuke's twin.
+
 ## Who wears the hat
 - 🏛️ A Kage you save stays Kage. Minato keeps the hat until Naruto takes it as the Fifth. Rasa keeps his until 83, when Gaara follows him. It's the same in your own village and seen from another one.
 - 🎩 Tobirama and Hiruzen now hand over on time if they live, just as their own stories say.
