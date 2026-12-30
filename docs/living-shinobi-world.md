@@ -32,6 +32,8 @@ Membership is played in `src/cloak.js` (state `S.ck`). `S.ck.h` records once wha
 
 Run tools/smoke-akatsuki.js and tools/smoke-cloak.js after touching any of this.
 
+Clan government is played in `src/house.js` (state `S.hs`): four voices, grudges with reasons, promises, friends, one law about the scrolls, and divisions. The head's seat is still the post `clan_head` from `src/clanhead.js`; a head the clan voted for who isn't you is `S.hs.hn`. Run tools/smoke-house.js.
+
 ## Survivors
 
 `src/survivors.js` holds what rescued people want afterwards. Add an entry to its list instead of a new module. A first scene asks for a decision and stores it with `set(key, value)` as ledger flag `sv.key`. A later scene requires that flag and reads its value. `past(id)` is true for somebody who is alive past their canon death and available now, so the dead, captive and missing never start a scene. Give a decision an effect in a later crisis through `help(crisis, fn)`. Run `tools/smoke-survivors.js`.

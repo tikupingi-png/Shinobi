@@ -56,9 +56,9 @@ RELEASE 2 | Teachers, Akatsuki and clans
     succession and endings. Test the two paths through the same years.
 
 5. Clan politics
-[ ] Extend existing elders, main family, branch family and younger members
+[x] Extend existing elders, main family, branch family and younger members
     with independent agendas, alliances, grievances and succession disputes.
-[ ] Make access to inherited techniques and marriage alliances affect votes.
+[x] Make access to inherited techniques and marriage alliances affect votes.
     Allow negotiated settlements, civil war and lasting clan divisions.
     Verify heirs inherit the resulting leadership, loyalties and grudges.
 
@@ -272,3 +272,10 @@ red, blue, statue, peace. The hunt can be played in 76 and 77; in 78 the
 calendar takes whoever is left. Ledger flags: cloak.reformed, cloak.early
 (stopped before 78, AKA.path() is peace). Test: smoke-cloak. Next: item 5,
 clan politics.
+
+30 December, Release 2 item 5, clan politics (Claude)
+src/house.js (engine kind house, state S.hs), scenes in src/house-scenes.js.
+New try in the engine: vote:MATTER counts hands (HOUSE.tally). Heirs get S.hs
+through HOUSE.carry. No clan hall for clanless, Warring States, rogues, very
+small clans and the Uchiha after the massacre. Test: smoke-house.
+Release 2 is complete. Next: Release 3.

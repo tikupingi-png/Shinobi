@@ -51,7 +51,7 @@ function khTm(){var c=khEnsure();if(!c.tm||c.tm.y!==curYear()){
   var tc=typeof pickCanon==='function'?(pickCanon({clan:S.clan,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})||pickCanon({village:S.village,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})):null;
   var sx=R()<0.5?'m':'f';c.tm={y:curYear(),cid:tc?tc.id:null,name:tc?tc.name:((typeof nameFor==='function'?nameFor(sx):'A member')+' '+cname(S.clan)),
   crime:pickA(['picked a fight with a Hyūga patrol','sold a clan scroll to a merchant','insulted the elders at the new-year rite','deserted a clan mission','dueled a cousin and crippled him','was caught stealing from the clan treasury'])};}return c.tm;}
-function khHeirs(){return (S.kids||[]).concat(S.family||[]).filter(function(f){return f.alive&&(f.kid||f.sib||/Son|Daughter|Brother|Sister/.test(f.role||''));});}
+function khHeirs(){return (S.kids||[]).filter(function(k){return k.alive;}).concat((S.family||[]).filter(function(f){return f.alive&&(f.kid||f.sib||/Son|Daughter|Brother|Sister/.test(f.role||''));}));} // your own children first, they carry no role
 function khMarryOpts(){return khRivals().concat(['clan_hyuga','clan_nara','clan_akimichi','clan_yamanaka','clan_aburame']).filter(function(x,i,a){return CLAN[x]&&x!==S.clan&&a.indexOf(x)===i;});}
 function khRelTag(v){return v>=60?['Ally','ok']:v>=25?['Friendly','ok']:v>-25?['Neutral','']:v>-60?['Cold','no']:['Feud','no'];}
 /* every power: [id, label, what it does]; KH_INFO adds cost, effects, requirements and the options of the second step */
@@ -93,7 +93,7 @@ var KH_INFO={
  tax:{free:1,fx:'Changes yearly income and how families feel each year',req:function(){return [];},ch:function(){return [
    ['🍃 Light (×0.6 income)','Main +2, Branch +2 every year','0'],['⚖️ Normal (×1 income)','No yearly mood change','1'],['💰 Heavy (×1.5 income)','Main −3, Branch −4 every year','2']];}},
  marry:{fx:'Relation with that clan +25 · Power +5 · you or a relative marries',req:function(){return [['Adult match',!!(cdpKidFor()||r154Alliance(S.partner&&S.partner.clan))]];},ch:function(){return khMarryOpts().map(function(x){var v=Math.round(S.rel[x]||0);return ['💍 The '+cname(x),'Relation now '+v+' ('+khRelTag(v)[0]+')',x];});}},
- heir:{fx:'Standing +2 · Main +4 · the heir inherits when you die',req:function(){return [['A living child or sibling',khHeirs().length>0]];},ch:function(){return khHeirs().slice(0,6).map(function(h,i){return ['👶 '+h.name,(h.role||(h.kid?'Child':'Sibling'))+' · age '+(h.age||'?'),String(i)];});}},
+ heir:{fx:'Standing +2 · Main +4 · the heir inherits when you die',req:function(){return [['A living child or sibling',khHeirs().length>0]];},ch:function(){return khHeirs().slice(0,6).map(function(h,i){return ['👶 '+h.name,(h.role||((S.kids||[]).indexOf(h)>=0||h.kid?'Child':'Sibling'))+' · age '+(h.age||'?'),String(i)];});}},
  army:{fx:'Ryō for the treasury · risk of losing members',req:function(){return [];},ch:function(){return [
    ['🗡️ A small squad','4,000-8,000 ryō · 5% risk: Members −1','s'],['🛡️ The full clan army','8,000-18,000 ryō · 20% risk: Power −4, Members −3','f'],['🏯 Hire out to the daimyō','20,000-35,000 ryō · 35% risk: Power −6, Members −5 · Young +4','d']];}},
  front:{fx:'Your clan fights on your village’s war front',req:function(){return [['Needs your village at war',!!(S.world&&S.world.wars&&S.world.wars.length)]];},ch:function(){return [

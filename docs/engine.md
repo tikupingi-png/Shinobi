@@ -56,6 +56,7 @@ The grass is softer than it looks. Not by much.
 | `> ?cond\| label …` | a choice that is only there when the condition holds. One choice must always be there |
 | `>* label …` | a choice that is gone once you have taken it |
 | `-> won / lost ; test:speed\|30` | a try. Stat 30 is an even chance. The button says how likely it is |
+| `-> won / lost ; vote:open` | hands are counted. Only in a `house` (section 8) |
 | `-> won / lost ; fight:Name` | a real fight. `fight:Name\|spar` for a friendly one, `fight:Name\|\|B` for a rank |
 | `; ?cond? effect` `; ?0.3? effect` | an effect with a condition, or with a chance |
 | `+ part M` | a reusable part stands here (section 9) |
@@ -527,6 +528,28 @@ Years in Akatsuki (`src/cloak.js`), one visit a year. Four entries: `red` (the h
 | `kept` `torn` | in `statue`: you still have your beast, or you don't |
 
 Conditions: `open.kisame` (available for this), `mate.kisame`, `matehere`, `mateback`, `nomate`, `caught`, `nabbedone`, `hunting`, `guarding`, `crewed`, `gone.1` (years since you left), `never`. Word: `{crew}`.
+
+### house
+
+Evenings in the clan hall (`src/house.js`), at most every second year, or the year after for a scene with `hot: true`. Two entries: `table` (one life) and `later` (what an heir finds). `if` is the condition that makes a scene the next one, and `keep:` marks it as told. Slots: `seat_el` `seat_main` `seat_br` `seat_yt` are the four who speak for the elders, the main family, the branch and the young ones; `seat_rebel` would leave, `seat_stays` would not.
+
+`-> yes / no ; vote:open` decides by counting hands, never by dice. The button shows the count beforehand, and `HOUSE.tally(matter)` explains it. Matters: `open` (the scrolls) `match` (the marriage) `me` `eldest` `cousin` `blood` (who follows) `terms` (a settlement) `home` (bringing the others back). What counts: trust, promises, grudges, friends, who may read the scrolls, and every house you married into.
+
+| Effect | What |
+|---|---|
+| `voice:br+6` `voice:all+3` | somebody trusts you more or less (`el` `main` `br` `yt` `rebel` `stays` `all`) |
+| `wrong:br-main\|the scroll` `wrong:br-you\|…` | a grudge, with its reason. Heirs inherit it |
+| `amends:br` `amends:old` | their grudges end; `old`: those against your parent |
+| `friends:br+yt` | the two pull each other along in every vote |
+| `vow:br` `vowkept:br` `vowbroken:br` | a promise. `old`: one of your parent's |
+| `calls` | one of the two visits before a vote is used |
+| `scrolls:open` `scrolls:shut` `hand` | who may read (one shelf more or less in the library), a second hand for the branch |
+| `married` `jilted` | the clan that asked gets a cushion, or goes home offended |
+| `follows:you` `follows:br` `heirsit` | who comes after; `heirsit`: your own child |
+| `uprising` `truce` `falls:rebel` | war in the clan, its end, a death in it. A war nobody goes to ends in a division |
+| `divide` `reunite` | two clans, one clan |
+
+Conditions: `law.open` `sore.br` (a grudge against you) `likes.main` `rebel.br` `evening` (time for a visit) `bitter` (two grudges) `clanwar` `parted.2` (divided for so many years) `carries.blame` `carries.promise` `carries.split` (left by a parent) `oldhead` `mayrun` `wedin` `heirless`. Words: `{headname}` `{house}` (who asks for the marriage) `{split}` `{wish:el}` `{childname}` `{oldwrong}` `{parentname}`.
 
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.

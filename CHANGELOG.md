@@ -1,3 +1,12 @@
+## Your clan decides
+- 🏯 Every clan has four people now who speak for the elders, the main family, the branch and the young ones. They have names, wishes, friends and grudges. You'll find them on the Clan tab.
+- ✋ Your clan votes, and it's never a roll of the dice. You see the hands before you decide, and you've got two visits to change somebody's mind.
+- 📜 May everybody read the clan's scrolls? Who gets married, and to whom? Whose names are missing on the stone? Who comes after the head? Every answer changes the next vote.
+- 💍 A clan you marry into gets a hand in yours.
+- 🔥 With too many grudges half of the cushions stay empty. You can settle it, let them go in peace, or fight in your own courtyard. A clan can stay divided for generations, and it can come home again.
+- 🪨 Heirs inherit it all: the head's seat, the friends, the promises and the grudges. Somebody may stand at your door because of something your parent did.
+- 🐛 “Name your heir” offers your own children now, and not only brothers and sisters.
+
 ## Inside Akatsuki
 - ☁️ Joining Akatsuki is a real membership now. You choose your partner (Kisame, Kakuzu, Sasori, Deidara, Itachi or Konan), go to meetings and do jobs together. One visit a year, from This Year or from People.
 - 🐾 You can play the hunt from both sides. Hunt Yugito, Rōshi, Han or Utakata, warn them, or cut their chain in the second night. Or stand beside them when the cloaks come, and fetch them out of the cave.

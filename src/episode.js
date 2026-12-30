@@ -242,7 +242,7 @@ var EPISODE=(function(){
       if((m=/^log:(.+)$/.exec(x))){c.lg=text(m[1],C);return;}
       if((m=/^end:(\w+)$/.exec(x))){e.end=e.end||{};e.end[C.th.id]=m[1];e.f[C.th.id+'.end_'+m[1]]=curYear();WLEDGER.setFlag('ep.'+C.th.id+'.end',m[1]);return;}
       if((m=/^do:(\w+)$/.exec(x))){if(!HOOKS[m[1]])throw Error('unknown hook '+m[1]);var h=HOOKS[m[1]](C,e);if(h)chips.push(h);return;}
-      if(/^(fight|test):/.test(x))return;
+      if(/^(fight|test|vote):/.test(x))return;
       if(EXT.fx&&(m=EXT.fx(x,C,c))!=null){if(m)chips.push(m);return;}
       throw Error('unknown effect "'+x+'" in '+C.th.id);});
     return chips;}
