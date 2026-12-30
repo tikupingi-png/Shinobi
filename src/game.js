@@ -1429,6 +1429,7 @@ function afterModalChoice(){
 /*__CRISIS-SANNIN__*/
 /*__CRISIS-CLIFF__*/
 /*__CRISIS-HARBOUR__*/
+/*__CRISIS-LEAVING__*/
 /*__CRISIS-FRONT__*/
 /*__ENGINE__*/
 /*__ENGINE-WORLD__*/

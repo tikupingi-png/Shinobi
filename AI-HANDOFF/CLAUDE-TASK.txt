@@ -74,7 +74,7 @@ RELEASE 3 | Generations and connected books
     generations, including retirement, death, save and reload.
 
 7. Character stories
-[ ] Orochimaru — ten handwritten main chapters. Connect his former teammates,
+[x] Orochimaru — ten handwritten main chapters. Connect his former teammates,
     experiments and defection to the choices available to his students.
 [ ] Might Guy — ten handwritten main chapters. Connect training and the cost
     of the Gates to Lee, Kakashi and Guy's actual condition.
@@ -286,6 +286,25 @@ src/lineage-scenes.js. New try will:50, a child decides by trust. Versions of
 a family jutsu: INVENT.vary, q.of, INVENT.trace. Forebears in S.ln.an, marks
 of the family in S.ln.m. Three generations with a death, a retirement and
 reloads: smoke-lineage. Next: item 7, the four books, Orochimaru first.
+
+Release 3, item 7, Orochimaru (Claude), 30 December. Base f286bd0.
+"Good Question": quests/story-orochimaru.json, ten chapters, Years 33 to 90.
+Chapter 7 is a new event, src/crisis-leaving.js (Year 63), with four endings.
+Team: chapters 2, 3, 4 and 10. Experiments: 4 and 6. Defection: 7. Students:
+Anko (5, 7), Tenzo (6 to 8), Kabuto and Kimimaro (8), a boy called Sen (9).
+Altered history: if he is held (ledger flag oro.held), he can be visited
+(rules.heldFlag), chapters 8 and 9 have their own scenes, the invasion of
+Year 75 doesn't come and Hiruzen lives. In chapter 8 a letter can save
+Kimimaro (new choice field "save"). The last table depends on who is alive.
+Checks: check-orochimaru-story (143 choices, 679 ways, real deaths, late
+starts, both histories), smoke-crisis-leaving (163 random nights),
+check-friction, smoke-crisis-crush, check-fugaku-story; browser with fetched
+pack at 390 and 834 px, with save and reload. Older failures, same on main:
+check-quest-roster, check-actor-arcs (canon-jiraiya stranger).
+Inherited world: a child who takes over in Year 72 keeps the held history,
+finds him in his cell, and gets no invasion.
+Not tested: a whole life played by hand from Year 33 to 90.
+Next: Might Guy, then Neji, Gaara, and the gaps in Obito, Nagato and Konan.
 
 30 December, Kagutsuchi and Gunbai cinematics (Codex)
 Branch codex/four-wishes, approved by the player and merged on 30 December.

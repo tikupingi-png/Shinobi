@@ -1,3 +1,12 @@
+## Good Question: Orochimaru's story
+- 🥚 Orochimaru has ten chapters of his own now, from Year 33 to Year 81 and later. It starts with a boy on a grave who's hatching an egg, and who gets the same two words from every grown-up. What you answer him stays with him all his life.
+- 🍲 You sit in a well with him, Jiraiya and Tsunade. You're there when he irons a jacket in size small. You sit at a table that he's laid for three.
+- 🍡 You see him teach Anko, and you find out what's under the bathhouse, and whose stamp is on the list.
+- 🏮 Year 63, the night he goes, is a playable event. There are nine children in a burning cellar, a girl on a doorstep with her shoes on, an old man who can't get up from his chair, and one last lamp at the north gate. You can't be everywhere.
+- 🚪 It can end in four ways. If he stays, chapters eight and nine are different ones, nobody attacks Konoha in Year 75, and Hiruzen lives.
+- 👟 Three small stories come afterwards: Anko's shoelaces, the children who wait for Wednesday, and nineteen steps down to a cell.
+- ✂️ He can break with you, too, and not everything you say can be taken back.
+
 ## Black fire, war fan and Eternal eyes
 - ⚫ Kagutsuchi and the Gunbai have their own animations in a fight now: Wall, Blade, Spear, Around Susanoo, Clear the Air, Uchiha Return, Uchiha Reflection and The Great Fan.
 - 🔥 They show what's really happening. The spear is thin when there's no black fire left, and wide when somebody's burning.

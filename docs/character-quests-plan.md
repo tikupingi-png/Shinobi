@@ -28,7 +28,7 @@ Sakura: on hold, by the owner's wish. Don't build it until they ask.
 
 ## Thin (39)
 
-- **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Neji, Asuma, Shikaku and Inoichi, Orochimaru, Kabuto
+- **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Neji, Asuma, Shikaku and Inoichi, Kabuto (Orochimaru is done: “Good Question”)
 - **Warring States:** Izuna, Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
 - **Suna:** Chiyo, Sasori, Third Kazekage, Rasa, Pakura
 - **Kiri:** Gengetsu, Mangetsu, Mei, Kisame, Kimimaro
