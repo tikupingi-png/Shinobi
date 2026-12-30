@@ -41,7 +41,7 @@ let paths=0;
 function view(s,d){
  const v=api.liveScene(d,s.quests.active[d.id],s);
  assert(v&&!v.reason&&v.choices.length,d.id+' '+v?.id+' '+v?.reason);
- assert(!/[{}]|undefined/.test(v.prompt));return v;
+ assert(!/[{}]|undefined|\*\w/.test([v.prompt,...v.choices.flatMap(c=>[c.label,c.passText,c.battle?.win||'',c.battle?.loss||''])].join(' ')),d.id+' '+v.id);return v;
 }
 function walk(s,d,depth=0){
  assert(depth<=d.scenes.length);
@@ -71,18 +71,27 @@ function walk(s,d,depth=0){
 for(const d of chapters){
  const shape=d.scenes.map(v=>v.choices.map(c=>[c.nextScene,c.lossScene].map(id=>d.scenes.findIndex(t=>t.id===id))));
  assert(!shapes.has(JSON.stringify(shape)));shapes.add(JSON.stringify(shape));
- for(const mode of d.step<7?['young']:['home','stone','adult','refusal']){
+ for(const mode of d.step<7?['young']:d.step>10?['home','stone','adult','refusal','grave','alone','nowar','memories']:['home','stone','adult','refusal']){
   const s=setup(d.step);
   if(d.step>=7){
-   const lost=mode==='stone';s.crisis.past.kannabi={end:lost?'stone':'home'};
+   const lost=['stone','grave','alone','nowar','memories'].includes(mode);s.crisis.past.kannabi={end:lost?'stone':'home'};
    if(lost)wl.setStatus(lead,'missing',{until:79,lost:1});
    else s.saved[lead]=61;
    if(mode==='adult'){s.by-=7;s.age+=7}
+   if(d.step>10){
+    if(mode==='grave')wl.recordDeath(lead,{cause:'test',killer:'world',state:s});
+    if(mode==='alone')wl.recordDeath('char_kakashi_hatake',{cause:'test',killer:'world',state:s});
+    if(mode==='nowar')s.wars={...s.wars,ww4:{out:'prevented'}};
+    if(mode==='memories')s.quests.stories={[key]:{bundle:true,lens:true,toldkakashi:true,backdoor:true,tookticket:true}};
+   }
    if(mode==='refusal')s.npc[lead]={met:true,rel:1};
   }
   const gate=api.accept(d.id,s);assert(gate.ok,d.id+' '+gate.reason);
   const scene=view(s,d);
-  if(d.step>=7)assert.equal(scene.entry,mode==='stone'?'!returned':'returned');
+  if(d.step>=7)assert.equal(scene.entry||scene.needs,d.step===11?(mode==='grave'?'!returned':['stone','alone','nowar','memories'].includes(mode)?'masked':'returned'):['stone','grave','alone','nowar','memories'].includes(mode)?'!returned':'returned',d.id+' '+mode);
+  if(d.step===12&&scene.id==='story_gap'){ // what became of the man in the mask
+   const n=use(copy(s));let v=view(n,d);assert(api.choose(d.id,v.choices[0].id,n).ok);v=view(n,d);
+   assert(({stone:/He was late,” said Kakashi/,memories:/right about that step/,alone:/found a mask on the plain/,nowar:/never was that war/,grave:/last person who knows/})[mode].test(v.prompt),mode+' '+v.prompt.slice(0,90));use(s);}
   if(d.step===9)assert.equal(scene.choices.some(c=>c.nextScene==='ask'),['home','refusal'].includes(mode));
   walk(s,d);
  }

@@ -20,6 +20,9 @@ var CRATER=(function(){
   function kept(X,p){X.f.neji='saved';X.pts(p||8);X.spare(NEJ,'Somebody stood behind Neji Hyūga when the spikes came.');X.relate(NEJ,{trust:20,friendship:14},'You stood behind him in the crater.');X.say('🕊️ Neji Hyūga’s on his feet. He keeps on counting something on his fingers.','good');}
   function red(X){if(X.f.eight||X.f.end||!X.up(GUY))return;X.f.eight=1;X.say('The snow of ash stops falling. It’s hanging in the air. Up on the ridge something’s got red, and it isn’t the moon.','bad');}
 
+  function guest(){ // Obito's book: somebody met a man in a mask one winter, and said something that he took away with him
+    var q=S.quests&&S.quests.stories&&S.quests.stories['canon-obito_uchiha'],id='char_obito_uchiha',st=S.ledger&&S.ledger.status&&S.ledger.status[id];
+    return !!(q&&(q.steppedover||q.shriek)&&(q.whoholdsit||q.reallaugh||q.tookticket)&&st&&st.lost&&!WLEDGER.getDeath(id));}
   CRISIS.register({
     id:'crater',dyn:1,year:79,check:function(){return null;}, /* never by the calendar: war-fourth.js calls it */village:LEAF,len:12,honor:'The one who called back',fates:[NEJ],pay:1.3,
     title:'🌑 The last night in the crater',met:'the last night of the war',tag:'The Fourth War · time is frozen',
@@ -52,6 +55,7 @@ var CRATER=(function(){
       if(t===3&&X.up(NEJ)&&!f.neji)lost(X,'There’s a noise like a wood that’s falling over. Then somebody screams a name. In front of '+behind(X)+' a man’s standing with his arms spread out. He’s got white eyes. He saw it coming, all of it, apart from one degree. He stood there all the same.');
       if(t===4)X.say('A man in armour comes down on to the ridge. He stretches, as one does after a long sleep. “Is there nobody else?” asks Madara Uchiha. He sounds disappointed.');
       if(t===6&&X.up(GUY)&&!f.sat)X.say('There’s a green patch up on the ridge. It’s sitting still. That’s what makes everybody look.');
+      if(t===7&&guest()){f.guest=1;X.add('mad',-12);X.say('There’s somebody else on that ridge. He’s got half an orange mask on his face, and he’s standing in front of Madara Uchiha with his arms spread out, as if he were showing people to their seats. He takes one rather long step over a crack in the ground, without looking. You’re the only one out of eighty thousand who has to laugh at that.','good');}
       if(t===9&&!f.hold)red(X);
       if(t===11&&f.eight)X.say('There’s a kick, and it’s got a sky in it. The whole crater’s as bright as day. Eighty thousand people put their hands up to their eyes, and then every one of them takes them down again, because one’s got to see that.','good');
     },

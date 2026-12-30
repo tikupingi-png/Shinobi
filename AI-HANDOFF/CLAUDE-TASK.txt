@@ -82,7 +82,7 @@ RELEASE 3 | Generations and connected books
     family to the existing rescue route and an alternate adult future.
 [x] Gaara — ten handwritten main chapters. Connect Shukaku, trust in Suna,
     leadership and the existing extraction and rescue outcomes.
-[ ] Review adjacent books, especially Obito, Nagato and Konan. Extend gaps
+[x] Review adjacent books, especially Obito, Nagato and Konan. Extend gaps
     without replacing completed chapters. Tie choices to alternate endings
     and shared frozen-time finales. Check journal access and old progress.
 
@@ -391,4 +391,14 @@ Tests: tools/check-rain-depth.cjs (every way through both books, in Rain and
 from outside, with and without Yahiko, the living and the dead, half-read old
 saves), new cases in smoke-crisis-pain, check-rain-books counts eleven.
 story-walk.cjs has a plain option for older books without friction.
-Next: Obito.
+
+Release 3, item 7, Obito (Claude). Base 9661356.
+His ten chapters were already full; what was missing was everything after Year
+67. New chapters 11 (Year 72 to 78) and 12 (Year 80 to 95), each with a version
+for the Obito who came home, for the one believed dead (the masked man, tag
+masked), and for one who really died. quests.js: a book may have twelve
+chapters; Obito's book also loads in the Naruto era; tags masked and warcame.
+crisis-crater.js: guest() lets the masked man help on the last night if the
+book's chapter 11 gave him a reason.
+Tests: check-obito-story (five new lives for the two chapters), a new case in
+smoke-crisis-crater. That completes the character stories of item 7.

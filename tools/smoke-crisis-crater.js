@@ -72,6 +72,11 @@ function playAll(id){const base=JSON.stringify(S),d=Q.allQuests().find(q=>q.id==
 life();start();finish();S.age+=2;assert.equal(ready(),'AFT-CRT-LOG');playAll('AFT-CRT-LOG');
 life();start();go('wall','front');go('wall','take');finish();S.age+=2;S.health=100;assert.equal(ready(),'AFT-CRT-FREE');playAll('AFT-CRT-FREE');
 life();kill(NAR);start();finish();S.age+=2;assert.equal(ready(),'AFT-CRT-BOOK,AFT-CRT-LOG');playAll('AFT-CRT-BOOK');
+// 11b. The man in the mask, if somebody said the right thing to him one winter. Never for somebody who really died, or who came home.
+{const OB='char_obito_uchiha',book=m=>{Q.ensure(S);(S.quests.stories=S.quests.stories||{})['canon-obito_uchiha']=m;},M={steppedover:true,tookticket:true};
+ const night=(m,f)=>{life();W.setStatus(OB,'missing',{until:79,lost:1});book(m);if(f)f();start();until(8);const g=!!A().f.guest;finish();return g;};
+ assert(night(M));assert(!night({steppedover:true}));assert(!night({tookticket:true}));assert(!night(M,()=>W.recordDeath(OB,{year:70,cause:'test',source:'test'})));
+ life();book(M);start();until(8);assert(!A().f.guest);finish();}
 // 12. Random nights: nothing breaks, nobody absent speaks, every choice can really be reached.
 {let i=0;const mems=['','livewith duyrule','geese taughtrule sawit','livewith losingcoin'];const w=WALK('crater',o=>life(Object.assign(o,{by:Math.min(o.by,66),read:[0,3,7][i++%3],mem:mems[i%4],bond:[0,60,70,20][i%4]})),['nara','uchiha','senju'],['konoha'],170,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');
  for(const e of ['leg','burned'])assert(w.ends.includes(e),e+' can happen'); // that he walks has to be earned: see 3

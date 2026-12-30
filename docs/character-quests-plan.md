@@ -18,7 +18,7 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 
 ## Next, in this order
 
-1. **Batch 2:** Sasuke, Orochimaru, Itama and Hashirama (one story, two brothers), Kushina, Nagato and Konan (from the time after Yahiko; not his death)
+1. **Batch 2:** Sasuke, Itama and Hashirama (one story, two brothers), Kushina (Orochimaru, Nagato, Konan and the later years of Obito are done)
 2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee, Hinata (Neji is done: “One Degree”)
 3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
 4. **Batch 5:** Izuna, Rin, Temari and Kankurō, Kabuto, Yugito
@@ -32,7 +32,7 @@ Sakura: on hold, by the owner's wish. Don't build it until they ask.
 - **Warring States:** Izuna, Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
 - **Suna:** Chiyo, Sasori, Third Kazekage, Rasa, Pakura
 - **Kiri:** Gengetsu, Mangetsu, Mei, Kisame, Kimimaro
-- **Iwa, Kumo, Ame:** Mū, Ōnoki, Deidara, A (Fourth Raikage), Third Raikage, Nagato, Konan
+- **Iwa, Kumo, Ame:** Mū, Ōnoki, Deidara, A (Fourth Raikage), Third Raikage (Nagato and Konan are done)
 
 (Yahiko has an old quest as well. By the user's wish his death gets no event.)
 

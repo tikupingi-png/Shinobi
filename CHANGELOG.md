@@ -1,3 +1,11 @@
+## Everybody In: Obito's later years
+- 🎞️ Obito's book has two more chapters, Year 72 to 78, and Year 80 and later. They're different ones, depending on what happened at the bridge.
+- 🎟️ If he came home, he's got three pupils: one's too short, one cries, and one bites. He's supposed to do the test with two bells, and he can't.
+- 🌀 If he didn't, there's somebody sitting in the last row of your theatre one winter, with one hole in his mask. He falls over everything on your stage, only not over the loose board.
+- 📸 At the end there's going to be a picture with the whole village in it, all eleven thousand of them. Somebody's got to pull the cord.
+- 🌑 What you said to the man in the mask counts on the last night of the war.
+- 🐇 It's a rabbit. It's a very bad one.
+
 ## Four Seconds and the Dry Side: Nagato and Konan, told properly
 - 🌧️ Nagato's and Konan's books are four times as long now. Everything that you know is still there; each chapter simply goes on where it used to stop.
 - 🚪 There's a girl with half a door hinge who shouts at a god. There's a postman whom he has to give back. There are thirty-eight people on a ferry, and it's the wrong lever.

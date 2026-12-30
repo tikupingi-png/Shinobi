@@ -5,7 +5,7 @@
 (function(){
   var Q_VER = 2;
   // Consequence stories: authored follow-ups that exist only when a recorded world fact calls for them.
-  const retired=id=>!/^AFT-/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|1[01])$/.test(id.slice(k.length+1)));
+  const retired=id=>!/^AFT-/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|1[012])$/.test(id.slice(k.length+1)));
   var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
@@ -13,7 +13,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass","naruto"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
   const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
   for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
   const founders=['canon-madara_uchiha','canon-izuna_uchiha'];
@@ -467,6 +467,10 @@
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
     if(d.arcId===ORO_BOOK||d.arcId===NEJI_BOOK)flag('sasukeLeft',!(d.arcId===ORO_BOOK?tags.has('held'):s.ledger?.flags?.['oro.held'])&&typeof hxAway==='function'&&hxAway('char_sasuke_uchiha',y));
     if(d.arcId===GAARA_BOOK)flag('wartime',y===79&&s.wars?.ww4?.out!=='prevented'&&!past('crater')&&!window.AKA?.peace(s));
+    if(id==='char_obito_uchiha'&&!tags.has('returned')){ // believed dead since the bridge, and never found: that's the man with one hole in his mask
+      flag('masked',!window.WLEDGER?.getDeath?.(id,s)&&(!!s.ledger?.status?.[id]?.lost||s.ledger?.flags?.['kannabi.obito_lost']||event?.end==='stone'));
+      flag('warcame',y>79&&s.wars?.ww4?.out!=='prevented'&&past('crater')?.end!=='prevented'&&!window.AKA?.peace(s));
+    }
     if(rainBooks.includes(d.arcId))flag('yahikoLives',window.AKA?.rescued?.(s));
     if(id==='char_shisui_uchiha'){
       tags.delete('uchiha');tags.delete('eyes');
@@ -660,14 +664,14 @@
     if(!Object.hasOwn(actorBooks,key))return {quests:[]};
     {
       const book=data?.book?.[0];
-      if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
+      if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11,12].includes(book.chapters?.length))return {quests:[]};
       F()?.register(book);
       const extra=F()?.scenes(book)||[];
       if(extra.length)PACK_CACHE['friction_'+key]={quests:extra};
       data={awakenings:data.awakenings,quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
-    if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==key+'-'+(i+1)))return {quests:[]};
+    if(![10,11,12].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==key+'-'+(i+1)))return {quests:[]};
     data={...data,quests:rows.map(normalizeQuestDef)};
     // Cached packs survive a change of life. Derive dates from the current family.
     if(familyBooks.slice(0,2).includes(key))for(const d of data.quests){

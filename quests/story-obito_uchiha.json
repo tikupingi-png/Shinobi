@@ -14,7 +14,7 @@
       "title": "Everybody Squeeze In",
       "place": "Fire Country",
       "principle": "Who gets left outside the frame?",
-      "to": 67,
+      "to": 95,
       "minAge": 6,
       "years": [
         57,
@@ -26,7 +26,9 @@
         61,
         62,
         64,
-        65
+        65,
+        72,
+        80
       ],
       "ends": [
         60,
@@ -38,7 +40,9 @@
         63,
         64,
         65,
-        67
+        67,
+        78,
+        95
       ],
       "chapters": [
         [
@@ -90,6 +94,16 @@
           "The Fifth Face",
           "Old open-air theatre",
           "Decide what the next children will inherit."
+        ],
+        [
+          "The Loose Board",
+          "The old open-air theatre",
+          "Winter. Somebody’s sitting in the last row, or three children are sitting on a bridge."
+        ],
+        [
+          "Everybody In",
+          "The slope above the village",
+          "There’s going to be a picture, and it’s to have everybody in it."
         ]
       ],
       "authored": {
@@ -2742,6 +2756,413 @@
             ],
             "needs": "!returned"
           }
+        ],
+        "11": [
+          {
+            "id": "story_three",
+            "prompt": "“There’s three of them,” says Obito. He’s standing behind your door, and he’s got both hands in his hair. “They’ve given me THREE. They’re this big! One of them bites!”\n\nHe’s twenty-four or so, he’s a jōnin, he’s got a scar right down one side of his face. He’s been out there on his own against forty men.\n\n“Kakashi says I’ve got to do the test with the bells. Two bells, three kids. One of them doesn’t get one.” He’s dropped on to your chair. “I can’t do that. I know what it’s like to be the one who hasn’t got one!”\n\nThere’s something coming out of his sleeve. It’s an old roll of tickets. FRONT ROW, it says on every single one.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“How many tickets are there on it?”",
+                "passText": "He counts. He counts again. “Eleven,” says Obito. “Then nobody has to go without.” “But then it isn’t a TEST.” You look at each other. It’s that look, the one that you two had back then, shortly before the Third’s head hit the canal wall. “Unless,” says Obito slowly, “they’ve got to work out that there are eleven.”",
+                "nextScene": "tickets11",
+                "bond": 5,
+                "keep": [
+                  "eleven"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Then don’t do Kakashi’s test. Do yours.”",
+                "passText": "“I haven’t got one.” “Of course you’ve got one. You’ve been doing it since you were nine.” He’s got his mouth open. There’s an old woman going past down there with a cart. One of the wheels is stuck. He’s got up before he’s noticed it. Halfway to the door he stops, he turns round to you, very slowly, and there’s a light going on in that crooked face. “OH,” says Obito.",
+                "nextScene": "tickets11",
+                "bond": 6,
+                "keep": [
+                  "yourtest"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "tickets11",
+            "prompt": "It’s noon, and he said ten o’clock. There are three children sitting on the bridge.\n\nTama’s so short that she can’t see over the railing. Gorō cries when somebody talks to him. The third one’s called Ine, and she hasn’t said anything so far. It’s her who bites.\n\n“You’re TWO HOURS late!” shouts Tama.\n\n“There was an old lady with a cart,” says Obito. He’s got cabbage in his hair. “Right! I’ve got a ticket here. Whoever takes it off me passes.”\n\nHe’s holding it up. He’s a jōnin. They haven’t got a chance. They run, they fall over, they throw things. Ine’s hanging from his sleeve by her teeth.\n\nAfter an hour they’re lying on their backs. Then Gorō stops crying. He’s thinking.\n\n“He stopped,” says Gorō. “For the lady.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "You know what they’re up to. Lie down in the road and groan.",
+                "passText": "“OW,” you say. “My leg. Oh dear.” It’s the worst piece of acting that’s ever been seen in Konoha. Obito’s next to you before you’ve got to the second groan. He knows perfectly well that it’s you. He knows perfectly well what it’s about. He can’t help it. “Where does it hurt?” he asks, and then there are three children on his back, and Ine’s got the ticket between her teeth. “FRONT ROW!” yells Tama. He’s lying in the dust and he’s laughing so hard that he gets hiccups.",
+                "nextScene": "stone11",
+                "bond": 6,
+                "keep": [
+                  "worstacting"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Say nothing. Watch.",
+                "passText": "They put their heads together. Then Gorō goes and stands in the middle of the bridge, all by himself, and he starts to cry. He doesn’t have to pretend, he only has to stop holding it back. Obito gets there in one bound. “Hey. Hey. What’s wrong?” He’s kneeling. He’s got his sleeve out for that nose. Gorō’s taken the ticket out of his hand, quite gently. “I’m sorry,” he sobs. “You’re just so NICE.” Obito’s looking at his empty hand. “Passed,” he says. His voice has gone. “All three of you. Oh, you’ve passed so WELL.”",
+                "nextScene": "stone11",
+                "bond": 6,
+                "keep": [
+                  "sonice"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stone11",
+            "prompt": "In the autumn he takes them somewhere. You’ve come along, somebody’s got to carry Tama.\n\nIt’s a slope in the Land of Grass. There’s a heap of rocks. There’s moss growing on it by now, and a very small tree.\n\n“That one,” says Obito. He’s got his hand on it. It’s as big as a cart. “That one was on top of me. From here to here.” He’s showing them on himself. He does it as other people show you where the shelf used to be.\n\nIt’s so quiet. Ine’s taken hold of his other hand.\n\n“Did somebody come?” asks Gorō.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Somebody came.” Look at Obito.",
+                "passText": "“Yes,” he says. “Somebody came.” He’s got to look at the tree for a bit. “It’s stupid,” says Obito. “I always think, if they’d been one minute later. There’d be somebody still lying there who’s waiting. I’d like to tell him that it’s all right.” Then Ine’s let go of him. She’s knocked on the rock. “It’s all right!” she shouts into the crack. It’s the first thing that she’s ever said in front of you all. She’s got a voice like a foghorn. It echoes in there for a very long time.",
+                "bond": 7,
+                "keep": [
+                  "foghorn"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Unpack the picnic. On the rock.",
+                "passText": "“ON it?” asks Obito. “It’s flat.” You spread out the cloth. There are rice balls, there are plums. At first they’re all sitting there as if they were in a temple. Then Tama’s spat out a stone, and it’s gone a long way. Then it’s a competition. After an hour that thing’s covered with crumbs, and there are three children asleep on it, in the sun, all in a heap. Obito’s sitting next to them, he’s keeping the flies off. “It’s warm,” he says, and he’s got his hand flat on the stone. “I never knew that. It’s always been cold.”",
+                "bond": 7,
+                "keep": [
+                  "warmstone"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "story_mask",
+            "prompt": "It’s winter. The theatre’s shut, there’s snow on the benches. You’ve only come to see to the shutters.\n\nThere’s somebody sitting in the last row.\n\nHe’s got a black coat with red clouds on it. He’s got an orange mask, it’s one single spiral with one single hole. He’s waving.\n\n“Hello-o!” calls the man in a high, silly voice. “Is there a show on today? I’ve been sitting here for AGES!”\n\nYou know what those coats mean. Everybody knows that. People don’t survive them, as a rule.\n\n“I’m only the new one,” he assures you. “I carry the bags.” He’s got up to bow, he’s tripped over the bench, and now he’s lying in the snow with his legs in the air.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“We open in the summer. Have you got a ticket?”",
+                "passText": "“A ticket!” He’s patting his coat all over. He finds a spoon, he finds a very dead fish, he finds half a plum. “I had one ONCE,” he says from down there. “I must have lost it.” For the length of half a word the voice wasn’t silly at all. Then he’s hopping over to you on one leg, because he’s got snow in his shoe. “Can I have a look round? I’ll take my shoes off! I’ve only got one eye, I’ll only look at HALF!”",
+                "nextScene": "boards11",
+                "bond": 0,
+                "keep": [
+                  "onlyhalf"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Draw your blade. “Get off my bench.”",
+                "battle": {
+                  "name": "The Man with One Hole",
+                  "rank": "A",
+                  "spar": false,
+                  "win": "You had him. You know that you had him. The blade went in where his heart is, and it came out again at the back, and there was nothing in between, only a bit of cold. “That tickles!” he squeals. He’s standing behind you. “You’re GOOD!” He could have killed you four times by now. He’s sat down again. “Is that part of the show?”",
+                  "loss": "You’ve hit the bench, and the post, and the bench. You’re lying in the snow. He’s bending over you, and he’s holding out a hand to help you up. “You’ve got to look at where one’s going to BE,” he says, “not at where one is.” It’s good advice. Somebody told him that once with a bit of chalk in his hand."
+                },
+                "lossScene": "boards11",
+                "passText": "He doesn’t hit back. It’s that which frightens you.",
+                "nextScene": "boards11",
+                "bond": 0,
+                "keep": [
+                  "tickles"
+                ]
+              }
+            ],
+            "entry": "masked"
+          },
+          {
+            "id": "boards11",
+            "prompt": "It’s dark on the stage. You haven’t got a lamp.\n\nHe’s stumbling along behind you. He falls over the bucket. He falls over the rope. He gets his head stuck in the paper dragon. He says “Oops!” to every single thing. You’ve never met anybody so clumsy.\n\nThere’s a loose board there, by the wings. You can’t see it, not even in the daytime. It’s ruined every entrance that a certain boy ever made. It shrieks like a pig. {bundle11}\n\nYou’re listening to his steps. One. Two. He’s humming.\n\nHe takes a rather longer step. It’s quite casual. He goes on humming.\n\nHe’s stepped over it.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Stand still. Say it. “You stepped over it.”",
+                "passText": "The humming’s stopped. “Over what?” asks the silly voice after a while. “I’m only lucky.” “Everybody treads on it. The mayor did. I still do.” It’s snowing in through the roof. He’s standing there with his back to you, and he isn’t being clumsy any more. He’s standing as still as somebody who’s heard a floorboard. “It must have been a very big step,” he says. “Yes,” you say. “You always took it. When it was too late.”",
+                "nextScene": "hand11",
+                "bond": 0,
+                "keep": [
+                  "steppedover"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Say nothing. Tread on it yourself, with your whole weight.",
+                "passText": "It SHRIEKS. It’s like every summer that there’s ever been. And he’s drawn his head in, just before that. It was before the noise. He knew that it was coming. You can hear your own heart. “My goodness,” says the man in the mask. It’s come half a second too late. “That gave me a fright.” Then neither of you says anything, because there’s nothing that one could say to that.",
+                "nextScene": "hand11",
+                "bond": 0,
+                "keep": [
+                  "shriek"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "hand11",
+            "prompt": "You’ve lit the lamp behind the screen. You don’t know why. One’s got to do something with one’s hands.\n\nThere’s the old wall there, with the boy on it. {wall11}\n\n“Who’s THAT?” asks the man. It’s the silly voice again, it’s even sillier than before. “He looks brave! Did he kill a lot of people?”\n\nHe’s pointing at it. His hand’s got between the lamp and the wall.\n\nIt throws a shadow. Two fingers are sticking up, and the thumb’s crooked.\n\nIt’s a rabbit. It’s a very bad one.\n\nHe’s pulled the hand away as if he’d burnt himself.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Yours always turn into rabbits.”",
+                "passText": "He’s turned the lamp out. He hasn’t touched it. It’s simply gone, the flame, folded up into a corner of the air. When he speaks, it’s in a completely different voice, it’s deep, and it’s so tired. “That boy’s dead,” it says. “He’s lying under a rock.” “I know,” you say. You can’t see anything. “I was at the funeral. There was nobody in the box.” There’s somebody breathing. “I kept a seat free all the same.” He hasn’t got an answer to that. You could count to twenty.",
+                "nextScene": "frame11",
+                "bond": 0,
+                "keep": [
+                  "alwaysrabbits"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“No. He used to catch goldfish with his mouth, and cry into his goggles.”",
+                "passText": "“That doesn’t sound very heroic,” says the man. “No.” “Is that what you tell the children?” “Every summer.” You’re telling the wall, so that you don’t have to look at him. The nose in the canal. The fuse. The peach stones. You’ve got to laugh in the middle of it. When you turn round he’s sitting on the edge of the stage with his arms round his knees. “You’ve forgotten the beetle,” he says. You’ve never told anybody about the beetle. He’s got up very quickly.",
+                "nextScene": "frame11",
+                "bond": 0,
+                "keep": [
+                  "thebeetle"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "frame11",
+            "prompt": "“I’ll tell you something,” he says. He isn’t pretending any more. “This here’s all wrong. The snow, and that wall. Somebody made a mistake, and since then it’s simply gone on. I’m going to stop it.”\n\nHe’s spreading out his arms over all those empty benches.\n\n“There’ll be one where nobody’s missing. They’ll all be there. The ones from the stone as well. Nobody’s late, nobody’s too short. Everybody in the front row.” His voice has got something in it like a boy with a megaphone made of paper. “Everybody squeeze in.”\n\nIt’s a photograph, you’re thinking. He’s still trying to get that photograph.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“And who’s holding the camera?”",
+                "passText": "“What?” “Somebody’s always standing outside. Somebody’s got to pull the cord. If they’re all in it, who’s standing in the snow and holding it up for them?” He says nothing. It’s so quiet that you can hear the flakes. “Me,” says the man at last, as if it were obvious. “I am.” “Then there’s one missing,” you say. He’s looking at you with that one hole. And the snow’s falling through him, right through the middle, and it’s settling on the boards.",
+                "nextScene": "left11",
+                "bond": 0,
+                "keep": [
+                  "whoholdsit"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“They’d be asleep. You couldn’t make a single one of them laugh.”",
+                "passText": "“They’d laugh all the time.” “But not at YOU.” It’s slipped out. He’s raised a hand. You think: now. But he’s only grabbed at his mask, as one grabs at one’s goggles when they slip. “He practised bows,” you say. “For hours. He always wanted to know whether it was a real laugh.” “It doesn’t matter if it’s real,” says the voice. It’s cracking. “It does,” you say. “You used to turn that head round three times to find out.”",
+                "nextScene": "left11",
+                "bond": 0,
+                "keep": [
+                  "reallaugh"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Hold out a ticket to him. “In the summer. Front row.”",
+                "passText": "It’s from the old roll. He’s looking at it. It’s only a bit of cardboard, there’s a peach stain on it. “I won’t come,” says the man. “I know.” “There’ll be a war before that. I’m going to start it.” “I’ll keep it free all the same,” you say. “I’m used to it.” He’s taken it. It wasn’t that nothing-hand which things fall through. It was a perfectly ordinary one, and the fingers were cold.",
+                "nextScene": "left11",
+                "bond": 0,
+                "keep": [
+                  "tookticket"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "left11",
+            "prompt": "Then he’s gone. There’s a whirl in the air, it’s like water in a sink, and the last thing that you see is the mask.\n\nIt’s snowing. There’s nobody there. You could have dreamed it.\n\nThere’s a very dead fish lying on bench three. On the last bench somebody’s put a peach stone down, exactly in the middle, as one puts down a payment.\n\nYou ought to report it. You’re already thinking about how that would sound: he stepped over a board.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Tell nobody. Oil the lock, and leave the back door open.",
+                "passText": "You do that every evening from now on. It’s against all the rules, there’s a murderer who knows the way. It draws dreadfully. Twice in all that time there’s snow lying on the boards in the morning, and there’s a trail in it. It goes from the door to the wings. There it takes a rather longer step. It goes on to the edge of the stage, and there somebody stood for a while. Then it simply stops.",
+                "bond": 0,
+                "keep": [
+                  "backdoor"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Go to Kakashi.",
+                "passText": "{kak11}",
+                "bond": 0,
+                "keep": [
+                  "toldkakashi"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "story_goggles",
+            "prompt": "It’s winter. The theatre’s shut. There’s a boy sitting in the last row, he’s got his feet up on the bench, and he’s wearing orange goggles.\n\nFor the length of one breath you can’t get any air.\n\n“I’m allowed to,” says the boy. “They’re from the costume box.” He’s seven, perhaps. He’s got a running nose. “Everybody else wants to play the one who’s dead. I don’t. I want to play the one from BEFORE.”\n\nHe’s jumped up on to the stage. He’s walking straight towards the wings, with great dignity, with his arms spread wide.\n\nYou know what’s lying there.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Don’t warn him.",
+                "passText": "It SHRIEKS. He leaps a yard into the air. He’s got his hand on his heart. Then he tries it again, once with his left foot, once with his right. By the end he can play a whole song on it. “Did HE know about that?” he asks, quite out of breath. “He trod on it every single time,” you say. “Every time?” “He always wanted to make a good entrance.” The boy’s taking off his goggles, he’s breathing on them, he’s polishing them on his sleeve. He’s being very careful about it. “I like him,” he says.",
+                "bond": 0,
+                "keep": [
+                  "fromitbefore"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Watch out, the board!”",
+                "passText": "He’s stopped with one foot in the air. “Thanks,” he says. “Did somebody say that to him, too?” You’ve got to think about it. “No,” you say. “We always laughed.” “Was that mean?” “He laughed the loudest.” The boy nods. Then he puts his foot down very deliberately in the middle of it, so that it shrieks as loudly as it can, and he takes a bow. You’re the only one there. You clap until your hands hurt.",
+                "bond": 0,
+                "keep": [
+                  "clapped11"
+                ]
+              }
+            ],
+            "entry": "!returned"
+          }
+        ],
+        "12": [
+          {
+            "id": "story_photo",
+            "prompt": "There’s going to be a picture. It’s to have everybody in it.\n\nThe whole village, all in one. There’s peace, or something like it, and somebody had the idea that one ought to have that on paper. The apprentice from the portrait booth’s got grey temples by now. He’s built a camera as big as a shed.\n\nIt doesn’t work. They won’t fit.\n\n“SQUEEZE IN!” roars Obito. He’s up on the ladder. He’s got a paper funnel. {pupils12} There are eleven thousand people standing on the slope, and they’re all moving six inches to the left.\n\n{badge12}\n\nHe’s counting. He gets as far as the last row, and then he starts again from the beginning.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Who’s missing?”",
+                "passText": "“The baker’s mother. She can’t manage the hill.” He’s down off the ladder. “And the bloke who does the gate. And there’s one in the hospital, he’s got measles.” It takes four hours. The baker’s mother’s carried up in an armchair. The gate’s been taken off its hinges and brought along, together with the bloke. The one with the measles is standing a hundred yards to one side with a flag. Eleven thousand people are waiting, and nobody’s grumbling. They know him. He’d have done it for any of them.",
+                "nextScene": "cord12",
+                "bond": 6,
+                "keep": [
+                  "measlesflag"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“You’re missing.”",
+                "passText": "“I’m doing the squeezing,” says Obito. “I’ll be in the next one.” “You’ve been saying that since the portrait booth.” He’s opened his mouth. He’s got a scar all down that side, and he’s always stood so that one can’t see it in pictures. You’d never noticed that before. “It’s a good picture,” he says more quietly. “It’s got everybody in it.” “It hasn’t,” you say. You’re not moving an inch.",
+                "nextScene": "cord12",
+                "bond": 7,
+                "keep": [
+                  "youremissing"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "cord12",
+            "prompt": "There’s a cord. Somebody’s got to pull it. Otherwise there’ll be no picture.\n\nWhoever pulls it is standing behind the shed, and he’s in nothing at all.\n\n“That’s how it is,” says Obito. “Somebody’s always got to stand outside. I don’t mind. Really. I’ve got a good view from there.” He’s laughing. He’s already got the end in his hand.\n\nHe once told you what he was afraid of: that one day he’d have to pick who gets out first, and that somebody would be last.\n\n{kakashi12}",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Tie the cord to something that moves. The dog. The goose. The gate.",
+                "passText": "It’s a goose. It’s got the cord round its foot and it’s feeling insulted. “When it wants to get to the bread,” you explain, “then it pulls.” “WHEN does it want to get to the bread?” “That’s the exciting thing about it.” And so eleven thousand people are standing on a slope, looking at a goose. Nobody’s breathing. Obito’s run. He’s thrown himself in at the front, on his stomach, across the feet of the baker’s mother. Then the goose sees the bread.",
+                "nextScene": "print12",
+                "bond": 7,
+                "keep": [
+                  "goosecord"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“A longer cord. And everybody holds it.”",
+                "passText": "It goes from hand to hand. It’s got knots in it, it’s been made out of washing lines and bootlaces and one very long scarf. It runs through every single row. The measles have got hold of the end. “When?” asks somebody. Nobody knows. “When it feels right,” shouts Obito. He’s in the middle of it all. He’s got somebody’s child on his shoulders. And then eleven thousand people pull, all at once, without anybody’s having said anything.",
+                "nextScene": "print12",
+                "bond": 7,
+                "keep": [
+                  "longcord"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "print12",
+            "prompt": "It’s hanging in the town hall. It takes up a whole wall.\n\nIt’s blurred. The goose is in it, or a scarf is. Half of them have got their eyes shut. There’s somebody sneezing.\n\nObito’s standing in front of it with his nose against the glass. He’s been standing there for an hour. He’s going through every row with his finger.\n\n“I’m looking for whoever’s missing,” he says.\n\nYou’re waiting. It’s getting dark. The caretaker’s rattled his keys twice.\n\nThen he’s got to the end. He’s right at the bottom, in the corner. He’s taken his finger away.\n\n“Nobody,” says Obito.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Say nothing. Stand next to him.",
+                "passText": "He’s crying, of course. He’s got no goggles to run into any more, it’s simply dripping off his chin. “I look STUPID,” he says. He’s lying on his stomach there, with his mouth wide open and somebody’s shoe in his ear. One can see the scar. One can see all of it. “You look as if you were laughing,” you say. “I was,” says Obito. He’s wiping his nose on his sleeve, exactly as he did back then, at the canal. “It was a real one.”",
+                "bond": 9,
+                "keep": [
+                  "nobodymissing"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“There’s still some room at the edge.”",
+                "passText": "He looks. It’s true: there’s a strip on the left with only grass on it. “That’s for next year,” you say. “There’ll be some more by then.” There’s something going on in that face, it’s the parade and the dragon and the eleven thousand all over again. “We’ll need a bigger wall,” says Obito. “And a second goose.” The caretaker’s come in to throw you out. He finds two grown-ups on their knees, measuring the skirting board.",
+                "bond": 9,
+                "keep": [
+                  "biggerwall"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "story_gap",
+            "prompt": "There’s going to be a picture. It’s to have everybody in it.\n\nThe whole village, all in one. The apprentice from the portrait booth’s got grey temples by now. He’s built a camera as big as a shed. He’s asked you to do the arranging, because you’ve got the theatre, and because you know how to do that: tall people to the back.\n\nEleven thousand people are standing on the slope. “Squeeze in!” you’re calling, and it hurts a bit when you say it.\n\nThere’s one place that you’ve left free. It’s in the front row, near the edge. People keep on moving up into it. “That’s taken,” you say each time.\n\n{kak12}",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Who for?” somebody asks. Tell them.",
+                "passText": "“For somebody who’s late,” you say. It’s gone quiet around you. It’s the old ones who understand first. “He carried my shopping,” says somebody. “He got my cat down. He broke the tree doing it.” “He was always late.” It’s going through the rows, it’s like a wind. “Because of my cart,” says a very old woman. They’ve all moved up, on the left and on the right, so that there’s room for a boy with his elbows out.",
+                "nextScene": "cord12b",
+                "bond": 0,
+                "keep": [
+                  "somebodylate"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Put something on the place, so that it isn’t so empty.",
+                "passText": "{place12} It looks very small in all that grass. A little girl’s let go of her mother’s hand and she’s crouched down in front of it. “Is that all there is of him?” she asks. “No,” you say. You think about it. You’ve got a whole theatre full: there’s a dragon, there’s a nose, there’s a board. “That’s just the bit that fits into a picture.”",
+                "nextScene": "cord12b",
+                "bond": 0,
+                "keep": [
+                  "smallplace"
+                ]
+              }
+            ],
+            "entry": "!returned"
+          },
+          {
+            "id": "cord12b",
+            "prompt": "{truth12}\n\nThe photographer’s under his cloth. He’s got the cord in his hand. “I’ll count to three,” comes out from underneath.\n\nEleven thousand people are holding their breath.\n\n“One,” says the cloth.\n\nThere’s a shriek.\n\nIt’s quite a long way off. It’s coming from the old theatre, over the roofs, and there’s nobody there, you locked up yourself. It’s a loose board. Somebody’s trodden on it with his whole weight.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Laugh.",
+                "passText": "You can’t help it. It simply bursts out of you, in the middle of that dead silence, in front of eleven thousand people. The one next to you’s been infected, and then the whole row, and nobody knows what it’s about, and it’s running up the slope like fire. “TWO!” shouts the cloth in despair. They’ve got their mouths wide open, they’re holding on to each other, somebody’s fallen over. That’s when he pulls it.",
+                "nextScene": "print12b",
+                "bond": 0,
+                "keep": [
+                  "laughedthen"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Turn round.",
+                "passText": "You’re the only one in that whole picture who can only be seen from behind. You’ve got your hand up to shade your eyes. There’s smoke over the roofs, and there’s evening sun, and there’s a theatre with its back door open. You thought that you’d locked it. “Three,” says the cloth. It’s a wind. Of course it’s a wind. You’ve stood there for quite some time, after everybody else had gone home.",
+                "nextScene": "print12b",
+                "bond": 0,
+                "keep": [
+                  "turnedround"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "print12b",
+            "prompt": "It’s hanging in the town hall. It takes up a whole wall.\n\nYou’ve gone there late, when there’s nobody left. The caretaker’s lent you his lamp.\n\nYou’re going along the front row with your finger. There’s the baker, there’s the old woman with the cart. There’s the place that you kept free. There’s grass in it.\n\n{hatake12}\n\nThere’s something behind that head. It’s very blurred, it’s in the second row, where there’s nobody standing.\n\nYou’re holding the lamp closer.\n\nIt’s a hand. There are two fingers sticking up, and the thumb’s crooked.\n\nIt’s a rabbit. It’s a very bad one.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“You idiot,” you say to the wall.",
+                "passText": "It’s nice and quiet in there. You’ve sat down on the floor underneath it with your back to the skirting board, and you’re laughing, and you’ve got snot on your sleeve, just as he always had. He’s got into it after all. He’s at the back, he isn’t being a hero, and he’s spoiling somebody’s photograph. {mask12} When the caretaker comes to fetch his lamp, he finds you both like that: one’s asleep, and the other one’s waving.",
+                "bond": 0,
+                "keep": [
+                  "badrabbitagain"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Get your ticket roll out. There’s one left.",
+                "passText": "FRONT ROW, it says. You’ve pushed it in behind the frame, at the bottom, right by the hand. {mask12} You turn out the lamp. In the doorway you hesitate, because there’s one more thing that somebody’s got to say, and it’s always been him who said it. “Everybody in,” you tell the dark hall. “Nobody missing.” There’s a bit of a creak in the floor. It’s a very old building.",
+                "bond": 0,
+                "keep": [
+                  "lastticket"
+                ]
+              }
+            ]
+          }
         ]
       },
       "rules": {
@@ -2753,7 +3174,8 @@
           "stoneSide": "kannabi_iwa"
         },
         "cast": {
-          "rin": "char_rin_nohara"
+          "rin": "char_rin_nohara",
+          "kakashi": "char_kakashi_hatake"
         },
         "conditions": {},
         "art": {},
@@ -2954,6 +3376,152 @@
             [
               "",
               "The old man has kept a tile with two chalky thumbprints on it."
+            ]
+          ],
+          "bundle11": [
+            [
+              "bundle",
+              "He’s got his badge underneath it, in a bit of silk. It’s been lying there since the evening before Grass. You’ve never moved it."
+            ],
+            [
+              "",
+              "You never had it mended."
+            ]
+          ],
+          "wall11": [
+            [
+              "lens",
+              "Somebody’s painted the goggles back on him, and there are two fingerprints on the lens."
+            ],
+            [
+              "names",
+              "There are names all round him. The first one’s a boy from Stone."
+            ],
+            [
+              "table",
+              "There’s a very long kitchen table running underneath him, all along the wall."
+            ],
+            [
+              "",
+              "He’s got perfect teeth, and he’s holding up his fist."
+            ]
+          ],
+          "kak11": [
+            [
+              "kakashi",
+              "He’s standing where he always stands at this time of day, in front of that stone. You tell him. You tell him about the board, and the rabbit. He doesn’t turn round. “There are a lot of people who take big steps,” says Kakashi. “Yes.” It’s snowing on both of you. “How long was the step?” he asks after ten minutes. You show him, with your hands. He’s got his palm over his left eye. He’s never spoken to you about it again. But since then he’s been late, and he’s been coming from the direction of the theatre."
+            ],
+            [
+              "",
+              "He isn’t there any more, you’d forgotten that for a moment. So you’re standing in front of the stone yourself, where he always stood. You’re telling the two of them, one after another: the board, the rabbit, the fish. It feels as though somebody were listening. “He’s got one eye,” you say to the stone. “And he’s still got no idea about ladders.”"
+            ]
+          ],
+          "pupils12": [
+            [
+              "worstacting",
+              "There’s a young woman next to him who can finally see over things. She’s sitting on Gorō’s shoulders. Ine’s yelling louder than the funnel."
+            ],
+            [
+              "sonice",
+              "There’s a young woman next to him who can finally see over things. She’s sitting on Gorō’s shoulders. Ine’s yelling louder than the funnel."
+            ],
+            [
+              "",
+              "There are three young people holding the ladder, and one of them’s crying because it’s all so nice."
+            ]
+          ],
+          "badge12": [
+            [
+              "usher",
+              "He’s wearing the tin badge, the old one. USHER, it says. He could have had a much better one long ago."
+            ],
+            [
+              "tin",
+              "He’s wearing the tin badge, the old one. It’s got five letters on it, and dents. OBITO, it says. He could have had a much better one long ago."
+            ],
+            [
+              "",
+              "He’s got a tin badge on his chest, it’s old, and it’s got so many dents that one can’t read it any more. He could have had a much better one long ago."
+            ]
+          ],
+          "kakashi12": [
+            [
+              "kakashi",
+              "“I could do it,” says Kakashi. He’s come up beside you with his book. “I look dreadful in pictures.” “NO,” say you and Obito."
+            ],
+            [
+              "",
+              "There’s nobody else volunteering. They’re all looking at their shoes."
+            ]
+          ],
+          "kak12": [
+            [
+              "kakashi",
+              "There’s only one person who doesn’t ask. Kakashi’s standing exactly next to it. He’s left just enough room for somebody with his elbows out."
+            ],
+            [
+              "",
+              "There’s only one person who doesn’t ask. That’s an old woman with a cart."
+            ]
+          ],
+          "place12": [
+            [
+              "lining",
+              "You’ve still got a scrap of orange silk. It’s the end of the roll that the dragon was made of."
+            ],
+            [
+              "bundle",
+              "You’ve taken up the board and fetched it, the badge, in its bit of silk. It’s got a bit rusty."
+            ],
+            [
+              "",
+              "You’ve still got a peach stone. It’s from bench three. You’ve had it in your pocket for so long that it’s quite smooth."
+            ]
+          ],
+          "truth12": [
+            [
+              "masked&warcame&toldkakashi&kakashi",
+              "“He was there,” Kakashi said to you after the war. It took him a whole evening to get that far. “On the other side. For years. And then, at the very end, he turned round.” He was looking into his cup. “You were right about that step,” he said."
+            ],
+            [
+              "masked&warcame&kakashi",
+              "“He was there,” Kakashi said to you after the war. It took him a whole evening to get that far. “On the other side. For years. And then, at the very end, he turned round. He stepped in front of me.” He was looking into his cup. “He was late,” said Kakashi. “As usual.”"
+            ],
+            [
+              "masked&warcame",
+              "After the war they found a mask on the plain. It’s orange, there’s one single hole in it, and it’s been split from top to bottom. It lay among the ones who’d been protecting somebody. Nobody could explain that. You could have."
+            ],
+            [
+              "masked",
+              "There never was that war. There was only a mask lying in front of the stage door one morning, orange, with one single hole. It had been put down very neatly, face up. It was full of snow. There weren’t any footprints leading away from it."
+            ],
+            [
+              "",
+              "It’s been a very long time. One day you’ll be the last person who knows what his laugh sounded like."
+            ]
+          ],
+          "hatake12": [
+            [
+              "kakashi",
+              "Next to it there’s Kakashi. He’s looking straight into the camera. He’s the only one in the village who’s kept a straight face."
+            ],
+            [
+              "",
+              "Next to it there’s the photographer’s nephew. He’s looking straight into the camera, terribly serious, with his hair combed."
+            ]
+          ],
+          "mask12": [
+            [
+              "backdoor&masked",
+              "You’ll go on leaving that back door open. One gets used to the draught."
+            ],
+            [
+              "tookticket&masked",
+              "He did have a ticket, after all. He’d only taken his time."
+            ],
+            [
+              "",
+              "He never could stand it when there was somebody at the edge who looked sad."
             ]
           ]
         }
