@@ -498,6 +498,7 @@ function mkuUseSocket(c,f,o,act){
   else if(act==='eye:sus'){side='both';ab=mkuDualMS()?MKU_AB.susanoo:null;}
   else if(act==='eye:i'||act==='eye:i2'){side='I';ab=MKU_AB[msInherited()[act==='eye:i'?0:1]];}
   else if(act==='eye:k'){side='R';ab=MKU_AB.kagutsuchi;}
+  else if(window.ENTON&&ENTON.act[act]){side='I';ab=MKU_AB[ENTON.act[act]];}
   if(!ab)return;
   var b=mkuAbBonus(ab.id),mast=b.tier>=2||mkuMastered(ab.id),stg=mkuStage(mkuMastery()),cc=mkuCost(ab,f,mast);
   f.ch=Math.max(0,f.ch-cc);

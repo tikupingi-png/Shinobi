@@ -41,7 +41,7 @@ function msUse(c,f,o,act){
 var _msDo=doAction;doAction=function(c,f,o,act){
   var isEye=typeof act==='string'&&act.indexOf('eye:')===0;
   var r;
-  if(f&&f.isP&&S&&S.mk&&isEye&&(act==='eye:L'||act==='eye:R'||act==='eye:sus'||act==='eye:i'||act==='eye:i2'||act==='eye:k'||act==='eye:u')){
+  if(f&&f.isP&&S&&S.mk&&isEye&&(act==='eye:L'||act==='eye:R'||act==='eye:sus'||act==='eye:i'||act==='eye:i2'||act==='eye:k'||act==='eye:u'||window.ENTON&&ENTON.act[act])){
     msUse(c,f,o,act);
   }else{
     r=_msDo.apply(this,arguments);
@@ -178,7 +178,7 @@ function msApplyStory(abId,cat,side){
   S.msFallout.push({ab:abId,cat:cat||'story',type:st.falloutType,age:S.age});
   if(st.falloutType==='sensor_exposure'){S.rep=Math.max(-100,(S.rep||0)-6);}
   else if(st.falloutType==='shattered_feud'){S.rep=Math.max(-100,(S.rep||0)-4);if(S.rel&&S.clan)S.rel[S.clan]=clamp((S.rel[S.clan]||0)-5,-100,100);}
-  else if(st.falloutType==='collateral_flames'){S.rep=Math.max(-100,(S.rep||0)-5);S.happiness=clamp((S.happiness||50)-5,0,100);}
+  else if(st.falloutType==='collateral_flames'){if(window.ENTON&&ENTON.knows('out'))log('⚫ The black fire jumps to the next roof. You look at it, and it goes out.','kg');else{S.rep=Math.max(-100,(S.rep||0)-5);S.happiness=clamp((S.happiness||50)-5,0,100);}}
   else if(st.falloutType==='eye_hunter'){S.ey=S.ey||{};S.ey.heat=(S.ey.heat||0)+1;}
   else if(st.falloutType==='warhawk'||st.falloutType==='arrogance'){S.rep=Math.max(-100,(S.rep||0)-4);}
   log('👁️ '+ab.n+': '+st.outcome,'kg');

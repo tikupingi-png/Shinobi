@@ -238,3 +238,9 @@ one tomoe (firstTomoe in src/game.js); older lives catch up when they load.
 Test: tools/smoke-first-tomoe.js. smoke-eyes fails about every second run on
 both versions (chance in "eye hunters"); check-cinema, smoke-integrated and
 smoke-newkg fail or time out as before.
+
+30 December, Kagutsuchi tree, asked for by the user (Claude)
+src/enton.js: five steps for whoever has Amaterasu; three powers (eye:e2 to
+eye:e4), the fire going out, and Susanoo in black fire. The powers can be looked
+up in MKU_AB but aren't listed there, so no eye can be rolled or inherited with
+one. They reuse the existing Kagutsuchi eye animation. Test: smoke-enton.

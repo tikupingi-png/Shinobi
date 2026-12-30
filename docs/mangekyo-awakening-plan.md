@@ -1,6 +1,6 @@
 # Plan: awakenings as a story, and what follows a rescued Uchiha clan
 
-Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Still a plan: Kagutsuchi’s tree, the Gunbai, the flash (3), the Sharingan (4) and the Uchiha across the river (6).
+Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Kagutsuchi’s tree is in too. Still a plan: the Gunbai, the flash (3), the Sharingan (4) and the Uchiha across the river (6).
 
 See [the four wishes](animation-rules.md#the-four-wishes) for the eight combat effects. The early sketches below include alternatives that were never selected.
 
@@ -72,6 +72,8 @@ Built only from tomoe and blades, like the real eyes. Nothing modern, and no sym
 The other pairs get theirs once it’s settled which of them stay.
 
 ### Kagutsuchi: a tree of its own
+
+**In the game** (`src/enton.js`, test `tools/smoke-enton.js`): Go Out, Wall, Blade, Spear, Around Susanoo.
 
 - Today only whoever has Sasuke’s pair gets it, as the right eye.
 - Plan: **if you have Amaterasu, you can learn Kagutsuchi**, through a new skill tree. The flames come first, then the control over them.

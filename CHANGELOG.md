@@ -1,3 +1,10 @@
+## Kagutsuchi: shape the black fire
+- ⚫ Whoever has Amaterasu can now learn Kagutsuchi in a skill tree of its own. It doesn't cost you your second eye. Sasuke's pair already knows the first step.
+- 🔥 Five steps: put the black fire out, hold it as a wall, close your hand around it as a blade, call all of it together into a spear, and wrap it round Susanoo.
+- ⚔️ They work together. Amaterasu lights the fire, the blade hits harder on whoever burns, and the spear spends everything that was still going to burn in one thrust.
+- 🩸 Shaping the fire costs more eye strain than lighting it. Only an Eternal Mangekyō does it for free.
+- 👁️ The steps open with the mastery of your Mangekyō, and the powers get stronger with your level in Amaterasu.
+
 ## Eight Mangekyō animations, and letters from friends
 - 🎬 Both powers of all four new Mangekyō pairs have their own animation and sound: the burning tear, the cicada shell, the black tomoe, the tree under the moon, the cracking mask, the two cranes, the eyes of the dead and the memorial fire. The first use in a fight shows the whole scene, after that only the impact.
 - 👁️ A Sharingan now awakens with one tomoe instead of none. Lives that still had an empty Sharingan get their first tomoe too.
