@@ -1,3 +1,14 @@
+## One Degree: Neji's story
+- 🪁 Neji Hyūga has eleven chapters of his own now, from Year 64 to Year 80 and later. It starts with a very small boy who's watching a kite in a pear tree, so that it doesn't feel alone.
+- 🎂 Year 65, Hinata's birthday, is a playable event. A stranger climbs over the wall, and Kumo wants a body for him. Neji's father can come home by the front door, or live in secret, or go the way it's written, with a goodbye or without one.
+- 🌰 There's one single degree that Neji can't see. You find it by mistake, with a chestnut. What you do with it goes with him right up to the last night of the war.
+- 🐦 You carry forty finches through the village, sit in the stands when he fights Hinata, and look for him in a hole in the ground after Naruto. In a forest full of threads you're the one who stands behind him.
+- 🪑 Later there's another small boy on the same bench, swinging his legs. This time you can do something about it.
+- 🚪 The last chapter is a different one if he lives, if he died in the crater, or if the war never came, and it knows what became of his father.
+- 📖 Three small stories come after the birthday, one for each way it can end.
+- ✂️ Neji can break with you, too, and he can turn his back on you again. That's a good sign.
+- 🐛 If the Fourth War never comes, the people who would have died in it now really do grow old.
+
 ## Once Round the Village: Might Guy's story
 - 🌿 Might Guy has ten chapters of his own now, from Year 54 to Year 85 and later. It starts with a boy who goes past the Academy gate on his hands, because he's number thirty-one and there are only thirty places.
 - 🧺 You meet his father, who pulls up weeds. You see what the rule for the Eight Gates is about, and who made it up.

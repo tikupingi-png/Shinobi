@@ -156,7 +156,7 @@ var CRATER=(function(){
       if(end==='others')T.push('🌑 They held that ridge until it got light. Nobody can say exactly who it was. There were people from five villages, and as soon as one fell, there was somebody else standing there.');
       T.push(X.m.mad<=45?'🌑 When the two came up out of the crater, the gold one and the purple one, Madara Uchiha was standing there with his staff in his left hand. He didn’t have it all his own way any more. He looked round once, at the ridge, at the people on it. “They kept on getting up,” he said, as if he had to explain it to somebody. By sunrise it was over.':'🌑 The rest of it was done by others: a gold one and a purple one, somewhere above the clouds. You dreamed. Everybody did. You can’t remember what it was. When you woke up your face was wet, and the sun was shining, and it was over.');
       if(f.neji==='saved')T.push('🕊️ Neji Hyūga was sitting on the wall when the sun came up. He was looking at it. He’d calculated everything as far as last night. “I’ve got nothing planned for today,” he said to you. He sounded frightened, and then he didn’t.');
-      else if(f.neji==='dead')T.push('🕊️ They carried Neji Hyūga home on a shield. The mark on his forehead’s gone, it goes when they die. '+(X.up(LEE)?'Lee walked next to him the whole way, and he was talking to him. He told him the score.':'His uncle walked next to him the whole way, and he’d put his hand on that forehead, and he didn’t take it away.'));
+      else if(f.neji==='dead')T.push('🕊️ They carried Neji Hyūga home on a shield. The mark on his forehead’s gone, it goes when they die. '+(X.up(LEE)?'Lee walked next to him the whole way, and he was talking to him. He told him the score.':(S.ledger.flags['env.dad']?'His father':'His uncle')+' walked next to him the whole way, and he’d put his hand on that forehead, and he didn’t take it away.'));
       fact('played',true);fact('leg',end==='leg');fact('walks',end==='walks');fact('burned',end==='burned');fact('neji',f.neji==='saved');fact('scar',!!f.scar);fact('tie',!!f.tie);
       if(f.neji!=='dead'&&X.alive(NEJ)&&S.saved[NEJ]==null&&f.neji)stSave(NEJ);
       if(end==='walks')X.relate(LEE,{trust:10},'His teacher came home on his own feet.');
@@ -168,9 +168,12 @@ var CRATER=(function(){
   function due(){return !!S&&S.alive&&curYear()===79&&S.age>=12&&!rogue()&&!wsDiverged()&&!CRISIS.active()&&!CRISIS.past('crater')&&!(S.wars&&S.wars.ww4&&S.wars.ww4.out==='prevented');}
   function begin(){return due()&&CRISIS.start('crater',1);}
   /* A life that wasn't there. The books ask what became of him: either there was no war, or it went as it is written. */
+  function noWar(){return !!(S.wars&&S.wars.ww4&&S.wars.ww4.out==='prevented'||window.AKA&&AKA.peace());}
   function note(){
+    // a war that never comes kills nobody: whoever would have died in it and is still there in its year grows old
+    if(S&&S.alive&&curYear()===79&&!wsDiverged()&&noWar()&&window.AKA)AKA.GREATWAR.forEach(function(id){if(CHAR[id]&&S.saved[id]==null&&WLEDGER.actorStatus(id).state!=='dead')stSave(id);});
     if(!S||!S.alive||wsDiverged()||got('played')||got('leg')||curYear()<80)return;
-    if(S.wars&&S.wars.ww4&&S.wars.ww4.out==='prevented'||window.AKA&&AKA.peace()){
+    if(noWar()){
       var p=S.crisis&&S.crisis.past;if(p&&!p.crater)p.crater={y:79,end:'prevented',title:'The night that never came',text:['There wasn’t a war. There’s a valley somewhere with grass in it. Nobody knows that it might have been a crater.'],pts:0,routes:[]};
       return;}
     if(WLEDGER.actorStatus(GUY).state!=='dead')fact('leg',true);}

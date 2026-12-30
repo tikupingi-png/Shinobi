@@ -29,11 +29,11 @@ module.exports=function(key,file){
  const kept=new Map();for(const d of played)for(const v of d.scenes)for(const c of v.choices)for(const k of [...(c.keep||[]),...(c.miss||[])])kept.set(k,Math.min(kept.get(k)??99,d.step));
  // 1. Every memory that is asked for can exist by then, and every condition names something real.
  function facts(more=[]){
-  const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','leader',...more,...Object.keys(R.events),...Object.keys(C),...Object.keys(C).flatMap(k=>[k+'Gone',k+'Leads']),...Object.keys(R.conditions),...Object.keys(R.combine)]);
+  const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','leader','sasukeLeft',...more,...Object.keys(R.events),...Object.keys(C),...Object.keys(C).flatMap(k=>[k+'Gone',k+'Leads']),...Object.keys(R.conditions),...Object.keys(R.combine)]);
   const inText=(t,k)=>t.includes('{'+k+'}')||t.includes('{^'+k+'}'),texts=d=>d.scenes.flatMap(v=>[v.prompt,...v.choices.flatMap(c=>[c.passText,c.label,c.failText||'',c.battle?.win||'',c.battle?.loss||''])]);
   const usedIn=k=>Math.min(...played.filter(d=>texts(d).some(t=>inText(t,k))).map(d=>d.step),...Object.entries(R.lines).filter(([n,rows])=>n!==k&&rows.some(r=>inText(r[1],k))).map(([n])=>usedIn(n)));
   const real=(expr,at,where)=>{for(const t of (expr||'').split(/[|&]/).map(x=>x.replace('!','')))assert(built.has(t)||kept.get(t)<=at,where+': '+t);};
-  for(const [k,rows] of Object.entries(R.lines)){const at=usedIn(k);assert(at<11,k+' is used');assert.equal(rows.at(-1)[0],'',k+' has a last word');for(const [c] of rows)real(c,at,k);}
+  for(const [k,rows] of Object.entries(R.lines)){const at=usedIn(k);assert(at<99,k+' is used');assert.equal(rows.at(-1)[0],'',k+' has a last word');for(const [c] of rows)real(c,at,k);}
   for(const x of Object.values(R.combine))for(const t of x.split(/[|&]/))assert(built.has(t.replace('!',''))||kept.has(t.replace('!','')),'combine '+t);
   for(const d of played){real(R.with[d.step],0,d.id);for(const v of d.scenes){real(v.needs,d.step,v.id);real(v.entry,d.step,v.id);for(const c of v.choices)real(c.if,d.step,v.id);}}
   for(const k of kept.keys())assert(!built.has(k),'a memory may not overwrite a role: '+k);

@@ -28,7 +28,7 @@ function WALK(id,life,clans,villages,n,also){
     if(villages[0]==='suna'&&rank==='student')continue;
     S=life({clan:clans[rnd(clans.length)],village:villages[0],by,rank,level:5+rnd(70),anbu:rank==='anbu'});
     for(const k in skills)if(rnd(3)===0)S.learned[skills[k]]=1;
-    const cast=D.actors.map(a=>a.id);
+    const cast=D.actors.filter(a=>!a.sim).map(a=>a.id); // somebody without a record can't go missing
     if(rnd(3)===0&&cast.length){const x=cast[rnd(cast.length)];if(W.actorStatus(x).available)W.setStatus(x,['missing','captive','injured'][rnd(3)],{until:90});}
     if(rnd(4)===0&&cast.length)S.npc[cast[rnd(cast.length)]]={met:1,rel:60,mt:2};
     if(!C.start(id))continue;walks++;let guard=0;

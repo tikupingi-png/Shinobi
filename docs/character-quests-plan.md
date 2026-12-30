@@ -19,7 +19,7 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 ## Next, in this order
 
 1. **Batch 2:** Sasuke, Orochimaru, Itama and Hashirama (one story, two brothers), Kushina, Nagato and Konan (from the time after Yahiko; not his death)
-2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee and Neji (with Guy), Hinata
+2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee, Hinata (Neji is done: “One Degree”)
 3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
 4. **Batch 5:** Izuna, Rin, Temari and Kankurō, Kabuto, Yugito
 5. **After that:** Iruka, Hiruzen and Danzō, Kurenai, Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Mito, Yamato, Anko, and the rest of the lists below
@@ -28,7 +28,7 @@ Sakura: on hold, by the owner's wish. Don't build it until they ask.
 
 ## Thin (39)
 
-- **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Neji, Asuma, Shikaku and Inoichi, Kabuto (Orochimaru is done: “Good Question”)
+- **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Asuma, Shikaku and Inoichi, Kabuto (Orochimaru is done: “Good Question”)
 - **Warring States:** Izuna, Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
 - **Suna:** Chiyo, Sasori, Third Kazekage, Rasa, Pakura
 - **Kiri:** Gengetsu, Mangetsu, Mei, Kisame, Kimimaro

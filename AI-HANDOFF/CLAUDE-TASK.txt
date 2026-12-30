@@ -78,7 +78,7 @@ RELEASE 3 | Generations and connected books
     experiments and defection to the choices available to his students.
 [x] Might Guy — ten handwritten main chapters. Connect training and the cost
     of the Gates to Lee, Kakashi and Guy's actual condition.
-[ ] Neji — ten handwritten main chapters. Connect branch obligations and his
+[x] Neji — ten handwritten main chapters. Connect branch obligations and his
     family to the existing rescue route and an alternate adult future.
 [ ] Gaara — ten handwritten main chapters. Connect Shukaku, trust in Suna,
     leadership and the existing extraction and rescue outcomes.
@@ -336,3 +336,26 @@ stages and squads), check-wish-effects, check-cinema-iii and check-cinema.
 The tablet skip check timed out during video encoding and passed on rerun.
 Passed smoke-owneyes, -enton, -gunbai, -first-tomoe, -ms-trees, -ms-rework
 and -eyefx. The Ukiyo test now sets level 90 after normal opponent caps.
+
+Release 3, item 7, Neji (Claude). Base 16caf27.
+quests/story-neji_hyuga.json ("One Degree"): nine written chapters and two
+events, Years 64 to 80 and later. src/crisis-envoy.js is the new event of Year
+65 (Hinata's birthday, three endings, three consequence stories). Facts in the
+ledger: env.dad, env.hidden, env.given, env.farewell, env.held, env.toldneji,
+env.cousins. The old pop-up kumo_kidnap stays for lives that never play the
+event, and its old rescue of Hizashi is read as env.dad. The Year 79 rescue is
+the crater event (crt.neji). Chapter 11 has one version for a living Neji and
+one for a dead one.
+quests.js: a book can hold several events (events:{step:id} in the pack), and an
+epilogue also looks at who has to be there (written.with).
+crisis-crater.js: if the Fourth War never comes, everybody in AKA.GREATWAR who
+is still alive in Year 79 is saved. Before, a prevented war still killed them.
+Tests: tools/check-neji-story.cjs, tools/smoke-crisis-envoy.js, and new cases in
+smoke-crisis-crater, smoke-outcomes and check-friction. smoke-outcomes: the
+headline of Year 65 is told by the event while it is due, so the test counts it
+there and checks that the news has it afterwards. crisis-walk leaves out actors
+without a character record when it sends people missing.
+Browser: 390 and 834 px, fetched pack, save and reload, the event's first scene.
+An heir in Year 75 keeps the outcome of the birthday. Not tested: a whole life
+played by hand from Year 64 to 80.
+Next: Gaara, and the gaps in Obito, Nagato and Konan.

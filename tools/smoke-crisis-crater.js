@@ -55,7 +55,7 @@ life();kill(GUY);start();finish();assert.equal(past().end,'others');
 life({read:7,bond:60});start();finish();Q.ensure(S);assert.equal(S.quests.resolved[BOOK+'-8'].status,'completed');Q.registerPack(BOOK,JSON.parse(fs.readFileSync(path.join(APP,'quests/story-might_guy.json'))));S.age++;assert(Q.accept(BOOK+'-9',S).ok);
 life({read:7});kill(NAR);start();finish();Q.ensure(S);S.age++;assert(!Q.accept(BOOK+'-9',S).ok,'dead is dead');
 // 9. When it comes: in the middle of the campaign, for people from every village, never without a war, and not on the run.
-const due=()=>ev('CRATER.due()');life();assert(due());life({village:'kumo',clan:'yotsuki'});assert(due());life();S.wars.ww4={out:'prevented'};assert(!due());S.age++;ev('CRATER.note()');assert.equal(past().end,'prevented');assert(!flag('leg'));
+const due=()=>ev('CRATER.due()');life();assert(due());life({village:'kumo',clan:'yotsuki'});assert(due());life();S.wars.ww4={out:'prevented'};assert(!due());ev('CRATER.note()');S.age++;ev('CRATER.note()');assert.equal(past().end,'prevented');assert(!flag('leg'));S.age+=5;for(const id of g.AKA.GREATWAR)assert(W.actorStatus(id).available,id+' has nothing to die of');
 life();S.rogue={active:true};assert(!due());life({by:69});assert(!due(),'ten years old');S.age++;ev('CRATER.note()');assert(flag('leg'),'it happened without them');
 {life();ev("window.__q=[];queueModal=function(m){window.__q.push(m)}");g.SL_WAR_FOURTH.start({force:1});const pick=k=>{const m=g.__q.pop();assert(m,'a part of the campaign is waiting');(m.choices[k].fn||(()=>{}))();return m;};
  pick(0);pick(1);assert.match(g.__q.at(-1).tag,/Beat 3/);assert(!A());pick(1);assert.equal(A()?.id,'crater','the night comes after the third part');assert(!g.__q.some(m=>/Beat 4/.test(m.tag||'')));

@@ -6,7 +6,9 @@ const at=y=>S.age=y-S.by,kage=(v,y)=>{at(y);const k=ev(`kageOf('village_${v}',${
 // 1. the familiar line
 life();for(const [y,w] of [[20,'hashirama_senju First'],[30,'tobirama_senju Second'],[40,'hiruzen_sarutobi Third'],[62,'minato_namikaze Fourth'],[70,'hiruzen_sarutobi Third'],[77,'tsunade_senju Fifth'],[85,'kakashi_hatake Sixth'],[95,'naruto_uzumaki Seventh']])assert.equal(kage('konoha',y),w+' Hokage');
 assert.equal(kage('suna',77),'gaara_kazekage Fifth Kazekage');assert.equal(kage('kumo',35),'third_raikage Third Raikage');assert(/Tsunade becomes the Fifth Hokage.*Gaara becomes the Fifth Kazekage/.test(news(76)));
-assert(/Tobirama Senju becomes the Second Hokage/.test(news(26))&&/Hiruzen Sarutobi becomes the Third Hokage/.test(news(32)));const plain=[];life();for(let y=1;y<=80;y++)plain.push(news(y));assert(plain.filter(Boolean).length>=44,'the familiar headlines are still printed: '+plain.filter(Boolean).length);
+assert(/Tobirama Senju becomes the Second Hokage/.test(news(26))&&/Hiruzen Sarutobi becomes the Third Hokage/.test(news(32)));const plain=[];life();for(let y=1;y<=80;y++)plain.push(news(y)||(y===65&&ev("CRISIS.plan()?.def.id==='envoy'")?'the birthday tells it itself':''));
+at(65);assert(!news(65));S.crisis={active:null,past:{envoy:{y:65,end:'given',title:'t',text:['x']}}};S.ledger.flags['env.played']=true;assert(/Hyūga heiress.*coffin goes to Kumo/.test(news(65)),'and afterwards it is in the news');delete S.ledger.flags['env.played'];S.crisis=null;
+assert(plain.filter(Boolean).length>=44,'the familiar headlines are still printed: '+plain.filter(Boolean).length);
 // 2. rescued Kage
 life({save:{minato_namikaze:62}});for(const y of [63,70,77,85,94])assert.equal(kage('konoha',y),'minato_namikaze Fourth Hokage');assert.equal(kage('konoha',95),'naruto_uzumaki Fifth Hokage');assert(!/Tsunade/.test(news(76))&&/Gaara becomes/.test(news(76)),news(76));at(77);
 at(76);assert(!ev("ER_BY.n_tsunade.pre()"),'nobody is made Hokage beside him');
