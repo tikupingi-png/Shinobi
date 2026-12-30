@@ -11,7 +11,7 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 |---|---|
 | Minato, Kakashi, Obito, Shisui, Fugaku, Itachi, Tobirama, Hanzō, Kitsuchi, Killer B, Tsunade | `quests/story-*.json`, each with an event |
 | Naruto: The Boy Who Counts Lanterns (Konoha, 67–75) | `src/charquests1.js` |
-| Gaara: Ten Steps from Gaara (Suna, 69–79) | `src/charquests1.js` |
+| Gaara: Good Night (Suna, 67–80 and later), with Ten Steps from Gaara as a side story | `quests/story-gaara_kazekage.json`, `src/charquests1.js` |
 | Haku, with Zabuza: The Boy Who Wanted to Be Useful (Kiri, 67–75) | `src/charquests2.js` |
 | Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
 | Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |

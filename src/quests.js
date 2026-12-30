@@ -26,6 +26,8 @@
   actorBooks[GUY_BOOK]=['war3','mass','naruto'];
   const NEJI_BOOK='canon-neji_hyuga';
   actorBooks[NEJI_BOOK]=['mass','naruto'];
+  const GAARA_BOOK='canon-gaara_kazekage';
+  actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
   actorBooks[NAORI]=['ws','found'];
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
@@ -83,10 +85,12 @@
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
   EVENT_CHAPTERS[NEJI_BOOK+'-10']=['crater',79];
+  EVENT_CHAPTERS[GAARA_BOOK+'-5']=['crush_suna',75];
+  EVENT_CHAPTERS[GAARA_BOOK+'-8']=['threedays',78];
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -462,6 +466,7 @@
     }
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
     if(d.arcId===ORO_BOOK||d.arcId===NEJI_BOOK)flag('sasukeLeft',!(d.arcId===ORO_BOOK?tags.has('held'):s.ledger?.flags?.['oro.held'])&&typeof hxAway==='function'&&hxAway('char_sasuke_uchiha',y));
+    if(d.arcId===GAARA_BOOK)flag('wartime',y===79&&s.wars?.ww4?.out!=='prevented'&&!past('crater')&&!window.AKA?.peace(s));
     if(id==='char_shisui_uchiha'){
       tags.delete('uchiha');tags.delete('eyes');
       flag('uchiha',naturalSharingan(s));flag('eyes',hasSharingan(s));
@@ -1753,7 +1758,7 @@
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
   const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
-    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc'};
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
@@ -1838,7 +1843,7 @@
       const info=active?'Continue':ready&&!reason?'Ready':followState(id)||(done===chapters.length?'Complete':!k?'Missed':'Locked');
       const bar={id,name,info,done,total:chapters.length,art:portraitMarkup(id)};
       if(Q_UI.character===key){
-        const side=['jiraiya_book','naruto_lanterns','madara_falcon'].includes(en.id),main='canon-'+id.slice(5);
+        const side=['jiraiya_book','naruto_lanterns','madara_falcon','gaara_steps'].includes(en.id),main='canon-'+id.slice(5);
         let h=back+characterBar(bar)+(side&&groups.has(main)?'<button class="q-btn" data-arc="'+esc(main)+'">View main story</button>':'')+'<h3>'+(side?'Side story · ':'')+esc(data.title)+'</h3>';
         chapters.forEach((d,i)=>{
           const played=state.d['story|'+en.id+'|'+d.id];
@@ -1847,7 +1852,7 @@
         });
         return h+followHTML(id);
       }
-      if(['jiraiya_book','naruto_lanterns','madara_falcon'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
+      if(['jiraiya_book','naruto_lanterns','madara_falcon','gaara_steps'].includes(en.id)&&groups.has('canon-'+id.slice(5))){
         sideBooks.set(id,'<button class="q-btn" data-arc="'+esc(key)+'">Side story · '+esc(data.title)+' · '+info+'</button>');
         continue;
       }

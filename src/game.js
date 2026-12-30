@@ -1431,6 +1431,7 @@ function afterModalChoice(){
 /*__CRISIS-HARBOUR__*/
 /*__CRISIS-LEAVING__*/
 /*__CRISIS-ENVOY__*/
+/*__CRISIS-THREEDAYS__*/
 /*__CRISIS-FRONT__*/
 /*__ENGINE__*/
 /*__ENGINE-WORLD__*/

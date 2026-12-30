@@ -171,13 +171,13 @@ var CRISIS=(function(){
     if(c.c.fight){
       A.pend={r:rid,c:cid};save();
       if(!HEADLESS)return fightNow();
-      return settle(result||(roll(A)<fightOdds(c.c.fight)?'win':'lose'));}
+      return settle(result||(roll(A)<fightOdds(call(c.c.fight,ctx(def,A)))?'win':'lose'));}
     var pass=c.odds==null||(result?result==='win':roll(A)<c.odds);
     return apply(def,A,e.r,c.c,pass);}
   function fightOdds(f){return clamp(0.5+(S.level-(f.lv||60))/60,0.05,0.9);}
   function fightNow(){
     var A=active(),p=A&&A.pend;if(!p)return {ok:false};
-    var c=findChoice(p),f=c.fight,en=stEnemy(f.name,f.cid||null,f.tier,f.adj||0);en.name=f.name;
+    var c=findChoice(p),f=call(c.fight,ctx(DEFS[A.id],A)),en=stEnemy(f.name,f.cid||null,f.tier,f.adj||0);en.name=f.name;
     queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,noKS:1,onEnd:function(r){var o=settle(r);if(o.ok&&!A.f.operation)queueResult(o);}}});
     return {ok:true,fight:true};}
   function findChoice(p){var r=DEFS[active().id].routes.filter(function(x){return x.id===p.r;})[0],out=null;

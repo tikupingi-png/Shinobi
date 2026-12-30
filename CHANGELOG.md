@@ -1,3 +1,14 @@
+## Good Night: Gaara's story
+- 🏜️ Gaara has eleven chapters of his own now, from Year 67 to Year 80 and later. It starts with a very small boy on a swing who's holding a ball out to you, after six other children have run away.
+- 🩹 You go from door to door with him and a tin of ointment. You're there on the evening when his uncle comes up to the roof, and somebody has to carry a fourth plate up the stairs.
+- 🌑 Year 78, the night they come for him, is a playable event. There's a bird in the sky without any stars round it. You can hold the sky with him, warn him early, bring him back in time, share the price with old Chiyo, or come too late.
+- 🛏️ Afterwards he's got a bed for the first time. If Shukaku's still in there, the two of them negotiate about sleep. If it's gone, he can sleep at last, and he doesn't know how one does it.
+- 👐 In chapter ten he finds out what has always been quicker than he is, and why. His father tells him, dead or alive, or a letter in a wall does.
+- 🪣 The last chapter is a different one if he lives or if he died. The ball's on the wall again.
+- 📖 Three small stories come after the three days, depending on how they end.
+- ✂️ Gaara can break with you, too. Then he draws a line in the sand, and it's the first one that he's ever been allowed to draw himself.
+- 🎩 “Ten Steps from Gaara” stays as a side story. Whatever you've done in it is still there.
+
 ## One Degree: Neji's story
 - 🪁 Neji Hyūga has eleven chapters of his own now, from Year 64 to Year 80 and later. It starts with a very small boy who's watching a kite in a pear tree, so that it doesn't feel alone.
 - 🎂 Year 65, Hinata's birthday, is a playable event. A stranger climbs over the wall, and Kumo wants a body for him. Neji's father can come home by the front door, or live in secret, or go the way it's written, with a goodbye or without one.

@@ -80,7 +80,7 @@ RELEASE 3 | Generations and connected books
     of the Gates to Lee, Kakashi and Guy's actual condition.
 [x] Neji — ten handwritten main chapters. Connect branch obligations and his
     family to the existing rescue route and an alternate adult future.
-[ ] Gaara — ten handwritten main chapters. Connect Shukaku, trust in Suna,
+[x] Gaara — ten handwritten main chapters. Connect Shukaku, trust in Suna,
     leadership and the existing extraction and rescue outcomes.
 [ ] Review adjacent books, especially Obito, Nagato and Konan. Extend gaps
     without replacing completed chapters. Tie choices to alternate endings
@@ -359,3 +359,21 @@ Browser: 390 and 834 px, fetched pack, save and reload, the event's first scene.
 An heir in Year 75 keeps the outcome of the birthday. Not tested: a whole life
 played by hand from Year 64 to 80.
 Next: Gaara, and the gaps in Obito, Nagato and Konan.
+
+Release 3, item 7, Gaara (Claude). Base 69e6ad7.
+quests/story-gaara_kazekage.json ("Good Night"): nine written chapters and two
+events (crush_suna in Year 75, threedays in Year 78), Years 67 to 80 and later.
+src/crisis-threedays.js is the new event of Year 78 (Suna, twelve moments, five
+endings and a prevented version, three consequence stories). Facts in the
+ledger: tdy.played, tdy.home (Shukaku still in him), tdy.stands, tdy.early,
+tdy.gran (Chiyo lives), tdy.shared, tdy.grave, tdy.kan, tdy.watch,
+tdy.prevented. If tdy.home is set, the canon extraction leaves Shukaku with him.
+crisis.js: the fight of an action may be a function. saveable-deaths.json:
+Chiyo's quest starts in Year 78, the year whose day it tells.
+"Ten Steps from Gaara" stays a side story next to the book.
+Tests: tools/check-gaara-story.cjs, tools/smoke-crisis-threedays.js, Gaara in
+check-friction. Browser: 390 and 834 px, fetched pack, save and reload, the
+event's first scene. An heir in Year 81 keeps the outcome of Year 78.
+Not tested: a whole life played by hand. check-character-journal and
+check-story-combat fail exactly as they did in 16caf27, before this work.
+Next: the gaps in Obito, Nagato and Konan.

@@ -29,7 +29,7 @@ module.exports=function(key,file){
  const kept=new Map();for(const d of played)for(const v of d.scenes)for(const c of v.choices)for(const k of [...(c.keep||[]),...(c.miss||[])])kept.set(k,Math.min(kept.get(k)??99,d.step));
  // 1. Every memory that is asked for can exist by then, and every condition names something real.
  function facts(more=[]){
-  const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','leader','sasukeLeft',...more,...Object.keys(R.events),...Object.keys(C),...Object.keys(C).flatMap(k=>[k+'Gone',k+'Leads']),...Object.keys(R.conditions),...Object.keys(R.combine)]);
+  const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','leader','sasukeLeft','wartime',...more,...Object.keys(R.events),...Object.keys(C),...Object.keys(C).flatMap(k=>[k+'Gone',k+'Leads']),...Object.keys(R.conditions),...Object.keys(R.combine)]);
   const inText=(t,k)=>t.includes('{'+k+'}')||t.includes('{^'+k+'}'),texts=d=>d.scenes.flatMap(v=>[v.prompt,...v.choices.flatMap(c=>[c.passText,c.label,c.failText||'',c.battle?.win||'',c.battle?.loss||''])]);
   const usedIn=k=>Math.min(...played.filter(d=>texts(d).some(t=>inText(t,k))).map(d=>d.step),...Object.entries(R.lines).filter(([n,rows])=>n!==k&&rows.some(r=>inText(r[1],k))).map(([n])=>usedIn(n)));
   const real=(expr,at,where)=>{for(const t of (expr||'').split(/[|&]/).map(x=>x.replace('!','')))assert(built.has(t)||kept.get(t)<=at,where+': '+t);};
