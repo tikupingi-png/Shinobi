@@ -3911,10 +3911,18 @@ var KAGE_TERMS={
   village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,32,'char_second_raikage'],['Third Raikage',33,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
-/* The Second Raikage dies in 32. If he outlives the night of the signing (crisis-decoy.js, crisis-kinkaku.js) he keeps his chair to 40 or until he dies, and the Third follows him. */
-function kageTerms(v){var T=KAGE_TERMS[v],id='char_second_raikage',end=32;if(v!=='village_kumo'||!S)return T;
-  if(S.saved&&S.saved[id]!=null)end=40;else{var d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id];if(d&&d.year>32)end=Math.min(40,d.year);}
-  return end===32?T:T.map(function(k){return k[3]===id?[k[0],k[1],end,k[3]]:k[3]==='char_third_raikage'?[k[0],end+1,k[2],k[3]]:k;});}
+/* A Kage who outlives the death that ended his term keeps his chair until the year below, or until he dies. The next one follows him.
+   Hashirama, Tobirama and Hiruzen are not in the list: they hand the hat on in the year history says, alive (crisis-decoy.js, crisis-crush.js).
+   A term that falls away leaves its number to the next holder. Everybody who asks who rules a village comes through here. */
+var KAGE_REIGN={char_second_raikage:40,char_minato_namikaze:94,char_rasa_kazekage:82},KAGE_ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth'];
+function kageTerms(v){
+  var T=KAGE_TERMS[v],k0=T&&S&&T.filter(function(k){return KAGE_REIGN[k[3]];})[0];if(!k0)return T;
+  var id=k0[3],end=k0[2],d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id],dy=d?d.year:S.killed&&S.killed[id]!=null?S.killed[id]:null,saved=S.saved&&S.saved[id]!=null;
+  if(saved)end=Math.max(end,dy!=null?Math.min(KAGE_REIGN[id],dy):KAGE_REIGN[id]);else if(dy!=null&&dy>end)end=Math.min(KAGE_REIGN[id],dy);
+  if(end===k0[2])return T;
+  var ids=[];
+  return T.map(function(k){return k===k0?[k[0],k[1],end,k[3]]:k[1]>k0[1]&&k[1]<=end?(k[2]>end?[k[0],end+1,k[2],k[3]]:null):k;}).filter(Boolean).map(function(k){
+    if(ids.indexOf(k[3])<0)ids.push(k[3]);var n=ids.indexOf(k[3]);return [KAGE_ORD[n]+' '+k[0].split(' ')[1],k[1],k[2],k[3]];});}
 var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:61},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged
@@ -6386,7 +6394,7 @@ function p4seatTick(){
   var cur=p4canon(v,y),st=p.seat;
   if(!st||st.player){p.seat=p4mkSeat(S,y,cur);p.kage=p.seat.n;return;}   // new life, or the player left office: re-seed quietly
   if(whDead(st,y))p4succeed(y,cur,st,'died');
-  else if(cur&&cur.c.id!==st.id&&cur.start===y&&(st.id==='char_second_raikage'||!(S.saved&&S.saved[st.id]!=null)))   // the rescued Second Raikage keeps his chair and hands it over in year 41, as the world ledger says
+  else if(cur&&cur.c.id!==st.id&&(cur.start===y||S.saved&&S.saved[st.id]!=null&&kageTerms(v).some(function(k){return k[3]===st.id&&k[2]<y;})))   // a rescued Kage hands over in the year kageTerms says; older saves catch up
     p4succeed(y,cur,st,'stepped down');
   else p.kage=st.n;
   whSync(S);
@@ -14364,7 +14372,7 @@ if(typeof srkIsEnemy==='function'){var _hxSE=srkIsEnemy;srkIsEnemy=function(c){i
 /* canon roles name titles people only get later (e.g. "Fifth Mizukage" while they are 17): describe them as they are this year */
 function hxRole(c,y){var r=String((c&&(c.bio||c.role))||'');y=y==null?curYear():y;var m=r.match(/(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)( of \w+)?/);if(!m)return r;
   if(c&&c.id&&window.VLEAD&&VLEAD.isDisplacedCanonKage(c.id,c.village,y))return r.replace(m[0],'senior shinobi'+(m[3]||''));
-  var k=null;try{k=kageOf(c.village,y);}catch(e){SLERR(e,'history');}if(k&&k.c&&k.c.id===c.id)return r;var T=kageTerms(c.village)||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
+  var k=null;try{k=kageOf(c.village,y);}catch(e){SLERR(e,'history');}if(k&&k.c&&k.c.id===c.id)return k.title?r.replace(m[0],k.title+(m[3]||'')):r;var T=kageTerms(c.village)||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
   return r.replace(m[0],past?'former '+m[0]:'shinobi'+(m[3]||''));}
 if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxSV.apply(this,arguments);try{V.bio=hxRole(c);}catch(e){SLERR(e,'history');}return V;};}
 /* arranged matches come from your own village's clans */
@@ -43033,10 +43041,14 @@ var NineDefense=window.NineDefense=(function(){
       T.push(X.m.safe>=70?'🏫 In the mountain Iruka counts his class a fourth time. Everybody is there. He goes round a corner for a moment, to be alone.':X.m.safe>=40?'🏫 By midnight most families have found each other. At some doors a light is left burning.':'🏫 All night people walk through the streets calling names.');
       gaaraEnd(X,T);
       if(f.ward)T.push('🩹 The hospital never closed its door for one minute.'+(f.lee&&X.up(LE)?' Rock Lee is given a second crutch, and tells everyone what became of the first.':''));
+      standing(SAND,X.m.safe<40?-15:X.m.safe<70?5:20);   // they were lied to as well; how readily that is believed depends on how many doors stay dark
       if(X.up(BAKI))T.push('🏜️ Three days later Sand surrenders. Its envoys have the same black rings under their eyes as you do.');
       fact('gaara_friend',f.gaara==='talk'||X.bond(GA)>=20);fact('kono',!!f.kono);fact('kwords',!!f.kwords);fact('played_leaf',true);
       return {id:f.lives&&f.breach?'breakthrough':!X.alive(THIRD)?'last_seal':'withdrawal',title:f.lives&&f.breach?'🟪 The barrier breaks':!X.alive(THIRD)?'🍂 The day the Third fell':'🏟️ An empty box of honour',text:T};}
   });
+
+  /* The day changes how the two villages stand to each other (S.world.rel, read by summit, council, wars and letters). */
+  function standing(v,by){try{var w=wdEnsure();w.rel[v]=clamp((w.rel[v]||0)+by,-100,100);if(by<0&&w.rel[v]<10&&w.ally[v])delete w.ally[v];}catch(e){SLERR(e,'crisis-crush');}}
 
   /* ---- the other side of the wall ---- */
   function sandKage(){return S.rank==='kage';}
@@ -43137,6 +43149,7 @@ var NineDefense=window.NineDefense=(function(){
       else gaaraEnd(X,T);
       T.push(X.m.safe>=70?'🏜️ When you get to the gate in the cliffs, they call the roll. Nobody has to be called twice.':'🏜️ When you get to the gate in the cliffs, they call the roll. After some names it is quiet for a little while, and then they go on.');
       T.push('📜 Sand signs a peace that it did not earn. '+(f.kind?'Weeks later a parcel arrives from Konoha with no sender. In it is a wooden sword, and a note in a child’s writing: “I hold it right now.”':f.truth?'Konoha’s copy of it has a line in the margin, in an unknown hand: “We, too, were slow to look under the veil.”':'Konoha accepts it, and does not say thank you.'));
+      standing(LEAF,f.recall?30:f.truth?20:f.kind?10:-10);
       fact('gaara_home',!!f.home);fact('siblings',!!f.love);
       return {id:f.lives&&f.truth?'breakthrough':f.recall?'withdrawal':'last_seal',title:f.truth&&f.lives?'🏳️ The letter on the roof':f.recall?'🏳️ The whistle for a sandstorm':'🏜️ The long way home',text:T};}
   });
@@ -43187,7 +43200,7 @@ var NineDefense=window.NineDefense=(function(){
 (function(){
   'use strict';
   var LEAF='village_konoha',NAG='char_nagato_uzumaki',KON='char_konan',NA='char_naruto_uzumaki',TS='char_tsunade_senju',KAK='char_kakashi_hatake',
-    HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',IR='char_iruka_umino',IN='char_inoichi_yamanaka',SK='char_shikaku_nara',JI='char_jiraiya',SA='char_sakura_haruno';
+    HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',IR='char_iruka_umino',IN='char_inoichi_yamanaka',MIN='char_minato_namikaze',SK='char_shikaku_nara',JI='char_jiraiya',SA='char_sakura_haruno';
   function remembers(id,k){var books=S.quests&&S.quests.stories;return !!(books&&books['canon-'+id]&&books['canon-'+id][k]);}
   function rain(k){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags['rain.'+k]);}
   function visiting(){var d=CRISIS.defs.rain;return !!(d&&d.visiting&&d.visiting());}
@@ -43263,10 +43276,13 @@ var NineDefense=window.NineDefense=(function(){
         if(remembers('konan','refuge')){X.add('safe',9);X.say('White arrows, folded from a familiar sheet of paper, lead the last cartload of patients away from the gate.','good');}
       }
       if(X.up(NA)&&remembers('naruto_uzumaki','signal')){f.quiet=1;X.say('The guards remember Naruto’s relay signal. One hand drops. Every window on the avenue goes dark.');}
+      // the night of the Nine-Tails ended differently (crisis-kyuubi.js): the Fourth is here, and he is Hokage
+      if(X.up(MIN)&&S.canonId!==MIN){X.add('safe',10);X.say('⚡ A kunai with three prongs is stuck in the floor of every shelter. There’s a flash of yellow, and nine people are sitting on the ground who were standing on the bridge a moment ago. Minato Namikaze counts them. Then he’s gone again.','good');}
     },
     actors:[
       {id:NAG,n:function(X){return X.f.tower||X.t>=9?'Nagato':'The man with the rings in his eyes';},look:function(X){return X.f.tower||X.t>=9?NAG:'';},doing:function(X){return X.f.peace?'Sitting very still. He is thinking':X.t<1?'At the gate':white(X)?X.f.tower?'In a tree made of paper':'Nobody can say where':'Walking down the main street, asking';}},
       {id:JI,n:'Jiraiya',doing:function(X){return X.f.cistern?'Counting survivors at the water gate':white(X)?'Calling for the missing above the wreckage':'At the east cistern, baiting a trap';}},
+      {id:MIN,n:'Minato',doing:function(X){return white(X)?'Kneeling at the edge of the hole, one hand on the ground, looking for his own marks':'Everywhere at once, and never without somebody under his arm';}},
       {id:TS,n:'Tsunade',doing:function(X){return white(X)?'On her knees in the dust, still healing':X.f.ts?'On the roof. Your chakra is helping hers':'On the roof of the tower, giving her chakra to everybody at once';}},
       {id:KAK,n:'Kakashi',doing:function(X){return X.f.kak?'Leaning on a wall, alive, complaining about his back':X.t<2?'Late for something':'Facing one of the six alone';}},
       {id:NA,n:'Naruto',doing:function(X){return !boy(X)?'Fighting his way to the middle of the village':X.f.here?X.f.peace?'Carrying something heavy, and smiling':'In the middle of the hole. All alone':'Far away, on a mountain where the toads live';}},
@@ -43444,6 +43460,7 @@ var NineDefense=window.NineDefense=(function(){
         if(up&&!f.struck){X.die(NAG,'His body gave out in the paper tree above Konoha','self','his own hand');T.push('🌧️ A week later a patrol finds the tree on the western hill. A man with white hair is sitting in it. He had used himself up. In his lap lies a slip of paper with a question on it, and nobody knows whom it was meant for.');}}
       if(X.up(NA)&&f.here&&f.peace)T.push('🍜 They’re all standing at the edge of the wood when Naruto comes back. The whole village. '+(X.up(KAK)||f.kfell?'He has got one arm round Kakashi’s neck, or the other way round. ':'')+'He looks behind him to see who they’re all waiting for.'+(f.pot?' The cook has crossed out OWES FOR 3.':''));
       if(X.alive(KAK)&&X.knows(KAK)&&(f.kak||f.kfell)&&(KM('breakfasts')||KM('sleepin')||KM('thursday')||KM('love')))T.push('🐕 The next morning somebody knocks at what’s left of your door. It’s eight o’clock on the dot. Kakashi is standing there, with a fish wrapped in paper and eight dogs. “I haven’t got an excuse,” he says, quite baffled. “I simply came.”');
+      if(X.up(MIN)&&S.canonId!==MIN)T.push(up&&f.peace&&X.up(NA)?'⚡ Minato finds his son at the edge of the wood. He wants to say something that a Hokage would say. Then he simply puts his hand on Naruto’s head and leaves it there. “You were quicker than me,” he says.':'⚡ Minato goes from shelter to shelter that night and pulls his kunai out of the floors, one by one. At each of them he stays a little longer than he needs to. In the morning he’s sitting at his desk, or where it used to be, writing to the families himself.');
       if(f.kono)T.push('🌀 Konohamaru tells the story of the round hole in the fence eleven times before he goes to sleep. The hole gets bigger every time.');
       if(f.hina&&f.hina!=='relay'&&X.alive(HI))T.push('🤍 Hinata wakes up in a tent. “Did I say it out loud?” is the first thing she asks. Everybody in the tent suddenly has something to do.');
       if(f.list)T.push('📋 Iruka keeps the sheet with the names. On the front is a drawing of a bowl of soup with nine people round it.');
@@ -76709,6 +76726,21 @@ var SURVIVORS=(function(){
     if(S.village!==LEAF)return;
     if(X.up(IT)&&uchihaHome(IT,X.year)===true&&get('itachi')){X.add('faces',get('itachi')==='secret'?-6:-14);X.say(get('itachi')==='secret'?'Itachi’s at the end of the queue. He’s coughing, but his eyes are working. Two people suddenly don’t want any soup.':'Itachi’s sitting on an upturned bucket, eating soup and looking at people. Every now and then he points with his spoon.','good');}
     if(X.up(SH)&&get('shisui')&&get('shisui')!=='lost'){X.add('safe',8);X.say('Shisui’s come with a girl who can find any cellar. “She’s called Mame,” he’s telling everybody. “She’s called Mame!”'.replace(/Mame/g,get('shisui')==='fought'?'Mame':'Sayo'),'good');}});
+  /* A headline is made of sentences. One that lets a dead person act is taken out, and a new Kage is named after kageOf. */
+  var SEAT={Hokage:LEAF,Kazekage:'village_suna',Mizukage:'village_kiri',Raikage:'village_kumo',Tsuchikage:'village_iwa'},DIES=/\b(dies?|died|killed?|kills|dead|death|falls|fell|grave|buried|funeral|remember|mourn|survive[sd]?|gives his life|does not come home|did not come back)\b/i;
+  function gone(id,y){var d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id],k=S.killed&&S.killed[id];return d?d.year<y:k!=null&&k<y;}
+  function told(n,y){
+    var L=D.chars.filter(function(c){return n.indexOf(c.name)>=0||c.id==='char_gaara_kazekage'&&/\bGaara\b/.test(n);}),out=[];
+    String(n).split(/(?<=[.!?”])\s+(?=[A-ZĀĒŌŪ“])/).forEach(function(s){
+      var m=s.match(/^(.*?)([A-ZŌ][\wāēōūĀŌŪ]*(?: [A-ZŌ][\wāēōūĀŌŪ]*)?) becomes the (?:\w+) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)\.$/);
+      if(m){var k=null;try{k=kageOf(SEAT[m[3]],y);var nx=kageOf(SEAT[m[3]],y+1);if(nx&&nx.start===y+1)k={c:nx.c,title:nx.title,start:y};}catch(e){SLERR(e,'survivors');}if(!k||!k.c||k.start!==y&&k.c.name.indexOf(m[2])<0||S.village===SEAT[m[3]]&&S.rank==='kage')return;
+        out.push(k.start===y?m[1]+k.c.name+' becomes the '+k.title+'.':s);return;}
+      if(!DIES.test(s)&&L.some(function(c){return (s.indexOf(c.name)>=0||c.id==='char_gaara_kazekage'&&/\bGaara\b/.test(s))&&gone(c.id,y);}))return;
+      out.push(s);});
+    return out.join(' ')||null;}
+  var _news=erNewsYear;erNewsYear=function(y){var n=_news.apply(this,arguments);return n&&S&&!wsDiverged()?told(n,y):n;};
+  if(ER_BY.n_tsunade){var _nt=ER_BY.n_tsunade.pre;ER_BY.n_tsunade.pre=function(){var k=kageOf(LEAF,curYear());return !!(k&&k.c&&k.c.id===TSU)&&(!_nt||_nt.apply(this,arguments));};}
+
   // the year bar doesn't name an era after a night that never came
   var _era=eraName;eraName=function(y){var r=_era.apply(this,arguments),f=S&&S.ledger&&S.ledger.flags||{};
     return r==='Uchiha Massacre era'&&S&&(f['massacre.occurred']===false||S.arc&&S.arc.prev&&S.arc.prev[70]&&f['massacre.occurred']!==true)?'Post-war era':r;};

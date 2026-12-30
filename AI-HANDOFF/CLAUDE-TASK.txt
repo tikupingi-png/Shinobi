@@ -24,7 +24,7 @@ RELEASE 1 | World consistency and relationships
 [x] Inventory every major rescue and follow each survivor forward. Include
     Izuna at the valley, Jiraiya after Pain, Shisui and the surviving Uchiha.
     Give survivors distinct goals and decisions that affect later encounters.
-[ ] Update alliances, offices, relationships and subsequent crises from actual
+[x] Update alliances, offices, relationships and subsequent crises from actual
     outcomes. Check deaths, explicit resurrections, reloads and heir succession.
 
 2. Relationships and brotherhood
@@ -167,3 +167,19 @@ notes and 02-REMAINING-WORK.txt. Record shipped changes separately in
 Next action: compare two test lives through Years 77–79 with and without
 Yahiko's rescue. Force eligible encounters in the test harness so a missed
 random roll cannot appear to prove that a hunt was prevented.
+
+Release 1, item 1, offices, headlines and alliances (Claude). Base fb75c05.
+Reproduced by playing changed histories year by year. A rescued Minato was
+Hokage at home but replaced by Hiruzen when seen from another village. A
+rescued Tobirama, Hashirama or Hiruzen kept the hat until death, although his
+own story says he handed it on. Gaara, Tsunade and Orochimaru still acted in
+the Year 72 and 76 headlines after their deaths.
+Fixed: kageTerms in src/game.js is the one place for terms (KAGE_REIGN lists
+rescued Kage who stay on; numbers move up). src/politics.js hands over from it
+and older saves catch up. src/survivors.js checks every sentence of a headline
+against the ledger and kageOf. src/crisis-pain.js includes a living Minato.
+src/crisis-crush.js changes the relation between Konoha and Suna.
+Playable: save Minato in Year 62 and play to 79 and 95, or save Rasa in 75.
+Test: tools/smoke-outcomes.js (both views, reload, heir, 125 people removed
+one at a time). Headlines of an unchanged history are identical to before.
+Not covered: rescued Kage of Kiri and Iwa have no rescue story yet.

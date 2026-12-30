@@ -1,3 +1,10 @@
+## Who wears the hat
+- 🏛️ A Kage you save stays Kage. Minato keeps the hat until Naruto takes it as the Fifth. Rasa keeps his until 83, when Gaara follows him. It's the same in your own village and seen from another one.
+- 🎩 Tobirama and Hiruzen now hand over on time if they live, just as their own stories say.
+- 📰 The headlines follow your life. A dead Tsunade no longer becomes Hokage, a dead Orochimaru no longer founds a village, and a new Kage is announced only when there is one.
+- ⚡ If Minato is alive when Pain comes, he's there.
+- 🏜️ How the Chūnin finals end now changes how Konoha and Suna stand to each other.
+
 ## The ones who lived
 - 🕯️ People you save now have a life of their own afterwards. Izuna, Shisui, Fugaku, Mikoto, Itachi and Jiraiya each want something, and ask you about it. Twelve new scenes.
 - 🛶 A ferry where two clans used to kill each other, two children who can't say what they're called, an applicant with a dog, a drawer that sticks, a red napkin, a book without an end.

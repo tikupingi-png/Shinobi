@@ -1163,10 +1163,18 @@ var KAGE_TERMS={
   village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,32,'char_second_raikage'],['Third Raikage',33,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
-/* The Second Raikage dies in 32. If he outlives the night of the signing (crisis-decoy.js, crisis-kinkaku.js) he keeps his chair to 40 or until he dies, and the Third follows him. */
-function kageTerms(v){var T=KAGE_TERMS[v],id='char_second_raikage',end=32;if(v!=='village_kumo'||!S)return T;
-  if(S.saved&&S.saved[id]!=null)end=40;else{var d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id];if(d&&d.year>32)end=Math.min(40,d.year);}
-  return end===32?T:T.map(function(k){return k[3]===id?[k[0],k[1],end,k[3]]:k[3]==='char_third_raikage'?[k[0],end+1,k[2],k[3]]:k;});}
+/* A Kage who outlives the death that ended his term keeps his chair until the year below, or until he dies. The next one follows him.
+   Hashirama, Tobirama and Hiruzen are not in the list: they hand the hat on in the year history says, alive (crisis-decoy.js, crisis-crush.js).
+   A term that falls away leaves its number to the next holder. Everybody who asks who rules a village comes through here. */
+var KAGE_REIGN={char_second_raikage:40,char_minato_namikaze:94,char_rasa_kazekage:82},KAGE_ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth'];
+function kageTerms(v){
+  var T=KAGE_TERMS[v],k0=T&&S&&T.filter(function(k){return KAGE_REIGN[k[3]];})[0];if(!k0)return T;
+  var id=k0[3],end=k0[2],d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id],dy=d?d.year:S.killed&&S.killed[id]!=null?S.killed[id]:null,saved=S.saved&&S.saved[id]!=null;
+  if(saved)end=Math.max(end,dy!=null?Math.min(KAGE_REIGN[id],dy):KAGE_REIGN[id]);else if(dy!=null&&dy>end)end=Math.min(KAGE_REIGN[id],dy);
+  if(end===k0[2])return T;
+  var ids=[];
+  return T.map(function(k){return k===k0?[k[0],k[1],end,k[3]]:k[1]>k0[1]&&k[1]<=end?(k[2]>end?[k[0],end+1,k[2],k[3]]:null):k;}).filter(Boolean).map(function(k){
+    if(ids.indexOf(k[3])<0)ids.push(k[3]);var n=ids.indexOf(k[3]);return [KAGE_ORD[n]+' '+k[0].split(' ')[1],k[1],k[2],k[3]];});}
 var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:61},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged

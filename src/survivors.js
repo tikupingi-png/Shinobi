@@ -119,6 +119,21 @@ var SURVIVORS=(function(){
     if(S.village!==LEAF)return;
     if(X.up(IT)&&uchihaHome(IT,X.year)===true&&get('itachi')){X.add('faces',get('itachi')==='secret'?-6:-14);X.say(get('itachi')==='secret'?'Itachi’s at the end of the queue. He’s coughing, but his eyes are working. Two people suddenly don’t want any soup.':'Itachi’s sitting on an upturned bucket, eating soup and looking at people. Every now and then he points with his spoon.','good');}
     if(X.up(SH)&&get('shisui')&&get('shisui')!=='lost'){X.add('safe',8);X.say('Shisui’s come with a girl who can find any cellar. “She’s called Mame,” he’s telling everybody. “She’s called Mame!”'.replace(/Mame/g,get('shisui')==='fought'?'Mame':'Sayo'),'good');}});
+  /* A headline is made of sentences. One that lets a dead person act is taken out, and a new Kage is named after kageOf. */
+  var SEAT={Hokage:LEAF,Kazekage:'village_suna',Mizukage:'village_kiri',Raikage:'village_kumo',Tsuchikage:'village_iwa'},DIES=/\b(dies?|died|killed?|kills|dead|death|falls|fell|grave|buried|funeral|remember|mourn|survive[sd]?|gives his life|does not come home|did not come back)\b/i;
+  function gone(id,y){var d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id],k=S.killed&&S.killed[id];return d?d.year<y:k!=null&&k<y;}
+  function told(n,y){
+    var L=D.chars.filter(function(c){return n.indexOf(c.name)>=0||c.id==='char_gaara_kazekage'&&/\bGaara\b/.test(n);}),out=[];
+    String(n).split(/(?<=[.!?”])\s+(?=[A-ZĀĒŌŪ“])/).forEach(function(s){
+      var m=s.match(/^(.*?)([A-ZŌ][\wāēōūĀŌŪ]*(?: [A-ZŌ][\wāēōūĀŌŪ]*)?) becomes the (?:\w+) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)\.$/);
+      if(m){var k=null;try{k=kageOf(SEAT[m[3]],y);var nx=kageOf(SEAT[m[3]],y+1);if(nx&&nx.start===y+1)k={c:nx.c,title:nx.title,start:y};}catch(e){}if(!k||!k.c||k.start!==y&&k.c.name.indexOf(m[2])<0||S.village===SEAT[m[3]]&&S.rank==='kage')return;
+        out.push(k.start===y?m[1]+k.c.name+' becomes the '+k.title+'.':s);return;}
+      if(!DIES.test(s)&&L.some(function(c){return (s.indexOf(c.name)>=0||c.id==='char_gaara_kazekage'&&/\bGaara\b/.test(s))&&gone(c.id,y);}))return;
+      out.push(s);});
+    return out.join(' ')||null;}
+  var _news=erNewsYear;erNewsYear=function(y){var n=_news.apply(this,arguments);return n&&S&&!wsDiverged()?told(n,y):n;};
+  if(ER_BY.n_tsunade){var _nt=ER_BY.n_tsunade.pre;ER_BY.n_tsunade.pre=function(){var k=kageOf(LEAF,curYear());return !!(k&&k.c&&k.c.id===TSU)&&(!_nt||_nt.apply(this,arguments));};}
+
   // the year bar doesn't name an era after a night that never came
   var _era=eraName;eraName=function(y){var r=_era.apply(this,arguments),f=S&&S.ledger&&S.ledger.flags||{};
     return r==='Uchiha Massacre era'&&S&&(f['massacre.occurred']===false||S.arc&&S.arc.prev&&S.arc.prev[70]&&f['massacre.occurred']!==true)?'Post-war era':r;};

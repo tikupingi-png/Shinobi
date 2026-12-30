@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   var LEAF='village_konoha',NAG='char_nagato_uzumaki',KON='char_konan',NA='char_naruto_uzumaki',TS='char_tsunade_senju',KAK='char_kakashi_hatake',
-    HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',IR='char_iruka_umino',IN='char_inoichi_yamanaka',SK='char_shikaku_nara',JI='char_jiraiya',SA='char_sakura_haruno';
+    HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',IR='char_iruka_umino',IN='char_inoichi_yamanaka',MIN='char_minato_namikaze',SK='char_shikaku_nara',JI='char_jiraiya',SA='char_sakura_haruno';
   function remembers(id,k){var books=S.quests&&S.quests.stories;return !!(books&&books['canon-'+id]&&books['canon-'+id][k]);}
   function rain(k){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags['rain.'+k]);}
   function visiting(){var d=CRISIS.defs.rain;return !!(d&&d.visiting&&d.visiting());}
@@ -83,10 +83,13 @@
         if(remembers('konan','refuge')){X.add('safe',9);X.say('White arrows, folded from a familiar sheet of paper, lead the last cartload of patients away from the gate.','good');}
       }
       if(X.up(NA)&&remembers('naruto_uzumaki','signal')){f.quiet=1;X.say('The guards remember Naruto’s relay signal. One hand drops. Every window on the avenue goes dark.');}
+      // the night of the Nine-Tails ended differently (crisis-kyuubi.js): the Fourth is here, and he is Hokage
+      if(X.up(MIN)&&S.canonId!==MIN){X.add('safe',10);X.say('⚡ A kunai with three prongs is stuck in the floor of every shelter. There’s a flash of yellow, and nine people are sitting on the ground who were standing on the bridge a moment ago. Minato Namikaze counts them. Then he’s gone again.','good');}
     },
     actors:[
       {id:NAG,n:function(X){return X.f.tower||X.t>=9?'Nagato':'The man with the rings in his eyes';},look:function(X){return X.f.tower||X.t>=9?NAG:'';},doing:function(X){return X.f.peace?'Sitting very still. He is thinking':X.t<1?'At the gate':white(X)?X.f.tower?'In a tree made of paper':'Nobody can say where':'Walking down the main street, asking';}},
       {id:JI,n:'Jiraiya',doing:function(X){return X.f.cistern?'Counting survivors at the water gate':white(X)?'Calling for the missing above the wreckage':'At the east cistern, baiting a trap';}},
+      {id:MIN,n:'Minato',doing:function(X){return white(X)?'Kneeling at the edge of the hole, one hand on the ground, looking for his own marks':'Everywhere at once, and never without somebody under his arm';}},
       {id:TS,n:'Tsunade',doing:function(X){return white(X)?'On her knees in the dust, still healing':X.f.ts?'On the roof. Your chakra is helping hers':'On the roof of the tower, giving her chakra to everybody at once';}},
       {id:KAK,n:'Kakashi',doing:function(X){return X.f.kak?'Leaning on a wall, alive, complaining about his back':X.t<2?'Late for something':'Facing one of the six alone';}},
       {id:NA,n:'Naruto',doing:function(X){return !boy(X)?'Fighting his way to the middle of the village':X.f.here?X.f.peace?'Carrying something heavy, and smiling':'In the middle of the hole. All alone':'Far away, on a mountain where the toads live';}},
@@ -264,6 +267,7 @@
         if(up&&!f.struck){X.die(NAG,'His body gave out in the paper tree above Konoha','self','his own hand');T.push('🌧️ A week later a patrol finds the tree on the western hill. A man with white hair is sitting in it. He had used himself up. In his lap lies a slip of paper with a question on it, and nobody knows whom it was meant for.');}}
       if(X.up(NA)&&f.here&&f.peace)T.push('🍜 They’re all standing at the edge of the wood when Naruto comes back. The whole village. '+(X.up(KAK)||f.kfell?'He has got one arm round Kakashi’s neck, or the other way round. ':'')+'He looks behind him to see who they’re all waiting for.'+(f.pot?' The cook has crossed out OWES FOR 3.':''));
       if(X.alive(KAK)&&X.knows(KAK)&&(f.kak||f.kfell)&&(KM('breakfasts')||KM('sleepin')||KM('thursday')||KM('love')))T.push('🐕 The next morning somebody knocks at what’s left of your door. It’s eight o’clock on the dot. Kakashi is standing there, with a fish wrapped in paper and eight dogs. “I haven’t got an excuse,” he says, quite baffled. “I simply came.”');
+      if(X.up(MIN)&&S.canonId!==MIN)T.push(up&&f.peace&&X.up(NA)?'⚡ Minato finds his son at the edge of the wood. He wants to say something that a Hokage would say. Then he simply puts his hand on Naruto’s head and leaves it there. “You were quicker than me,” he says.':'⚡ Minato goes from shelter to shelter that night and pulls his kunai out of the floors, one by one. At each of them he stays a little longer than he needs to. In the morning he’s sitting at his desk, or where it used to be, writing to the families himself.');
       if(f.kono)T.push('🌀 Konohamaru tells the story of the round hole in the fence eleven times before he goes to sleep. The hole gets bigger every time.');
       if(f.hina&&f.hina!=='relay'&&X.alive(HI))T.push('🤍 Hinata wakes up in a tent. “Did I say it out loud?” is the first thing she asks. Everybody in the tent suddenly has something to do.');
       if(f.list)T.push('📋 Iruka keeps the sheet with the names. On the front is a drawing of a bowl of soup with nine people round it.');

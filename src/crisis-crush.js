@@ -216,10 +216,14 @@
       T.push(X.m.safe>=70?'🏫 In the mountain Iruka counts his class a fourth time. Everybody is there. He goes round a corner for a moment, to be alone.':X.m.safe>=40?'🏫 By midnight most families have found each other. At some doors a light is left burning.':'🏫 All night people walk through the streets calling names.');
       gaaraEnd(X,T);
       if(f.ward)T.push('🩹 The hospital never closed its door for one minute.'+(f.lee&&X.up(LE)?' Rock Lee is given a second crutch, and tells everyone what became of the first.':''));
+      standing(SAND,X.m.safe<40?-15:X.m.safe<70?5:20);   // they were lied to as well; how readily that is believed depends on how many doors stay dark
       if(X.up(BAKI))T.push('🏜️ Three days later Sand surrenders. Its envoys have the same black rings under their eyes as you do.');
       fact('gaara_friend',f.gaara==='talk'||X.bond(GA)>=20);fact('kono',!!f.kono);fact('kwords',!!f.kwords);fact('played_leaf',true);
       return {id:f.lives&&f.breach?'breakthrough':!X.alive(THIRD)?'last_seal':'withdrawal',title:f.lives&&f.breach?'🟪 The barrier breaks':!X.alive(THIRD)?'🍂 The day the Third fell':'🏟️ An empty box of honour',text:T};}
   });
+
+  /* The day changes how the two villages stand to each other (S.world.rel, read by summit, council, wars and letters). */
+  function standing(v,by){try{var w=wdEnsure();w.rel[v]=clamp((w.rel[v]||0)+by,-100,100);if(by<0&&w.rel[v]<10&&w.ally[v])delete w.ally[v];}catch(e){}}
 
   /* ---- the other side of the wall ---- */
   function sandKage(){return S.rank==='kage';}
@@ -320,6 +324,7 @@
       else gaaraEnd(X,T);
       T.push(X.m.safe>=70?'🏜️ When you get to the gate in the cliffs, they call the roll. Nobody has to be called twice.':'🏜️ When you get to the gate in the cliffs, they call the roll. After some names it is quiet for a little while, and then they go on.');
       T.push('📜 Sand signs a peace that it did not earn. '+(f.kind?'Weeks later a parcel arrives from Konoha with no sender. In it is a wooden sword, and a note in a child’s writing: “I hold it right now.”':f.truth?'Konoha’s copy of it has a line in the margin, in an unknown hand: “We, too, were slow to look under the veil.”':'Konoha accepts it, and does not say thank you.'));
+      standing(LEAF,f.recall?30:f.truth?20:f.kind?10:-10);
       fact('gaara_home',!!f.home);fact('siblings',!!f.love);
       return {id:f.lives&&f.truth?'breakthrough':f.recall?'withdrawal':'last_seal',title:f.truth&&f.lives?'🏳️ The letter on the roof':f.recall?'🏳️ The whistle for a sandstorm':'🏜️ The long way home',text:T};}
   });

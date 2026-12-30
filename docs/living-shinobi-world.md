@@ -33,3 +33,7 @@ Run tools/smoke-akatsuki.js after touching any of this.
 ## Survivors
 
 `src/survivors.js` holds what rescued people want afterwards. Add an entry to its list instead of a new module. A first scene asks for a decision and stores it with `set(key, value)` as ledger flag `sv.key`. A later scene requires that flag and reads its value. `past(id)` is true for somebody who is alive past their canon death and available now, so the dead, captive and missing never start a scene. Give a decision an effect in a later crisis through `help(crisis, fn)`. Run `tools/smoke-survivors.js`.
+
+## Offices and headlines
+
+Ask `kageOf(village, year)` who rules, never a fixed name. Terms come from `kageTerms`. A rescued Kage who should stay in office gets a line in `KAGE_REIGN`; one who hands over alive needs none. Yearly headlines pass a last check in `src/survivors.js`: a sentence in which a dead person acts is removed, and "X becomes the Nth Kage" follows `kageOf`. `tools/smoke-outcomes.js` covers both.

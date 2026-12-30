@@ -81,7 +81,7 @@ if(typeof srkIsEnemy==='function'){var _hxSE=srkIsEnemy;srkIsEnemy=function(c){i
 /* canon roles name titles people only get later (e.g. "Fifth Mizukage" while they are 17): describe them as they are this year */
 function hxRole(c,y){var r=String((c&&(c.bio||c.role))||'');y=y==null?curYear():y;var m=r.match(/(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)( of \w+)?/);if(!m)return r;
   if(c&&c.id&&window.VLEAD&&VLEAD.isDisplacedCanonKage(c.id,c.village,y))return r.replace(m[0],'senior shinobi'+(m[3]||''));
-  var k=null;try{k=kageOf(c.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return r;var T=kageTerms(c.village)||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
+  var k=null;try{k=kageOf(c.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return k.title?r.replace(m[0],k.title+(m[3]||'')):r;var T=kageTerms(c.village)||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
   return r.replace(m[0],past?'former '+m[0]:'shinobi'+(m[3]||''));}
 if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxSV.apply(this,arguments);try{V.bio=hxRole(c);}catch(e){}return V;};}
 /* arranged matches come from your own village's clans */
