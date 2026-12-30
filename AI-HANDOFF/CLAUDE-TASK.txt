@@ -244,3 +244,8 @@ src/enton.js: five steps for whoever has Amaterasu; three powers (eye:e2 to
 eye:e4), the fire going out, and Susanoo in black fire. The powers can be looked
 up in MKU_AB but aren't listed there, so no eye can be rolled or inherited with
 one. They reuse the existing Kagutsuchi eye animation. Test: smoke-enton.
+
+30 December, the Gunbai, asked for by the user (Claude)
+src/gunbai.js: fan techniques need a Gunbai (S.wn.gb1 = the free one was given),
+Madara's makes them 25% stronger, three new techniques, and Reflection gives the
+next jutsu back. Stances live on the fighter (gbBack, gbWait). Test: smoke-gunbai.

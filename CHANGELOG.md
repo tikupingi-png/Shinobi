@@ -1,3 +1,9 @@
+## The Gunbai
+- 🪭 The fan techniques of the Uchiha now need a Gunbai. Carrying one is enough. If you know a fan technique, you get a plain one from the clan, and the smith sells them to Uchiha.
+- 🔁 Uchiha Reflection really gives a jutsu back now: the next one is swallowed whole and hits whoever cast it. It doesn't work against fists or genjutsu.
+- 🪭 New: Uchiha Return holds the next blow and hits straight back. Clear the Air blows away smoke, fire and genjutsu, for your side too.
+- 🟡 With Madara's Gunbai in your hands, all fan techniques are 25% stronger. With both Mangekyō eyes, Susanoo can swing it: The Great Fan breaks every shield and costs 20 eye strain.
+
 ## Kagutsuchi: shape the black fire
 - ⚫ Whoever has Amaterasu can now learn Kagutsuchi in a skill tree of its own. It doesn't cost you your second eye. Sasuke's pair already knows the first step.
 - 🔥 Five steps: put the black fire out, hold it as a wall, close your hand around it as a blade, call all of it together into a spear, and wrap it round Susanoo.

@@ -6,7 +6,7 @@
   ENGINE.pack('path techniques',{technique:{
     old_stag:{name:'The Old Stag',rank:'S',use:'heal',clan:'nara',heal:45,cost:260,wait:5,text:'The oldest deer in the Nara forest knows every one of you by smell. It comes when you call. It doesn’t come for everybody.'},
     already_seen:{name:'Sharingan: Already Seen',rank:'S',use:'sense',clan:'uchiha',blood:'sharingan',buff:{stat:'speed',pct:40,turns:3},cost:260,wait:5,text:'Three tomoe, wide open. The fight in front of you is one that you’ve already watched.'},
-    uchiha_return:{name:'Uchiha Reflection',rank:'S',use:'wall',clan:'uchiha',scale:'taijutsu',shield:1300,power:700,cost:260,wait:5,text:'Uchihagaeshi. The war fan swallows a jutsu whole, and gives it back with thanks.'},
+    uchiha_return:{name:'Uchiha Reflection',rank:'S',use:'wall',clan:'uchiha',scale:'taijutsu',shield:1300,power:700,cost:300,wait:5,text:'Uchihagaeshi. The war fan swallows the next jutsu whole and gives it back with thanks. It doesn’t work against fists or genjutsu. (Needs a Gunbai.)'},
     chakra_scalpel:{name:'Chakra Scalpel',rank:'C',use:'attack',clan:'clanless',scale:'taijutsu',power:70,cost:24,wait:1,text:'A blade of chakra as thin as a hair. It was made for operating. The hand decides what for.'},
     nobody_dies:{name:'Nobody Dies Today',rank:'S',use:'heal',clan:'clanless',heal:45,cost:260,wait:5,text:'Every medic says it once, at the wrong moment, much too loudly. You mean it.'}}});
 
