@@ -198,5 +198,13 @@ Tests: smoke-bonds (4500 friendships, every choice reached), smoke-kin-scenes,
 check-households (both Uchiha twins, oldest, Senju brothers) pass, and 22
 neighbouring tests. Checked at 390 and 834 px.
 Playable: be a friend of Temari in Years 78-97 and break your promise.
-Plan only, not built: docs/mangekyo-awakening-plan.md (player's ideas on
-awakenings, and on what Danzo and Hiruzen accept if the Uchiha survive).
+
+30 December, base 72c25d1: Mangekyo awakening, asked for by the user (Claude)
+Not a box of this file. Plan and what is still open: docs/mangekyo-awakening-plan.md
+src/owneyes.js: four new pairs (Hollow Echo, Floating World, Love's Last Wound,
+Ancestors' Gaze) and the awakening as a scene; the player's wish picks the eyes.
+Data in src/mkuniq.js and src/msys.js, pictures in mangekyo/.
+src/eyefx.js, src/kg-awakenings.js: eye animations wait for a running scene
+(MOMENTS.busy) and open as a dialog, so nothing covers them.
+Tests: smoke-owneyes (new), 16 neighbouring tests, browser at 390 and 834 px.
+No jutsu animations for the eight new powers yet; only the eyes are shown.

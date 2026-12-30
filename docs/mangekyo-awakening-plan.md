@@ -1,6 +1,6 @@
 # Plan: awakenings as a story, and what follows a rescued Uchiha clan
 
-Status: **plan only. Nothing here is built into the game.** The eleven existing pairs stay as they are and belong to the known characters.
+Status: **sections 1, 2 and 5 are in the game** (`src/owneyes.js`; data in `src/mkuniq.js` and `src/msys.js`; test `tools/smoke-owneyes.js`): the four pairs, the awakening scene with the wish, and the animation that waits its turn. Still a plan: Kagutsuchi’s tree, the Gunbai, the flash (3), the Sharingan (4) and the Uchiha across the river (6).
 
 ## How it works today
 

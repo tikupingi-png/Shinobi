@@ -6,8 +6,8 @@ const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,
 ctx.window=ctx;ctx.EY_DIRECT=true;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 const G=ctx.ShinobiLife,CB=G.combat,M=G.mku,X=G.msys;const fail=m=>{console.error('SMOKE-MSYS FAIL: '+m);process.exit(1);};
 function uchiha(){G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});const S=G.state();S.age=20;S.level=60;S.rank='jonin';S.kg.kg_sharingan={stage:3,mastery:90};return S;}
-// 1. pool is all 8 sets
-if(M.pool.join()!=='itachi,sasuke,obito,shisui,madara,naori,naka,izuna')fail('pool '+M.pool);
+// 1. pool is all 15 sets
+if(M.pool.join()!=='itachi,sasuke,obito,shisui,madara,naori,naka,izuna,fugaku,kagami,tajima,hollow,floating,lastlove,ancestors')fail('pool '+M.pool);
 // 2. awakening names the cause
 {const S=uchiha();S.trauma=0;S._trS=0;S.trauma=80;X.log('🕯️ Your brother Kenji died on a mission.','bad');
   if(!/Kenji/.test(X.why()||''))fail('cause not remembered: '+X.why());

@@ -189,5 +189,5 @@ continueAs=function(){
  return r;
 };
 famAPI.continueAs=continueAs;
-return {fate,resume,mastered:name=>play(0,name)};
+return {fate,resume,busy:()=>!!active,mastered:name=>play(0,name)};
 })();

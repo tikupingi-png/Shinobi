@@ -45,6 +45,7 @@ var Field=window.Field=(function(){
    c.spec.enemy=lead&&lead.m===o.foe&&o.enemy?o.enemy:{...lead?.m,name:lead?.m.n,lv:c.e?.lv};
    c.spec.noKS=!(o.enemy?.wtKey&&lead?.m===o.foe&&!o.noKS);
    Scars.start({p,spec:{enemy:{}}});
+   Object.defineProperty(c,'mates',{value:f=>{const me=units.find(u=>u.f===f);return me?units.filter(u=>u!==me&&u.active&&u.side===me.side&&live(u)).map(u=>u.f):[];}});
    fill(b);if(c.e)dbvStart(c);
    plan(b);return b;
  }

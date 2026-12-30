@@ -1040,7 +1040,7 @@ header{gap:8px}
 #en-insp .en-y{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}#en-insp .en-y>div{flex:1;min-width:0}#en-insp .en-y i{display:block;height:4px;margin:6px 0 4px;border-radius:2px;background:var(--accent)}#en-insp .en-y small{color:var(--muted);line-height:1.5}
 #en-insp #en-try,#en-insp [data-c]{margin-top:10px}
 
-#eyefx{position:fixed;inset:0;z-index:95;background:#000;animation:efxin .18s both;cursor:pointer}
+#eyefx{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:95;background:#000;animation:efxin .18s both;cursor:pointer}
 #eyefx.out{opacity:0;transition:opacity .2s}
 #eyefx canvas{position:absolute;inset:0;width:100%;height:100%}
 #eyefx .efx-cap{position:absolute;left:16px;right:16px;top:63%;text-align:center;color:#fff;animation:efxcap .5s 1.7s both}
@@ -1132,6 +1132,25 @@ header{gap:8px}
 #shindai-moment.cine{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#010207;touch-action:manipulation}
 #shindai-moment.cine canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #shindai-moment.cine .cine-skip,#eyefx.cine .cine-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border:0;background:#08090c8c;border-radius:22px;padding:0 17px;font:600 12px system-ui;letter-spacing:1px;color:#f1e7d4;min-height:44px;cursor:pointer}
+
+/* the awakening of the Mangekyō: one dark page over everything */
+#owneyes{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(ellipse at 50% 0,#2a0508 0,#0b0304 46%,#050203 100%);color:#efe3dc;overflow-y:auto;z-index:94}
+#owneyes::backdrop{background:#050203}
+#owneyes .oe-page{max-width:560px;min-height:100%;box-sizing:border-box;margin:0 auto;padding:max(34px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;animation:oein .7s both}
+@keyframes oein{from{opacity:0}to{opacity:1}}
+#owneyes p{font-size:17px;line-height:1.6;margin:0 0 14px}
+#owneyes p.muted{font-size:14px}
+#owneyes h3{text-align:center;font-size:25px;margin:6px 0 16px;color:#fff}
+#owneyes .oe-tag{font-size:13px;letter-spacing:.04em;color:#c98f88;margin-bottom:16px}
+#owneyes .oe-ch{margin-top:12px;display:grid;gap:9px}
+#owneyes .oe-ch .btn{margin:0;min-height:50px;font-size:16.5px;text-align:left;background:#1a0709;border:1px solid #5d1a1e;color:#fbeee8}
+#owneyes .oe-ch .btn.oe-none{background:none;border-color:#43262a;color:#cdb5ae}
+#owneyes .oe-eyes{display:flex;justify-content:center;gap:26px}
+#owneyes .oe-eye{width:104px;height:104px}
+#owneyes .oe-ab{border-left:3px solid #a3141b;padding:2px 0 2px 12px;margin:0 0 12px}
+#owneyes .oe-ab b{display:block;font-size:15.5px;color:#fff;margin-bottom:3px}
+#owneyes .oe-ab span{font-size:15px;line-height:1.45;color:#d9c8c1}
+@media (prefers-reduced-motion:reduce){#owneyes .oe-page{animation:none}}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -6947,9 +6966,13 @@ var MKU_SETS={
   izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'},
   fugaku:{id:'fugaku',name:'Fugaku',img:'mangekyo/fugaku.png',L:'beast_command',R:'foresight',d:'A look that makes tailed beasts stand still in the left eye; the next moment, already seen, in the right.'},
   kagami:{id:'kagami',name:'Kagami',img:'mangekyo/kagami.png',L:'mirror_world',R:'true_face',d:'An image that steps out of the mirror and fights beside you in the left eye; things as they really are in the right.'},
-  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'}
+  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'},
+  hollow:{id:'hollow',own:1,name:'Hollow Echo',img:'mangekyo/hollow.png',L:'hitoshizuku',R:'utsusemi',d:'One burning tear in the left eye; a hollow copy that gives every blow back in the right.'},
+  floating:{id:'floating',own:1,name:'Floating World',img:'mangekyo/floating.png',L:'shuen',R:'ukiyo',d:'A black tomoe that feeds until it erupts in the left eye; a whole false lifetime in one second in the right.'},
+  lastlove:{id:'lastlove',own:1,name:'Love’s Last Wound',img:'mangekyo/lastlove.png',L:'shikizuki',R:'aizogan',d:'The wound of somebody’s last day in the left eye; love that turns to hatred in the right.'},
+  ancestors:{id:'ancestors',own:1,name:'Ancestors’ Gaze',img:'mangekyo/ancestors.png',L:'senzogan',R:'kuyo',d:'The eyes of every Uchiha who died before you in the left eye; their memorial fire in the right.'}
 };
-var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima'];
+var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima','hollow','floating','lastlove','ancestors'];
 var MKU_AB={
   tsukuyomi:{n:'Tsukuyomi',set:'itachi',side:'L',kind:'trance',pw:2800,cp:15,hp:4,vs:14,cd:4,
     d:'Massive psychic burst + 2-turn stun; instantly finishes weak or low-HP foes.',
@@ -7035,6 +7058,38 @@ var MKU_AB={
     d:'For 3 rounds blows hit you half as hard and count twice for Blood Debt. In life: when a child, a relative or a companion would die, you can step in front.',
     story:'Take the blow that was meant for somebody else.',
     fallout:'A lot of eye strain. A saved life costs more sight than any fight.'},
+  hitoshizuku:{n:'Hitoshizuku',set:'hollow',side:'L',kind:'tear',pw:2350,cp:15,hp:3,vs:14,cd:4,
+    d:'One burning tear. It breaks every shield and guard where it lands, and bursts a second time a round later.',
+    story:'One look, and a door isn’t there any more.',
+    fallout:'Heavy eye strain. You can’t cry without hurting somebody.'},
+  utsusemi:{n:'Utsusemi',set:'hollow',side:'R',kind:'husk',pw:0,cp:13,hp:0,vs:12,cd:4,
+    d:'Leaves a hollow copy of you standing there. Whoever strikes it gets their own blow back.',
+    story:'Be gone before the blade arrives.',
+    fallout:'Eye strain. Sometimes you aren’t sure which of you walked home.'},
+  shuen:{n:'Shūen no Hi',set:'floating',side:'L',kind:'endflame',pw:2600,cp:16,hp:4,vs:15,cd:5,
+    d:'Stamps a black tomoe on the enemy. It eats their chakra for two rounds and erupts in black-red fire. The stronger and more desperate they are, the worse it gets.',
+    story:'Let somebody burn on their own hatred.',
+    fallout:'Heavy eye strain.'},
+  ukiyo:{n:'Ukiyo',set:'floating',side:'R',kind:'lifetime',scale:'genjutsu',pw:2000,cp:18,hp:4,vs:18,cd:6,
+    d:'In one second the enemy lives a whole false life in which they never learned a jutsu. They have none for the rest of the fight. Legends and beasts lose their two strongest. Once a fight.',
+    story:'Give somebody sixty years that never were.',
+    fallout:'Very heavy eye strain. You see a little of that life too.'},
+  shikizuki:{n:'Shikizuki',set:'lastlove',side:'L',kind:'deathday',pw:2300,cp:17,hp:4,vs:22,cd:6,
+    d:'Sees the wound the enemy will one day die of, and opens it now. It bleeds for 5 rounds until somebody heals it. Whoever is meant to die old only grows weak. Once a fight.',
+    story:'Know how it ends.',
+    fallout:'The highest price in sight of any eye.'},
+  aizogan:{n:'Aizōgan',set:'lastlove',side:'R',kind:'lovehate',scale:'genjutsu',pw:2200,cp:16,hp:4,vs:16,cd:6,
+    d:'The enemy sees the person they love most die by their own hand. For 2 turns they take their allies for the killers and strike them. Alone, they strike themselves.',
+    story:'Turn love into hatred.',
+    fallout:'Heavy eye strain, and faces you’ll dream about.'},
+  senzogan:{n:'Senzogan',set:'ancestors',side:'L',kind:'thousandeyes',scale:'genjutsu',pw:2100,cp:14,hp:3,vs:13,cd:5,
+    d:'You see through the eyes of every Uchiha who died before you. For 4 rounds no genjutsu reaches you, the enemy can hardly dodge, and every trick is seen through.',
+    story:'Ask the dead what they saw.',
+    fallout:'Eye strain. They don’t always look away when you do.'},
+  kuyo:{n:'Kuyō no Hi',set:'ancestors',side:'R',kind:'memorial',scale:'ninjutsu',pw:2100,cp:17,hp:4,vs:15,cd:5,
+    d:'The memorial fire. Fallen Uchiha rise as burning shadows and strike three times. The more of your family has died, the harder they strike.',
+    story:'Light a lamp for each of them.',
+    fallout:'Heavy eye strain. It’s strongest for whoever has lost the most.'},
   susanoo:{n:'Susanoo',set:'shared',side:'both',kind:'bulwark',pw:2900,cp:18,hp:4,vs:12,cd:4,
     d:'Shared dual-MS spectral titan: colossal damage + massive armor shield (requires both MS eyes).',
     story:'Hold a siege breach, defend allies, or crush war-front formations.',
@@ -7053,6 +7108,7 @@ var MKU_LEGACY_SET={
   false_fate:'naka',fate_reversal:'naka',
   severance_gaze:'izuna',zero_gap:'izuna',
   beast_command:'fugaku',foresight:'fugaku',mirror_world:'kagami',true_face:'kagami',blood_debt:'tajima',father_shield:'tajima',
+  hitoshizuku:'hollow',utsusemi:'hollow',shuen:'floating',ukiyo:'floating',shikizuki:'lastlove',aizogan:'lastlove',senzogan:'ancestors',kuyo:'ancestors',
   lunar_reverie:'itachi',stilled_hours:'madara',hollow_echo:'naori',omen_sight:'naka',
   ashen_pyre:'itachi',cinder_shaping:'sasuke',blood_tether:'izuna',rending_gaze:'izuna',
   twin_moons:'naka',void_slip:'obito',mirror_break:'naka',silent_command:'shisui'
@@ -7472,7 +7528,7 @@ function mkuEyeHTML(){
   var hasL=mkuHasSocket('L'),hasR=mkuHasSocket('R'),dual=mkuDualMS();
   var h='<div class="mku-card">'+
     '<div class="ms-head-row">'+mkuEyeIconHTML(sid,'ms-eye-hdr',ems,st.name+' Mangekyō')+
-    '<div><b>🩸 Mangekyō — '+esc(st.name)+'</b> '+(ems?'<span class="chip ok">Eternal</span>':'<span class="chip ok">Canon</span>')+(mast?'<span class="chip ok">Mastered</span>':'')+
+    '<div><b>🩸 Mangekyō — '+esc(st.name)+'</b> '+(ems?'<span class="chip ok">Eternal</span>':'<span class="chip ok">'+(st.own?'Your own':'Canon')+'</span>')+(mast?'<span class="chip ok">Mastered</span>':'')+
     '<div class="muted">Stage: '+MKU_STAGES[stg]+' · Mastery '+m+'/100</div></div></div>'+
     relBarPos(m)+
     '<div class="muted" style="margin-top:5px">'+(ems?'♾️ Eternal Mangekyō: 0 eye strain, no blindness':'Eye strain '+Math.round(S.strain||0)+'/100'+(risk>0?' · blindness risk <b>'+Math.round(risk*100)+'%</b>/use (above 65 strain)':' · safe below 65 strain'))+'</div>';
@@ -15138,6 +15194,54 @@ var MS_TREE_DEFS={
     ['Father’s Shield: Five Sons','A','+35% power · blows are cut to 42%, and you catch your breath (+14% HP).'],
     ['Father’s Shield: Nobody Behind Me Falls','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 rounds, blows are cut to 35%.']
   ]},
+  hitoshizuku:{set:'hollow',label:'Mangekyō: Hitoshizuku',tiers:[
+    ['Hitoshizuku: One Drop','B','+12% power · −5% chakra & eye strain.'],
+    ['Hitoshizuku: Dry Eyes','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Hitoshizuku: It Rains','A','+35% power · the second burst hits at 75%.'],
+    ['Hitoshizuku: Sea of Tears','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the second burst hits at 95%.']
+  ]},
+  utsusemi:{set:'hollow',label:'Mangekyō: Utsusemi',tiers:[
+    ['Utsusemi: Shed Skin','B','+12% power · −5% chakra & eye strain.'],
+    ['Utsusemi: Light Step','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Utsusemi: Empty House','A','+35% power · 2 copies · blows come back at 115%.'],
+    ['Utsusemi: Nobody Home','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 3 copies · blows come back at 130%.']
+  ]},
+  shuen:{set:'floating',label:'Mangekyō: Shūen no Hi',tiers:[
+    ['Shūen no Hi: Black Seed','B','+12% power · −5% chakra & eye strain.'],
+    ['Shūen no Hi: Slow Burn','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Shūen no Hi: Hungry Flame','A','+35% power · the eruption is 10% bigger.'],
+    ['Shūen no Hi: The Last Fire','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the eruption is 25% bigger.']
+  ]},
+  ukiyo:{set:'floating',label:'Mangekyō: Ukiyo',tiers:[
+    ['Ukiyo: A Childhood','B','+12% power · −5% chakra & eye strain.'],
+    ['Ukiyo: A House by the River','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Ukiyo: Grandchildren','A','+35% power · the enemy also loses a turn.'],
+    ['Ukiyo: A Whole Life','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · even legends and beasts forget every jutsu.']
+  ]},
+  shikizuki:{set:'lastlove',label:'Mangekyō: Shikizuki',tiers:[
+    ['Shikizuki: Pencil Line','B','+12% power · −5% chakra & eye strain.'],
+    ['Shikizuki: Steady Hand','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Shikizuki: The Hour','A','+35% power · the wound bleeds 20% harder.'],
+    ['Shikizuki: The Last Day','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the wound bleeds 40% harder, for 6 rounds.']
+  ]},
+  aizogan:{set:'lastlove',label:'Mangekyō: Aizōgan',tiers:[
+    ['Aizōgan: A Known Face','B','+12% power · −5% chakra & eye strain.'],
+    ['Aizōgan: Without Blinking','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Aizōgan: Their Own Hand','A','+35% power · 3 turns.'],
+    ['Aizōgan: Nobody Left to Love','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 turns, even against legends and beasts.']
+  ]},
+  senzogan:{set:'ancestors',label:'Mangekyō: Senzogan',tiers:[
+    ['Senzogan: A Few Lamps','B','+12% power · −5% chakra & eye strain.'],
+    ['Senzogan: Lowered Lids','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Senzogan: A Hundred Lamps','A','+35% power · 5 rounds · +30% ATK.'],
+    ['Senzogan: The Whole Clan Watches','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 6 rounds · +40% ATK · enemy −40% dodge.']
+  ]},
+  kuyo:{set:'ancestors',label:'Mangekyō: Kuyō no Hi',tiers:[
+    ['Kuyō no Hi: First Lamp','B','+12% power · −5% chakra & eye strain.'],
+    ['Kuyō no Hi: Steady Flame','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Kuyō no Hi: Procession','A','+35% power · the shadows strike 8% harder.'],
+    ['Kuyō no Hi: Everybody Comes Home','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the shadows strike 20% harder.']
+  ]},
   susanoo:{set:'shared',label:'Mangekyō: Susanoo',useExisting:['st_uchiha_susanoo_ribcage','st_uchiha_susanoo_skeletal','st_uchiha_susanoo_armoured','st_uchiha_susanoo_perfect'],tiers:[
     ['Susanoo: Ribcage','A','+12% Susanoo power · −5% chakra & eye strain · Spectral ribcage armor.'],
     ['Susanoo: Skeletal','S','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
@@ -17832,7 +17936,7 @@ function eyCanVault(){return !!(S&&S.alive&&typeof khIsHead==='function'&&khIsHe
 function eyPickDistinctMSSets(count){
   var own=(S&&S.mk&&S.mk.set)||null;
   var pool=(typeof MKU_SET_IDS!=='undefined'?MKU_SET_IDS:['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima']).filter(function(x){return x!==own;});
-  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito','fugaku','kagami','tajima'].filter(function(x){return pool.indexOf(x)>=0;});
+  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito','fugaku','kagami','tajima','hollow','floating','lastlove','ancestors'].filter(function(x){return pool.indexOf(x)>=0;});
   return pref.slice(0,count||2);
 }
 
@@ -50806,8 +50910,8 @@ var DO={
   // Kagami L: an image that fights along and copies the last jutsu of the other side
   mirrorworld:function(c,f,o,b,hit){hit(.7,'genjutsu');f.mir=b.emsPeak?5:b.sig?4:3;f.mirM=b.emsPeak?.8:b.sig?.65:.5;f.mirNew=1;return 'a second '+(f.isP?'you':f.name)+' steps out of the mirror ('+f.mir+' rounds)';},
   // Kagami R: things are what they are
-  trueface:function(c,f,o,b,hit){var fake=(o.shield>0)||o.phase>0||o.mir>0||o.fgs>0||o.refl>0||(o.mods||[]).some(function(m){return m.v>0;});
-    o.shield=0;o.phase=0;o.mir=0;o.fgs=0;o.refl=0;o.fateReflect=0;o.fore=false;o.mods=(o.mods||[]).filter(function(m){return !(m.v>0);});hit(fake?(b.sig?1.45:1.25):1,'genjutsu');
+  trueface:function(c,f,o,b,hit){var fake=(o.shield>0)||o.phase>0||o.mir>0||o.fgs>0||o.refl>0||o.husk>0||(o.mods||[]).some(function(m){return m.v>0;});
+    o.shield=0;o.phase=0;o.mir=0;o.fgs=0;o.refl=0;o.husk=0;o.fateReflect=0;o.fore=false;o.mods=(o.mods||[]).filter(function(m){return !(m.v>0);});hit(fake?(b.sig?1.45:1.25):1,'genjutsu');
     var n=0;f.sts=(f.sts||[]).filter(function(s){if(/^(fum|fear|sleep|blind|charm|conf)/.test(s.k)){n++;return false;}return true;});
     var d=b.emsPeak?-45:b.sig?-35:-25;addMod(o,'def',d,3);addMod(o,'dodge',-20,3);return (fake?'every trick falls off ':'the weak side shows ')+(f.isP?o.name:'you')+' ('+d+'% defence)'+(n?', and what was in '+(f.isP?'your':f.name+'’s')+' head is gone':'');},
   // Tajima L: every wound of this fight, in one blow
@@ -51066,7 +51170,7 @@ function showSusStage(stage){
   return EYEFX.play(eye,{eyePair:msEyePair(eye),title:'Susanoo',sub:SUS_STAGE_NAMES[stage-1],stage:stage,jutsu:'giant'});
 }
 /* All geometry uses the same coordinates as the existing eye artwork. */
-var msHues={itachi:6,sasuke:272,obito:207,shisui:128,madara:222,izuna:345,naori:183,naka:41,fugaku:24,kagami:163,tajima:307};
+var msHues={itachi:6,sasuke:272,obito:207,shisui:128,madara:222,izuna:345,naori:183,naka:41,fugaku:24,kagami:163,tajima:307,hollow:352,floating:248,lastlove:328,ancestors:18};
 function msHue(eye){return msHues[String(eye).split('+')[0]]||272;}
 // Hue shift the original sprite once per set. Keep its lightness and shading.
 var susTintCache;
@@ -51252,17 +51356,21 @@ var EYEFX=(function(){
     if(f==='giant')susanooForm(c,stage,t,p,hue);
     if(f==='moon'){var im=art(f),r=(.72+.28*p)*(1+.012*Math.sin(t*5)),W=ART.moon[0]*U,H=ART.moon[1]*U,cy=187+(275-467)*U+(1-p)*190;if(im.complete&&im.naturalWidth){c.save();c.globalAlpha=p;c.globalCompositeOperation='lighter';c.drawImage(im,455-W*r/2,cy-H*r/2,W*r,H*r);c.restore();}}}
   function front(c,f,t,hue){if(t<.3)return;if(f==='flames')sparks(c,t,34,'#ff7a2a');if(f==='giant')sparks(c,t,22,'hsl('+hue+',92%,72%)');}
-  /* on the screen */
+  /* on the screen: in the top layer, so that no quest, crisis or pop-up covers it */
+  var ONTOP=typeof HTMLDialogElement==='function';
   function on(){if(HEADLESS||window.SL_AUTO&&!window.SL_EYEFX)return false;try{if(localStorage.getItem(KEY)==='off')return false;}catch(e){SLERR(e,'eyefx');}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
   function play(eye,o){o=Object.assign({},o,{eye:eye});if(!eye||!on()||Q.length>2)return false;Q.push(o);if(!cur)next();return true;}
-  function next(){var o=Q.shift();if(!o){cur=null;if(typeof MOMENTS!=='undefined')MOMENTS?.resume?.();return;}
+  function next(){
+    // Another full-screen scene is running: the eyes wait their turn instead of opening underneath it.
+    if(Q.length&&typeof MOMENTS!=='undefined'&&MOMENTS?.busy?.()){cur=cur||{};setTimeout(next,250);return;}
+    var o=Q.shift();if(!o){cur=null;if(typeof MOMENTS!=='undefined')MOMENTS?.resume?.();return;}
     if(o.cine){
       cur=document.createElement('div');cur.id='eyefx';
       return Cinematic.mount(cur,o.cine,next);
     }
-    var b=document.createElement('div'),c=document.createElement('canvas'),x,t0=0,len=o.signature?2.16:o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
+    var b=document.createElement(ONTOP?'dialog':'div'),c=document.createElement('canvas'),x,t0=0,len=o.signature?2.16:o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
     var cap=document.createElement('div');cap.className='efx-cap'+(o.jutsu!=null?' fast':'');cap.innerHTML='<b>'+esc(o.title||'')+'</b>'+(o.sub?'<span>'+esc(o.sub)+'</span>':'');b.appendChild(cap);
-    document.body.appendChild(b);c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!o.signature&&!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.eyePair)o.eyePair.forEach(picture);if(ART[o.jutsu])art(o.jutsu);
+    document.body.appendChild(b);if(ONTOP){b.oncancel=function(e){e.preventDefault();end();};b.showModal();}c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!o.signature&&!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.eyePair)o.eyePair.forEach(picture);if(ART[o.jutsu])art(o.jutsu);
     function end(){if(done)return;done=true;b.classList.add('out');setTimeout(function(){b.remove();next();},220);}
     b.onclick=function(e){e.stopPropagation();end();};setTimeout(end,len*1000+1500); // a sleeping tab never leaves it standing
     function frame(n){if(done)return;if(!t0)t0=n;var t=(n-t0)/1000;try{draw(x,c.width,c.height,o,t);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)console.error(e);return end();}if(t>len)return end();requestAnimationFrame(frame);}
@@ -52314,7 +52422,7 @@ function signatureDraw(c,W,H,o,t){
 }
 
 /* the moment it awakens, and every new tomoe */
-var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id))EYEFX.show(id);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}return r;};
+var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id)&&!(id==='kg_mangekyo_sharingan'&&S.mk?.ask))EYEFX.show(id);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}return r;};
 var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0&&kgStage(id)>a)EYEFX.show(id);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}return r;};
 /* in a fight: first the eye, then what it does; each only once a fight. And the button in the bloodline tab */
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
@@ -59146,7 +59254,7 @@ continueAs=function(){
  return r;
 };
 famAPI.continueAs=continueAs;
-return {fate,resume,mastered:name=>play(0,name)};
+return {fate,resume,busy:()=>!!active,mastered:name=>play(0,name)};
 })();
 
 // The case changes hands once. A child's own awakening is independent of the case.
@@ -67309,13 +67417,15 @@ var NineCombat=(function(){
     const key=sceneKey(id);
     if(!key||HEADLESS||window.SL_AUTO)return false;
     if(isOff())return false;
+    if(MOMENTS?.busy?.()||EYEFX.busy()){setTimeout(()=>playAwakening(id),250);return true;}
+    const top=typeof HTMLDialogElement==='function';
     const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(activeBox)activeBox.remove();
     const info=SCENES[key];
-    const box=document.createElement('div');activeBox=box;
+    const box=document.createElement(top?'dialog':'div');activeBox=box;
     box.id='kg-awaken-fx';box.setAttribute('role','img');
     box.setAttribute('aria-label',info.title+' awakened');
-    box.style.cssText='position:fixed;inset:0;z-index:96;background:#030308;cursor:pointer;transition:opacity .3s';
+    box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:96;background:#030308;cursor:pointer;transition:opacity .3s';
     const cv=document.createElement('canvas');
     cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
     const cap=document.createElement('div');
@@ -67323,7 +67433,7 @@ var NineCombat=(function(){
     cap.innerHTML='<b style="display:block;font-size:32px;line-height:1.15;text-shadow:0 0 18px #000,0 2px 6px #000">'+info.title+'</b><span style="display:block;margin-top:6px;font-size:18px;opacity:.82;text-shadow:0 1px 6px #000">'+info.sub+'</span>';
     const skip=document.createElement('button');skip.textContent='Skip  ›';
     skip.style.cssText='position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));padding:12px 18px;font:15px system-ui;color:#eee;background:#1119;border:1px solid #fff4;border-radius:26px';
-    box.append(cv,cap,skip);document.body.appendChild(box);
+    box.append(cv,cap,skip);document.body.appendChild(box);if(top)box.showModal();
     setTimeout(()=>{cap.style.opacity='1';},reduced?100:1500);
     const dpr=min(2,window.devicePixelRatio||1);
     let raf=0,t0=0,done=false;
@@ -77884,7 +77994,7 @@ var Shock=window.Shock=(function(){
   };
   combatAPI.step=step;
   return {attempt,choose,afterTurn,committed,mark,flush,consume,protect:name=>attempt('protect',name,{}),
-    fighting:()=>!!pending?.fight};
+    fighting:()=>!!pending?.fight,fight:()=>pending?.fight||null};
 })();
 
 // Recognition of a face is public. Knowledge of a technique needs a witness.
@@ -78513,6 +78623,7 @@ var Field=window.Field=(function(){
    c.spec.enemy=lead&&lead.m===o.foe&&o.enemy?o.enemy:{...lead?.m,name:lead?.m.n,lv:c.e?.lv};
    c.spec.noKS=!(o.enemy?.wtKey&&lead?.m===o.foe&&!o.noKS);
    Scars.start({p,spec:{enemy:{}}});
+   Object.defineProperty(c,'mates',{value:f=>{const me=units.find(u=>u.f===f);return me?units.filter(u=>u!==me&&u.active&&u.side===me.side&&live(u)).map(u=>u.f):[];}});
    fill(b);if(c.e)dbvStart(c);
    plan(b);return b;
  }
@@ -78950,6 +79061,246 @@ var Field=window.Field=(function(){
  }
  return {start,run,create,show,round,order,pairs,settle,auto,standing,list,terrain,pace};
 })();
+
+/* Eyes of your own (docs/mangekyo-awakening-plan.md): Hollow Echo, Floating World, Love's Last Wound, Ancestors' Gaze.
+   The data is with the other sets (mkuniq.js, msys.js). Here: what the eight powers do in a fight, and the awakening as a scene in which a wish decides the eyes. */
+var OWNEYES=(function(){
+'use strict';
+const SETS=['hollow','floating','lastlove','ancestors'],MS='kg_mangekyo_sharingan';
+const plain=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/&#39;|&rsquo;/g,'’').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+const boss=o=>!!(o.beastK||o.lv>=80);
+const is=f=>f.isP?'You':f.name,his=f=>f.isP?'your':f.name+'’s';
+
+/* ==== how many of your blood are dead: the fire of Ancestors' Gaze ==== */
+function fallen(f){
+  if(!f.isP)return 6;
+  let n=(S.family||[]).concat(S.kids||[]).filter(x=>x&&x.alive===false).length;
+  if(S.clan==='clan_uchiha'||S.blood?.clan_uchiha>=20)try{if(S.ledger?.flags?.['massacre.occurred'])n+=6;}catch(e){SLERR(e,'owneyes');}
+  return Math.min(12,n);
+}
+/* somebody who dies old, in this world's book: Shikizuki finds no wound that is close */
+function diesOld(o){return !!(o.who&&typeof TL!=='undefined'&&TL[o.who]&&TL[o.who][1]-curYear()>15);}
+const oldFoe=enemyFighter;
+enemyFighter=function(en){const f=oldFoe.apply(this,arguments);if(en&&en.cid)f.who=en.cid;return f;};
+function blow(c,f,o,pw,type){const x=dealDamage(c,f,o,Math.max(1,Math.round(pw)),type,true);return x.dodged?'dodged':x.dmg+' damage';}
+/* the two strongest jutsu, or all of them */
+function forget(o,all){
+  const list=(o.moves||[]).filter(m=>String(m.id).indexOf('t:')===0).sort((a,b)=>estPower(o,b)-estPower(o,a)),gone=all?list:list.slice(0,2);
+  o.moves=(o.moves||[]).filter(m=>gone.indexOf(m)<0);return gone;
+}
+const once=(c,f,k)=>{const u=c.ownUsed||(c.ownUsed={}),id=(f.isP?'p':f.name)+':'+k;if(u[id])return false;u[id]=1;return true;};
+
+const DO={
+  // Hollow Echo L: the tear lands, and bursts a second time
+  tear(c,f,o,b,hit){o.shield=0;o.guard=0;hit(1);o.tear={p:(b.emsPeak?.95:b.sig?.75:.55)*DO.pw,t:1,by:f.isP};
+    return 'no shield holds, and the tear is still burning';},
+  // Hollow Echo R: whoever strikes the copy gets the strike
+  husk(c,f,o,b){f.husk=b.emsPeak?3:b.sig?2:1;f.huskM=b.emsPeak?1.3:b.sig?1.15:1;
+    return 'what’s standing there is hollow ('+(f.husk>1?'the next '+f.husk+' blows':'the next blow')+' will come back)';},
+  // Floating World L: a black tomoe that eats, and then opens
+  endflame(c,f,o,b,hit){hit(.35);o.ember={t:2,p:DO.pw,m:b.emsPeak?1.25:b.sig?1.1:1,fed:0,by:f.isP};
+    return 'a black tomoe burns itself into '+(o.isP?'your':o.name+'’s')+' skin, and starts to feed';},
+  // Floating World R: a whole life without jutsu. Once a fight
+  lifetime(c,f,o,b,hit){
+    if(!once(c,f,'lifetime')){hit(.8);return 'nobody lives the same false life twice. It only hurts now';}
+    hit(.35);const all=!boss(o)||b.emsPeak,gone=forget(o,all);if(b.sig)o.skip=Math.max(o.skip||0,1);
+    return (o.isP?'you’ve lived':o.name+' has lived')+' sixty years in one second'+(gone.length?', and in none of them learned '+(all&&gone.length>2?'a single jutsu':gone.map(m=>m.name).join(' or ')):'')+(b.sig?', and forgets where the fight is':'');},
+  // Love's Last Wound L: the wound of the last day, opened now. Once a fight
+  deathday(c,f,o,b,hit){
+    if(!once(c,f,'deathday')){hit(.6);return 'that wound is open already';}
+    hit(.45);
+    if(diesOld(o)){const v=b.emsPeak?-45:b.sig?-38:-30;addMod(o,'atk',v,4);addMod(o,'def',v,4);addMod(o,'dodge',-20,4);return (o.isP?'you are':o.name+' is')+' meant to die old and in bed. No wound, only the weight of all those years ('+v+'% attack and defence)';}
+    o.lastday={t:b.emsPeak?6:5,p:(boss(o)?.045:.095)*(b.emsPeak?1.4:b.sig?1.2:1)};
+    return 'the wound '+(o.isP?'you':o.name)+' will one day die of opens now. It bleeds slowly, and only healing closes it';},
+  // Love's Last Wound R: love turns, and takes the nearest one for the killer
+  lovehate(c,f,o,b,hit){hit(.5);o.hate=b.emsPeak?4:b.sig?3:2;if(boss(o)&&!b.emsPeak)o.hate--;
+    return (o.isP?'you see':o.name+' sees')+' the one person '+(o.isP?'you love':'they love')+' most die by their own hand, again and again ('+o.hate+(o.hate>1?' turns':' turn')+')';},
+  // Ancestors' Gaze L: nothing is hidden from this many eyes
+  thousandeyes(c,f,o,b,hit){
+    const fake=o.phase>0||o.mir>0||o.husk>0||o.fgs>0||o.refl>0;o.phase=0;o.mir=0;o.husk=0;o.fgs=0;o.refl=0;o.fateReflect=0;
+    f.sts=(f.sts||[]).filter(s=>!MIND.test(s.id));f.anc=(b.emsPeak?6:b.sig?5:4)+1;
+    addMod(o,'dodge',b.emsPeak?-40:-30,f.anc-1);addMod(f,'atk',b.emsPeak?40:b.sig?30:20,f.anc-1,'Senzogan');hit(fake?1:.55);
+    return 'hundreds of dead eyes open behind '+(f.isP?'yours':his(f))+(fake?'. Every trick is seen through':'')+' (no genjutsu, no hiding, for '+(f.anc-1)+' rounds)';},
+  // Ancestors' Gaze R: the dead of the family, burning
+  memorial(c,f,o,b,hit){const n=fallen(f),m=(.36+.065*n)*(b.emsPeak?1.2:b.sig?1.08:1);hit(m);hit(m);hit(m);
+    applyStatus(c,f,o,{s:'burn',c:.9,t:3});
+    return n<2?'only a few shadows come. Your family is alive, and that’s worth more':(n>=8?'the whole clan rises out of the fire':'they rise out of the fire, one after another')+', and strike together';}
+};
+const MIND={test:id=>!!STS[id]?.gen};
+
+const oldFire=mkuFire;
+mkuFire=function(c,f,o,a,stg,mast,pl,side){
+  const k=a&&DO[a.kind];if(!k||a.kind==='pw')return oldFire.apply(this,arguments);
+  const b=pl&&typeof msTreeBonus==='function'?msTreeBonus(a.id):{tier:0,dmg:1,sig:false,emsPeak:false},txt=[];
+  DO.pw=(a.pw||2400)*(1+.12*(stg||0))*(b.tier>0?b.dmg:mast?1.2:1);
+  const said=k(c,f,o,b,m=>txt.push(blow(c,f,o,DO.pw*m,a.scale||'ninjutsu')));
+  txt.push(said);c.log.push('🩸 '+(pl?'You use ':f.name+' uses ')+a.n+' — '+txt.join(', ')+'.');
+};
+MKU.fire=mkuFire;
+
+/* the copy: the blow goes through and comes back */
+const oldHit=dealDamage;
+dealDamage=function(c,f,o,pw,type,sure){
+  if(!o||o===f||!c||!(o.husk>0)||c._husk)return oldHit.apply(this,arguments);
+  o.husk--;c._husk=1;
+  try{const x=dealDamage(c,o,f,pw*(o.huskM||1),type,true);c.log.push('🐚 '+(f.isP?'You strike':f.name+' strikes')+' a hollow shell. '+(f.isP?'Your':'Their')+' own blow comes back: '+x.dmg+' damage.');}
+  finally{c._husk=0;}
+  return {dmg:0,dodged:true};
+};
+/* no illusion gets past the ancestors */
+const oldStatus=applyStatus;
+applyStatus=function(c,f,o,fx){if(o&&o.anc>0&&fx&&MIND.test(stsId(fx.s))){c.log.push('👁️ The dead see through it for '+(o.isP?'you':o.name)+'.');return;}return oldStatus.apply(this,arguments);};
+/* healing closes the wound */
+const oldDo=doAction;
+doAction=function(c,f,o,act){
+  const heals=f.lastday&&typeof act==='string'&&act.indexOf('t:')===0&&(f.moves||[]).some(m=>m.id===act&&(m.fx||[]).some(e=>e.k==='h'));
+  if(f.hate>0&&!c.over){hateTurn(c,f,o);return;}
+  const r=oldDo.apply(this,arguments);
+  if(heals){f.lastday=null;c.log.push('✨ '+(f.isP?'You close':f.name+' closes')+' the wound in time.');}
+  return r;
+};
+/* one lost turn: an ally if there is one, otherwise themselves */
+function hateTurn(c,f,o){
+  f.hate--;
+  const mate=c.mates?pickA(c.mates(f)):null,to=mate||f,pw=basePow(f.lv)*1.9;
+  let d;
+  if(mate)d=oldHit(c,f,mate,pw,'taijutsu',true).dmg;
+  else{d=Math.min(f.hp-1,Math.round(Math.min(f.maxhp*(boss(f)?.05:.11),pw)));d=Math.max(0,d);f.hp-=d;}
+  c.log.push('💔 '+(mate?is(f)+(f.isP?' take ':' takes ')+to.name+' for the killer and '+(f.isP?'strike':'strikes')+': '+d+' damage.':is(f)+(f.isP?' see':' sees')+' the killer, and it’s '+(f.isP?'you':'their own face')+': '+d+' damage.'));
+}
+/* what goes on burning, bleeding and feeding */
+const oldEnd=endTurn;
+endTurn=function(c,f,o){
+  const r=oldEnd.apply(this,arguments);
+  const from=o&&o!==f?o:null;
+  if(f.tear&&f.hp>0&&from){if(f.tear.t-->0){}else{const p=f.tear.p;f.tear=null;c.log.push('💧 The tear bursts a second time: '+blow(c,from,f,p,'ninjutsu')+'.');}}
+  if(f.ember&&f.hp>0&&from){
+    const e=f.ember,eat=Math.round(f.ch*.18);f.ch-=eat;e.fed+=eat/Math.max(1,f.maxch);
+    if(--e.t<=0){f.ember=null;
+      const m=(.75+1.1*e.fed+.75*(1-f.hp/f.maxhp)+.3*Math.min(1,f.lv/100))*e.m;
+      c.log.push('🔥 The black tomoe has fed enough. Black-red fire breaks out of '+(f.isP?'you':f.name)+': '+blow(c,from,f,e.p*m,'ninjutsu')+'.');}
+    else c.log.push('🔥 The black tomoe feeds on '+(f.isP?'your':f.name+'’s')+' chakra (−'+eat+').');
+  }
+  if(f.lastday&&f.hp>0){const w=f.lastday,d=Math.max(1,Math.round(f.maxhp*w.p));f.hp=Math.max(0,f.hp-d);
+    c.log.push('🩸 The wound of '+(f.isP?'your':f.name+'’s')+' last day bleeds: '+d+' damage.');if(--w.t<=0)f.lastday=null;}
+  if(f.anc>0)f.anc--;
+  return r;
+};
+Object.assign(combatAPI,{doAction,dealDamage,enemyFighter});
+
+/* ==== the scene ==== */
+const kids=()=>S.kids||[];
+function find(name){
+  const t=plain(name),all=(S.family||[]).map(x=>({n:x.name,role:String(x.role||'').toLowerCase(),x})).concat(kids().map(x=>({n:x.name,role:'child',x})));
+  if(S.partner)all.push({n:S.partner.name,role:'partner',x:S.partner});
+  let p=all.find(a=>a.n===t);
+  if(!p){const id=Object.keys(S.npc||{}).find(k=>CHAR[k]&&(CHAR[k].name===t||t.indexOf(CHAR[k].name.split(' ')[0])>=0&&/lost|died|death/i.test(t)));
+    if(id)p={n:CHAR[id].name,id,role:S.team?.sensei?.id===id?'teacher':(S.team?.mates||[]).some(m=>m.id===id)?'teammate':'friend'};}
+  if(!p&&S.team){if(S.team.sensei?.name===t)p={n:t,role:'teacher'};else if((S.team.mates||[]).some(m=>m.name===t))p={n:t,role:'teammate'};}
+  if(!p&&/^[A-ZŌŪ][\wōūŌŪ’'-]+( [A-ZŌŪ][\wōūŌŪ’'-]+){0,2}$/.test(t))p={n:t,role:'comrade'};
+  return p||{n:'',role:''};
+}
+const group=r=>/brother|sister|sibling|twin/.test(r)?'sibling':/^(step)?(father|mother|parent)/.test(r)?'parent':/grand/.test(r)?'elder':/^(child|son|daughter|adopted)/.test(r)?'child':
+  /partner|wife|husband|spouse|dating|fianc|married/.test(r)?'partner':/teacher|sensei/.test(r)?'teacher':/teammate/.test(r)?'teammate':r==='friend'?'friend':r?'comrade':'none';
+/* one real line of this life with that person in it, never the death itself */
+function memory(n){
+  if(!n)return null;
+  const first=n.split(' ')[0],L=(S.tl||[]).filter(e=>e&&e.t&&plain(e.t).indexOf(first)>=0&&!/died|killed|death|lost|funeral|awaken|grave|passed away|fell /i.test(e.t));
+  if(!L.length)return null;
+  const e=L[Math.floor(L.length/2)];
+  return {a:e.a,t:plain(e.t).replace(/^[^\p{L}“"(]+/u,'').replace(/\s+/g,' ').slice(0,170)};
+}
+const OPEN={
+  sibling:n=>'Somebody says '+n+'’s name twice before you understand that they’re talking to you.\n\nYou think of the wall at home with the pencil marks on it. Two rows. You always stood on your toes, and '+n+' always noticed and never told.',
+  parent:n=>'You’re standing very straight. You don’t know why. Perhaps because '+n+' always said it, stand up straight, and there’s nobody left now who’ll say it.\n\nThere are sandals by the door. Somebody will have to move them.',
+  elder:n=>n+' used to save the last piece for you and say they weren’t hungry. You believed it for years.\n\nYou work it out now, in the middle of the road, with people walking round you.',
+  child:n=>'The house is quiet. You used to beg for that.\n\nThere’s something of '+n+'’s in your pocket. You put it there this morning so that it wouldn’t get lost.',
+  partner:n=>'Two cups are standing on the table. You made the tea before anybody knocked.\n\nYou sit down across from '+n+'’s cup and wait for it to go cold, because then you’ll know that it’s true.',
+  teacher:n=>n+' once said you’d be finished learning on the day you had no more questions.\n\nYou’ve got one. You turn round to ask it, and get as far as the first word.',
+  teammate:n=>'You count, the way you were taught to. One, two. You start again, because you’ve made a mistake.\n\nOne, two. The place where '+n+' always stands is just a place now.',
+  friend:n=>'You had an argument with '+n+' that wasn’t finished. Nothing big. You’d saved up a really good answer.\n\nYou say it out loud. It wasn’t that good.',
+  comrade:n=>'You look for '+n+' among the ones who are getting up. Then among the ones who are being carried.\n\nThen you stop looking, and stay where you are.',
+  none:()=>'You don’t know how long you’ve been standing here. Somebody has put a blanket round you. It isn’t cold.'};
+const WISH=[
+  {s:'hollow',t:'“You’ll never touch me again.”',
+    r:'It isn’t courage. You just don’t want to be there any more when the next blow lands. Something in you steps aside, and leaves the outside of you standing.\n\nA single tear runs down your face. Where it hits the ground, the stone cracks.'},
+  {s:'floating',t:'“I wish you’d never existed.”',
+    r:'Not dead. Dead would be too little. You want there to have been nothing: no name, no first word, no year in which anybody learned how to do this.\n\nThe world goes slack, like a sail without wind. You could pull a whole life out of somebody now, on one thread.'},
+  {s:'lastlove',t:'“I should have died instead of you.”',
+    r:'You do the sum over and over. One step to the left. One minute earlier. Every time it comes out the same way: it ought to have been you.\n\nAnd then you see it, on everybody, faint as a pencil line under the skin: the place where it will end.'},
+  {s:'ancestors',t:'“Come back. All of you.”',
+    r:'You say it the way you’d call people in for supper. '+'You don’t expect anybody to answer.\n\nBehind you somebody lights a lamp. Then another one. You don’t turn round, but you know how many eyes are open back there, and what colour they are.'}];
+
+const live=()=>!HEADLESS&&!window.SL_AUTO&&typeof document!=='undefined'&&typeof HTMLDialogElement==='function';
+let box=null,fight=null;
+const oldAssign=assignMangekyo;
+assignMangekyo=function(why){
+  if(!live()||window.SL_FORCE_MKU||FordEyes?.awakening()||!S?.alive)return oldAssign.apply(this,arguments);
+  /* The eyes are there at once, so nothing can be lost by closing the page. The wish may still change them. */
+  let from=null;
+  MSNEW.kin().some(k=>R()<k.p&&(from=k));
+  const old=MKU_SET_IDS.filter(id=>SETS.indexOf(id)<0);
+  S.mk={};mkuSetSockets(from?from.s:pickA(old),'both');
+  const shock=S.lastShock&&S.lastShock.id===MS&&S.lastShock.year===curYear()?S.lastShock:null;
+  S.mk.ask={who:shock?.who||why||'',why:plain(why),kin:from?{n:from.n,r:from.r}:null};
+  fight=window.Shock?.fight?.()||null;save();
+  setTimeout(open,0);
+};
+function settle(i){
+  const ask=S.mk.ask,w=WISH[i],p=find(ask.who);
+  if(w){
+    [S.mk.L,S.mk.R].forEach(e=>{if(e&&S.learned)for(let t=1;t<5;t++)delete S.learned['st_ms_'+e.ab+'_'+t];});
+    const u=S.mk.u;S.mk={ask};mkuSetSockets(w.s,'both');if(u&&S.mk.u)S.mk.u.gen=u.gen;
+  }
+  delete S.mk.ask;S.mk.wish=w?w.s:'none';S.strain=Math.min(60,(S.strain||0)+8);
+  const st=MKU_SETS[S.mk.set],L=MKU_AB[st.L],Ri=MKU_AB[st.R];
+  if(!w&&ask.kin)log('🩸 It’s the pattern of your '+ask.kin.r+' '+ask.kin.n+'. The same eyes, looking out of another face.','kg');
+  log('🩸 Your Mangekyō Sharingan awakened'+(p.n?' for '+p.n:'')+': '+st.name+' ('+L.n+' & '+Ri.n+').','kg');
+  msSyncRanks();
+  if(fight&&!fight.over)fight.p.eyes=MKU.eyes()||[];
+  fight=null;save();
+  return {w,ask,st,L,R:Ri,p};
+}
+function page(html,buttons){
+  box.innerHTML='<div class="oe-page">'+html+'<div class="oe-ch"></div></div>';
+  const host=box.querySelector('.oe-ch');
+  buttons.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=t;b.onclick=()=>{b.disabled=true;fn();};host.appendChild(b);});
+  box.scrollTop=0;
+}
+const para=t=>esc(t).split('\n\n').map(x=>'<p>'+x+'</p>').join('');
+function open(){
+  if(box||!live()||!S?.alive||!S.mk?.ask)return;
+  if(typeof MOMENTS!=='undefined'&&MOMENTS?.busy?.()||EYEFX.busy()){setTimeout(open,300);return;}
+  const me=S,p=find(S.mk.ask.who),m=memory(p.n),g=group(p.role);
+  box=document.createElement('dialog');box.id='owneyes';box.setAttribute('aria-label','Mangekyō');
+  box.addEventListener('cancel',e=>e.preventDefault());
+  document.body.appendChild(box);box.showModal();
+  const gone=()=>me!==S||!S.alive||!S.mk?.ask;
+  const wish=()=>{if(gone())return close();
+    page(para((m?'Age '+m.a+'. '+m.t+(/[.!?…”]$/.test(m.t)?'':'.')+'\n\nThat really happened. You were there. You’re the only one now who was.':'You try to hold on to one ordinary day'+(p.n?' with '+p.n:'')+'. It’s already going soft at the edges.')+
+      '\n\nSomething hot runs down your face. You wipe it away, and your hand is red.\n\nThere’s one thing you want. Nothing else fits in your head.'),
+      WISH.map((w,i)=>[w.t,()=>reveal(i)]).concat([[S.mk.ask.kin?'Say nothing. Look into the water.':'Wish for nothing. Just look.',()=>reveal(-1),'oe-none']]));};
+  page('<div class="oe-tag">Age '+S.age+' · Year '+curYear()+'</div>'+para(OPEN[g](p.n?p.n.split(' ')[0]:'')),[['Go on',wish]]);
+}
+function reveal(i){
+  if(!S?.mk?.ask)return close();
+  const x=settle(i),said=x.w?x.w.r:x.ask.kin?'You bend over the water. The face in it is yours. The eyes aren’t. You know that pattern: it used to look down at you, from '+x.ask.kin.n+'’s face.':'You wish for nothing. You only look, at everything, and don’t look away.\n\nAnd something that’s older than you looks back, and stays.';
+  const last=()=>{if(!box)return;
+    page('<div class="oe-eyes">'+mkuEyeIconHTML(x.st.id,'oe-eye',false,x.st.name)+mkuEyeIconHTML(x.st.id,'oe-eye',false,x.st.name)+'</div><h3>'+esc(x.st.name)+'</h3>'+para(said)+
+      '<div class="oe-ab"><b>Left eye · '+esc(x.L.n)+'</b><span>'+esc(x.L.d)+'</span></div><div class="oe-ab"><b>Right eye · '+esc(x.R.n)+'</b><span>'+esc(x.R.d)+'</span></div>'+
+      '<div class="oe-ab"><b>Both eyes · Susanoo</b><span>'+esc(MKU_AB.susanoo.d)+'</span></div>'+
+      para('Later you pick up something to read. The edge of the page is blurred. You move it closer, then further away. It stays blurred.')+
+      '<p class="muted">Every use costs sight. Above 65 strain you can go blind.</p>',[['Open your eyes',close]]);};
+  // The eyes open on top of the page, and when they're done the page is already the next one.
+  box.innerHTML='';EYEFX.show(MS);last();
+}
+function close(){if(!box)return;const b=box;box=null;try{b.close();}catch(e){SLERR(e,'owneyes');}b.remove();save();render();}
+/* a page that was closed in the middle of the scene picks it up again */
+const oldRender=render;
+render=function(){const r=oldRender.apply(this,arguments);if(S?.mk?.ask&&!box&&live())setTimeout(open,0);return r;};
+return {sets:SETS,WISH,OPEN,DO,find,group,memory,fallen,settle,open,busy:()=>!!box};
+})();
+window.OWNEYES=OWNEYES;
 
 // Cinematics III. Shared with the offline exporter. A renderer owns its scratch
 // buffers and reads only the effect clock, village snapshot and camera quality.

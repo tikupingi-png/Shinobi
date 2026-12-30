@@ -14,9 +14,13 @@ var MKU_SETS={
   izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'},
   fugaku:{id:'fugaku',name:'Fugaku',img:'mangekyo/fugaku.png',L:'beast_command',R:'foresight',d:'A look that makes tailed beasts stand still in the left eye; the next moment, already seen, in the right.'},
   kagami:{id:'kagami',name:'Kagami',img:'mangekyo/kagami.png',L:'mirror_world',R:'true_face',d:'An image that steps out of the mirror and fights beside you in the left eye; things as they really are in the right.'},
-  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'}
+  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'},
+  hollow:{id:'hollow',own:1,name:'Hollow Echo',img:'mangekyo/hollow.png',L:'hitoshizuku',R:'utsusemi',d:'One burning tear in the left eye; a hollow copy that gives every blow back in the right.'},
+  floating:{id:'floating',own:1,name:'Floating World',img:'mangekyo/floating.png',L:'shuen',R:'ukiyo',d:'A black tomoe that feeds until it erupts in the left eye; a whole false lifetime in one second in the right.'},
+  lastlove:{id:'lastlove',own:1,name:'Love’s Last Wound',img:'mangekyo/lastlove.png',L:'shikizuki',R:'aizogan',d:'The wound of somebody’s last day in the left eye; love that turns to hatred in the right.'},
+  ancestors:{id:'ancestors',own:1,name:'Ancestors’ Gaze',img:'mangekyo/ancestors.png',L:'senzogan',R:'kuyo',d:'The eyes of every Uchiha who died before you in the left eye; their memorial fire in the right.'}
 };
-var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima'];
+var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima','hollow','floating','lastlove','ancestors'];
 var MKU_AB={
   tsukuyomi:{n:'Tsukuyomi',set:'itachi',side:'L',kind:'trance',pw:2800,cp:15,hp:4,vs:14,cd:4,
     d:'Massive psychic burst + 2-turn stun; instantly finishes weak or low-HP foes.',
@@ -102,6 +106,38 @@ var MKU_AB={
     d:'For 3 rounds blows hit you half as hard and count twice for Blood Debt. In life: when a child, a relative or a companion would die, you can step in front.',
     story:'Take the blow that was meant for somebody else.',
     fallout:'A lot of eye strain. A saved life costs more sight than any fight.'},
+  hitoshizuku:{n:'Hitoshizuku',set:'hollow',side:'L',kind:'tear',pw:2350,cp:15,hp:3,vs:14,cd:4,
+    d:'One burning tear. It breaks every shield and guard where it lands, and bursts a second time a round later.',
+    story:'One look, and a door isn’t there any more.',
+    fallout:'Heavy eye strain. You can’t cry without hurting somebody.'},
+  utsusemi:{n:'Utsusemi',set:'hollow',side:'R',kind:'husk',pw:0,cp:13,hp:0,vs:12,cd:4,
+    d:'Leaves a hollow copy of you standing there. Whoever strikes it gets their own blow back.',
+    story:'Be gone before the blade arrives.',
+    fallout:'Eye strain. Sometimes you aren’t sure which of you walked home.'},
+  shuen:{n:'Shūen no Hi',set:'floating',side:'L',kind:'endflame',pw:2600,cp:16,hp:4,vs:15,cd:5,
+    d:'Stamps a black tomoe on the enemy. It eats their chakra for two rounds and erupts in black-red fire. The stronger and more desperate they are, the worse it gets.',
+    story:'Let somebody burn on their own hatred.',
+    fallout:'Heavy eye strain.'},
+  ukiyo:{n:'Ukiyo',set:'floating',side:'R',kind:'lifetime',scale:'genjutsu',pw:2000,cp:18,hp:4,vs:18,cd:6,
+    d:'In one second the enemy lives a whole false life in which they never learned a jutsu. They have none for the rest of the fight. Legends and beasts lose their two strongest. Once a fight.',
+    story:'Give somebody sixty years that never were.',
+    fallout:'Very heavy eye strain. You see a little of that life too.'},
+  shikizuki:{n:'Shikizuki',set:'lastlove',side:'L',kind:'deathday',pw:2300,cp:17,hp:4,vs:22,cd:6,
+    d:'Sees the wound the enemy will one day die of, and opens it now. It bleeds for 5 rounds until somebody heals it. Whoever is meant to die old only grows weak. Once a fight.',
+    story:'Know how it ends.',
+    fallout:'The highest price in sight of any eye.'},
+  aizogan:{n:'Aizōgan',set:'lastlove',side:'R',kind:'lovehate',scale:'genjutsu',pw:2200,cp:16,hp:4,vs:16,cd:6,
+    d:'The enemy sees the person they love most die by their own hand. For 2 turns they take their allies for the killers and strike them. Alone, they strike themselves.',
+    story:'Turn love into hatred.',
+    fallout:'Heavy eye strain, and faces you’ll dream about.'},
+  senzogan:{n:'Senzogan',set:'ancestors',side:'L',kind:'thousandeyes',scale:'genjutsu',pw:2100,cp:14,hp:3,vs:13,cd:5,
+    d:'You see through the eyes of every Uchiha who died before you. For 4 rounds no genjutsu reaches you, the enemy can hardly dodge, and every trick is seen through.',
+    story:'Ask the dead what they saw.',
+    fallout:'Eye strain. They don’t always look away when you do.'},
+  kuyo:{n:'Kuyō no Hi',set:'ancestors',side:'R',kind:'memorial',scale:'ninjutsu',pw:2100,cp:17,hp:4,vs:15,cd:5,
+    d:'The memorial fire. Fallen Uchiha rise as burning shadows and strike three times. The more of your family has died, the harder they strike.',
+    story:'Light a lamp for each of them.',
+    fallout:'Heavy eye strain. It’s strongest for whoever has lost the most.'},
   susanoo:{n:'Susanoo',set:'shared',side:'both',kind:'bulwark',pw:2900,cp:18,hp:4,vs:12,cd:4,
     d:'Shared dual-MS spectral titan: colossal damage + massive armor shield (requires both MS eyes).',
     story:'Hold a siege breach, defend allies, or crush war-front formations.',
@@ -120,6 +156,7 @@ var MKU_LEGACY_SET={
   false_fate:'naka',fate_reversal:'naka',
   severance_gaze:'izuna',zero_gap:'izuna',
   beast_command:'fugaku',foresight:'fugaku',mirror_world:'kagami',true_face:'kagami',blood_debt:'tajima',father_shield:'tajima',
+  hitoshizuku:'hollow',utsusemi:'hollow',shuen:'floating',ukiyo:'floating',shikizuki:'lastlove',aizogan:'lastlove',senzogan:'ancestors',kuyo:'ancestors',
   lunar_reverie:'itachi',stilled_hours:'madara',hollow_echo:'naori',omen_sight:'naka',
   ashen_pyre:'itachi',cinder_shaping:'sasuke',blood_tether:'izuna',rending_gaze:'izuna',
   twin_moons:'naka',void_slip:'obito',mirror_break:'naka',silent_command:'shisui'
@@ -539,7 +576,7 @@ function mkuEyeHTML(){
   var hasL=mkuHasSocket('L'),hasR=mkuHasSocket('R'),dual=mkuDualMS();
   var h='<div class="mku-card">'+
     '<div class="ms-head-row">'+mkuEyeIconHTML(sid,'ms-eye-hdr',ems,st.name+' Mangekyō')+
-    '<div><b>🩸 Mangekyō — '+esc(st.name)+'</b> '+(ems?'<span class="chip ok">Eternal</span>':'<span class="chip ok">Canon</span>')+(mast?'<span class="chip ok">Mastered</span>':'')+
+    '<div><b>🩸 Mangekyō — '+esc(st.name)+'</b> '+(ems?'<span class="chip ok">Eternal</span>':'<span class="chip ok">'+(st.own?'Your own':'Canon')+'</span>')+(mast?'<span class="chip ok">Mastered</span>':'')+
     '<div class="muted">Stage: '+MKU_STAGES[stg]+' · Mastery '+m+'/100</div></div></div>'+
     relBarPos(m)+
     '<div class="muted" style="margin-top:5px">'+(ems?'♾️ Eternal Mangekyō: 0 eye strain, no blindness':'Eye strain '+Math.round(S.strain||0)+'/100'+(risk>0?' · blindness risk <b>'+Math.round(risk*100)+'%</b>/use (above 65 strain)':' · safe below 65 strain'))+'</div>';

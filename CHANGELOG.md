@@ -1,3 +1,9 @@
+## Eyes of your own
+- 🩸 Four new Mangekyō pairs, each with its own pattern, two powers and a full skill tree: Hollow Echo (Hitoshizuku, Utsusemi), Floating World (Shūen no Hi, Ukiyo), Love’s Last Wound (Shikizuki, Aizōgan) and Ancestors’ Gaze (Senzogan, Kuyō no Hi).
+- 🕯️ The Mangekyō awakening is now a scene of its own. It’s about the person who died, it uses a memory you really had with them, and what you wish for in that moment decides your eyes. Wish for nothing and you get a canon pattern, or one from your own family.
+- 👁️ The eye animation is no longer hidden behind another scene. It waits its turn and then plays on top, and the explanation of both powers follows straight away.
+- 💾 If you close the game in the middle of the awakening, it carries on where you were.
+
 ## Friends with plans of their own
 - 🤝 Six people from four villages now want something of their own: Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi. You can help, argue, break a promise, or be betrayed.
 - 💔 Whoever you let down stops teaching you and won't fight beside you. Their card says what it would take to earn their trust back, and you can really do it.

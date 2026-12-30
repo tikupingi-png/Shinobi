@@ -104,5 +104,5 @@ var Shock=window.Shock=(function(){
   };
   combatAPI.step=step;
   return {attempt,choose,afterTurn,committed,mark,flush,consume,protect:name=>attempt('protect',name,{}),
-    fighting:()=>!!pending?.fight};
+    fighting:()=>!!pending?.fight,fight:()=>pending?.fight||null};
 })();

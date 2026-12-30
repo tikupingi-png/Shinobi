@@ -18,7 +18,8 @@ withPage(async (p,errs)=>{
  await clear();await p.evaluate(()=>{const S=ShinobiLife.state();S.age=20;S.rank='jonin';S.level=70;S.kg.kg_sharingan={stage:3,mastery:90};S.ey=S.ey||{};S.ey.sock={L:'kg_sharingan',R:'kg_sharingan'};SL_FORCE_MKU='itachi';ShinobiLife.awaken('kg_mangekyo_sharingan','test');SL_FORCE_MKU=null;});
  if(!await up())fail('the awakening shows nothing');await p.waitForTimeout(2000);await p.waitForTimeout(700);if(out)await p.screenshot({path:out+'/a.png'});await p.waitForTimeout(1700);if(await up())fail('it does not end by itself');
  await clear();
- const fight=async a=>{await p.evaluate(a=>{const d=document.createElement('button');d.setAttribute('data-cb',a);d.id='tb';document.body.appendChild(d);d.click();d.remove();
+ // A promotion scene may be on the screen: the eyes wait behind it now, so finish it first.
+ const fight=async a=>{for(let i=0;i<20&&await p.$('#shindai-moment');i++){await p.evaluate(()=>document.getElementById('shindai-moment')?.click());await p.waitForTimeout(250);}await p.evaluate(a=>{const d=document.createElement('button');d.setAttribute('data-cb',a);d.id='tb';document.body.appendChild(d);d.click();d.remove();
  {
     if(EYEFX.busy())throw Error('a tap alone played '+a);
     const api=ShinobiLife.combat,c=api.newCombat({kind:'duel',rank:'B',title:'eye check',enemy:api.genEnemy('B')});

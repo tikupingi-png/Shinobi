@@ -359,6 +359,54 @@ var MS_TREE_DEFS={
     ['Father’s Shield: Five Sons','A','+35% power · blows are cut to 42%, and you catch your breath (+14% HP).'],
     ['Father’s Shield: Nobody Behind Me Falls','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 rounds, blows are cut to 35%.']
   ]},
+  hitoshizuku:{set:'hollow',label:'Mangekyō: Hitoshizuku',tiers:[
+    ['Hitoshizuku: One Drop','B','+12% power · −5% chakra & eye strain.'],
+    ['Hitoshizuku: Dry Eyes','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Hitoshizuku: It Rains','A','+35% power · the second burst hits at 75%.'],
+    ['Hitoshizuku: Sea of Tears','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the second burst hits at 95%.']
+  ]},
+  utsusemi:{set:'hollow',label:'Mangekyō: Utsusemi',tiers:[
+    ['Utsusemi: Shed Skin','B','+12% power · −5% chakra & eye strain.'],
+    ['Utsusemi: Light Step','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Utsusemi: Empty House','A','+35% power · 2 copies · blows come back at 115%.'],
+    ['Utsusemi: Nobody Home','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 3 copies · blows come back at 130%.']
+  ]},
+  shuen:{set:'floating',label:'Mangekyō: Shūen no Hi',tiers:[
+    ['Shūen no Hi: Black Seed','B','+12% power · −5% chakra & eye strain.'],
+    ['Shūen no Hi: Slow Burn','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Shūen no Hi: Hungry Flame','A','+35% power · the eruption is 10% bigger.'],
+    ['Shūen no Hi: The Last Fire','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the eruption is 25% bigger.']
+  ]},
+  ukiyo:{set:'floating',label:'Mangekyō: Ukiyo',tiers:[
+    ['Ukiyo: A Childhood','B','+12% power · −5% chakra & eye strain.'],
+    ['Ukiyo: A House by the River','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Ukiyo: Grandchildren','A','+35% power · the enemy also loses a turn.'],
+    ['Ukiyo: A Whole Life','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · even legends and beasts forget every jutsu.']
+  ]},
+  shikizuki:{set:'lastlove',label:'Mangekyō: Shikizuki',tiers:[
+    ['Shikizuki: Pencil Line','B','+12% power · −5% chakra & eye strain.'],
+    ['Shikizuki: Steady Hand','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Shikizuki: The Hour','A','+35% power · the wound bleeds 20% harder.'],
+    ['Shikizuki: The Last Day','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the wound bleeds 40% harder, for 6 rounds.']
+  ]},
+  aizogan:{set:'lastlove',label:'Mangekyō: Aizōgan',tiers:[
+    ['Aizōgan: A Known Face','B','+12% power · −5% chakra & eye strain.'],
+    ['Aizōgan: Without Blinking','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Aizōgan: Their Own Hand','A','+35% power · 3 turns.'],
+    ['Aizōgan: Nobody Left to Love','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 turns, even against legends and beasts.']
+  ]},
+  senzogan:{set:'ancestors',label:'Mangekyō: Senzogan',tiers:[
+    ['Senzogan: A Few Lamps','B','+12% power · −5% chakra & eye strain.'],
+    ['Senzogan: Lowered Lids','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Senzogan: A Hundred Lamps','A','+35% power · 5 rounds · +30% ATK.'],
+    ['Senzogan: The Whole Clan Watches','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 6 rounds · +40% ATK · enemy −40% dodge.']
+  ]},
+  kuyo:{set:'ancestors',label:'Mangekyō: Kuyō no Hi',tiers:[
+    ['Kuyō no Hi: First Lamp','B','+12% power · −5% chakra & eye strain.'],
+    ['Kuyō no Hi: Steady Flame','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Kuyō no Hi: Procession','A','+35% power · the shadows strike 8% harder.'],
+    ['Kuyō no Hi: Everybody Comes Home','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the shadows strike 20% harder.']
+  ]},
   susanoo:{set:'shared',label:'Mangekyō: Susanoo',useExisting:['st_uchiha_susanoo_ribcage','st_uchiha_susanoo_skeletal','st_uchiha_susanoo_armoured','st_uchiha_susanoo_perfect'],tiers:[
     ['Susanoo: Ribcage','A','+12% Susanoo power · −5% chakra & eye strain · Spectral ribcage armor.'],
     ['Susanoo: Skeletal','S','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],

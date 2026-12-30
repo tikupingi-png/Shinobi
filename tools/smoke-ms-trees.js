@@ -12,7 +12,7 @@ vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=G.mku,X=G.msys,CB=G.combat;
 const fail=m=>{console.error('SMOKE-MS-TREES FAIL: '+m);process.exit(1);};
 
-const EXPECTED=['tsukuyomi','amaterasu','kagutsuchi','kamui_long','kamui_short','koto_subtle','koto_command','jikan_record','jikan_rewind','reality_gaze','echo_loop','false_fate','fate_reversal','severance_gaze','zero_gap','beast_command','foresight','mirror_world','true_face','blood_debt','father_shield','susanoo'];
+const EXPECTED=['tsukuyomi','amaterasu','kagutsuchi','kamui_long','kamui_short','koto_subtle','koto_command','jikan_record','jikan_rewind','reality_gaze','echo_loop','false_fate','fate_reversal','severance_gaze','zero_gap','beast_command','foresight','mirror_world','true_face','blood_debt','father_shield','hitoshizuku','utsusemi','shuen','ukiyo','shikizuki','aizogan','senzogan','kuyo','susanoo'];
 
 function mkUchiha(maxed){
   G.newLife({name:'Test',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});

@@ -1457,13 +1457,15 @@
     const key=sceneKey(id);
     if(!key||HEADLESS||window.SL_AUTO)return false;
     if(isOff())return false;
+    if(MOMENTS?.busy?.()||EYEFX.busy()){setTimeout(()=>playAwakening(id),250);return true;}
+    const top=typeof HTMLDialogElement==='function';
     const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(activeBox)activeBox.remove();
     const info=SCENES[key];
-    const box=document.createElement('div');activeBox=box;
+    const box=document.createElement(top?'dialog':'div');activeBox=box;
     box.id='kg-awaken-fx';box.setAttribute('role','img');
     box.setAttribute('aria-label',info.title+' awakened');
-    box.style.cssText='position:fixed;inset:0;z-index:96;background:#030308;cursor:pointer;transition:opacity .3s';
+    box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:96;background:#030308;cursor:pointer;transition:opacity .3s';
     const cv=document.createElement('canvas');
     cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
     const cap=document.createElement('div');
@@ -1471,7 +1473,7 @@
     cap.innerHTML='<b style="display:block;font-size:32px;line-height:1.15;text-shadow:0 0 18px #000,0 2px 6px #000">'+info.title+'</b><span style="display:block;margin-top:6px;font-size:18px;opacity:.82;text-shadow:0 1px 6px #000">'+info.sub+'</span>';
     const skip=document.createElement('button');skip.textContent='Skip  ›';
     skip.style.cssText='position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));padding:12px 18px;font:15px system-ui;color:#eee;background:#1119;border:1px solid #fff4;border-radius:26px';
-    box.append(cv,cap,skip);document.body.appendChild(box);
+    box.append(cv,cap,skip);document.body.appendChild(box);if(top)box.showModal();
     setTimeout(()=>{cap.style.opacity='1';},reduced?100:1500);
     const dpr=min(2,window.devicePixelRatio||1);
     let raf=0,t0=0,done=false;

@@ -17,7 +17,7 @@ function showSusStage(stage){
   return EYEFX.play(eye,{eyePair:msEyePair(eye),title:'Susanoo',sub:SUS_STAGE_NAMES[stage-1],stage:stage,jutsu:'giant'});
 }
 /* All geometry uses the same coordinates as the existing eye artwork. */
-var msHues={itachi:6,sasuke:272,obito:207,shisui:128,madara:222,izuna:345,naori:183,naka:41,fugaku:24,kagami:163,tajima:307};
+var msHues={itachi:6,sasuke:272,obito:207,shisui:128,madara:222,izuna:345,naori:183,naka:41,fugaku:24,kagami:163,tajima:307,hollow:352,floating:248,lastlove:328,ancestors:18};
 function msHue(eye){return msHues[String(eye).split('+')[0]]||272;}
 // Hue shift the original sprite once per set. Keep its lightness and shading.
 var susTintCache;
@@ -203,17 +203,21 @@ var EYEFX=(function(){
     if(f==='giant')susanooForm(c,stage,t,p,hue);
     if(f==='moon'){var im=art(f),r=(.72+.28*p)*(1+.012*Math.sin(t*5)),W=ART.moon[0]*U,H=ART.moon[1]*U,cy=187+(275-467)*U+(1-p)*190;if(im.complete&&im.naturalWidth){c.save();c.globalAlpha=p;c.globalCompositeOperation='lighter';c.drawImage(im,455-W*r/2,cy-H*r/2,W*r,H*r);c.restore();}}}
   function front(c,f,t,hue){if(t<.3)return;if(f==='flames')sparks(c,t,34,'#ff7a2a');if(f==='giant')sparks(c,t,22,'hsl('+hue+',92%,72%)');}
-  /* on the screen */
+  /* on the screen: in the top layer, so that no quest, crisis or pop-up covers it */
+  var ONTOP=typeof HTMLDialogElement==='function';
   function on(){if(HEADLESS||window.SL_AUTO&&!window.SL_EYEFX)return false;try{if(localStorage.getItem(KEY)==='off')return false;}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
   function play(eye,o){o=Object.assign({},o,{eye:eye});if(!eye||!on()||Q.length>2)return false;Q.push(o);if(!cur)next();return true;}
-  function next(){var o=Q.shift();if(!o){cur=null;if(typeof MOMENTS!=='undefined')MOMENTS?.resume?.();return;}
+  function next(){
+    // Another full-screen scene is running: the eyes wait their turn instead of opening underneath it.
+    if(Q.length&&typeof MOMENTS!=='undefined'&&MOMENTS?.busy?.()){cur=cur||{};setTimeout(next,250);return;}
+    var o=Q.shift();if(!o){cur=null;if(typeof MOMENTS!=='undefined')MOMENTS?.resume?.();return;}
     if(o.cine){
       cur=document.createElement('div');cur.id='eyefx';
       return Cinematic.mount(cur,o.cine,next);
     }
-    var b=document.createElement('div'),c=document.createElement('canvas'),x,t0=0,len=o.signature?2.16:o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
+    var b=document.createElement(ONTOP?'dialog':'div'),c=document.createElement('canvas'),x,t0=0,len=o.signature?2.16:o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
     var cap=document.createElement('div');cap.className='efx-cap'+(o.jutsu!=null?' fast':'');cap.innerHTML='<b>'+esc(o.title||'')+'</b>'+(o.sub?'<span>'+esc(o.sub)+'</span>':'');b.appendChild(cap);
-    document.body.appendChild(b);c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!o.signature&&!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.eyePair)o.eyePair.forEach(picture);if(ART[o.jutsu])art(o.jutsu);
+    document.body.appendChild(b);if(ONTOP){b.oncancel=function(e){e.preventDefault();end();};b.showModal();}c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!o.signature&&!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.eyePair)o.eyePair.forEach(picture);if(ART[o.jutsu])art(o.jutsu);
     function end(){if(done)return;done=true;b.classList.add('out');setTimeout(function(){b.remove();next();},220);}
     b.onclick=function(e){e.stopPropagation();end();};setTimeout(end,len*1000+1500); // a sleeping tab never leaves it standing
     function frame(n){if(done)return;if(!t0)t0=n;var t=(n-t0)/1000;try{draw(x,c.width,c.height,o,t);}catch(e){if(window.SL_DEBUG)console.error(e);return end();}if(t>len)return end();requestAnimationFrame(frame);}
@@ -1265,7 +1269,7 @@ function signatureDraw(c,W,H,o,t){
 }
 
 /* the moment it awakens, and every new tomoe */
-var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id))EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id)&&!(id==='kg_mangekyo_sharingan'&&S.mk?.ask))EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0&&kgStage(id)>a)EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 /* in a fight: first the eye, then what it does; each only once a fight. And the button in the bloodline tab */
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
