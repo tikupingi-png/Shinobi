@@ -64,7 +64,7 @@ Built only from tomoe and blades, like the real eyes. Nothing modern, and no sym
 
 - **Hollow Echo** (chosen): three hooked blades, each with a hollow shadow.
 - **Floating World** (chosen): two tomoe drifting inside black moons.
-- **Love’s Last Wound** (open): two tomoe grown together and cut through, with or without the two “eyes”.
+- **Love’s Last Wound** (chosen): three solid tomoe, and between them three empty ones: the one who’s left, and the one who’s gone.
 
 The other pairs get theirs once it’s settled which of them stay.
 
