@@ -26,7 +26,7 @@ const keys=names.map(n=>'canon-'+n);
 for(const key of [...keys,'canon-tsunade_senju']){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));
  api.registerPack(key,pack);
- assert.equal(api.getPack(key).quests.length,10);
+ assert.equal(api.getPack(key).quests.length,/konan|nagato/.test(key)?11:10);
 }
 const base=life('clan_nara',72,19,60);
 Object.assign(base,{team:null,rank:'jonin',village:'village_konoha',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},crisis:{past:{}}});

@@ -1,3 +1,13 @@
+## Four Seconds and the Dry Side: Nagato and Konan, told properly
+- 🌧️ Nagato's and Konan's books are four times as long now. Everything that you know is still there; each chapter simply goes on where it used to stop.
+- 🚪 There's a girl with half a door hinge who shouts at a god. There's a postman whom he has to give back. There are thirty-eight people on a ferry, and it's the wrong lever.
+- 🪿 Konan's missing a finger, an eyebrow and a collarbone. A baby's got one, a goose has eaten one, and the third one's hanging in a kitchen.
+- 🥚 She brings a child her lunch, she keeps a bed free for somebody who's late, and one evening she tells you what she really wanted to be.
+- 🏫 Each of them has an eleventh chapter, from Year 80 on. They're different ones, depending on whether the two of them survived Year 79.
+- 🌳 What you've been allowed to do in these books counts on Pain's day. You can knock four times, bring lunch as agreed, hold a banister, or tell a god that he's talking rubbish.
+- ☂️ In lives where Yahiko's alive, they talk about him as somebody who's simply never at home.
+- 💾 If you were in the middle of a chapter, you carry on in it. If you'd finished both books, there's one more chapter waiting.
+
 ## Good Night: Gaara's story
 - 🏜️ Gaara has eleven chapters of his own now, from Year 67 to Year 80 and later. It starts with a very small boy on a swing who's holding a ball out to you, after six other children have run away.
 - 🩹 You go from door to door with him and a tin of ointment. You're there on the evening when his uncle comes up to the roof, and somebody has to carry a fourth plate up the stairs.

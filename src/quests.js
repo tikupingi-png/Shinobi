@@ -467,6 +467,7 @@
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
     if(d.arcId===ORO_BOOK||d.arcId===NEJI_BOOK)flag('sasukeLeft',!(d.arcId===ORO_BOOK?tags.has('held'):s.ledger?.flags?.['oro.held'])&&typeof hxAway==='function'&&hxAway('char_sasuke_uchiha',y));
     if(d.arcId===GAARA_BOOK)flag('wartime',y===79&&s.wars?.ww4?.out!=='prevented'&&!past('crater')&&!window.AKA?.peace(s));
+    if(rainBooks.includes(d.arcId))flag('yahikoLives',window.AKA?.rescued?.(s));
     if(id==='char_shisui_uchiha'){
       tags.delete('uchiha');tags.delete('eyes');
       flag('uchiha',naturalSharingan(s));flag('eyes',hasSharingan(s));

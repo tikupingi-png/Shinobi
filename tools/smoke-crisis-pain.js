@@ -84,5 +84,11 @@ life();(g._QUESTS_API.ensure(S).stories??={})['canon-tsunade_senju']={mudline:tr
 life();Object.assign(g._QUESTS_API.ensure(S).stories??={},{
  'canon-konan':{trust:true,refuge:true},'canon-nagato_uzumaki':{parley:true},'canon-naruto_uzumaki':{rescue:true,signal:true,pursuit:true}});
 start();assert(A().f.quiet);until(9);assert(A().f.tower);go('tree','escort');go('tree','story');go('tree','armistice');finish();assert(flag('peace')&&flag('answered'));assert(!flag('hinata'));
+// What the two rain books remember: a knock, an egg, a banister, and one word that nobody else may say to him.
+const book=(k,m)=>{(g._QUESTS_API.ensure(S).stories??={})['canon-'+k]=m;};
+life();start();for(const c of ['knock'])assert(!C.scene('deva')?.choices?.some(x=>x.id===c));finish();
+life();book('nagato_uzumaki',{fourknocks:true});start();until(3);{const k=A().m.knows;assert(/I hear you/.test(go('deva','knock').text));assert(A().f.asked&&A().m.knows<k);}finish();
+life();book('konan',{eggatgate:true});book('nagato_uzumaki',{rubbish9:true,tower:true});start();until(9);assert(/did look down/.test(go('tree','egg').text));go('tree','story');assert(/Rubbish|best part/.test(go('tree','rubbish').text));finish();assert(flag('peace')&&flag('answered'));
+life();book('konan',{loosestair:true});book('nagato_uzumaki',{tower:true});start();until(9);assert(/third one/.test(go('tree','stair').text));finish();
 const w=WALK('pain',o=>life(o),['nara','uchiha','hyuga'],['konoha'],260,deeds);assert.deepEqual(w.never,[],'every choice can be reached');for(const e of ['return','names','struck','rain_stops'])assert(w.ends.includes(e),e+' '+w.ends);
 console.log('Year 79 passed: prevention, time bought by silence, the fire, the paper tree, absent people, replay, follow-ups and '+count()+' random days. Endings: '+w.ends.join(', '));

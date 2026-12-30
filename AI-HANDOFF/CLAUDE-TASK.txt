@@ -377,3 +377,18 @@ event's first scene. An heir in Year 81 keeps the outcome of Year 78.
 Not tested: a whole life played by hand. check-character-journal and
 check-story-combat fail exactly as they did in 16caf27, before this work.
 Next: the gaps in Obito, Nagato and Konan.
+
+Release 3, item 7, Nagato and Konan (Claude). Base 7cf44c2.
+Both packs keep every old scene, label, text and memory. The old last choices
+now lead on into new scenes (two or three per chapter), so a chapter that is
+half read in an old save goes on. New chapter 11 in both books (Year 80 to 95,
+eventStep 10), with one version for the living and one for the dead.
+quests.js: tag yahikoLives for the rain books (AKA.rescued).
+crisis-pain.js: four new choices that read the books (fourknocks, eggatgate,
+loosestair, rubbish9). The old hooks (tower, trust, refuge, parley, truce) work
+as before.
+Tests: tools/check-rain-depth.cjs (every way through both books, in Rain and
+from outside, with and without Yahiko, the living and the dead, half-read old
+saves), new cases in smoke-crisis-pain, check-rain-books counts eleven.
+story-walk.cjs has a plain option for older books without friction.
+Next: Obito.
