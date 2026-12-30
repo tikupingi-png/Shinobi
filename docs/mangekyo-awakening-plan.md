@@ -23,6 +23,7 @@ Names come from Shinto myth, like Amaterasu, Tsukuyomi and Susanoo.
 
 | Pair | The wish | One eye | Other eye |
 |---|---|---|---|
+| Hollow Echo (name open) | revenge without being caught | ⚔️ **Hitoshizuku**: one burning tear that explodes where it lands | **Utsusemi**: leaves a hollow copy of you; whoever strikes it gets their own attack back |
 | Falling Blossom | “Stay with me.” | ⚔️ **Sakuya**: burning petals cling to the enemy, bind and burn every turn | **Iwanaga**: one ally can’t fall this turn |
 | Dawn Thunder | “I was too late.” | ⚔️ **Takemikazuchi**: a bolt that lands before it’s seen, nobody can dodge it | **Shinatsu**: you stand in front of whoever is about to be hit |
 | Returned Arrow | “Why you?” (betrayal) | ⚔️ **Kaeshiya**: throws the last jutsu back at whoever cast it | **Wakahiko**: for one turn an enemy takes his friends for enemies |
@@ -48,6 +49,13 @@ Shisui’s and Kagami’s pairs should be checked against the same rule.
 - Possible steps: put the flames out (no more burning your own side), hold them as a wall, shape a blade or a spear, wrap them round Susanoo.
 - It stays an extra technique. It doesn’t take the place of the second eye.
 - Sasuke’s pair has the first step from the start.
+
+### The Gunbai
+
+- Today the only Gunbai in the weapon list is Madara’s. Add an ordinary one that an Uchiha can buy.
+- The Uchiha tree’s Gunbai techniques (guard, sweep, flourish, return) are used with an ordinary Gunbai.
+- **With Madara’s Gunbai in your hands they all get a boost**, on top of its own 25 % reflection.
+- To decide: how big the boost is, and whether Uchiha blood is needed for it.
 
 ## 3. The flash: gifted, and about to die
 
