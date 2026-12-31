@@ -18,14 +18,15 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 | Sakumo: Only Borrowed (Konoha, 36–75, event Year 55) | `quests/story-sakumo_hatake.json`, `src/crisis-whitefang.js` |
 | Sasori, with Chiyo: Who Lets Go First (Suna, 48–90, event Year 57) | `quests/story-sasori.json`, `src/crisis-redsand.js` |
 | Rock Lee: The Right Way Up (Konoha, 68–95, event Year 75) | `quests/story-rock_lee.json`, `src/crisis-forest.js` |
+| Hinata: Snail Post (Konoha, 67–95, event Year 79) | `quests/story-hinata_hyuga.json`, `src/crisis-pain.js` |
 | Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
 | Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |
 
 ## Next, in this order
 
 1. **Batch 2** is done, Kushina (“Tomato”) was the last one. So are the founders' books, Mito was the last of those.
-2. **Batch 3:** Sakumo (“Only Borrowed”), Sasori with Chiyo (“Who Lets Go First”) and Rock Lee (“The Right Way Up”) are done. Next: Hinata (Neji is done: “One Degree”)
-3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
+2. **Batch 3:** Sakumo (“Only Borrowed”), Sasori with Chiyo (“Who Lets Go First”), Rock Lee (“The Right Way Up”), Hinata (“Snail Post”) and Neji (“One Degree”) are done.
+3. **Batch 4 (next):** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
 4. **Batch 5:** Rin, Temari and Kankurō, Kabuto, Yugito
 5. **After that:** Iruka, Hiruzen and Danzō, Kurenai, Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Yamato, Anko, and the rest of the lists below
 
@@ -41,9 +42,9 @@ Sakura: on hold, by the owner's wish. Don't build it until they ask.
 
 (Yahiko has an old quest as well. By the user's wish his death gets no event.)
 
-## Missing (54)
+## Missing (53)
 
-- **Konoha:** Sasuke, Sakura, Hinata, Shikamaru, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
+- **Konoha:** Sasuke, Sakura, Shikamaru, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
 - **Suna:** Temari, Kankurō, Baki, Maki, Yashamaru
 - **Kiri:** Suigetsu, Yagura, Utakata, Ao, Chōjūrō
 - **Iwa:** Kurotsuchi, Akatsuchi, Rōshi, Han, Gari

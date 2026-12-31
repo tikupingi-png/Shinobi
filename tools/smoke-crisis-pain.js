@@ -90,5 +90,8 @@ life();start();for(const c of ['knock'])assert(!C.scene('deva')?.choices?.some(x
 life();book('nagato_uzumaki',{fourknocks:true});start();until(3);{const k=A().m.knows;assert(/I hear you/.test(go('deva','knock').text));assert(A().f.asked&&A().m.knows<k);}finish();
 life();book('konan',{eggatgate:true});book('nagato_uzumaki',{rubbish9:true,tower:true});start();until(9);assert(/did look down/.test(go('tree','egg').text));go('tree','story');assert(/Rubbish|best part/.test(go('tree','rubbish').text));finish();assert(flag('peace')&&flag('answered'));
 life();book('konan',{loosestair:true});book('nagato_uzumaki',{tower:true});start();until(9);assert(/third one/.test(go('tree','stair').text));finish();
+// What Hinata's book remembers: a present, and somebody who counts.
+life();start();while(A()&&!A().f.here)C.wait();assert(!C.choices('hina').some(x=>x.id==='present'));go('hina','why');assert(!C.choices('hina').some(x=>x.id==='count'),'only for somebody who has counted for her before');finish();
+life();book('hinata_hyuga',{itsapresent:true,sixtyfour:true});start();while(A()&&!A().f.here)C.wait();assert(/put it on the shelf/.test(go('hina','present').text));go('hina','count');assert.equal(A().f.hina,'with');finish();assert(flag('hinata'));
 const w=WALK('pain',o=>life(o),['nara','uchiha','hyuga'],['konoha'],260,deeds);assert.deepEqual(w.never,[],'every choice can be reached');for(const e of ['return','names','struck','rain_stops'])assert(w.ends.includes(e),e+' '+w.ends);
 console.log('Year 79 passed: prevention, time bought by silence, the fire, the paper tree, absent people, replay, follow-ups and '+count()+' random days. Endings: '+w.ends.join(', '));

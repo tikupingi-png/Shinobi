@@ -580,3 +580,12 @@ and starts the other one itself in after(). CRISIS.plan(id) and CRISIS.start(id)
 look at that one event only. Year 75 is forest, then crush.
 Tests: tools/check-lee-story.cjs, tools/smoke-crisis-forest.js (both new).
 Next: Hinata, then Shikamaru with Asuma. No Sakura.
+
+Hinata's first book ("Snail Post")
+quests/story-hinata_hyuga.json (new): 11 chapters, 69 choices. Chapter 8 is the
+existing event src/crisis-pain.js (Year 79). Two new answers there in "Stand
+beside Hinata", each only for somebody who remembers it from her book: `present`
+(itsapresent) and `count` (sixtyfour). Chapter 9 depends on whether Neji's alive,
+chapter 11 on whether she is.
+Test: tools/check-hinata-story.cjs (new).
+Next: Shikamaru with Asuma, then A, Mei, Onoki with Deidara, Kisame. No Sakura.

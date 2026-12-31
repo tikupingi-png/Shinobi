@@ -1,3 +1,14 @@
+## Snail Post: Hinata has a book
+- 🐌 There's a small girl kneeling behind the watering cans. She's knocking on a snail. "Is a-anybody in?"
+- 🧦 Whatever she can't say goes into an empty shell, and then she puts moss in it. There's a drawer full of them, under the winter socks. One of them's for you. You mustn't listen.
+- 🧣 Half a scarf in a tree, and a boy with yellow hair who's lost quite badly.
+- 🔔 A giant who steals bells, because it's been ringing in his head for thirty years. Shino counts her words.
+- 🌙 Somebody's been at her drawer in the night. He's in his nightshirt, and he's gone just as red as she does.
+- 🔥 An iron bowl on the fire, six old men, and one very small word.
+- 🌧️ The eighth chapter is the day that Pain comes. If you know her well, you've got two new ways of standing by her there.
+- 🍐 Forty shells for Neji. It goes differently if he's no longer there.
+- 🌊 Four thousand people at a new bridge, and the shortest speech that's ever been given at one.
+
 ## The Right Way Up: Rock Lee has a book
 - 🙃 There's a boy walking through the market on his hands and wishing everybody a good morning. "Isn't this a friendly village?" The fishmonger's got a face like a wet cellar.
 - 🦊 Founding Day at the Academy. Lee's the back half of the Nine-Tails. Neji's the front half. He was told that it was a leading role.

@@ -36767,6 +36767,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   actorBooks[SASORI_BOOK]=['ww2','war3','mass','naruto'];
   const LEE_BOOK='canon-rock_lee';
   actorBooks[LEE_BOOK]=['mass','naruto'];
+  const HINATA_BOOK='canon-hinata_hyuga';
+  actorBooks[HINATA_BOOK]=['mass','naruto'];
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
@@ -36835,6 +36837,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   EVENT_CHAPTERS[SAKUMO_BOOK+'-9']=['whitefang',55];
   EVENT_CHAPTERS[SASORI_BOOK+'-9']=['redsand',57];
   EVENT_CHAPTERS[LEE_BOOK+'-6']=['forest',75];
+  EVENT_CHAPTERS[HINATA_BOOK+'-8']=['pain',79];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -36844,7 +36847,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,LEE_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,LEE_BOOK,HINATA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -37278,7 +37281,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(d.arcId===SASORI_BOOK){
       flag('kin',s.family?.some(a=>a.charId===id||a.charId==='char_chiyo'));flag('inarms',window.WLEDGER?.getDeath?.(id)?.killer==='char_chiyo');
     }
-    if(d.arcId===LEE_BOOK)flag('kin',s.family?.some(a=>a.charId===id));
+    if(d.arcId===LEE_BOOK||d.arcId===HINATA_BOOK)flag('kin',s.family?.some(a=>a.charId===id));
     if(d.arcId===SAKUMO_BOOK){
       flag('partner',other?.charId===id&&other.alive!==false);flag('kin',s.family?.some(a=>a.charId===id));
     }
@@ -38550,7 +38553,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
   const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
-    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6',char_sasori:'#c8553d',char_rock_lee:'#5fae57'};
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6',char_sasori:'#c8553d',char_rock_lee:'#5fae57',char_hinata_hyuga:'#b9a5e8'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
@@ -43637,9 +43640,11 @@ var NineDefense=window.NineDefense=(function(){
       {id:'hina',i:'🤍',t:'Stand beside Hinata',place:'The edge of the hole, looking down',from:5,to:11,why:function(X){return X.f.hina==='relay'?'Naruto’s clone has already reached her.':!X.up(HI)?'She isn’t there any more.':!X.f.here?'There is nobody down there yet.':'';},stages:[
         {who:HI,x:function(X){return 'Down in the hole Naruto is lying on his stomach. Black nails are going through his hands into the ground. The man with the orange hair is standing over him, talking quietly.\n\n'+(X.knows(HI)||X.kin(HI)?'“I’m going down there,” says Hinata.':'The girl beside you has white eyes. “I’m going down there,” she says. She doesn’t know you. She just had to tell somebody.')+' It’s not a plan. Her voice isn’t even shaking. “He never gave up. So I didn’t either. He doesn’t know that.”';},ch:[
           {id:'why',free:1,t:'“You’ll lose.”',ok:function(X){X.relate(HI,{respect:4});return '“Yes,” says Hinata. She takes off her jacket and folds it up, very neatly, and puts it on a stone. “Would you look after that for me?”';}},
-          {id:'told',free:1,t:'“Does he know how you feel?”',ok:function(X){X.f.told=1;X.relate(HI,{friendship:8});return 'She goes red. In the middle of all this, in front of a hole that used to be a village, she goes red up to her ears. “I always wanted to wait for a good moment,” she says. You both look down. Then she starts to laugh, very softly, and so do you.';}}]},
+          {id:'told',free:1,t:'“Does he know how you feel?”',ok:function(X){X.f.told=1;X.relate(HI,{friendship:8});return 'She goes red. In the middle of all this, in front of a hole that used to be a village, she goes red up to her ears. “I always wanted to wait for a good moment,” she says. You both look down. Then she starts to laugh, very softly, and so do you.';}},
+          {id:'present',free:1,t:'“It isn’t a question. It’s a present.”',hide:function(){return !remembers('hinata_hyuga','itsapresent');},ok:function(X){X.f.told=1;X.relate(HI,{friendship:12,trust:8},'You remembered what the two of you said on the roof of the bath house.');return 'She’s looking at you. There’s warm air coming up out of a chimney that isn’t there any more, and somebody’s splashing. “Then he needn’t do anything,” says Hinata. She hasn’t stammered. “He can put it on the shelf.” She’s breathed out. You didn’t have to remind her.';}}]},
         {who:HI,x:'The wind blows dust over the edge. It’s perhaps eighty steps down to him.',ch:[
           {id:'with',t:'Go with her. She takes him, you take the nails',why:weak,stat:'speed',dc:34,ok:function(X){X.f.hina='with';X.f.nails=1;X.pts(8);X.relate(HI,{friendship:16,trust:16},'You ran down into the hole with her.');X.relate(NA,{friendship:14,trust:12},'You pulled the nails out of his hands.');return '“I’m doing this because I want to,” Hinata is saying somewhere above you. “I used to cry and give up. Then I saw your back.” You hear blows. You don’t look. You pull. Four. Five. The last nail comes out, and the boy underneath you is staring past you with his mouth open. “She…” says Naruto. “Yes,” you say. “Get UP.”';},bad:function(X){X.f.hina='with';X.wound(20);X.pts(5);X.relate(HI,{friendship:14},'You ran down into the hole with her.');X.hurtActor(HI,'Stood between Naruto and Pain. She is breathing');return 'You get two nails out. Then the ground hits you, or the other way round. You’re lying on your back, and next to you lies Hinata, and her hand is a finger’s breadth from Naruto’s. You push it the rest of the way. It’s all you can still do.';}},
+          {id:'count',t:'“I’ll count. As loudly as I can.”',hide:function(){return !remembers('hinata_hyuga','sixtyfour');},why:weak,stat:'charisma',dc:28,ok:function(X){X.f.hina='with';X.f.nails=1;X.pts(8);X.relate(HI,{friendship:16,trust:18},'You counted for her, right down into the hole.');X.relate(NA,{friendship:12,trust:10},'You pulled the nails out of his hands.');return '“ONE!” you’re bawling, down over the edge, all the way, with dust between your teeth. She’s moving from number to number. She needn’t hear him like that. By twenty you’ve got to the boy on the ground, by thirty you’ve pulled out the first nail. By sixty-four there’s nothing holding him any more. “Who’s COUNTING there?” croaks Naruto. “Get UP,” you say. “Sixty-five.”';},bad:function(X){X.f.hina='with';X.wound(16);X.pts(5);X.relate(HI,{friendship:14,trust:10},'You counted for her, right down into the hole.');X.hurtActor(HI,'Stood between Naruto and Pain. She is breathing');return 'You get as far as thirty-one. Then the ground’s hit you in the mouth. She’s gone on counting, you can hear it, all by herself, it’s getting quieter and quieter. She’s got as far as forty. Nobody’s ever got that far with him. When you’ve crawled over to her, her lips are still moving. “Forty-one,” you say for her.';}},
           {id:'jacket',t:'Take the jacket. “I’ll be here when you come back up.”',ok:function(X){X.f.hina='alone';X.f.coat=1;X.pts(3);X.relate(HI,{trust:12},'You looked after her jacket.');X.hurtActor(HI,'Stood between Naruto and Pain. She is breathing');return 'She jumps. You hear every word, it’s so quiet. “I love you,” says Hinata to a boy who’s nailed to the ground. You hold on to the jacket. Afterwards you climb down with it, and put it over her, and shout for a slug until your voice breaks.';}},
           {id:'both',t:'“Wait. Five seconds. After each push he has to wait five seconds.”',why:function(X){return X.f.five?'':'You have nothing that would help her';},ok:function(X){X.f.hina='five';X.f.nails=1;X.pts(8);X.relate(HI,{friendship:14,respect:14},'You gave her the five seconds.');return 'She looks at you, and you can see her counting. Then she’s gone. One, two, three, four: and at five there’s a girl standing where nobody was allowed to stand all day, and both her fists are blue lions. He goes over backwards. Only once. But everybody on the edge of the hole saw it, and a sound goes round it like in a stadium.';}}]}]},
 
