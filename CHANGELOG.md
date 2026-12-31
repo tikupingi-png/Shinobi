@@ -1,3 +1,12 @@
+## I Was Just About To – Hiruzen and Danzō
+- 📏 **Hiruzen and Danzō share a story**: eleven chapters, Years 14 to 99. Two boys at a door frame, and one of them’s half a finger shorter. The one always goes first without thinking. The other one was just about to.
+- 🏮 **A new event in Year 64, “The Short Way”**: once a year the Third Hokage walks through the wood on his own with a lantern. This year there are eleven people sitting in the trees, and somebody’s standing right at the back. You can protect the light, talk to the ones in the trees, or go to where it’s dark.
+- 🌑 Danzō can be the first one for once. Or the two of them say it to each other. Or it goes as it’s told: a biscuit, and then they talk about the drains.
+- 🚪 If you’re close to neither of them, the evening asks what you’re doing there. One of the reasons is a white mask with a twelve on the inside.
+- 🪝 Later there’s a chest full of names, a cup with a D on it, and a door without a house. What Danzō did isn’t excused. It’s read out.
+- 🎩 Chapters under the hat need a world in which Hiruzen really wears it.
+- 💔 Six choices that were quite correct. He’s thanked you for every one.
+
 ## Please Excuse Iruka
 - ✉️ **Iruka Umino has his own story**: eleven chapters, Years 57 to 99. It starts with a note from his mother (“He’s got a stomach ache. P.S. He hasn’t. There are ducks hatching”). After the night of the fox he writes them himself. Every Monday, for more than a year.
 - 🌊 **A new event in Year 73, “The Mill”**: a school trip, a dam that’s forty years old, thirty children on a roof and a boat that holds nine. Mizuki says, “That’s all of them.” One of them’s a broom.

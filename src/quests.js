@@ -56,6 +56,8 @@
   actorBooks[YUGITO_BOOK]=['war3','mass','naruto'];
   const IRUKA_BOOK='canon-iruka_umino';
   actorBooks[IRUKA_BOOK]=['war3','mass','naruto'];
+  const HIRUZEN_BOOK='canon-hiruzen_sarutobi'; // Hiruzen and Danzō share this one
+  actorBooks[HIRUZEN_BOOK]=['found','ww1','ww2','war3','mass','naruto'];
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
@@ -135,6 +137,7 @@
   EVENT_CHAPTERS[KABUTO_BOOK+'-7']=['blank',68];
   EVENT_CHAPTERS[YUGITO_BOOK+'-8']=['twodoors',78];
   EVENT_CHAPTERS[IRUKA_BOOK+'-7']=['mill',73];
+  EVENT_CHAPTERS[HIRUZEN_BOOK+'-8']=['shortway',64];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -144,7 +147,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,RIN_BOOK,TEMARI_BOOK,KABUTO_BOOK,YUGITO_BOOK,IRUKA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,RIN_BOOK,TEMARI_BOOK,KABUTO_BOOK,YUGITO_BOOK,IRUKA_BOOK,HIRUZEN_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -523,6 +526,7 @@
     if(d.arcId===IRUKA_BOOK){ // whether the boy with the orange crayon can be Naruto, and what happened in the night of the fox
       flag('brother',s.family?.some(a=>a.charId==='char_naruto_uzumaki'));flag('quietfox',s.ledger?.flags?.['kyuubi.attack']===false);
     }
+    if(d.arcId===HIRUZEN_BOOK)flag('quietfox',s.ledger?.flags?.['kyuubi.attack']===false);
     if(d.arcId===KABUTO_BOOK)flag('warcame',y>79&&s.wars?.ww4?.out!=='prevented'&&past('crater')?.end!=='prevented'&&!window.AKA?.peace(s));
     if(d.arcId===GAARA_BOOK)flag('wartime',y===79&&s.wars?.ww4?.out!=='prevented'&&!past('crater')&&!window.AKA?.peace(s));
     if(id==='char_obito_uchiha'&&!tags.has('returned')){ // believed dead since the bridge, and never found: that's the man with one hole in his mask
@@ -582,7 +586,7 @@
     if(d.arcId===SASORI_BOOK){
       flag('kin',s.family?.some(a=>a.charId===id||a.charId==='char_chiyo'));flag('inarms',window.WLEDGER?.getDeath?.(id)?.killer==='char_chiyo');
     }
-    if([LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,RIN_BOOK,TEMARI_BOOK,KABUTO_BOOK,YUGITO_BOOK,IRUKA_BOOK].includes(d.arcId))flag('kin',s.family?.some(a=>a.charId===id));
+    if([LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,RIN_BOOK,TEMARI_BOOK,KABUTO_BOOK,YUGITO_BOOK,IRUKA_BOOK,HIRUZEN_BOOK].includes(d.arcId))flag('kin',s.family?.some(a=>a.charId===id));
     if(d.arcId===SAKUMO_BOOK){
       flag('partner',other?.charId===id&&other.alive!==false);flag('kin',s.family?.some(a=>a.charId===id));
     }
@@ -1854,7 +1858,7 @@
   const STORY_ART={char_shisui_uchiha:'shisui',char_kakashi_hatake:'kakashi',char_minato_namikaze:'minato',char_itachi_uchiha:'itachi',char_killer_b:'killer-b',
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
-  const BAR_ACCENT={char_a_yotsuki:'#c9503a',char_mei_terumi:'#d07a4e',char_onoki_tsuchikage:'#b9a36a',char_kisame_hoshigaki:'#4f86b3',char_rin_nohara:'#c77fa8',char_temari_kazekage:'#c9a24b',char_kabuto_yakushi:'#9fb0c4',char_yugito_nii:'#4f8fe6',char_iruka_umino:'#d99a4a',char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
+  const BAR_ACCENT={char_a_yotsuki:'#c9503a',char_mei_terumi:'#d07a4e',char_onoki_tsuchikage:'#b9a36a',char_kisame_hoshigaki:'#4f86b3',char_rin_nohara:'#c77fa8',char_temari_kazekage:'#c9a24b',char_kabuto_yakushi:'#9fb0c4',char_yugito_nii:'#4f8fe6',char_iruka_umino:'#d99a4a',char_hiruzen_sarutobi:'#b5653a',char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
     char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6',char_sasori:'#c8553d',char_rock_lee:'#5fae57',char_hinata_hyuga:'#b9a5e8',char_shikamaru_nara:'#7f9a6a'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];

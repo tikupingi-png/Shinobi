@@ -722,3 +722,14 @@ Reasons to be there: src/crisis-ways.js (escort, sack, oak).
 The scroll night (Years 74-75, charquests1.js) isn't touched.
 Tests: tools/check-iruka-story.cjs, tools/smoke-crisis-mill.js (both new).
 Next: Hiruzen and Danzo. No Sakura.
+
+The book of Hiruzen and Danzo ("I Was Just About To") and the event of Year 64 in Konoha
+quests/story-hiruzen_sarutobi.json (new): 11 chapters, Konoha, 14-99, one book for both.
+Chapter 8 is the event src/crisis-shortway.js ("The Short Way"), an ambush on the way to the temple.
+Ends: known (as told: it fails, Hiruzen knows and says nothing), off (Danzo calls it off),
+said (they say it to each other), prevented (Hiruzen isn't Hokage that year, or Danzo's gone).
+Nobody dies. Facts: shortway.played, shortway.said, shortway.off, shortway.calm, shortway.hurt.
+Chapters 3-7 and 9 need Hiruzen under the hat, 10 needs Danzo, 11 is for everybody.
+Reasons to be there: src/crisis-ways.js (dead, guard, twelve).
+Tests: tools/check-hiruzen-story.cjs, tools/smoke-crisis-shortway.js (both new).
+Next: Kurenai. No Sakura.
