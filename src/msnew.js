@@ -20,9 +20,10 @@ var DO={
   fathershield:function(c,f,o,b,hit){f.fsh=(b.emsPeak?4:3)+1;f.fshM=b.emsPeak?.35:b.sig?.42:.5;var h=Math.round(f.maxhp*(b.sig?.14:.1));f.hp=Math.min(f.maxhp,f.hp+h);return 'nothing gets past '+(f.isP?'you':f.name)+' for '+(f.fsh-1)+' rounds (blows halved, and they count twice for the debt)';}};
 var _f=mkuFire;mkuFire=function(c,f,o,a,stg,mast,pl,side){
   var k=a&&DO[a.kind];if(!k)return _f.apply(this,arguments);
+  const visual=a.kind==='blooddebt'?{debt:Math.min(1,(f.debt||0)/Math.max(1,f.maxhp))}:undefined;
   var b=pl&&typeof msTreeBonus==='function'?msTreeBonus(a.id):{tier:0,dmg:1,sig:false,emsPeak:false},pw=(a.pw||2400)*(1+.12*(stg||0))*(b.tier>0?b.dmg:mast?1.2:1),txt=[],said=k(c,f,o,b,function(m,type,pierce){
     var sh=o.shield,gd=o.guard;if(pierce){o.shield=0;o.guard=0;}var x=dealDamage(c,f,o,Math.max(1,Math.round(pw*m)),type,true);if(pierce){o.shield=sh;o.guard=gd;}txt.push(x.dodged?'dodged':x.dmg+' damage');},pl?o.name:'you',pl);
-  txt.push(said);c.log.push('🩸 '+(pl?'You use ':f.name+' uses ')+a.n+' — '+txt.join(', ')+'.');};
+  txt.push(said);c.log.push('🩸 '+(pl?'You use ':f.name+' uses ')+a.n+' — '+txt.join(', ')+'.');return visual;};
 /* blows: seen before they land, halved by the shield, written down for the debt */
 var _dd=dealDamage;dealDamage=function(c,f,o,pw,type,sure){
   if(!o||o===f||!c||c._msn)return _dd.apply(this,arguments);

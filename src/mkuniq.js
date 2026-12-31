@@ -570,7 +570,7 @@ function mkuTechCardHTML(label,sideTag,setId,ab,ems){
       '<div class="muted">📖 Story: '+esc(ab.story)+'</div>'+
       '<div class="muted">⚠️ Cost: '+Math.round(ab.cp*bonus.ch*10)/10+'% chakra'+(ab.hp&&!ems?' · '+ab.hp*(bonus.tier>=2?.7:1)+'% HP':'')+' · +'+(ems?0:Math.round(ab.vs*bonus.strain))+' strain · cd '+Math.max(1,ab.cd-bonus.cdSub)+'t</div>'+
       kotoNote+
-      (MKU_SETS[ab.set]?.own?'<button type="button" class="btn ms-tech-preview" data-wish-preview="'+esc(ab.id)+'"><span aria-hidden="true">▶</span> Preview '+esc(ab.n)+'</button>':'')+
+      (Cinematic.eyeScene(ab.id)?'<button type="button" class="btn ms-tech-preview" data-wish-preview="'+esc(ab.id)+'"><span aria-hidden="true">▶</span> Preview '+esc(ab.n)+'</button>':'')+
     '</div></div>';
 }
 function mkuEyeHTML(){

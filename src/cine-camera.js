@@ -47,6 +47,27 @@ var CineCamera=(function(){
     gravity:['Chibaku Tensei','地爆天星',232],
     edo:['Edo Tensei','穢土転生',165]
   };
+  // The older socket powers use their combat kind as the scene key.
+  const legacy={
+    severance:['Severance Gaze','断絶',345,'izuna',.11],
+    zero_gap:['Zero-Gap','間合い',349,'izuna',.24],
+    beastcmd:['Beast Command','尾獣支配',20,'fugaku',-.17],
+    foresight:['Foresight','先読み',200,'fugaku',.15],
+    mirrorworld:['Mirror World','鏡界',167,'kagami',-.18],
+    trueface:['True Face','素顔',179,'kagami',.14],
+    blooddebt:['Blood Debt','血の代償',349,'tajima',.2],
+    fathershield:['Father’s Shield','父の盾',246,'tajima',-.17],
+    record:['Jikan · Record','時間・記録',41,'madara',.15],
+    rewind:['Jikan · Rewind','時間・逆転',218,'madara',-.1],
+    reality:['Reality Gaze','真実の眼',173,'naori',.14],
+    echo_loop:['Echo Loop','反響',326,'naori',.1],
+    false_fate:['False Fate','偽りの運命',20,'naka',.18],
+    fate_rev:['Fate Reversal','運命逆転',202,'naka',-.13],
+    shaper:['Kagutsuchi','加具土命',274,'sasuke',-.2]
+  };
+  for(const [kind,[name,mark,hue,eye]] of Object.entries(legacy)){
+    titles[kind]=[name,mark,hue];openings[kind]=eye;
+  }
   // The squad sequences are single outcomes, not per-technique repeat casts.
   for(const [kind,[,,title,mark]] of Object.entries(CineIII.cfg)){
     if(kind==='Jonin')events[kind]=[title,mark,39];
@@ -180,7 +201,7 @@ var CineCamera=(function(){
     const d=t-3.55,pulse=o.event?0:Math.exp(-d*d*13),light=smooth(t/1.7);
     const size=Math.min(w/800,h/1160);
     const shake=o.event||d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
-    const dolly=o.event?0:({firewall:-.13,fireblade:.17,firespear:.21,clad:-.07,gust:-.16,counterfan:.13,reflectfan:.12,greatfan:-.23,tear:.15,husk:-.09,endflame:.22,lifetime:-.16,deathday:.18,lovehate:.09,thousandeyes:-.23,memorial:.15,pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind]*(smooth(t/3.6)-.5);
+    const dolly=o.event?0:(legacy[kind]?.[4]??({firewall:-.13,fireblade:.17,firespear:.21,clad:-.07,gust:-.16,counterfan:.13,reflectfan:.12,greatfan:-.23,tear:.15,husk:-.09,endflame:.22,lifetime:-.16,deathday:.18,lovehate:.09,thousandeyes:-.23,memorial:.15,pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind])*(smooth(t/3.6)-.5);
     c.save();c.translate(w/2+size*shake*Math.sin(d*127),h/2+size*shake*Math.cos(d*94));
     c.scale(size,size);
     const bg=castImage('ravine'),width=w/size,height=h/size;

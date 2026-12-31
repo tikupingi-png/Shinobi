@@ -5,6 +5,12 @@ dest=${DEST:-cinema}
 export FRAMES=${FRAMES:-frames}
 shots=(flash guardian bomb gravity edo)
 if [[ ${SET:-} == legends ]];then shots=(push forest reaper chains fern);fi
+if [[ ${SET:-} == heir ]];then
+ shots=(severance zero_gap beastcmd foresight mirrorworld trueface blooddebt fathershield)
+fi
+if [[ ${SET:-} == hour ]];then
+ shots=(record rewind reality echo_loop false_fate fate_rev shaper)
+fi
 if [[ ${SET:-} == arms ]];then
  shots=(firewall fireblade firespear clad gust counterfan reflectfan greatfan)
 fi

@@ -49,7 +49,72 @@ var CineSound=(function(){
       }
     }
     if(o.intro)air(-.8,.72,.24,1340,.39);
-    if(o.kind==='firewall'){
+    if(o.kind==='severance'){
+      air(.16,3.35,.24,369,.72);debris(1.16,1.98,39,.33);
+      ring(2.31,1.22,978,2704,.073,.93);air(3.21,.47,.42,4230,.8);
+      metal(3.51,1.16);strike(3.55,.98);debris(3.61,.91,47,.59);
+    }else if(o.kind==='zero_gap'){
+      air(.06,3.66,.47,795,.95);
+      for(const at of [.4,1.45,2.1,2.62,3.03,3.29])air(at,.28,.29,2300,.38);
+      strike(3.55);metal(3.67);air(3.66,1.15,.42,348);
+    }else if(o.kind==='beastcmd'){
+      const bound=o.meta.beast!==false;
+      ring(.08,3.54,188,42,.31,.48);air(.17,3.81,.42,182,.41);
+      if(bound)for(let i=0;i<8;i++)metal(2.43+i*.13,.43);
+      strike(3.55,bound?1.32:.76);air(3.65,1.38,.29,281);
+    }else if(o.kind==='foresight'){
+      air(.07,4.96,.21,1537,.24);debris(.18,4.73,93,.21);
+      air(2.85,.79,.43,3684,.81);strike(3.55,.7);debris(3.51,.94,54,.53);
+      air(3.85,.44,.49,4490,.3);metal(4.09,.61);
+    }else if(o.kind==='mirrorworld'){
+      ring(.28,2.41,988,620,.17,.13);
+      for(let j=0;j<7;j++)air(1.28+.47*j,.35,.21,960,.59);
+      ring(3.04,1.9,393,1573,.14,.27);strike(3.55,.79);metal(3.57,.82);
+    }else if(o.kind==='trueface'){
+      air(.24,2.84,.32,417,.58);metal(1.23,.46);metal(2.04,.46);
+      air(2.49,1.12,.42,3780,.82);strike(3.55);debris(3.57,.88,46,.71);
+    }else if(o.kind==='blooddebt'){
+      const power=.53+.69*(o.meta.debt??.89);
+      for(const at of [.39,1.34,2.11,2.67,3.14]){
+        ring(at,.41,126,56,.39);ring(at+.14,.26,112,42,.31);
+      }
+      air(.33,3.42,.37*power,509,.9);strike(3.55,power);debris(3.62,.91,36,power*.43);
+    }else if(o.kind==='fathershield'){
+      air(.04,4.96,.33,3220,.31);debris(.03,5,222,.26);
+      air(.47,1.42,.29,710,.43);
+      for(const at of [2.28,2.88,3.55]){air(at-.31,.34,.23,3640,.81);metal(at,.9);strike(at,.73);}
+    }else if(o.kind==='record'||o.kind==='rewind'){
+      for(let i=0;i<7;i++){
+        const at=.25+i*.5;
+        ring(at,.135,1900,520,.19);air(at,.09,.22,2855);
+      }
+      if(o.kind==='record'){
+        air(.86,2.67,.31,775,.58);metal(1.79);metal(3.51,1.23);strike(3.55);
+      }else{
+        if(o.meta.restored!==0){debris(1.22,.84,36,.83);metal(1.25);}
+        air(1.85,1.81,.39,1310,.91);ring(2.32,1.26,182,763,.15,.82);
+        strike(3.55,.59);ring(3.56,1.43,643,740,.14);
+      }
+    }else if(o.kind==='reality'){
+      ring(.38,2.92,890,1360,.085,.38);air(1.16,2.39,.33,891,.89);
+      for(const at of [2.16,2.79,3.42])metal(at,.75);
+      strike(3.55,1.1);debris(3.57,1.34,108,.8);
+    }else if(o.kind==='echo_loop'){
+      for(const at of [1.15,2.35,3.55]){
+        air(at-.85,1.11,.26,512,.69);ring(at,.89,193,810,.17);debris(at,.54,20,.32);
+      }
+      strike(3.55,o.meta.sealed===false?.6:1);
+    }else if(o.kind==='false_fate'){
+      air(.15,2.97,.28,427,.64);ring(1.11,2.19,248,1103,.13,.95);
+      air(3.06,.53,.44,3880,.7);metal(3.48);strike(3.55,1.21);debris(3.63,.69,41,.59);
+    }else if(o.kind==='fate_rev'){
+      air(.13,3.02,.37,788,.44);ring(.57,3.14,470,104,.14,.23);
+      metal(2.97);air(2.86,.72,.48,3411,.83);strike(3.55);air(3.75,.67,.4,1460,.29);
+    }else if(o.kind==='shaper'){
+      air(.19,4.66,.48,368,.28);debris(.36,4.27,84,.34);
+      for(let i=0;i<5;i++)air(2.17+i*.27,.42,.29,3470,.69);
+      strike(3.55,1.26);debris(3.58,.74,55,.73);
+    }else if(o.kind==='firewall'){
       air(.22,4.78,.31,415,.36);debris(.39,3.8,58,.38);
       for(const at of [1.73,2.38,2.98,3.55]){air(at-.24,.29,.26,4030,.7);strike(at,.69);debris(at,.52,8,.6);}
     }else if(o.kind==='fireblade'){

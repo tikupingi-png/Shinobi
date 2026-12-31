@@ -12,6 +12,16 @@ if [[ ${SET:-} == legends ]];then
  names=(Almighty-Push Deep-Forest-Emergence Reaper-Death-Seal Adamantine-Sealing-Chains Dance-of-the-Seedling-Fern)
  poster=(82 119 82 114 121)
 fi
+if [[ ${SET:-} == heir ]];then
+ shots=(severance zero_gap beastcmd foresight mirrorworld trueface blooddebt fathershield)
+ names=(Severance-Gaze Zero-Gap Beast-Command Foresight Mirror-World True-Face Blood-Debt Fathers-Shield)
+ poster=(109 116 111 99 128 110 107 99)
+fi
+if [[ ${SET:-} == hour ]];then
+ shots=(record rewind reality echo_loop false_fate fate_rev shaper)
+ names=(Jikan-Record Jikan-Rewind Reality-Gaze Echo-Loop False-Fate Fate-Reversal Kagutsuchi)
+ poster=(106 133 121 97 119 110 124)
+fi
 if [[ ${SET:-} == arms ]];then
  shots=(firewall fireblade firespear clad gust counterfan reflectfan greatfan)
  names=(Wall Blade Spear Mantle Clear-the-Air Uchiha-Return Uchiha-Reflection Great-Fan)

@@ -81,3 +81,24 @@ Serve the built game on port 3103 and run `node tools/check-four-wishes.js`. Cho
 * The Great Fan replaces Susanoo’s weapon for the swing. Both Susanoo variations keep the player's current stage and color. The game still checks ownership, equipment and eye strain before it makes the move available.
 
 Test by training Wall through Around Susanoo. In a duel, use Spear on a fresh opponent, set the opponent alight and use Spear again. The second, shorter thrust should be wider. In a squad, interrupt Clear the Air once and then cast it. The fan should still get its full swing. Run `node tools/check-arms.js` and `node tools/check-cinema.js` after rebuilding. Export with `CPU_ONLY=1 SET=arms bash tools/cine-videos.sh`.
+
+### The other fifteen Mangekyō techniques
+
+[See the gallery](fifteen-eyes.jpg) · [Watch the eight inherited techniques](inherited-eyes-preview.mp4) · [Watch the seven time, fate and flame techniques](time-and-fate-preview.mp4)
+
+Every pair's left and right eye powers now have cinematic playback. Use the same `Cinematic.eyeScene` lookup in combat and in Clan → Bloodline. A card for an equipped or inherited power can play its full example without consuming a turn, an annual cooldown, a charge or the first combat showing. The ordinary Show your eyes button still plays the awakening. Susanoo keeps its own stage controls. The two Kamui variants still share a scene, as do the two Kotoamatsukami variants.
+
+| Eyes | Left | Right |
+| --- | --- | --- |
+| Izuna | Severance Gaze cuts through a hanging rope. | Zero-Gap races through a corridor of gates. |
+| Fugaku | Beast Command binds the beast. Ordinary opponents see distant eyes. | Foresight shows a koi's escape before the blade arrives. |
+| Kagami | Mirror World brings a second bird out of the glass. | True Face peels away a fox mask. |
+| Tajima | Stored wounds feed the peony in Blood Debt. | Father’s Shield opens a parasol over a lantern. |
+| Madara | Jikan Record traces the flight of a shuriken. | Jikan Rewind repairs broken porcelain only if HP was restored. |
+| Naori | Reality Gaze breaks a crystal cage. More facets appear against a protected opponent. | Echo Loop closes the circle for a finishing seal. A stun keeps the falling leaf in motion. |
+| Naka | False Fate sends an arrow through armor. | Fate Reversal turns a projectile back on its course. |
+| Sasuke | Keep the existing Amaterasu opening. | Kagutsuchi drives out spines and leaves a flame shield. A burning opponent makes it flare. |
+
+The combat code supplies the results. `src/mkboost.js` records Rewind's actual restoration and the checks for protection, burning and the finishing seal. `src/msnew.js` samples the stored debt before it is spent. The renderer gets those values and the beast flag through `src/cinema.js`. They live only for the current cast. Replays use illustrative outcomes. The camera, sound and drawing code must never apply a combat effect.
+
+Play Jikan Rewind with full health and again after taking a hit. Watch the difference in the porcelain. Try previewing Shisui's power and verify the recharge year stays put. Test the built page with `node tools/check-legacy-eyes.js`, `node tools/check-four-wishes.js` and `node tools/check-cinema.js`. Export each group with the video scripts using separate frame directories and `SET=heir` or `SET=hour`.
