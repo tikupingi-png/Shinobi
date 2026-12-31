@@ -90,7 +90,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya','canon-madara_uchiha'];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -492,6 +492,8 @@
     if(founders.includes(d.arcId)){
       const who=d.arcId===founders[0]?'madara':'izuna';
       flag('senju',s.clan==='clan_senju');flag('clansman',s.clan==='clan_uchiha');
+      const case_=s.ford?.eyeOwner||s.ledger?.flags?.['ford.eyes'];
+      flag('darkened',case_&&case_!=='madara');flag('eyesKept',case_==='keep'||case_==='taken'); // his brother's eyes went into the ground, or to somebody else
       flag('own',s.cc?.pair===who);
       flag('nephew',s.cc?.pair===(who==='madara'?'izuna':'madara'));
       flag('falcon',Object.keys(s.en?.f||{}).some(k=>k.startsWith('madara_falcon.')));

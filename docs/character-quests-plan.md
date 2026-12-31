@@ -13,16 +13,17 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 | Naruto: The Boy Who Counts Lanterns (Konoha, 67–75) | `src/charquests1.js` |
 | Gaara: Good Night (Suna, 67–80 and later), with Ten Steps from Gaara as a side story | `quests/story-gaara_kazekage.json`, `src/charquests1.js` |
 | Haku, with Zabuza: The Boy Who Wanted to Be Useful (Kiri, 67–75) | `src/charquests2.js` |
+| Madara: The Middle of the River (−12 to 2), Izuna: I Say You’re Wrong (−12 to −2) | `quests/story-*.json` |
 | Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
 | Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |
 
 ## Next, in this order
 
 1. **Batch 2:** Itama and Hashirama (one story, two brothers), Kushina (Orochimaru, Nagato, Konan, the later years of Obito and Sasuke, “Ninety-One Pots”, Naruto, “The Front Row”, and Jiraiya, “The Spare Sandal”, are done; so is the day in Year 76, “The other bank”, `src/crisis-farbank.js`)
-   - Still skeletons of one to two and a half thousand words: Izuna, Naori, Kawarama, Itama, Hashirama, Mito
+   - Still skeletons of one to two and a half thousand words: Naori, Kawarama, Itama, Hashirama, Mito
 2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee, Hinata (Neji is done: “One Degree”)
 3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
-4. **Batch 5:** Izuna, Rin, Temari and Kankurō, Kabuto, Yugito
+4. **Batch 5:** Rin, Temari and Kankurō, Kabuto, Yugito
 5. **After that:** Iruka, Hiruzen and Danzō, Kurenai, Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Mito, Yamato, Anko, and the rest of the lists below
 
 Sakura: on hold, by the owner's wish. Don't build it until they ask.
@@ -30,7 +31,7 @@ Sakura: on hold, by the owner's wish. Don't build it until they ask.
 ## Thin (39)
 
 - **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Asuma, Shikaku and Inoichi, Kabuto (Orochimaru is done: “Good Question”)
-- **Warring States:** Izuna, Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
+- **Warring States:** Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
 - **Suna:** Chiyo, Sasori, Third Kazekage, Rasa, Pakura
 - **Kiri:** Gengetsu, Mangetsu, Mei, Kisame, Kimimaro
 - **Iwa, Kumo, Ame:** Mū, Ōnoki, Deidara, A (Fourth Raikage), Third Raikage (Nagato and Konan are done)

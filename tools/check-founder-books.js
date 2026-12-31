@@ -33,7 +33,7 @@ function play(d,id,s,last){
 for(const k of ['izuna','madara']){
  const key='canon-'+k+'_uchiha',event=k==='izuna'?'ford':'valley';
  api.registerPack(key,JSON.parse(fs.readFileSync(api.PACK_URLS[key])));
- assert.equal(api.getPack(key).quests.length,k==='madara'?11:10);
+ assert.equal(api.getPack(key).quests.length,11);
  for(const last of [false,true]){
  let s=life('clan_uchiha',-12,9,38);
  Object.assign(s,{rank:'genin',village:'village_konoha',team:null,npc:{},family:[],crisis:{past:{}}});

@@ -38,6 +38,7 @@
   const fight=(name,tier,lv,title,cid)=>({name,tier,lv,title,cid});
   const enemy=fight('Tobirama Senju','S',79,'The mark under the water',T);
   const family=k=>!!S.ep?.f?.['cc_izuna.'+k];
+  const told=(...k)=>k.some(x=>S.ledger?.flags?.['story.canon-izuna_uchiha.'+x]); // what he remembers from his book
   CRISIS.register({
     id:'ford',year:-3,village:'village_konoha',visiting:eligible,check,len:9,fates:[I,T],title:'The Last Crossing',
     honor:'Keeper of the ford',met:'at the Naka River',clock:t=>'05:'+String(10+5*t).padStart(2,'0'),
@@ -80,6 +81,7 @@
           {x:'A gust has wrapped the line round a post. Three knots bite into your wrist. On the other side the sentry is looking straight at you.',ch:[
             {id:'cord',t:'Pull three times for danger',ok:X=>{X.f.code=true;X.add('signal',family('three')||family('feel')?60:40);return family('three')||family('feel')?'The knots fit your hand exactly as they did in the cedar tree. A lookout waves back.':'The sentry feels the tugs. He points left and right. Which bank?';}},
             {id:'bell',t:'Ring the little bell',hide:()=>!family('bell'),ok:X=>{X.f.heard=true;X.add('signal',80);return 'The bell vanishes in the noise. Then, faintly, another answers.';}},
+            {id:'clapper',t:'Hang the clapper back in the tower bell and ring it',hide:()=>!told('clapper','underwillow'),ok:X=>{X.f.heard=true;X.add('signal',100);X.pts(3);return 'It hasn’t rung for eight years. The whole patrol stops in midstream and looks round. Izuna is the only one who’s grinning. “A COW,” he shouts, and he turns back.';}},
             {id:'run',t:'Run for the watch captain',ok:X=>{X.add('signal',20);return 'He runs beside you. “Show me exactly where you saw it.”';}}
           ]},
           {x:'Two flags hang from the rail. The white one bears the same dark mark as the blade. Red means a flood. The men are halfway across.',ch:[
@@ -97,6 +99,7 @@
         stages:[
           {x:'Two scouts are unrolling wire across the footpath. One has a whistle between his teeth.',ch:[
             {id:'scout',t:'Challenge the wire team',fight:fight('Senju outrider','B',24,'The whistle'),ok:X=>{X.f.near=true;X.pts(3);return 'You pin the wire with your heel. The whistle spins away.';},bad:X=>{X.wound(7);X.f.alert=true;return 'Three sharp notes. The rearguard turns.';}},
+            {id:'aoi',t:'Whistle with two fingers, up at the end like a question',hide:()=>!told('whistle'),ok:X=>{X.f.near=true;X.pts(3);return 'One of the two scouts has let go of the wire. He’s grown. He’s holding the other one’s sleeve. “That’s a ghost,” says Aoi loudly. “One doesn’t shoot at those.”';}},
             {id:'flank',t:'Slip through the reeds',stat:'speed',dc:27,ok:X=>{X.f.near=true;return 'Only the tips of the reeds move.';},bad:X=>{X.f.alert=true;X.wound(6);return 'The wire snags your heel. They heard you.';}}
           ]},
           {x:'A water wall rises in sheets. Between them you see the open hand of a Senju officer counting down.',ch:[
@@ -123,6 +126,7 @@
         why:X=>done(X)||!X.f.near||(!X.f.down&&!X.f.hit)?'Reach the ferry rail first.':'',
         stages:[{who:I,x:'The last skiff is pulling away. A thin red thread winds downstream from Izuna’s hand. “That knot,” he whispers. “It slips.”',ch:[
           {id:'heal',t:'Close the wound with medical chakra',why:X=>X.skill('medic')?'':'Requires medical ninjutsu',ok:saveHim},
+          {id:'wager',t:'“You’ll come back. One radish. We shook hands on it.”',hide:()=>!told('wager'),ok:X=>{X.pts(5);return '“The yellow kind,” whispers Izuna. He’s got hold of your collar with both hands. He’s never held on to anything so hard, because he’s never wanted to lose anything so much. '+saveHim(X);}},
           {id:'carry',t:'Carry him into the boat',why:X=>X.f.down||X.skill('swift')||S.level>=45?'':'Stop Tobirama, learn Body Flicker or reach level 45',ok:saveHim},
           {id:'rope',t:'Haul him over the rail by the rope',stat:'strength',dc:40,ok:saveHim,bad:X=>{X.wound(12);lost(X);return 'The strand parts in your hand. The next wave lifts the boat beyond your reach.';}},
           {id:'shield',t:'Trade your life for his at the rail',hide:X=>X.f.down,ok:shield}

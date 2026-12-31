@@ -1,3 +1,15 @@
+## I Say You're Wrong: Izuna's book, written anew
+- 🔘 He bets that people won't come home. He's owed the whole camp buttons for years. He's never been so glad about anything.
+- 🔔 There's a bell that's only ever rung for one thing. He's climbing up it at midnight with a pair of pliers. There are stairs.
+- 🌧️ It's raining so hard that nobody can fight any more. He's standing back to back with Tobirama under an oak. It's twenty-six to twenty-seven.
+- 🎲 Uncle Shigeru's gambled away the winter's rice. Somebody who always loses is supposed to win it back.
+- ✉️ There's a box under his bed. It's full of letters, in case.
+- 👻 Somebody's coughing under the boat. Can you do a ghost?
+- 🦶 Two in the morning: four hundred people are carrying barrels out of Madara's way, on tiptoe. He thinks that nobody knows.
+- 🌊 What you do in the book gives you three new ways to bring him home from the ford in Year −3.
+- 🥕 A new last chapter in two versions. Either he owes four hundred and six people a radish, or there's a queue in the rain that wants to pay him.
+- 👁️ Madara's eighth chapter now has a third version, for lives in which he didn't get his brother's eyes. Children of either brother are spoken to as family.
+
 ## The Middle of the River: Madara's book, written anew
 - 🪨 He throws stones at a river, and they all go down in the middle. “That one doesn't count. There was somebody standing behind me.”
 - 🪑 There are five stools at the table. There are two people living there.

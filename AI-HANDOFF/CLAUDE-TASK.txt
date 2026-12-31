@@ -454,3 +454,12 @@ three new answers that read the book: behind, stone, waves. His book is open now
 the tags `senju` and `clansman`. Tests: tools/check-madara-story.cjs (new),
 check-founder-books.js plays all scenes of a chapter now.
 Next: Izuna.
+
+Izuna's book rewritten (Claude): "I Say You're Wrong". Base a5b67d3.
+quests/story-izuna_uchiha.json: 11 chapters, 87 choices, about 13,000 words.
+Chapter 10 is the ford event, chapter 11 comes after it (he pays, or he's paid).
+The memory key `bridge` is still there (chapter 9). crisis-ford.js has three new
+answers that read the book: clapper, aoi, wager. Both founders' books are open
+and have the tags `darkened` and `eyesKept` (who got Izuna's eyes). Tests:
+tools/check-izuna-story.cjs (new), check-madara-story.cjs extended.
+Next: Naori, Kawarama, Itama and Hashirama, Mito, then Kushina.
