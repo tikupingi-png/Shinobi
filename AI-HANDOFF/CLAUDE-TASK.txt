@@ -621,3 +621,15 @@ If Obito was saved (arc.f.obitoSaved) there is nobody behind Yagura's eyes: the
 event only leaves a note, and chapters 4, 5, 7, 9 and 10 can't be played.
 Tests: tools/check-mei-story.cjs, tools/smoke-crisis-kettle.js (both new).
 Next: Onoki with Deidara, Kisame. No Sakura.
+
+The book of Onoki and Deidara ("What Does It Weigh?") and the event of Year 78
+quests/story-onoki_tsuchikage.json (new): 11 chapters, 79 choices, Iwa, 62-95.
+Chapter 8 is the event src/crisis-loud.js ("Look, hm").
+Ends: late (as it was), looked (he dies, but Onoki saw it), up (he lives).
+Facts: loud.played, loud.seen, loud.boy (cloakOff() asks for it from then on).
+If clay.home is set (Deidara stayed in Year 72), or without the Akatsuki, the event
+only leaves a note; chapters 6 and 7 can't be played then.
+Chapter 9 is the first scene in the game at the Five Kage Summit of Year 79. It is
+only the table: Sasuke's attack isn't told, so that can still become an event.
+Tests: tools/check-onoki-story.cjs, tools/smoke-crisis-loud.js (both new).
+Next: Kisame, then batch 5 (Rin, Temari and Kankuro, Kabuto, Yugito). No Sakura.

@@ -1,3 +1,12 @@
+## What Does It Weigh? – Ōnoki, and Deidara
+- 🪨 **Ōnoki and Deidara share a story**: eleven chapters in Iwa, Years 62 to 95. It’s about a pebble that weighs as much as everything one’s never told anybody, and about a boy of six who can lift it with two fingers.
+- 🕊️ **A new event in Year 78, “Look, hm”**: at noon there’s a clay sparrow on the Tsuchikage’s desk. TODAY. SUNDOWN. LOOK WEST. He’s in a meeting about gravel. Get him off his crate, fly west with him, and don’t forget his glasses.
+- 🎆 Three endings: “What was that?”, somebody was looking, or it’s got ears. In the last one Deidara lives, and nobody comes to fetch him for the red clouds any more.
+- 🗺️ A child can come along, on the old man’s back, with the map.
+- ❄️ The five Kage sit at one table in Year 79. There’s a crack in it now. Who’s sitting there depends on who’s still alive in your world.
+- 🔗 It fits with Kitsuchi’s story: if Deidara came home on the night of the white bird, or if Kitsuchi knows about the hill, then this book knows it too.
+- 💔 Seven choices make somebody’s pocket heavier.
+
 ## Who’s the Coldest One Here? – Mei Terumī, the Fifth Mizukage
 - 🫖 **Mei has her own story**: eleven chapters in Kiri, from the kettle without a fire (Year 54) to a knock at the bottom of a door (Year 94). There’s one warm chair in the whole village, and only one rule about who gets to sit on it.
 - 🔨 **A new event in Year 76, “A cup of tea for the Mizukage”**: the longest night of the year. Somebody else has been sitting behind Yagura’s eyes for fifteen years. Two hundred people with swords are waiting under the floor, and they’ll wait until it gets light. Three endings: first light, the sea, or a very angry small man with a duck on his bib.
