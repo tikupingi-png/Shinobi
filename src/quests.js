@@ -90,7 +90,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -496,7 +496,12 @@
       flag('evidence',f['massacre.truth']||f['massacre.signed']||f['uchiha.itachi']==='cleared'||mem.copy||mem.trail);
       flag('rescued',f['massacre.care']||f['massacre.sasuke_knows_you']);
       flag('knowsTruth',f['uchiha.truth']);
-      flag('left',f['uchiha.sasuke']==='revenge');
+      const it='char_itachi_uchiha',grave=window.WLEDGER?.getDeath?.(it,s),buried=tags.has('brotherGone');
+      flag('gone',!tags.has('whole')&&typeof uchihaHome==='function'&&!uchihaHome(SASUKE.replace('canon-','char_'),y));
+      flag('kin',typeof uchihaKin==='function'&&!!uchihaKin(s));flag('uchiha',s.clan==='clan_uchiha');
+      flag('itlives',s.saved?.[it]!=null&&!buried);flag('itearly',grave?grave.year<78:buried&&y<79);
+      flag('masked8',!s.arc?.f?.obitoSaved&&!window.WLEDGER?.getDeath?.('char_obito_uchiha',s));
+      flag('wartime',y===79&&s.wars?.ww4?.out!=='prevented'&&!past('crater')&&!window.AKA?.peace(s));
       flag('sasukeWon',f['uchiha.head']==='char_sasuke_uchiha'||f['uchiha.head']==='sasuke');
       flag('playerWon',f['uchiha.head']==='player');
       flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
@@ -606,13 +611,10 @@
   function writtenScene(d,a,s,base){
     const x=writtenState(d,s),reason=writtenLock(d,s,x);
     if(reason)return {id:base.id,reason,choices:[]};
-    if(d.arcId===SASUKE){
-      const scene=x.has('whole')?base:base.loss;
-      const kin=scene.family&&typeof uchihaLine==='function'?uchihaLine(scene.family,s):'';
-      base={...base,...scene,prompt:[scene.prompt,kin].filter(Boolean).join('\n\n')};
-    }
     if(familyChild(d,s)&&base.child)base={...base,...base.child};
     if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
+    if(d.arcId===SASUKE&&base.family&&typeof uchihaLine==='function') // a brother or sister of his hears one sentence more
+      base={...base,prompt:[base.prompt,uchihaLine(base.family,s)].filter(Boolean).join('\n\n')};
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
     const shut=F()?.doors(d,s,x,base.id)||[];
     const choices=base.choices.filter(c=>x.has(c.if)&&!shut.some(r=>r.choice===c.id)).map(c=>{

@@ -10,4 +10,4 @@ Sasuke’s book owns personal memories. Use massacre.occurred for the two histor
 
 ## Playable checks
 
-Choose Sasuke’s twin in Year 62. At the district, secure the seal, persuade Itachi to refuse, and protect the courier. Resume at the hearing and compare withdrawal with presenting proof. Open Two Stones in the River in Year 71, train with your brother and follow the family into the Year 80 contest. Repeat after losing the district, compare a rescued child with a revenge departure, and check that no tournament fires. Reload before and after each shared outcome. Check a life outside the family for neutral dialogue.
+Choose Sasuke’s twin in Year 62. At the district, secure the seal, persuade Itachi to refuse, and protect the courier. Resume at the hearing and compare withdrawal with presenting proof. Open Ninety-One Pots in Year 71, train with your brother and follow the family into the Year 80 contest. Repeat after losing the district, compare a rescued child with a revenge departure, and check that no tournament fires. Reload before and after each shared outcome. Check a life outside the family for neutral dialogue.

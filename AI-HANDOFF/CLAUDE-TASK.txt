@@ -402,3 +402,15 @@ crisis-crater.js: guest() lets the masked man help on the last night if the
 book's chapter 11 gave him a reason.
 Tests: check-obito-story (five new lives for the two chapters), a new case in
 smoke-crisis-crater. That completes the character stories of item 7.
+
+After the assignment (Claude): Sasuke's book rewritten. Base 925cd2d.
+quests/story-sasuke_uchiha.json, ten chapters, 2,000 words before, 19,700 now
+with all variants. Scenes for the empty street (!whole), for the one who left
+(gone), for the one who stayed, and for the living clan (whole). The world
+flags it writes are the old ones (uchiha.sasuke, uchiha.support, uchiha.truth,
+returnYear), so the succession tournament and the family scenes go on working.
+Old saves keep their finished chapters. Tests: check-sasuke-story (new),
+check-sasuke (family places), check-friction (16 books). Not done: an event of
+its own for the night in Year 76; the old one-screen "retrieval" still stands
+for lives that never opened the book.
+Next: Naruto, Jiraiya (both still skeletons of about 2,000 words).

@@ -1,3 +1,12 @@
+## Ninety-One Pots: Sasuke's book, written anew
+- 🪴 After that night nobody told the plants. A boy of nine goes round at five every morning with a watering can, from one empty house to the next. Ninety-one pots. Not from above.
+- 🌵 There's one that he doesn't water. It's in his brother's room, and it's allowed to die. It doesn't.
+- 🏘️ If the clan's alive, it's a completely different book: there's only the cactus, and Itachi said once a month. Sasuke waters it every day. On Sundays twice.
+- 🌙 Year 76, the bench by the gate. Whether he goes or stays depends on what you know, and on a tomato. Underground he's still watering something. It's made of wood.
+- 👉 Itachi may be at home, on the run, saved, or long dead, and the story goes differently every time.
+- 💔 You can lose him as a friend, and you can win him back.
+- 📖 Chapters that you've missed no longer block the ones after them.
+
 ## Everybody In: Obito's later years
 - 🎞️ Obito's book has two more chapters, Year 72 to 78, and Year 80 and later. They're different ones, depending on what happened at the bridge.
 - 🎟️ If he came home, he's got three pupils: one's too short, one cries, and one bites. He's supposed to do the test with two bells, and he can't.

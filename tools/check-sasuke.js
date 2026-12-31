@@ -1,4 +1,4 @@
-// Play the connected books through the bundled quest engine and reload between decisions.
+// The family's places in Sasuke's book; every way through it is walked by check-sasuke-story.cjs.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
@@ -23,24 +23,6 @@ ev('nextModal=function(){window.item=modalQ.shift()};save=function(){}');
 const key='canon-sasuke_uchiha';
 api.registerPack(key,JSON.parse(fs.readFileSync(api.PACK_URLS[key])));
 assert.equal(api.getPack(key).quests.length,10);
-for(const whole of [true,false])for(const last of [false,true]){
- let s=life('clan_uchiha',71,16,60);Object.assign(s,{rank:'jonin',village:'village_konoha',team:null,npc:{},family:[],crisis:{past:{}}});
- api.ensure(s);wl.ensure(s);wl.setFlag('massacre.occurred',!whole,s);wl.setFlag('uchiha.itachi',whole?'loyal':'exiled',s);
- for(let i=1;i<=10;i++){
-  const id=key+'-'+i,d=api.getQuest(id);
-  s.age=d.yearMin-s.by;
-  if(i===10&&whole){s.crisis.past.succession={y:80,end:'won'};wl.setFlag('uchiha.head','char_sasuke_uchiha',s);}
-  const a=api.accept(id,s);assert(a.ok,id+' '+a.reason);
-  ctx.input=JSON.parse(JSON.stringify(s));ev('S=window.input');s=ctx.input;
-  const scene=api.liveScene(d,s.quests.active[id],s);assert(scene.choices.length,id+' '+scene.reason);
-  assert(!/[{}]|undefined/.test(scene.prompt),scene.prompt);
-  const c=scene.choices.at(last?-1:0),r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
-  assert(!api.choose(id,c.id,s).ok);assert.equal(s.quests.resolved[id].status,'completed');
- }
- assert.equal(s.ledger.flags['uchiha.sasuke'],whole?'stay':last?'revenge':'return');
- if(whole&&!last)assert.equal(s.ledger.flags['uchiha.support'],9);
-}
-console.log('Sasuke 10/10: both histories, first/last choices, reloads and replay guards passed');
 const voices=new Set();
 for(const [by,role] of [[56,'oldest'],[57,'itachiTwin'],[59,'older'],[62,'sasukeTwin'],[63,'younger']]){
  G.newLife({name:'Aki',cc:'fugaku_mikoto',village:'village_konoha',clan:'clan_uchiha',by,sex:'m'});
@@ -50,7 +32,7 @@ for(const [by,role] of [[56,'oldest'],[57,'itachiTwin'],[59,'older'],[62,'sasuke
  assert(!ev("hxAway('char_itachi_uchiha',78)"));assert(!ev("uchihaEnemy('char_itachi_uchiha',78)"));
  const id=key+'-1',d=api.getQuest(id),a=api.accept(id,s);assert(a.ok,a.reason);
  const sc=api.liveScene(d,s.quests.active[id],s);voices.add(sc.prompt);
- assert(sc.prompt.includes(d.scenes[0].family[role]),role);
+ assert(sc.prompt.includes(d.scenes.find(v=>v.entry==='whole').family[role]),role);
  wl.setFlag('uchiha.itachi','framed',s);assert(ev("hxAway('char_itachi_uchiha',71)"));
 }
 assert.equal(voices.size,5);
