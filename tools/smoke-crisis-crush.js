@@ -23,7 +23,7 @@ function finish(id){until(99);assert(past(id),'the day is recorded');}
 const route=r=>C.routes().find(x=>x.id===r),dead=id=>W.actorStatus(id).state==='dead',flag=k=>S.ledger.flags['crush.'+k],text=id=>past(id).text.join(' ');
 
 // 1. In Konoha it interrupts the year, once, and only one side of it is ever played.
-life();S.age--;ev('ageUp()');assert.equal(A()?.id,'crush');assert(C.html().includes('The finals'));{const a=S.age;ev('ageUp()');assert.equal(S.age,a);}
+life();S.age--;ev('ageUp()');assert.equal(A()?.id,'forest','the forest comes first in Year 75');while(A()?.id==='forest')assert(C.wait());assert(past('forest'));assert.equal(A()?.id,'crush','and the finals come straight after it');assert(C.html().includes('The finals'));{const a=S.age;ev('ageUp()');assert.equal(S.age,a);}
 finish();assert.equal(past().end,'last_seal');assert(!C.start('crush')&&!C.start('crush_suna'));
 // 2. Left alone: the Third seals Orochimaru's arms and dies; the real Kazekage has been dead for weeks. Neither is the player's doing.
 for(const x of [TH,RA]){assert(dead(x),x);assert.equal(W.getDeath(x).killer,ORO);}assert(flag('arms_sealed')&&!flag('third_alive'));assert(!dead(GA)&&!dead(NA));

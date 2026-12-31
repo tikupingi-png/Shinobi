@@ -1,3 +1,11 @@
+## The White Card – Kabuto
+- 🃏 **Kabuto Yakushi has his own story**: eleven chapters, Years 61 to 97. He’s got a biscuit tin with a card about everybody: what they like, what they can’t stand, where it hurts. There’s one left over at the back. It’s his, and there’s nothing on it.
+- 🕘 **A new event in Year 68, “One Minute to Nine”**: Root’s sent two people to the same inn, each with a wrong drawing of the other. One’s Kabuto, and the other one’s the woman who brought him up. You’ve got until nine o’clock, and there’s a man at the counter who mustn’t notice anything.
+- 🐝 She can be saved. After that he’s somebody else for the rest of his life, and he’s himself.
+- 🌉 Once a month there’s a boy on the old bridge, with a different name each time. He pushes up glasses that he isn’t wearing.
+- 🍂 The clearing where it’s been nine o’clock for weeks, and how one gets somebody out of there.
+- 💔 Seven choices after which he’s got a very nice face on that you don’t know.
+
 ## That’s Everybody – Temari & Kankurō
 - 🪵 **Temari and Kankurō have a story together**: eleven chapters in Suna, Years 66 to 97. There’s a chest of drawers in front of their bedroom door, from the inside, because of their little brother. In the evening Temari counts everybody. She stops at two.
 - 🎩 **A new event in Year 76, “The Night Before the Hat”**: Gaara’s got to sit in an empty room until it gets light, without a single grain of sand. Nobody wants to kill him. Somebody wants him to fall asleep.

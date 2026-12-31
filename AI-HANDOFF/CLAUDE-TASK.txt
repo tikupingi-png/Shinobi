@@ -664,3 +664,13 @@ It doesn't come if Rasa lives, if somebody else carries Shukaku, or if one of th
 Chapter 9 has two versions (Gaara there / gone); 10 and 11 know who of the two is missing.
 Tests: tools/check-temari-story.cjs, tools/smoke-crisis-vigil.js (both new).
 Next: Kabuto, then Yugito. No Sakura.
+
+Kabuto's book ("The White Card") and the event of Year 68
+quests/story-kabuto_yakushi.json (new): 11 chapters, Konoha, 61-97.
+Chapter 7 is the event src/crisis-blank.js ("One Minute to Nine"), an inn at the border.
+Ends: who (she asks him who he is), known (she recognised him), home (she lives, keeps bees).
+Facts: blank.played, blank.known, blank.nono.
+He joins Orochimaru in every version; with blank.nono it is the price for nobody looking for her.
+Chapter 10 has the clearing with Itachi's jutsu (war, Itachi dead) or without anybody's.
+Tests: tools/check-kabuto-story.cjs, tools/smoke-crisis-blank.js (both new).
+Next: Yugito, then the "After that" list. No Sakura.

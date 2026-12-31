@@ -1443,6 +1443,7 @@ function afterModalChoice(){
 /*__CRISIS-FOURTH__*/
 /*__CRISIS-QUIET__*/
 /*__CRISIS-VIGIL__*/
+/*__CRISIS-BLANK__*/
 /*__CRISIS-FRONT__*/
 /*__ENGINE__*/
 /*__ENGINE-WORLD__*/
