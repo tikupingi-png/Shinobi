@@ -589,3 +589,14 @@ beside Hinata", each only for somebody who remembers it from her book: `present`
 chapter 11 on whether she is.
 Test: tools/check-hinata-story.cjs (new).
 Next: Shikamaru with Asuma, then A, Mei, Onoki with Deidara, Kisame. No Sakura.
+
+Shikamaru's first book with Asuma ("Thirty-Nine Pieces") and the event of Year 78
+quests/story-shikamaru_nara.json (new): 11 chapters, 67 choices. Chapter 8 is the
+event src/crisis-bounty.js ("Out of order"). Ends: fell (Asuma dies, as it was),
+stood, closed (Kakuzu calls it off). Facts: bounty.played, bounty.asuma,
+bounty.closed, bounty.mop. `first:1`: it comes first in Year 78 and starts the
+rain event itself. It doesn't come without AKA.hunts(), or if SCD-NR-03 has saved
+him already. SCD-NR-03 can't be started in Konoha any more.
+Chapter 9 needs bounty.played and goes two ways (Asuma dead or in hospital).
+Tests: tools/check-shikamaru-story.cjs, tools/smoke-crisis-bounty.js (both new).
+Next: A, Mei, Onoki with Deidara, Kisame. No Sakura.

@@ -1,3 +1,14 @@
+## Thirty-Nine Pieces: Shikamaru has a book, and Asuma's in it
+- ☁️ There's a boy lying on the roof of a deer shed. Chōji's eaten the king. "Then nobody can lose any more," says Shikamaru, and he's very pleased about that.
+- ♟️ One game, one move each, whenever somebody comes by. Your pawn's walking through the whole book.
+- 🦌 Forty-two deer who count themselves, and one of them's missing.
+- 📝 Nought out of a hundred. There's something written on the back.
+- 🍲 A haunted cooking pot, eleven pockets, a lance that moves by itself, and a man who thinks that nobody knows about the flowers.
+- 🚬 New event in Year 78: "Out of order". It's the day by the small house, with Asuma, Hidan and Kakuzu. You can fight, you can fetch the others, you can let yourself be cut in his place, or you can work out for Kakuzu what an egg costs. There's a cleaning lady there, too, and she's got a mop.
+- 🏥 Whether Asuma comes home changes everything that follows. The fifth knock (Jiraiya) comes after it in the same year.
+- 🏔️ Forty people under the snow, eleven important people who are shouting, and one who's thinking under the table.
+- The old rescue quest for Asuma can't be started in Konoha any more. His day is told here now.
+
 ## Snail Post: Hinata has a book
 - 🐌 There's a small girl kneeling behind the watering cans. She's knocking on a snail. "Is a-anybody in?"
 - 🧦 Whatever she can't say goes into an empty shell, and then she puts moss in it. There's a drawer full of them, under the winter socks. One of them's for you. You mustn't listen.

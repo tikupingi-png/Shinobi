@@ -19,7 +19,7 @@ function go(r,c,v='win'){const x=C.choose(r,c,v);assert(x.ok,r+'/'+c+': '+x.reas
 function finish(){while(active())assert(C.wait());}
 function setBook(who,flags){S.quests=S.quests||{};S.quests.stories=S.quests.stories||{};S.quests.stories['canon-'+who]=flags;}
 function saved(){assert(flag('saved'));S.age+=2;assert(W.actorStatus(JI).available);}
-life();S.age--;ev('ageUp()');assert.equal(active()?.id,'rain');assert(C.html().includes('data-crisis="rain"'));ev('ageUp()');assert.equal(S.age,26);finish();
+life();S.age--;ev('ageUp()');assert.equal(active()?.id,'bounty','the small house by the road comes first (crisis-bounty.js)');while(active()?.id==='bounty')C.wait();assert.equal(active()?.id,'rain','and the fifth knock straight after it');assert(C.html().includes('data-crisis="rain"'));ev('ageUp()');assert.equal(S.age,26);finish();
 assert(flag('played')&&flag('intel')&&!flag('saved'));assert.equal(W.actorStatus(JI).state,'dead');assert(!C.start('rain'));
 life();start();go('pump','animal');go('pump','asura');go('pump','carry');go('retreat','leave');saved();
 life();start();go('pump','animal','lose');go('message','guard','lose');go('retreat','leave');assert(!flag('intel'));assert.equal(C.past('rain').end,'silence');
