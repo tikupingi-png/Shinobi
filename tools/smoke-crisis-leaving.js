@@ -33,7 +33,7 @@ life({village:'kumo',clan:'yotsuki'});assert(!C.start('leaving'));life();kill(OR
 life({mem:'dango dontknow fourthplate pact',bond:70});start();go('house','plates');go('house','anko');go('anko','truth');go('anko','with');go('cellar','boy');go('cellar','say');go('cellar','both');until(8);go('gate','nine');assert(A().m.hold>=60,A().m.hold);go('gate','ankosays');finish();
 assert.equal(past().end,'stopped',text());assert(flag('held')&&flag('kids')&&flag('dango')&&flag('danzo')&&!flag('mark'));assert.equal(W.actorStatus(ORO).state,'captive');assert.equal(W.actorStatus(DAN).state,'captive');
 S.age=75-S.by;assert.equal(C.crushComes(),false,'nobody gives the sign in year 75');{const p=C.start('crush');assert(!p||C.past('crush')?.end==='prevented');}assert(S.saved[THIRD]!=null,'Hiruzen lives');
-assert(!/Otogakure/.test(ev('erNewsYear(72)')||''));assert(!ev('ST_EV.find(e=>e.id==="retrieval").pre()'));S.age=82-S.by;assert(W.actorStatus(ORO).available,'and one day the door opens');
+assert(!/Otogakure/.test(ev('erNewsYear(72)')||''));assert(!ev('ST_EV.find(e=>e.id==="farbank").pre()'));S.age=82-S.by;assert(W.actorStatus(ORO).available,'and one day the door opens');
 // 5. The word alone is not enough for somebody who came for nothing else; but it still counts for something.
 life({mem:'dango'});start();until(8);go('gate','know');go('gate','dango');finish();assert(['promise','gone'].includes(past().end));assert(!flag('held'));
 life({mem:'dango dontknow',bond:60});start();go('house','where');go('house','anko');until(8);go('gate','know');go('gate','dango');finish();assert.equal(past().end,'promise',text());assert(flag('promise'));

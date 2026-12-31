@@ -465,7 +465,7 @@
       if(r){tags.add(key);tags.add(key+'.'+r.end);}
     }
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
-    if(d.arcId===ORO_BOOK||d.arcId===NEJI_BOOK)flag('sasukeLeft',!(d.arcId===ORO_BOOK?tags.has('held'):s.ledger?.flags?.['oro.held'])&&typeof hxAway==='function'&&hxAway('char_sasuke_uchiha',y));
+    if(d.arcId===ORO_BOOK||d.arcId===NEJI_BOOK)flag('sasukeLeft',!(d.arcId===ORO_BOOK?tags.has('held'):s.ledger?.flags?.['oro.held']||s.ledger?.flags?.['farbank.played'])&&typeof hxAway==='function'&&hxAway('char_sasuke_uchiha',y));
     if(d.arcId===GAARA_BOOK)flag('wartime',y===79&&s.wars?.ww4?.out!=='prevented'&&!past('crater')&&!window.AKA?.peace(s));
     if(id==='char_obito_uchiha'&&!tags.has('returned')){ // believed dead since the bridge, and never found: that's the man with one hole in his mask
       flag('masked',!window.WLEDGER?.getDeath?.(id,s)&&(!!s.ledger?.status?.[id]?.lost||s.ledger?.flags?.['kannabi.obito_lost']||event?.end==='stone'));
@@ -1453,6 +1453,7 @@
       if(typeof log === 'function') log('📜 Quest completed: ' + def.title, 'good');
       followUps(questId,s).forEach(d=>{if(!q.pendingBeats.includes(d.id))q.pendingBeats.push(d.id);});
     }
+    if(completed&&def.arcId===SASUKE&&def.step===6&&s===S)window.FARBANK?.after(); // he has gone, and somebody is running along the street
     if(typeof save === 'function') save();
     updateQuestBadge();
     return { ok: true, sour: !!def.written&&(def.friction==='break'||def.friction==='mend'&&completed&&!ch.mend||((passed?ch.bond:ch.failBond)||0)<=-6), passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };

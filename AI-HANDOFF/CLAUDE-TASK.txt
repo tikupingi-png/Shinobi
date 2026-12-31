@@ -433,3 +433,14 @@ them out of src/crisis-rain.js. Four knocks and the fifth are taught in chapter
 4. Chapter 11 is new: he's at the door, or he's dead and the others come. Missed
 chapters no longer block. Tests: check-jiraiya-story (new), check-friction (18).
 Next: a playable night in Year 76 for Sasuke, then the founders' thin books.
+
+After the assignment (Claude): Year 76, "The other bank". Base 312d70f.
+src/crisis-farbank.js (new): the day they run after Sasuke, on the event engine,
+year 76, dyn. Starts from quests.js when chapter 6 of Sasuke's book ends with
+"revenge" (FARBANK.after), or by the calendar when his book was never opened.
+Replaces the one-screen event `retrieval` in story.js. Home and caught write
+uchiha.sasuke = stay, so his book goes on with the version in which he is here.
+Kimimaro's last year is now 76 (was 75). Neji's chapter 8 uses its medicine
+version after this day, and Neji stays out of the day if his book is open.
+Four follow-ups AFT-FAR-*. Test: tools/smoke-crisis-farbank.js (new).
+Next: the founders' thin books, Madara and Izuna first.

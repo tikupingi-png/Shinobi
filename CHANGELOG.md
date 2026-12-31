@@ -1,3 +1,13 @@
+## The Other Bank: the day they run after Sasuke (Year 76)
+- 🪵 Four people are carrying a barrel north. You can knock on it. It says: “Occupied.”
+- 🍙 At every clearing one of the boys stays behind so that the others can go on. You can stay with him, or run on. You can't do both.
+- 🎒 You can carry one thing: the watering can, a rice ball, or the gatekeeper's washing line. It decides what Sasuke has got in his pocket if he goes.
+- 🧺 Or you turn round and fetch everybody who said that he'd catch up.
+- 🦴 There's a white-haired boy standing in the grass. If you once asked what his flower was called, he sits down.
+- 🗿 Four endings. In two of them he comes home, and his book goes on from there.
+- 📖 It starts straight after the bench in Sasuke's book, if he goes. In a life without his book it comes in Year 76. It takes the place of the old one-screen version.
+- 🍵 Four new short stories afterwards: ward three, a second helping, three months on a porch, and a pinch of salt.
+
 ## The Spare Sandal: Jiraiya's book, written anew
 - 👡 He leaves a left sandal behind every door, because then one's got to come back. There are a hundred and twelve. He's never fetched one.
 - 🧱 You're both in the lock-up, with a wall in between. He teaches you to knock through it. Four times means run. There's a fifth one, too.

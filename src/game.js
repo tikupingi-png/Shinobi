@@ -105,7 +105,7 @@ var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:
  char_kisame_hoshigaki:[46,79],char_neji_hyuga:[61,79],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[33,999],
  char_a_yotsuki:[32,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,79],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
  char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,79],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[39,999],char_hana_inuzuka:[57,999],
- char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[60,75],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[60,75],
+ char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[60,76],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[60,75],
  char_mei_terumi:[48,999],char_kurenai_yuhi:[47,999],
  char_araumi_funato:[62,999],char_kiyoi_yotsuki:[49,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999],
  char_ebizo:[6,90],char_kurobachi_kamizuru:[20,90],char_arashi_fuma:[15,85],char_en_oyashiro:[40,95],char_isari_funato:[40,95],char_first_raikage:[-46,17],char_second_raikage:[-26,32],char_darui:[53,999],char_kinkaku:[-2,32],char_ginkaku:[-2,32],char_killer_b:[43,999],char_dodai:[25,999],char_yugito_nii:[49,78],char_mabui:[50,79],char_c_kumo:[51,999],char_samui:[50,999],char_omoi:[62,999],char_karui:[62,999],char_toroi:[24,62],char_byakuren_mizukage:[-48,20],char_gengetsu_hozuki:[-26,32],char_third_mizukage:[2,62],char_yagura_karatachi:[42,77],char_chojuro:[59,999],char_jinin_akebino:[30,72],char_fuguki_suikazan:[28,70],char_kushimaru_kuriarare:[38,76],char_jinpachi_munashi:[28,64],char_ameyuri_ringo:[41,78],char_ao:[32,79],char_zabuza_momochi:[48,75],char_juzo_biwa:[34,68],char_utakata:[52,78],char_reto_kazekage:[-46,14],char_shamon_kazekage:[-28,28],char_chiyo:[4,78],char_sasori:[42,78],char_pakura:[14,56],char_baki:[45,999],char_maki_suna:[52,999],char_yashamaru:[42,68],char_deidara:[59,78],char_roshi:[26,78],char_han_iwa:[32,78],char_akatsuchi:[59,999],char_gari:[30,68],char_naruto_uzumaki:[62,999],char_butsuma_senju:[-56,6],char_tajima_uchiha:[-56,6],char_kagami_uchiha:[6,36],char_homura_mitokado:[6,98],char_koharu_utatane:[6,98],char_might_guy:[48,999],char_sakura_haruno:[62,999],char_rock_lee:[61,999],char_yamato:[52,999],char_anko_mitarashi:[50,999],char_ibiki_morino:[47,999],char_iruka_umino:[51,999],char_izumi_uchiha:[57,70],char_dan_kato:[21,48],char_yahiko:[44,61],char_konan:[44,79],char_kabuto_yakushi:[55,999],char_kakuzu:[-13,78],char_hidan:[56,78],char_ashina_uzumaki:[-54,42]};
@@ -1430,6 +1430,7 @@ function afterModalChoice(){
 /*__CRISIS-CLIFF__*/
 /*__CRISIS-HARBOUR__*/
 /*__CRISIS-LEAVING__*/
+/*__CRISIS-FARBANK__*/
 /*__CRISIS-ENVOY__*/
 /*__CRISIS-THREEDAYS__*/
 /*__CRISIS-FRONT__*/

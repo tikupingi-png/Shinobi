@@ -226,6 +226,6 @@
     var n=ny.apply(this,arguments);
     return held()&&typeof n==='string'?n.replace(/ ?In the Land of Rice Fields, Orochimaru founds Otogakure\./,''):n;};
   ST_EV.forEach(function(e){
-    if(['retrieval','orochimaru'].indexOf(e.id)<0)return;var pre=e.pre;
-    e.pre=function(){return !held()&&!(e.id==='orochimaru'&&curYear()>62&&S.ledger&&S.ledger.flags&&S.ledger.flags['oro.played'])&&pre.apply(this,arguments);};});
+    if(e.id!=='orochimaru')return;var pre=e.pre;
+    e.pre=function(){return !held()&&!(curYear()>62&&S.ledger&&S.ledger.flags&&S.ledger.flags['oro.played'])&&pre.apply(this,arguments);};});
 })();
