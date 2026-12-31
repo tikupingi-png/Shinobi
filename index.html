@@ -12906,9 +12906,7 @@ var ER_CH=[
  erCh(['w3_front',52,61,13,60,FIVE,2,0.5,'🩸 The Third War','The Third Shinobi World War needs everyone. Your squad is sent to the front, and half of you are under fifteen.',function(){return [
   erFightC('⚔️ Take the front line','Enemy war squad','A',function(){erGood('You survive your first real battle, and so does most of your squad.',12,350);S.warMerit=(S.warMerit||0)+1;}),
   {text:'🛰️ Scout behind enemy lines',fn:function(){if(R()<0.6)erGood('You map the enemy camps. The attack the next morning is a success.',10,300);else erBad('You are spotted and barely escape.',20);}}];},function(){return erWar('ww3');}]),
- erCh(['w3_sakumo',55,55,14,60,KON,2,1,'🐺 The White Fang’s choice','You are on Sakumo Hatake’s team. A teammate is captured, and the mission will fail if you go back for them.',function(){return [
-  {text:'🤝 Save your comrade with Sakumo',fn:function(){stSave('char_sakumo_hatake');erGood('You stand by Sakumo when the village blames him, and he does not stand alone. The White Fang lives.',10,300);}},
-  {text:'📜 Finish the mission',fn:function(){erInfo('The mission succeeds. Your comrade does not come home.');}}];},function(){return erWar('ww3');}]),
+ // the White Fang's choice is an event of its own now: crisis-whitefang.js (Year 55)
  erCh(['w3_flash',58,59,14,60,['village_iwa'],2,0.8,'⚡ The Yellow Flash','A Konoha shinobi appears in a flash of yellow. In seconds your whole company is on the ground.',function(){return [
   {text:'🏃 Run and warn the others',fn:function(){erGood('You live to report it. Iwa’s order spreads: if you see the Yellow Flash, run.',5,200);}},
   erFightC('⚔️ Fight the Yellow Flash','Minato Namikaze','S',function(){erGood('You land one hit on the Yellow Flash and live. No one in Iwa believes you.',20,600);},function(){erBad('A kunai with a seal lands beside you. Then nothing. You wake up three days later.',40);})];},function(){return erWar('ww3');}]),
@@ -14396,7 +14394,7 @@ function hxTextOK(title,txt,ch){var all=String(title||'')+' '+String(txt||'');tr
 if(typeof erNewsYear==='function'){var _hxNews=erNewsYear;erNewsYear=function(y){var n=_hxNews.apply(this,arguments);if(n&&!hxTextOK('',n))return null;return n;};}
 if(typeof stModal==='function'){var _hxStM=stModal;stModal=function(title,text,ch){if(S&&!hxTextOK(title,text,ch)){if(window.SL_DEBUG)console.log('history: skipped '+title);return;}return _hxStM.apply(this,arguments);};}
 /* era chapters: rank caps (no Genin/front chapters for the Kage) */
-var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w3_sakumo:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
+var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
 if(typeof erOK==='function'){var _hxErOK=erOK;erOK=function(c,y){if(!_hxErOK.apply(this,arguments))return false;var mx=HX_ER_MAX[c.id];if(mx!=null&&erRank()>mx)return false;return hxTextOK(c.t,c.x);};}
 /* story events: village events with child/Genin themes get an age and rank cap; the Jōnin sensei event is for Jōnin, not the Kage */
 var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_water:[99,5],m_grad:[15,1],i_stone:[15,2],i_onoki:[25,3],u_storm:[99,99],a_orphans:[99,99],
@@ -36762,6 +36760,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   actorBooks[NEJI_BOOK]=['mass','naruto'];
   const KUSHINA_BOOK='canon-kushina_uzumaki';
   actorBooks[KUSHINA_BOOK]=['ww2','war3','mass','naruto'];
+  const SAKUMO_BOOK='canon-sakumo_hatake';
+  actorBooks[SAKUMO_BOOK]=['ww1','ww2','war3','mass','naruto'];
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
@@ -36827,6 +36827,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   EVENT_CHAPTERS['canon-hashirama_senju-4']=['riverbank',-14];
   EVENT_CHAPTERS['canon-mito_uzumaki-6']=['pact',-2];
   EVENT_CHAPTERS[KUSHINA_BOOK+'-10']=['kyuubi',62];
+  EVENT_CHAPTERS[SAKUMO_BOOK+'-9']=['whitefang',55];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -36836,7 +36837,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -37266,6 +37267,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(d.arcId===KUSHINA_BOOK||familyBook(d)){ // who carries the Nine-Tails this year: Mito or Kushina, the player, or nobody
       const w=typeof bjWho==='function'?bjWho('kurama',y):{};
       flag('foxmine',!!w.you);flag('fox',!w.you&&['char_mito_uzumaki','char_kushina_uzumaki'].includes(w.cid));flag('uzumaki',s.clan==='clan_uzumaki');
+    }
+    if(d.arcId===SAKUMO_BOOK){
+      flag('partner',other?.charId===id&&other.alive!==false);flag('kin',s.family?.some(a=>a.charId===id));
     }
     if(d.arcId===KUSHINA_BOOK){
       const love=other?.charId===id&&other.alive!==false;
@@ -37789,6 +37793,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         }
       }
     }
+    if(def.id==='SCD-W2-03')return {ok:false,status:'locked',reason:'This is told in the summer of Year 55.'}; // crisis-whitefang.js
     if(def.allowStranger === false || (Array.isArray(def.requiresConnection) && def.requiresConnection.length)){
       if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.canTriggerSaveableDeath === 'function'){
         var scdRes = window.QBRIDGE.canTriggerSaveableDeath(s, def.id, { ignoreYear: false });
@@ -38532,7 +38537,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
   const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
-    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b'};
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
@@ -46911,6 +46916,166 @@ var THREEDAYS=(function(){
           c('tell','Fetch Temari. She’s got to see that.',null,'She doesn’t believe you. She comes anyway, with flour on her hands. She stands in front of a heap of sand, the most dangerous woman in Suna. “Your supper’s getting cold,” says Temari to the sand. She says it very sternly. Nothing happens. She’s already turned round. Then there’s a grain on her sleeve, and another one, and there’s a thin yellow thread running after her, over the road, up the steps, and in at the door.',Object.assign(rel(KAN,12,TEM,16),{rewards:R1}))]}]}
   ]);
   return {got:got,sky:sky,foot:foot};
+})();
+
+/* ---------- crisis-whitefang.js: "The Beans Are Up" (Year 55) on the event engine ----------
+   Sakumo Hatake could finish a mission or bring five people home. He brings them home, and the village doesn't forgive him.
+   It is the ninth chapter of his book ("Only Borrowed", quests/story-sakumo_hatake.json).
+   Left alone it goes as it is written, and Kakashi's too late. What helps is nothing heroic: somebody who comes, somebody who asks, somebody who stays.
+   How he dies is never described. Keep it like that.
+   Facts: fang.played, fang.saved, fang.both (the mission was finished as well), fang.word (the Hokage said it aloud), fang.five (how many of the five came),
+   fang.asked (somebody asked him the question). */
+var WHITEFANG=(function(){
+  'use strict';
+  var SAK='char_sakumo_hatake',KAK='char_kakashi_hatake',HIR='char_hiruzen_sarutobi',DAN='char_danzo_shimura',DUY='char_might_duy';
+  function fact(k,v){WLEDGER.setFlag('fang.'+k,v);}
+  function told(){var F=S&&S.ledger&&S.ledger.flags||{};return [].slice.call(arguments).some(function(k){return !!F['story.canon-sakumo_hatake.'+k];});}
+  function un(){var a=arguments;return function(){return !told.apply(null,a);};}
+  function there(id){return WLEDGER.actorStatus(id).available;}
+  function hurt(){return WLEDGER.actorStatus(SAK).state==='injured';} // a bad year doesn't keep him at home: he's up again when they send him
+  function grown(X){return S.age>=14&&X.rank>=1;}
+  function mine(X){return X.kin(SAK);}
+  function gone(X){return !X.up(SAK)?'Sakumo isn’t here.':'';}
+  function come(X,n){X.f.five=(X.f.five||0)+1;X.add('door',n);}
+  var BACK=4;
+  CRISIS.register({
+    id:'whitefang',title:'🌱 The beans are up',village:'village_konoha',year:55,len:11,honor:'The one who came in',met:'in the year of the beans',tag:'Konoha · time is frozen',pay:1.1,fates:[SAK],
+    logStart:'🌱 The beans are up in the Hatakes’ field. There’s somebody standing at the gate and waiting.',
+    check:function(){
+      if(S.age<6||S.rogue&&S.rogue.active||!there(SAK)&&!hurt())return null;
+      if(S.saved&&S.saved[SAK]!=null)return null; // this life has told that year already
+      if(typeof erWar==='function'&&!erWar('ww3'))return {title:'🌱 The beans are up',prevented:'🌱 There isn’t any war that somebody’d have to prevent. Sakumo Hatake’s sitting on the bench in front of his field with a mug, and he’s waiting for it to cool down. It takes too long for him.',
+        apply:function(X){X.spare(SAK,'Nobody sent him.');fact('saved',true);fact('prevented',true);}};
+      return {run:1};},
+    clock:function(t){return ['Eleven at night','Midnight','Two in the morning','Before sunrise','The day when the beans were up','A week later','Two weeks later','Three weeks later','In June','In July','The night when it rained','The next morning'][Math.min(t,11)];},
+    words:{open:'Go to the gate',log:'What’s happened so far',late:'It was over before you got there.',
+      aid:function(X){return X.t<BACK?'Wait, and keep the lamp lit':'Hoe the beans. Somebody’s got to';},
+      aidLog:function(X){if(X.t<BACK)return 'You trim the wick. There’s fog. There’s nobody coming yet.';
+        X.add('door',4);return 'You’ve hoed two rows. There was somebody standing behind the curtain. He’s put a mug on the windowsill for you, and when you’ve looked round, the curtain was hanging quite still.';}},
+    phases:[{from:0,n:'The gorge',x:'There are six of them out there. There’s one box. It’s supposed to stop a war.'},
+      {from:BACK,n:'Home',x:'They’ve all come back. There’s nobody clapping.'},
+      {from:6,n:'What they say',x:'It’s going round. It’s quieter when he comes in, and louder when he’s gone.'},
+      {from:8,n:'Summer',x:'He’s stopped going out for bread. The boy fetches it.'},
+      {from:10,n:'The night when it rained',x:'There’s always been a light on in that house.'}],
+    meters:{door:{n:'🚪 Who’s come to his door',v:5,good:1,hide:function(X){return X.t<BACK;}},
+      talk:{n:'🗯️ What they’re saying in the street',v:25,hide:function(X){return X.t<BACK;}}},
+    intro:function(X){
+      return (S.age>=14?'They’ve kept you back as a reserve, you and a mule and forty yards of rope. Down there there’s a gorge. It’s night.\n\n':'It’s night. You ought to be asleep. You’re at the Hatakes’ garden gate with a lamp, because somebody’s got to be.\n\n')+
+        'Sakumo Hatake’s out there with five people. There’s one who always packs too many socks. There’s one who’s engaged. There are two brothers who aren’t speaking. And there’s a new one, he’s seventeen.\n\nThere’s a box. It’s got two seals on it, from two great lords who’ve promised one another peace. Whoever’s holding it at sunrise can take them at their word.\n\n'+
+        'It’s been quiet the whole time.\n\nThen there’s a rumbling. It goes on for a long while. It’s the sort of rumbling that comes from a whole mountainside.';},
+    begin:function(X){if(hurt())WLEDGER.setStatus(SAK,'available');X.say('A mountainside’s come down in the gorge. There are five people underneath it.');},
+    tick:function(t,X){
+      if(t===2&&!X.f.them)X.say(X.f.both?'He’s carrying them out, one after another.':'He’s standing on a rock. The box is on the one side, and the five are on the other. He hasn’t needed long.');
+      if(t===3){X.say(X.f.both?'Six people are coming out of the fog, and there’s somebody with a box behind them.':'Six people are coming out of the fog. He’s carrying the smallest one. Nobody’s carrying a box.',X.f.both?'good':'');}
+      if(t===4&&!X.f.both)X.say('It’s on the board outside the tower: the talks have been broken off. There’s one name underneath it.','bad');
+      if(t===7&&!X.f.word)X.say('Somebody’s written something on the Hatakes’ garden wall. Kakashi’s scrubbed it off before school.','bad');
+      if(t>=5&&!X.f.both){X.add('door',-3);X.add('talk',X.f.word?-4:5);}
+      if(t===9)X.say('It’s raining. There isn’t any light on in the house at the edge of the field.','bad');},
+    over:function(X){return !!(X.f.both&&X.t>=5||X.f.stay||X.f.many||X.f.left);},
+    actors:[
+      {id:SAK,n:'Sakumo',doing:function(X){var f=X.f;return X.t<2?'On a rock, in the dark. He’s listening':X.t<BACK?'Under a mountain, digging':f.both?'Asleep, with his boots on':f.asked?'At the table. He’s looking up when there’s somebody coming':X.t<7?'At the table. “I’m quite all right,” he says':'Behind the curtain';}},
+      {id:KAK,n:'Kakashi',doing:function(X){return X.t<BACK?'At the garden gate, in his nightshirt':X.f.early?'At home. He comes home earlier these days':X.t<8?'Learning rules by heart':'In the training ground, till it’s dark';}},
+      {id:HIR,n:'Hiruzen Sarutobi',doing:function(X){return X.t<BACK?'Awake, in the tower':X.f.word?'He’s said what there was to say':'Reading a report for the third time';}},
+      {id:DAN,n:'Danzō',doing:function(X){return X.t<BACK?'Waiting for a box':X.f.both?'Holding the box':'Speaking to people, one at a time';}},
+      {id:'five',n:'The five',sim:1,doing:function(X){var n=X.f.five||0;return X.t<BACK?'Under the mountain':X.f.both?'Alive, and a bit drunk':n>=3?'They’re coming by':n?'Some of them are looking you in the eye again':'Alive. They don’t like being asked about it';}}],
+    routes:[
+      {id:'gorge',i:'⛰️',at:'field',t:'Go down into the gorge',place:'The gorge',from:0,to:4,
+        why:function(X){return !grown(X)?'You’re at home. You can only wait.':'';},stages:[
+        {x:'It’s dark, and there’s dust, and there’s a stream that hasn’t got anywhere to go any more. It’s rising. There’s somebody knocking down there on a stone.\n\nBetween you and the knocking there are people with lamps. They’re looking for the box as well.',ch:[
+          {id:'boots',t:'Don’t look at the lamps. Look at the boots',hide:un('healwayslooksattheboots'),ok:function(X){X.f.path=1;X.pts(4);X.relate(SAK,{friendship:6,trust:6},'You looked at the boots in the gorge.');return 'That’s what he always does. They’ve all got dry boots, except for the one on the left, he’s wet right up to the knee. So there’s a way through the stream. You’ve found it, behind the big rock. Nobody’s had to hit anybody.';}},
+          {id:'captain',t:'Take on the one with the biggest lamp',fight:{name:'The Captain in the Gorge',tier:'A',lv:48,title:'⛰️ The one with the biggest lamp'},ok:function(X){X.f.path=1;X.pts(5);return 'He’s sitting on the ground holding his knee. The others have looked at him, and at you, and they’ve blown out their lamps. It was a sensible decision.';},bad:function(X){X.f.path=1;X.wound(14);X.pts(1);return 'You’ve rolled all the way down, with him, with his lamp. You’re wet and there’s something wrong with your ribs. But you’re down there now.';}},
+          {id:'rope',t:'Let the rope down. All forty yards of it',stat:'strength',dc:34,ok:function(X){X.f.path=1;X.pts(3);return 'There’s been a tug at it. The mule’s looked at you reproachfully, and then it’s leaned back. You’ve gone down hand over hand.';},bad:function(X){X.f.path=1;X.wound(8);return 'The last ten yards went rather quickly. You haven’t got any skin left on your palms, but you’re standing at the bottom.';}}]},
+        {who:SAK,x:'He’s standing on a rock with his head on one side. He’s white with dust from top to toe. His sword’s glowing.\n\n“It’s over there,” says Sakumo. He’s pointing at the other side of the gorge, there’s a lamp swaying there, somebody’s running with a box. “I’d catch up with it. Easily.”\n\nThere’s the knocking again, down below. It’s got slower.\n\n“That’s the one with the socks,” says Sakumo. “He’s holding the others up.”',ch:[
+          {id:'them',t:'“Them.”',ok:function(X){X.f.them=1;X.pts(5);X.relate(SAK,{friendship:14,trust:16},'You said “Them” in the gorge.');X.say('He’s jumped. Down, not across.');return '“Yes,” says Sakumo. He’s breathed out as if you’d taken a sack off his back. He’d have done it anyway. But he hasn’t done it by himself now, and that’s a different thing, you’ll only understand that later. The box went over the ridge. Neither of you was watching.';}},
+          {id:'right',t:'“You’re only frightened of the right thing.”',hide:un('frightenedoftherightthing'),ok:function(X){X.f.them=1;X.pts(6);X.add('door',12);X.relate(SAK,{friendship:16,trust:20},'You gave him his own sentence back in the gorge.');return 'He’s looked round at you. He’s got two clean lines running down through the dust. “I said that at the kitchen table,” said Sakumo. “It was a good deal easier there.” And then he’s jumped, and you’ve jumped after him.';}},
+          {id:'both',t:'“You take them. I’ll get it.” Run',stat:'speed',dc:56,ok:function(X){X.f.them=1;X.f.both=1;X.pts(12);X.relate(SAK,{friendship:18,trust:20},'You fetched the box, that night.');return 'You’ve never run like that. You’ve gone up a wall that wasn’t one any more. You’ve had him by the collar on the ridge, just as it was getting light over there, and he’s dropped it, and you’ve caught it with your foot. It’s got two seals on it. They’re both whole.\n\nDown below somebody’s counting. “Three,” you can hear him say. “Four.” It takes a long time. “FIVE.”';},bad:function(X){X.f.them=1;X.f.tried=1;X.wound(10);X.pts(4);X.relate(SAK,{friendship:10,trust:12},'You ran after the box so that he needn’t.');return 'You’ve seen the lamp once more, very small, on the next ridge but one. Then there was only the morning. You’ve run back. You were still in time to help lift a rock off somebody’s socks.';}},
+          {id:'box',t:'“The box, Sakumo. It’s PEACE.”',ok:function(X){X.f.them=1;X.f.box=1;X.relate(SAK,{friendship:-10,trust:-12},'You said “the box” in the gorge.');return '“Yes,” says Sakumo. “I know.” He’s looked at you, for as long as one takes to say goodbye to something. There’s been a knock down there. And then he’s jumped, and it was down and not across. You’ve gone after him, you’ve dug as well, of course you have. He’s only ever said thank you to you for that.';}}]}]},
+
+      {id:'gate',i:'🏮',at:'home',t:'Wait at the garden gate with Kakashi',place:'The garden gate',from:0,to:BACK+1,
+        why:function(X){return !X.up(KAK)?'There’s nobody standing at the gate.':'';},stages:[
+        {who:KAK,x:function(X){return X.t<BACK?'He’s seven. He’s standing there in his nightshirt with a calendar.\n\n“They’re UP,” says Kakashi. “I’ve measured them. He said, when they’re up.”':'They’re coming out of the fog. He’s been counting.\n\n“Six,” says Kakashi. And then, very quietly: “Where’s the box?”';},ch:[
+          {id:'listen',t:'Squat down. One hears better like that',ok:function(X){X.f.boy=1;X.pts(3);X.relate(KAK,{friendship:10,trust:8},'You waited with him at the gate.');return 'You’re squatting there side by side, with your ears going red from listening. There’s the fog dripping. There’s something going clack, a long way off, as if somebody’d got two stones in his pocket. “THERE,” says Kakashi.';}},
+          {id:'coat',t:'Put your coat round him',ok:function(X){X.f.boy=1;X.pts(2);X.relate(KAK,{friendship:8,trust:6},'You put your coat round him at the gate.');return '“I’m not cold,” says Kakashi. His teeth are chattering. “Rule sixty-one.” “What does sixty-one say?” “One’s not cold.” He’s let the coat stay where it is.';}}]}]},
+
+      {id:'street',i:'🗯️',at:'village',t:'Go along the high street',place:'The high street',from:BACK,to:10,
+        why:function(X){return X.f.both?'They’re singing there.':'';},stages:[
+        {x:'It’s gone quiet at the baker’s.\n\nHe’s only wanted a loaf. He’s standing there with his basket, and they’re all looking at the shelves. “That was OUR peace,” somebody’s said, not to him, only quite near him.\n\nSakumo’s nodded. He’s put the right money down. He’s gone out backwards, so as not to bump into anybody.',ch:[
+          {id:'morning',t:'Wish him a good morning. So that the whole street hears it',ok:function(X){X.add('talk',-10);X.add('door',12);X.pts(3);X.relate(SAK,{friendship:8,trust:6},'You wished him a good morning, very loudly.');return '“GOOD MORNING, SAKUMO!” It’s bounced off all the houses. He’s dropped his loaf. “Good morning,” said Sakumo. He’s picked it up, he’s blown on it, and he’s stood there for a moment with his head on one side. It sounded as if he’d nearly forgotten how that goes.';}},
+          {id:'letter',t:'Read them the letter from the forty gentlemen',hide:un('fortygentlemen','theanchor'),ok:function(X){X.add('talk',-26);X.add('door',8);X.pts(5);return 'You’ve got up on a flour sack for it. “WE’VE TOLD THEM YOU WERE TWELVE FEET TALL.” You’ve read it right down to the crosses. “They’re forty people,” you said, “they’re sitting at home and they’re eating plums, and they aren’t even OURS.” Somebody’s coughed. An old man at the back’s taken his hat off. He didn’t seem to know to whom.';}},
+          {id:'argue',t:'“And if it’d been YOUR son down there?”',stat:'willpower',dc:36,ok:function(X){X.add('talk',-18);X.pts(4);return 'The baker’s wife’s opened her mouth. She’s got a son. He’s got very wide feet and he can’t swim. She’s looked at the door that’s only just shut. “He’s forgotten his change,” she said. She’s run after him with it.';},bad:function(X){X.add('talk',4);return '“He isn’t, though,” somebody’s said. They’ve got a good answer for everything. They’ve been practising on one another all week.';}}]},
+        {who:function(){return there(DAN)?DAN:null;},x:function(X){return 'There’s a list lying at the baker’s, next to the buns. One can sign it. It says that he ought to hand in his headband, of his own accord. For the sake of the village.\n\n'+(there(DAN)?'“Nobody’s being forced,” says Danzō. He’s holding out the pen to you.':'There’s a pen on a string next to it. Nobody knows who put it there.')+'\n\nThere are sixty names on it. You know the last one. It’s somebody who’s seventeen.';},ch:[
+          {id:'other',t:'Turn it over. Write on the back: PEOPLE HE’S CARRIED HOME',ok:function(X){X.add('talk',-16);X.add('door',14);X.pts(5);return 'You’ve put the first one down yourself. Then you’ve gone and stood outside. By the evening there wasn’t any room left on it. There was somebody who’d written MY SISTER, SHE HIT HIM WITH A LADLE. The other side’s been used for wrapping up buns.';}},
+          {id:'ink',t:'Knock over the ink',ok:function(X){X.add('talk',-9);X.pts(2);return 'All of it. You’re terribly sorry. It’s gone over sixty names and a bun. “How clumsy of you,” '+(there(DAN)?'said Danzō. He’s looked at you as one looks at something that one’s putting on a different list.':'somebody’s said. It didn’t sound cross. It sounded as if they’d have liked to have done it themselves.');}},
+          {id:'read',t:'Take it away with you',stat:'speed',dc:38,ok:function(X){X.add('talk',-12);X.pts(3);return 'It’s gone before anybody’s looked up from the buns. It burns very well. There’s one name that you’ve torn off first and put in your pocket. You want to talk to that one.';},bad:function(X){X.add('talk',3);return 'There’s somebody’s hand lying on it. “There’s a second copy,” says somebody politely. There’s always a second copy.';}}]}]},
+
+      {id:'five',i:'🧦',at:'village',t:'Look for the five',place:'Five different doors',from:BACK+1,to:10,
+        why:function(X){return X.f.both?'They’re sitting in the inn, all five of them.':'';},stages:[
+        {x:'It’s Jūro, the one with the socks. He’s opened the door a crack.\n\n“I never ASKED him to,” says Jūro. He’s grey. “They’re asking me in the shop whether I was worth it. A whole war. For me.” He’s holding on to the door frame. “I’ve worked it out. I’m not. Nobody is.” He’s looking past you. “If he’d only LEFT me there, I wouldn’t have to go shopping.”',ch:[
+            {id:'socks',t:'“How many pairs have you got on?”',ok:function(X){come(X,14);X.pts(4);return '“… Three,” says Jūro. “He told me to. He said, it’s going to be wet down there.” He’s looked down at his feet. They’re warm. One could see it going through him from the bottom upwards. “He thought of my SOCKS,” he said. He’s slid down the door frame, and he was howling into his knees. He was at the Hatakes’ garden gate on the Thursday. He’d brought eleven pairs.';}},
+            {id:'shop',t:'“Then we’ll go shopping. Now. The two of us.”',ok:function(X){come(X,12);X.add('talk',-6);X.pts(3);return 'You’ve bought radishes. Everybody’s stared. Jūro’s paid, his hand was shaking, and then he’s said, quite loudly, to the radishes: “I’m Jūro. I’m the one whom he got out first.” And it was as if a cork had popped. He’s gone straight there with the radishes. He didn’t even take his change.';}},
+            {id:'shame',t:'“You ought to be ashamed of yourself.”',ok:function(X){X.add('talk',4);return 'He is. That’s just it. He’s been doing nothing else for days. He’s nodded and shut the door, very softly, and you could hear that he was still standing behind it.';}}]},
+        {x:'Haru and Natsuo are sitting in the same kitchen with their backs to one another.\n\n“Tell HIM that I’d have gone back for him, too,” says Haru.\n\n“Tell HIM that he’d only have trodden on my hand,” says Natsuo.\n\nIt always used to be Sakumo who carried that to and fro. He did it the whole way out. He never lost patience once. Nao’s sitting in between and is turning her ring. “I’ve crossed him off the list,” she says very quietly. “For the wedding. My mother-in-law said that people would talk.”',ch:[
+            {id:'carry',t:'Carry it to and fro. Until they’ve had enough of it',ok:function(X){come(X,14);X.pts(4);return 'It’s taken three hours. “Tell him that he snores.” “Tell him that he cries.” “Tell him that he held my head up. Under there. With his foot.” There’s been a pause. “Tell him that it was my KNEE,” said Natsuo, and then you weren’t needed any more. They both went there on the same evening. They were arguing about who’d knock.';}},
+            {id:'invite',t:'Give Nao a pen',ok:function(X){come(X,15);X.pts(4);return 'She’s looked at the ring. It’s got a scratch in it from a rock. “There wouldn’t BE a wedding,” said Nao. She’s written it in very big letters, right at the top, over the mother-in-law: SAKUMO HATAKE. AND SON. She’s taken it round there herself. He’s read it standing on his step. It said clonk. It’s said clonk for quite a long time.';}}]},
+        {x:'It’s Toki, the one who’s seventeen. He’s sitting behind the Academy with his head over a bucket. He’s been sick every morning since. He used to be sick BEFOREHAND.\n\n“I signed it,” says Toki. “They said, all the others have.” He’s wiped his mouth. “He carried me the whole way home. I was talking all the time, I was so frightened. He kept saying ‘yes’ and ‘really?’. He wanted to know what my cat was called.”\n\nHe’s looking at the bucket.\n\n“I can’t go there,” says Toki. “What does one SAY?”',ch:[
+            {id:'everybody',t:'“He writes the same word on every slip. You’re in it.”',hide:un('sixtyonetimeseverybody','allofthematonce'),ok:function(X){come(X,24);X.pts(6);return 'You’ve told him about the drawer. He was listening with his mouth open. “And on ours? What does it say on ours?” “Go and have a look,” you said. He’s run. He’s been running since the bucket, without a coat, he’s got to the step and he’s fallen over it. When Sakumo opened, he was lying there. “She’s called Button,” said Toki from the ground. “My cat. I don’t think I told you.”';}},
+            {id:'with',t:'“Nothing. You go in and sit down.” Go with him',ok:function(X){come(X,18);X.pts(5);return 'You’ve gone along, with the bucket. He’s knocked. He was as white as chalk. Sakumo’s opened, and they’ve looked at one another, and nobody’s known how to begin. “Really?” said Sakumo at last, very cautiously. And Toki’s laughed, and he’s cried, and he’s been sick on the step. They were both cleaning it afterwards. It took them till supper.';}}]}]},
+
+      {id:'tower',i:'🏛️',at:'village',t:'Go to the Hokage',place:'The tower',from:BACK+1,to:9,
+        why:function(X){return X.f.both?'He’s holding a speech.':!X.up(HIR)?'There’s nobody sitting up there who could say it.':X.rank>=3||X.bond(HIR)>=25||mine(X)||told('firsttome')?'':'They don’t let you up the stairs.';},stages:[
+        {who:HIR,x:'He’s got the report lying in front of him. His pipe’s gone out.\n\n“He did the wrong thing,” says Hiruzen. “As a soldier. It could cost us a thousand people.” He’s rubbing his eyes. “And if my own boy’d been lying down there, I’d have kissed his boots. I’ve been sitting here for two weeks trying to turn that into one sentence.”',ch:[
+          {id:'forty',t:'Show him page forty',hide:un('firsttome'),ok:function(X){X.f.word=1;X.add('talk',-30);X.add('door',10);X.pts(7);return 'He’s turned it to the lamp. Under the seal, in pencil, there are two words and your name. There’s a small house drawn next to it. Hiruzen’s been looking at that for a long time. “He wrote down where he’s got to go if it goes wrong,” he said. “He knew that it wouldn’t be to me.” He’s taken his hat. He’s gone down the stairs without his pipe. He’s said it in the square, without any paper. It was quite short.';}},
+          {id:'both',t:'“Then say both of them.”',stat:'willpower',dc:42,ok:function(X){X.f.word=1;X.add('talk',-28);X.pts(6);return '“Both?” says the Hokage. He’s said it out there in the square the next day, with his hat in his hand. “It was against the order. It was right. I can’t get it any shorter than that.” It’s been very quiet. Then somebody at the back’s begun to clap, and it was Jūro, or it was somebody else with very thick socks.';},bad:function(X){X.add('talk',-5);X.pts(1);return '“Not yet,” says Hiruzen. “When it’s got a bit quieter.” He believes that himself. One can see how tired he is. It’s going to be too quiet by then, but nobody knows that.';}},
+          {id:'visit',t:'“Don’t say anything. Go there and drink tea.”',ok:function(X){X.add('door',20);X.pts(4);return 'It’s got about that the Hokage was sitting on the Hatakes’ step on Sunday, for two hours, next to a pumpkin. Nobody’s found out what they were talking about. They weren’t talking. They’d both burnt their tongues.';}}]}]},
+
+      {id:'boy',i:'📖',at:'village',t:'Look in on Kakashi',place:'The training ground',from:BACK+1,to:11,
+        why:function(X){return X.f.both?'He’s asleep on his father’s boots.':!X.up(KAK)?'He isn’t here.':'';},stages:[
+        {who:KAK,x:'He’s throwing. He’s hit the middle eleven times. It’s getting dark, and he’s been at it since midday.\n\n“If I’m good enough,” says Kakashi, “they’ll forget it.” He’s pulled them out of the post again, one after another. “I don’t break any. Not one. Then it adds up again. For both of us.”\n\nHe’s got something in his eye. He’s got it in both of them.',ch:[
+          {id:'rule',t:'“What does number one hundred and eight say?”',hide:un('numberonehundredandeight'),ok:function(X){X.f.early=1;X.f.boy=1;X.add('door',18);X.pts(5);X.relate(KAK,{friendship:14,trust:14},'You asked him about number one hundred and eight.');return 'He’s stopped with his arm in the air. “That isn’t a rule,” said Kakashi. “That’s only what one WANTS.” “And did he keep to it?” It’s been a long time. There were crickets. “Yes,” said Kakashi. “All five of them. And himself.” The thing’s dropped out of his hand. He’s run home. He was there before the lamps were lit.';}},
+          {id:'home',t:'“Come home early today. And tomorrow. He counts your steps.”',ok:function(X){X.f.early=1;X.f.boy=1;X.add('door',12);X.pts(4);X.relate(KAK,{friendship:10,trust:10},'You sent him home early.');return '“He can’t hear me,” says Kakashi. “I’m very quiet.” “He hears you as far as the mill.” He’s thought about that. He’s packed his things together. When he’d got to the bend, one could see that he was treading a bit harder, with every step, so that it’d be easier.';}},
+          {id:'throw',t:'Stay. Throw with him',ok:function(X){X.f.boy=1;X.add('door',3);X.pts(2);X.relate(KAK,{friendship:9,trust:6},'You stayed at the training ground until it was dark.');return 'You’ve stayed until one couldn’t see the post any more. You’ve only heard it. Tock. Tock. He didn’t say anything else. He was glad, you think. There’s been a light on at the other end of the field the whole time, and somebody was waiting with the rice.';}}]}]},
+
+      {id:'door',i:'🚪',at:'village',t:'Knock at the Hatakes’ door',place:'The house at the edge of the field',from:BACK+1,to:11,
+        why:function(X){return X.f.both?'He’s asleep.':gone(X);},stages:[
+        {who:SAK,x:'“That’s kind of you,” says Sakumo. “I’m quite all right.”\n\nHe’s let you in. He’s swept. The stones are lying in the drawer in rows, there’s a new one there, its slip’s got five names on it.\n\nHe’s poured the tea. He’s drinking it. He hasn’t burnt himself. It’s been standing there since the morning.',ch:[
+          {id:'chair',t:'Don’t say anything. Move your chair next to his',hide:un('movedthechair'),ok:function(X){X.f.sat=1;X.add('door',22);X.pts(5);X.relate(SAK,{friendship:14,trust:16},'You moved your chair again.');return 'It’s scraped across the floor. He knows that noise. He’s shut his eyes. You’re sitting there shoulder to shoulder, and there’s a cart going past, and four hundred of them say good evening. “I keep hearing the knocking,” says Sakumo after an hour. “He’d stopped, you know. When I got there. I thought that I was too slow.” You’ve only nodded. You’re still there.';}},
+          {id:'kettle',t:'Put a full kettle in his arms',hide:un('afullkettle'),ok:function(X){X.f.sat=1;X.add('door',20);X.pts(5);X.relate(SAK,{friendship:12,trust:14},'You gave him the kettle.');return 'He’s looked at it in surprise. You hadn’t seen that his hands were shaking, he’d put them under the table. It’s slopped on to the floor. It’s got less, very slowly. “I’d forgotten that one,” says Sakumo to the spout. “I know such a lot of tricks for other people.”';}},
+          {id:'tea',t:'Make some fresh. Much too hot',ok:function(X){X.f.sat=1;X.add('door',14);X.pts(3);X.relate(SAK,{friendship:8,trust:8},'You made him tea that was too hot.');return 'He’s blown on it. He’s waited. “Ow,” says Sakumo. And then he’s put his hand over his face, and his shoulders were going, and it wasn’t quite clear for a while which of the two it was. It was both. “That’s the first thing that I’ve tasted since the spring,” he said.';}},
+          {id:'fine',t:'“If you’re all right, then I’ll be off.”',ok:function(X){X.add('door',-6);return '“Yes,” says Sakumo. “Thank you for coming.” He’s seen you as far as the gate. He’s held it open for you. He’s wished you a good way home, and it’s only later that you’ve noticed that he’d said it like somebody who’s going on a journey himself.';}}]},
+        {who:SAK,x:'He’s tidied up. One can see that he’s been at it for days.\n\n“I thought that you might like the good cushion,” says Sakumo. He’s wrapped it up. “And the knife, it’s still quite sharp. And there’s somebody who ought to have the drawer. I don’t know whom to ask.” He’s smiling. It’s very friendly, that smile, it’s painted on. “It’d only be standing about here.”\n\nYour neck’s gone cold. It’s nothing. He’s only being kind. He’s always been like that.\n\nIt isn’t nothing.',ch:[
+          {id:'ask',t:'Ask him. “Sakumo. Are you thinking of not being here any more?”',ok:function(X){X.f.asked=1;X.add('door',30);X.pts(8);X.relate(SAK,{friendship:18,trust:24},'You asked him the question.');return 'It’s out. It’s standing there in the kitchen. You thought that one mustn’t say that, that it’d make it worse.\n\nHe’s put down the cushion. “Yes,” says Sakumo. And one can see that it’s the first time for months that he’s breathed in properly. “I thought that nobody’d noticed. I didn’t want to be a bother to anybody.” You haven’t got a clever answer. You’ve said that you’re staying to supper. You’ve said it for tomorrow as well, and you’ve told Jūro, and '+(there(DUY)?'Duy, and ':'')+'the woman next door. He’s given you the knife, and the other thing, the white one. “Look after them for me,” he said. “Not for good.” “No,” you said. “Only borrowed.”';}},
+          {id:'key',t:'Pull the key out of your collar. “You said twenty years.”',hide:un('thekeyonastring','thepatchwiththefield'),ok:function(X){X.f.asked=1;X.add('door',28);X.pts(7);X.relate(SAK,{friendship:16,trust:20},'You had the key with you.');return '“There are four hundred and thirteen of them,” you’ve said. “I can’t do that by myself. I’d walk past half of them. I don’t even know which one’s got a bench.” He was looking at that key, it was swinging. “You’d find them,” said Sakumo. “No,” you said. “I’d be on TIME everywhere.” It’s been quiet. Something’s twitched at the corner of his mouth. “That’d be dreadful,” he said. And then he’s told you. All of it. Until it got light. He’s asked you whether you’d come again tomorrow.';}},
+          {id:'take',t:'Take the cushion. “Thank you very much.”',ok:function(X){X.add('door',-10);return 'It’s a very good cushion. You’ve carried it home under your arm. He’s stood on the step for a long time and has looked after you, he’s lifted his hand each time that you turned round. You’ve turned round three times. You’ve wondered why.';}}]}]},
+
+      {id:'night',i:'🌧️',at:'*',t:'There’s no light on in that house',place:'The house at the edge of the field',from:9,to:11,
+        why:function(X){return X.f.both?'':gone(X);},stages:[
+        {x:function(X){return 'It’s raining so hard that one can’t see the field any more. You’d only wanted to shut your window.\n\nThere’s always been a light on over there. One’s got used to it, like a star.\n\nIt’s dark.\n\n'+(X.f.early?'There’s a small figure standing in your doorway, he’s wet through. “He’s sitting there,” says Kakashi. “He isn’t saying anything. I came home early.” ':'')+'It’s surely nothing. One doesn’t want to wake anybody.';},ch:[
+          {id:'go',t:'Go over there. Go in. Stay',final:1,ok:function(X){X.f.stay=1;X.pts(10);X.relate(SAK,{friendship:22,trust:26},'You came in, the night when it rained.');return (told('firsttome')?'You’ve only got one boot on. There’s somebody standing in the middle of the road, in the rain, without a coat, halfway between his door and yours. “I was coming to you,” says Sakumo. “It’s in there. On page forty.” He was shaking so badly that he could hardly stand. “I’ve stopped a few times.” You’ve held on to him.':'The door isn’t locked. The step says clonk. He’s sitting in the dark on the kitchen floor in front of the drawer, he’s got his knees drawn up. He’s lifted his head. “I’m quite …” says Sakumo. It hasn’t gone any further than that. You’ve sat down next to him on the floor.')+'\n\nYou haven’t said anything wise. You’ve put the kettle on. You’ve taken the sword off the wall and stood it outside in the rain, and he’s watched you do it, and he’s nodded. You were still there at four. You were still there at six, and then there was a snail on the windowpane, and you’ve both looked to see whether it’d get to the top.\n\nIt did. It took until breakfast.';}},
+          {id:'all',t:'Run from door to door. Fetch them all',final:1,hide:function(X){return (X.f.five||0)<2;},ok:function(X){X.f.many=1;X.pts(12);X.relate(SAK,{friendship:20,trust:24},'You brought them all to his door.');return 'You’ve hammered on every one of them. Jūro’s come in his socks. The brothers were carrying a pot between them, and Nao’d got a lamp, and she’d brought her mother-in-law.'+(there(DUY)?' Duy’s come down the hill on his hands, he’d got the wrong day’s training.':'')+'\n\nSakumo’s opened the door. He was standing there, in the dark, and there were eleven people in front of him, streaming with rain. “We’ve got soup,” said Jūro. Nobody could think of anything better.\n\nHe’s looked from one to the next. His lips were moving. You know what he was doing. He was counting. “Everybody,” said Sakumo, and then his knees gave way, and there were a good many hands there.';}},
+          {id:'leave',t:'Shut the window. He’ll want to be left in peace',final:1,ok:function(X){X.f.left=1;return 'One doesn’t want to intrude. You’ve told yourself that you’ll go over there tomorrow. First thing. You’ve put your boots by the door for it.';}}]}]}
+    ],
+    resolve:function(X){
+      var f=X.f,n=f.five||0,text=[],end;
+      fact('played',true);fact('five',n);if(f.word)fact('word',true);if(f.asked)fact('asked',true);
+      if(!X.alive(SAK))return {id:'gone',title:'🌱 The beans are up',text:['There’s nobody standing at the gate any more.']};
+      if(f.both){end='both';fact('both',true);
+        text.push('🌱 All five of them. And the box. They’ve carried Sakumo Hatake up and down the high street until he asked whether he might perhaps lie down.','The two lords have to keep their word, for the time being at any rate. Nobody in the village ever finds out how close it was. He knows it. “It could just as well have been the other way,” he says to you, weeks later, on the bench. “Then I’d have gone down there all the same.”');}
+      else if(f.stay||f.many||X.m.door>=65&&!f.left){end=f.many?'many':f.stay?'stay':'door';
+        text.push(f.many?'🌧️ They’ve stayed until it got light. After that somebody’s always come: on Mondays Jūro, on Tuesdays the brothers, together. Nobody ever talked about it. They’d simply noticed that there’s a door there.':
+          f.stay?'🌧️ It wasn’t over the next morning. It’s never over the next morning. But there was one. You’ve come again in the evening, and the evening after that.':
+          '🌧️ There wasn’t any light on that night because there were too many people sitting in front of the lamp. One could hear them right across the field. Somebody was singing about socks.');
+        text.push('He doesn’t go on missions any more. Now and then somebody in the street still says something. He hears it. He hears everything. And then he goes home, and there’s somebody there.',
+          there(KAK)?'“You came home early,” Sakumo says to his son. “Yes,” says Kakashi. He’s holding out a mug to him. “It’s too hot.”':'There are four hundred and thirteen stones lying in the drawer. They’ve all got to go back sometime.');}
+      else{end='late';X.die(SAK,'Konoha didn’t forgive him, and he didn’t forgive himself.','world','Nobody');
+        text.push('🕯️ Sakumo Hatake’s dead. He was thirty-five. It was very quiet that morning, all along the edge of the field.',
+          there(KAK)?'Kakashi came in from training. He’s seven. He’s told people that he was late.':'The step at the front door’s still wobbling.',
+          n||f.sat||f.asked?'There were people who’d come. It’s true, and it wasn’t anybody’s fault, and you’re going to go over every single evening of that summer all the same. One does that. You’ve done it with your chair pulled up next to somebody else’s.':'All the five were standing at the back, by the wall. None of them could look at the others. It’s said that everybody in the village could hear him go by, that day, for the first time.');}
+      if(end!=='late'){X.spare(SAK,{both:'All five came home, and the box as well.',many:'They all came to his door.',stay:'Somebody came in and stayed.',door:'There was always somebody there.'}[end]);fact('saved',true);X.relate(SAK,{friendship:10,trust:10},'The summer when the beans were up.');}
+      if(X.up(KAK)&&(f.boy||end!=='late'))X.relate(KAK,{friendship:end==='late'?6:14,trust:end==='late'?6:14},end==='late'?'You were there that summer.':'You didn’t leave his father by himself.');
+      return {id:end,title:{both:'🌱 Five, and a box',many:'🌧️ Eleven people in the rain',stay:'🌧️ A snail on the windowpane',door:'🌧️ Too many people for one lamp',late:'🕯️ It was very quiet'}[end],text:text};}
+  });
+  ST_EV.unshift({id:'whitefang',t:'The beans are up',y:[55,55],p:1,pre:function(){var p=CRISIS.plan();return !!p&&p.def.id==='whitefang';},run:function(){CRISIS.start('whitefang');}});
+  return {told:told};
 })();
 
 /* ---------- crisis-front.js: the battle of the year on your own front, on the event engine ----------

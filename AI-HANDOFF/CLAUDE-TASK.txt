@@ -545,3 +545,15 @@ No tall artwork yet: the bar uses her normal portrait.
 Tests: tools/check-kushina-story.cjs (new), check-friction.cjs adapted.
 Next: batch 3 of docs/character-quests-plan.md (Sakumo, Chiyo and Sasori, Rock
 Lee, Hinata). No Sakura.
+
+Sakumo's first book ("Only Borrowed") and the event of Year 55
+quests/story-sakumo_hatake.json (new): 11 chapters, 77 choices, about 15,300
+words. Chapter 9 is the event src/crisis-whitefang.js ("The beans are up").
+Ends: both, many, stay, door (he lives), late (he doesn't). How he dies is
+never described, the test checks that. Facts: fang.played, fang.saved, ...
+Removed: era event w3_sakumo (one click, same year). SCD-W2-03 can't be started
+any more; quests of old saves that are already running go on.
+story-kakashi_hatake.json: cast.dad, nine texts have a version with his father
+alive.
+Tests: tools/check-sakumo-story.cjs, tools/smoke-crisis-whitefang.js (both new).
+Next: Chiyo and Sasori, Rock Lee, Hinata. No Sakura.

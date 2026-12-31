@@ -1,3 +1,15 @@
+## Only Borrowed: Sakumo has a book, and a summer of his own
+- 🪨 The White Fang takes a stone from every place he's sent to. It's only borrowed, he says, so he's got to come back. There's a whole drawer of them.
+- 🐌 It starts with a snail in the middle of the road, and a man who won't let anybody hurry it.
+- 🐦 Two yellow stones and a wooden bird that isn't finished. They belong to somebody in the desert.
+- 🍵 The tea's always too hot. He's surprised every evening.
+- 🌱 New event in Year 55: "The beans are up". Five people come home, the box doesn't, and the whole village has got an opinion about it.
+- 🚪 There are several ways to get him through that summer. One's in the gorge, one's five doors in the village, and one's his own kitchen.
+- 📖 The book teaches you answers that you'll be able to use there.
+- 🏜️ The last two chapters take the drawer apart, stone by stone, with him or without him.
+- 🐕 Kakashi's book knows now if his father's still alive, and tells those evenings differently.
+- 🧹 The old short quest and the old one-click event about the same summer are gone. If you've already started the quest, you can still finish it.
+
 ## Tomato: Kushina has a book of her own
 - 🍅 It's raining tomatoes at the Academy. There's a girl standing on the roof with a crate. She's been here since Tuesday.
 - 🌊 A soup that's meant to taste of home. One pinch of salt, it said on the jar. She's taken all of it, and now the sea's coming down the stairs.

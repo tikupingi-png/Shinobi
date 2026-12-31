@@ -34,7 +34,7 @@ function hxTextOK(title,txt,ch){var all=String(title||'')+' '+String(txt||'');tr
 if(typeof erNewsYear==='function'){var _hxNews=erNewsYear;erNewsYear=function(y){var n=_hxNews.apply(this,arguments);if(n&&!hxTextOK('',n))return null;return n;};}
 if(typeof stModal==='function'){var _hxStM=stModal;stModal=function(title,text,ch){if(S&&!hxTextOK(title,text,ch)){if(window.SL_DEBUG)console.log('history: skipped '+title);return;}return _hxStM.apply(this,arguments);};}
 /* era chapters: rank caps (no Genin/front chapters for the Kage) */
-var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w3_sakumo:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
+var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
 if(typeof erOK==='function'){var _hxErOK=erOK;erOK=function(c,y){if(!_hxErOK.apply(this,arguments))return false;var mx=HX_ER_MAX[c.id];if(mx!=null&&erRank()>mx)return false;return hxTextOK(c.t,c.x);};}
 /* story events: village events with child/Genin themes get an age and rank cap; the Jōnin sensei event is for Jōnin, not the Kage */
 var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_water:[99,5],m_grad:[15,1],i_stone:[15,2],i_onoki:[25,3],u_storm:[99,99],a_orphans:[99,99],
