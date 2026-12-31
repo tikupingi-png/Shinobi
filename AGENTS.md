@@ -37,3 +37,5 @@ For the GitHub handoff to Claude Code and optional paid tasks, read [Claude task
 For the approved three-release expansion and Claude’s implementation checklist, read [The Living Shinobi World](docs/living-shinobi-world.md).
 
 For friendships across villages, private letters and NPC pairs in crises, see [The Living Shinobi World](docs/living-shinobi-world.md#friends-across-borders).
+
+For the bot village (Kunai, Hayate, Kiri, Tetsu, Raijin and the judge Law), its ranks, votes and rotating jobs, use the skill in [.claude/skills/village](.claude/skills/village/SKILL.md); `tools/village.py` keeps the ledger.
