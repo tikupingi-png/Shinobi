@@ -1,3 +1,11 @@
+## That’s Everybody – Temari & Kankurō
+- 🪵 **Temari and Kankurō have a story together**: eleven chapters in Suna, Years 66 to 97. There’s a chest of drawers in front of their bedroom door, from the inside, because of their little brother. In the evening Temari counts everybody. She stops at two.
+- 🎩 **A new event in Year 76, “The Night Before the Hat”**: Gaara’s got to sit in an empty room until it gets light, without a single grain of sand. Nobody wants to kill him. Somebody wants him to fall asleep.
+- 🚪 This time the chest’s standing on the other side. You keep him awake: with a theatre in a drawer, with times tables for a raccoon, or with sixty people in nightshirts.
+- 🎭 The Crow doesn’t squeak any more. Somebody’s sabotaging it. It’s never been so good.
+- 🕯️ The late chapters are there twice, in case there’s a brother missing. She’s got to find out how one counts then.
+- 💔 Seven choices after which there’s one cup too few on the table.
+
 ## And You? – Rin
 - 🌸 **Rin Nohara has her own story**: eleven chapters in Konoha, Years 54 to 95. She asks everybody how they are, and she keeps all the splinters that she’s ever taken out in a tin with a crane on it. There’s one in her own thumb. She’s never told anybody.
 - 🕯️ **A new event in Year 60, “The Quiet Ones”**: a barn behind the front, one night, nineteen wounded. You decide who comes first. Whoever’s shouting has air. Everybody’s got less time than they say.

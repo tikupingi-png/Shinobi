@@ -654,3 +654,13 @@ The winter of Year 61 stays where it is (AFT-KAN-RIN, AFT-KAN-SEA). Chapters 9 a
 have two versions, for kannabi.rin_saved / Obito at home and for her death.
 Tests: tools/check-rin-story.cjs, tools/smoke-crisis-quiet.js (both new).
 Next: Temari and Kankuro, then Kabuto and Yugito. No Sakura.
+
+Temari and Kankuro's book ("That's Everybody") and the event of Year 76
+quests/story-temari_kazekage.json (new): 11 chapters, 82 choices, Suna, 66-97.
+Chapter 7 is the event src/crisis-vigil.js ("The Night Before the Hat").
+Ends: slept (a hole in the wall, he's given the hat all the same), kept, all.
+Facts: vigil.played, vigil.kept, vigil.said, vigil.all.
+It doesn't come if Rasa lives, if somebody else carries Shukaku, or if one of the three is gone.
+Chapter 9 has two versions (Gaara there / gone); 10 and 11 know who of the two is missing.
+Tests: tools/check-temari-story.cjs, tools/smoke-crisis-vigil.js (both new).
+Next: Kabuto, then Yugito. No Sakura.
