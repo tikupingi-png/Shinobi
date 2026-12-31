@@ -22,7 +22,7 @@ ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendC
 const api=ctx._QUESTS_API;
 
 const key='canon-killer_b',book=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));api.registerPack(key,book);
-const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya','madara_uchiha','izuna_uchiha','naori_uchiha','kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki','kushina_uzumaki','sakumo_hatake','sasori','rock_lee','hinata_hyuga','shikamaru_nara','a_yotsuki','mei_terumi','onoki_tsuchikage','kisame_hoshigaki'].map(k=>'canon-'+k);
+const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya','madara_uchiha','izuna_uchiha','naori_uchiha','kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki','kushina_uzumaki','sakumo_hatake','sasori','rock_lee','hinata_hyuga','shikamaru_nara','a_yotsuki','mei_terumi','onoki_tsuchikage','kisame_hoshigaki','rin_nohara'].map(k=>'canon-'+k);
 assert(F,'friction module is in the bundle');
 const base=life('clan_nara',48,14,60);
 Object.assign(base,{team:null,rank:'jonin',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},jin:null,bj:null,trauma:0,rep:40,crisis:{past:{}},posts:[]});
@@ -37,6 +37,7 @@ const books=KEYS.map(key=>{const raw=JSON.parse(fs.readFileSync(api.PACK_URLS[ke
 function setup(b,i,o={}){const d=b.ch[i-1],y=o.year||d.yearMin,age=o.age||(b.key==='canon-shisui_uchiha'||b.key==='canon-obito_uchiha'?14:25),s=use(JSON.parse(clean));s.by=y-age;s.age=age;s.village=b.B.rules.home;if(age<=15)s.rank='chunin';
  s.npc[b.lead]={met:true,rel:o.bond??50,bf:{trust:30},mt:{how:'x',y:y-1}};
  for(let n=1;n<i;n++)s.quests.resolved[b.key+'-'+n]={status:'completed',year:y-2};
+ for(const q of b.ch.slice(0,i-1))if(q.eventId&&q.yearMin===y)s.crisis.past[q.eventId]={y,end:'given',title:'t',text:['t']}; // that day is over, and the next chapter's still in the same year
  if(b.key==='canon-obito_uchiha')s.quests.resolved['canon-minato_namikaze-5']={status:'completed',year:y-2};
  if(y>=61&&b.key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};
  for(const [n,y] of [['kawarama',-18],['itama',-15]])if(b.key==='canon-'+n+'_senju'&&i>1){(s.saved??={})[b.lead]=y;const f=((s.ledger??={}).flags??={});f[n+'.alive']=f[n+'.saved']=true;s.crisis.past[n]={y,end:'saved'};} // he came home

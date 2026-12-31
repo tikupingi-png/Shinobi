@@ -46,6 +46,8 @@
   actorBooks[ONOKI_BOOK]=['mass','naruto'];
   const KISAME_BOOK='canon-kisame_hoshigaki';
   actorBooks[KISAME_BOOK]=['war3','mass','naruto'];
+  const RIN_BOOK='canon-rin_nohara';
+  actorBooks[RIN_BOOK]=['war3','mass','naruto'];
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
@@ -120,6 +122,7 @@
   EVENT_CHAPTERS[MEI_BOOK+'-8']=['kettle',76];
   EVENT_CHAPTERS[ONOKI_BOOK+'-8']=['loud',78];
   EVENT_CHAPTERS[KISAME_BOOK+'-9']=['fourth',79];
+  EVENT_CHAPTERS[RIN_BOOK+'-7']=['quiet',60];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -129,7 +132,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,RIN_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -563,7 +566,7 @@
     if(d.arcId===SASORI_BOOK){
       flag('kin',s.family?.some(a=>a.charId===id||a.charId==='char_chiyo'));flag('inarms',window.WLEDGER?.getDeath?.(id)?.killer==='char_chiyo');
     }
-    if([LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK].includes(d.arcId))flag('kin',s.family?.some(a=>a.charId===id));
+    if([LEE_BOOK,HINATA_BOOK,SHIKA_BOOK,A_BOOK,MEI_BOOK,ONOKI_BOOK,KISAME_BOOK,RIN_BOOK].includes(d.arcId))flag('kin',s.family?.some(a=>a.charId===id));
     if(d.arcId===SAKUMO_BOOK){
       flag('partner',other?.charId===id&&other.alive!==false);flag('kin',s.family?.some(a=>a.charId===id));
     }
@@ -1835,7 +1838,7 @@
   const STORY_ART={char_shisui_uchiha:'shisui',char_kakashi_hatake:'kakashi',char_minato_namikaze:'minato',char_itachi_uchiha:'itachi',char_killer_b:'killer-b',
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
-  const BAR_ACCENT={char_a_yotsuki:'#c9503a',char_mei_terumi:'#d07a4e',char_onoki_tsuchikage:'#b9a36a',char_kisame_hoshigaki:'#4f86b3',char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
+  const BAR_ACCENT={char_a_yotsuki:'#c9503a',char_mei_terumi:'#d07a4e',char_onoki_tsuchikage:'#b9a36a',char_kisame_hoshigaki:'#4f86b3',char_rin_nohara:'#c77fa8',char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
     char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6',char_sasori:'#c8553d',char_rock_lee:'#5fae57',char_hinata_hyuga:'#b9a5e8',char_shikamaru_nara:'#7f9a6a'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];

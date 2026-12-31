@@ -1,3 +1,11 @@
+## And You? – Rin
+- 🌸 **Rin Nohara has her own story**: eleven chapters in Konoha, Years 54 to 95. She asks everybody how they are, and she keeps all the splinters that she’s ever taken out in a tin with a crane on it. There’s one in her own thumb. She’s never told anybody.
+- 🕯️ **A new event in Year 60, “The Quiet Ones”**: a barn behind the front, one night, nineteen wounded. You decide who comes first. Whoever’s shouting has air. Everybody’s got less time than they say.
+- 🛒 It can really be done: all nineteen. It depends on the order, and on somebody asking the twentieth.
+- 🌨️ The last three chapters are there twice, for a life in which she’s gone since that winter, and for one in which she isn’t. What you did after Kannabi Bridge counts.
+- 🦔 There’s a hedgehog. He’s called Colleague.
+- 💔 Seven choices after which she only says “Fine, thank you”.
+
 ## Three Sentences, One Lie – Kisame
 - 🦈 **Kisame Hoshigaki has his own story**: eleven chapters in Kiri, Years 54 to 93. There’s a boy sitting at the end of a pier with his feet in the water. If you put yours in as well, he can hear whether you’re fibbing.
 - 🖐️ He’s got a game: three sentences, two are true, one’s a lie. He’s told you something with it once, when he was eleven. It’s taken twenty-two years until somebody works it out.

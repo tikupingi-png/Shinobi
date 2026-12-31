@@ -643,3 +643,14 @@ Without the Akatsuki, or with Obito saved, he never leaves Kiri: the event only 
 a note, and chapters 6 to 8 can't be played then.
 Tests: tools/check-kisame-story.cjs, tools/smoke-crisis-fourth.js (both new).
 Next: batch 5 (Rin, Temari and Kankuro, Kabuto, Yugito). No Sakura.
+
+Rin's book ("And You?") and the event of Year 60
+quests/story-rin_nohara.json (new): 11 chapters, 78 choices, Konoha, 54-95.
+Chapter 7 is the event src/crisis-quiet.js ("The Quiet Ones"): no villain, an order of
+patients with hidden time. Its stages use when: for the second try.
+Ends: alone (Rin does it by herself), asked, all (all nineteen, and somebody asked her).
+Facts: quiet.played, quiet.asked, quiet.all, quiet.stone.
+The winter of Year 61 stays where it is (AFT-KAN-RIN, AFT-KAN-SEA). Chapters 9 and 11
+have two versions, for kannabi.rin_saved / Obito at home and for her death.
+Tests: tools/check-rin-story.cjs, tools/smoke-crisis-quiet.js (both new).
+Next: Temari and Kankuro, then Kabuto and Yugito. No Sakura.
