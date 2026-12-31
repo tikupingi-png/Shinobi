@@ -2877,7 +2877,7 @@ var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
 var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[44,'Second Shinobi World War'],[51,'Interwar peace'],[52,'Third Shinobi World War'],[62,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:24},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];window.ERA_PICK=ERA_PICK;
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
-var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-22,35],char_naka_uchiha:[-23,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
+var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-29,35],char_naka_uchiha:[-30,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
  char_third_kazekage:[10,58],char_rasa_kazekage:[35,75],char_gaara_kazekage:[63,999],char_temari_kazekage:[59,999],char_kankuro_kazekage:[59,999],
  char_hiruzen_sarutobi:[6,75],char_asuma_sarutobi:[47,78],char_konohamaru_sarutobi:[66,999],char_sakumo_hatake:[20,55],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[38,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[43,79],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[6,79],
@@ -36815,6 +36815,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
   EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
+  EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -36824,7 +36825,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -36858,7 +36859,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
-      if((founders.includes(book)||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
+      if((founders.includes(book)||book===NAORI||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=lastPage(book,r,s);
@@ -37147,7 +37148,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.events?.[i+1]||(b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined),
-      epilogue:familyBooks.includes(b.key)||b.key===SASUKE||b.key===NAORI?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:familyBooks.includes(b.key)||b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -37263,6 +37264,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         flag(name+'Here',!lost&&(alive===true||s.saved?.[key]!=null)&&!s.ledger?.status?.[key]?.captured);
       }
       const ban=f['izanagi.banned']??f['ws.izanagi_banned'],pact=f['pact.success']??f['ws.pact_success'];
+      if(d.arcId===NAORI){flag('clansman',s.clan==='clan_uchiha');flag('campchild',['izuna','madara'].includes(s.cc?.pair));flag('nakaByYou',window.WLEDGER?.getDeath?.('char_naka_uchiha',s)?.killer==='player');}
       flag('ban',ban===true);flag('legal',ban===false);
       flag('pact',pact===true);flag('split',pact===false);
     }
@@ -37308,11 +37310,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(d.step===1&&!familyChild(d,s)&&!x.has('kin|partner|met')&&!['clan_senju','clan_uchiha','clan_uzumaki'].includes(s.clan))return 'Meet '+d.storyName+' first.';
       return '';
     }
-    if(d.arcId===NAORI){
-      if(!['clan_senju','clan_uchiha'].includes(s.clan))return 'The two ferry crews take only Senju or Uchiha hands.';
-      if(curYear(s)>d.yearMax)return 'The ferry has moved on.';
-      return d.step<=4&&!x.has('present')?'Naori is unavailable.':'';
-    }
     if(d.friction){
       if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
       return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
@@ -37346,7 +37343,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
-    if(founders.includes(d.arcId))return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
+    if(founders.includes(d.arcId)||d.arcId===NAORI)return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
@@ -37378,7 +37375,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
     }
-    if(d.arcId===NAORI&&(writtenState(d,s).has('naoriDead')||!writtenState(d,s).has('present')))return;
     if(d.arcId===SASUKE&&ok){
       const put=(key,value)=>window.WLEDGER.setFlag('uchiha.'+key,value,s);
       if(ch.training)put('support',Object.keys(mem).filter(k=>/^lesson[1-9]$/.test(k)).length);
@@ -62302,6 +62298,8 @@ function fordVote(madara){
               ch:[
                 {id:'memorise_loop',t:function(X){return X.alive(NAORI)?'Memorise the three beats she set in the ash':'Memorise the three beats set in the ash';},
                   ok:function(X){X.f.witnessedIzanami=true;X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',25);X.pts(4);X.relate(NAORI,12,'You watched her set Izanami from the cellar.');return 'Spearhead, mud on the heel, breath in the smoke. Naka swings a fourth time at the same empty air.';}},
+                {id:'armsout',t:'Climb out and stand underneath him with your arms out',hide:function(X){return !bookFlag('armsout')||!X.alive(NAORI)||!X.alive(NAKA);},
+                  ok:function(X){X.f.witnessedIzanami=true;X.f.nakaDecided='spared';X.f.sparedActors[NAKA]='izanami_reformed';X.spare(NAKA,'Survived the civil war after waking from Izanami.');X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',32);X.pts(6);X.relate(NAORI,20,'You stood underneath him with your arms out.');X.relate(NAKA,16,'You stood underneath him with your arms out.');return 'You couldn’t hold him at all. You’re far too small. But he’s stopped swinging. He’s looked at your arms for a long time. “I used to do that,” says Naka. And then he says the other thing, the one with three words, and he’s down.';}},
                 {id:'ring_bell',t:'Strike the cellar bell twice to summon the neutral elders',
                   ok:function(X){X.f.eldersRallied=true;X.f.outcome='izanagi_banned';X.f.settled=true;X.add('order',28);X.pts(4);X.relate(NAORI,10,'Your bell brought the elders before Naka’s men could break the circle.');return 'Two flat strokes carry under the smoke. Six elders step into the doorway with drawn blades, and the zealots halt.';}}
               ]
@@ -62416,6 +62414,8 @@ function fordVote(madara){
                 {id:'wave3_captain',t:'Fight the Izanagi captain on the shrine steps',hide:function(X){return X.up(NAKA);},fight:fight('Izanagi captain','A',58,'Wave 3 · The Shrine Steps'),
                   ok:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.22,0.24,1);X.add('order',28);X.pts(8);return 'You force the captain onto the third mark — the broken spearhead, the mud on his sandal, the drop of sweat from his brow. The loop locks shut.';},
                   bad:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;waveCarry(X,0.34,0.30,2);X.add('order',16);X.pts(4);return 'The captain’s fireball throws you against the tablet, ribs cracking — yet your stance buys the half-second needed to seal the third beat.';}},
+                {id:'wave3_cup',t:'Tap the piece of blue cup in the hem of her sleeve',hide:function(X){return !bookFlag('sixthpiece')||!X.up(NAKA)||!X.up(NAORI);},
+                  ok:function(X){X.f.nakaBeaten=true;X.f.loopAnchored=true;X.add('order',30);X.pts(7);X.relate(NAORI,14,'You reminded her what it sounds like when somebody lands.');return 'It’s a very small sound. It’s blue. Naori’s lifted her head. That’s the third beat, that’s the one that she was missing: the spearhead, the mud, and a cup that nobody catches. Naka turns round to see what’s broken. The loop closes.';}},
                 {id:'wave3_eye_sac',t:'Burn your own eye to anchor Beat C of Izanami yourself',excl:'eye_choice',
                   ok:function(X){payEyeCost(X,'Anchored Izanami against Naka Uchiha');X.f.nakaBeaten=true;X.f.loopAnchored=true;X.f.sacrifice='eye';X.add('order',35);X.pts(9);X.relate(NAORI,22,'You paid the ocular price beside her at the Naka Shrine.');return 'Heat floods the socket, then cold darkness. One world vanishes from that side of your face — and Naka freezes mid-stride, caught inside the loop.';}}
               ]
@@ -62428,6 +62428,8 @@ function fordVote(madara){
               ch:[
                 {id:'spare_naka',t:'Leave Naka in Izanami until he accepts reality',excl:'fate_naka',final:true,
                   ok:function(X){X.f.nakaDecided='spared';X.f.sparedActors[NAKA]='izanami_reformed';X.spare(NAKA,'Survived the civil war after waking from Izanami.');X.relate(NAKA,10,'You let him wake from the loop.');X.relate(NAORI,16,'You held to the purpose of Izanami.');X.f.outcome='izanagi_banned';X.f.settled=true;return 'Hours later his sword drops from open fingers. He sits on the cold stone and does not reach for it again.';}},
+                {id:'threewords',t:'“It’s only the ground, Naka. Say it. It’s three words.”',excl:'fate_naka',final:true,hide:function(X){return !(bookFlag('onlyground')||bookFlag('onlymehasit')||bookFlag('highwall'));},
+                  ok:function(X){X.f.nakaDecided='spared';X.f.sparedActors[NAKA]='izanami_reformed';X.spare(NAKA,'Survived the civil war after waking from Izanami.');X.pts(3);X.relate(NAKA,18,'You told him that it’s only the ground.');X.relate(NAORI,20,'You told him what she’d have told him.');X.f.outcome='izanagi_banned';X.f.settled=true;return 'He swings eleven more times. Then he lets go of the air. “That was me,” says Naka, in front of everybody. That’s number nine. One does it standing up. Naori’s caught him by the sleeve, and somebody a long way back in the smoke has called: “Seven!”';}},
                 {id:'kill_naka',t:'Kill Naka Uchiha before he can wake',excl:'fate_naka',final:true,
                   ok:function(X){X.f.nakaDecided='killed';X.f.killedActors[NAKA]=true;X.die(NAKA,'Killed on the Naka Shrine steps during the Uchiha civil war.','player',S.name);X.relate(NAORI,-18,'You killed Naka while he was helpless in her loop.');X.f.outcome='izanagi_banned';X.f.settled=true;return 'He falls without seeing the blade. Naori does not look at you again that night.';}}
               ]

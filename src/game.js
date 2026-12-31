@@ -95,7 +95,7 @@ var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
 var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[44,'Second Shinobi World War'],[51,'Interwar peace'],[52,'Third Shinobi World War'],[62,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:24},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];window.ERA_PICK=ERA_PICK;
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
-var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-22,35],char_naka_uchiha:[-23,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
+var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-29,35],char_naka_uchiha:[-30,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
  char_third_kazekage:[10,58],char_rasa_kazekage:[35,75],char_gaara_kazekage:[63,999],char_temari_kazekage:[59,999],char_kankuro_kazekage:[59,999],
  char_hiruzen_sarutobi:[6,75],char_asuma_sarutobi:[47,78],char_konohamaru_sarutobi:[66,999],char_sakumo_hatake:[20,55],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[38,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[43,79],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[6,79],

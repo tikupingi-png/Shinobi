@@ -1,4 +1,4 @@
-// Play the connected books through the bundled quest engine and reload between decisions.
+// The two saved Senju brothers and what they cast in a fight.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
@@ -20,37 +20,7 @@ function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);a
 ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendChild=()=>{};
 const api=ctx._QUESTS_API,wl=ctx.WLEDGER;
 ev('nextModal=function(){window.item=modalQ.shift()};save=function(){}');
-const key='canon-naori_uchiha';
-api.registerPack(key,JSON.parse(fs.readFileSync(api.PACK_URLS[key])));
-for(const kaw of [false,true])for(const last of [false,true]){
- let s=life(last?'clan_senju':'clan_uchiha',-14,8,22);
- Object.assign(s,{rank:'child',crisis:{past:{}}});
- api.ensure(s);wl.ensure(s);ev('stS();p4ensure(S)');
- const put=(k,v)=>wl.setFlag(k,v,s);
- for(const name of ['itama','kawarama','tajima','butsuma'])put(name+'.alive',!last);
- put("kawarama.alive",kaw);
- for(let i=1;i<=10;i++){
-  const id=key+'-'+i,d=api.getQuest(id);
-  s.age=d.yearMin-s.by;
-  if(i===5){
-    for(const n of ['naori','naka'])put(n+'.alive',!last);
-    put('izanagi.banned',!last);
-    if(last)wl.recordDeath('char_naori_uchiha',{source:'test',silent:true});
-  }
-  if(i===10)put('pact.success',!last);
-  const a=api.accept(id,s);assert(a.ok,id+' '+a.reason);
-  ctx.input=JSON.parse(JSON.stringify(s));ev('S=window.input');s=ctx.input;
-  const sc=api.liveScene(d,s.quests.active[id],s);assert(sc.choices.length,id+' '+sc.reason);
-  assert(!/[{}]|undefined/.test(sc.prompt),sc.prompt);
-  if(i===2){assert.equal(sc.prompt.includes("survived the first"),kaw);assert.equal(sc.prompt.includes("Itama died"),last);}
-  if(i===5)assert.equal(sc.prompt.includes("Naori died"),last);
-  if(i===6)assert.equal(sc.prompt.includes("forbidden"),!last);
-  if(i===7){assert.equal(sc.prompt.includes("Kawarama"),kaw);assert.equal(sc.prompt.includes("Itama"),!last);}
-  if(i===10)assert.equal(sc.choices.some(c=>c.id==="convoy"),!last);
-  const c=sc.choices.at(last?-1:0),r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
-  assert(!api.choose(id,c.id,s).ok);assert.equal(s.quests.resolved[id].status,'completed');
- }
-}
+// Her book has a test of its own: check-naori-story.cjs
 for(const [id,el] of [['char_kawarama_senju','earth'],['char_itama_senju','wind']]){
  const s=life('clan_uchiha',-6,16);wl.ensure(s);s.saved={[id]:-19};
  const m=ctx.Growth.brother(id);assert.equal(m.el,el);
@@ -60,4 +30,4 @@ for(const [id,el] of [['char_kawarama_senju','earth'],['char_itama_senju','wind'
  assert(c.e.cds[m.id]);if(el==='wind')assert(c.e.shield>0);
  wl.recordDeath(id,{source:'test',silent:true});assert(!ctx.Growth.brother(id));
 }
-console.log('Naori, four brother histories, both clans, reloads and Senju casts passed');
+console.log('Senju casts passed');

@@ -81,6 +81,7 @@
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
   EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
+  EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -90,7 +91,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -124,7 +125,7 @@
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
-      if((founders.includes(book)||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
+      if((founders.includes(book)||book===NAORI||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=lastPage(book,r,s);
@@ -413,7 +414,7 @@
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.events?.[i+1]||(b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined),
-      epilogue:familyBooks.includes(b.key)||b.key===SASUKE||b.key===NAORI?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:familyBooks.includes(b.key)||b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -529,6 +530,7 @@
         flag(name+'Here',!lost&&(alive===true||s.saved?.[key]!=null)&&!s.ledger?.status?.[key]?.captured);
       }
       const ban=f['izanagi.banned']??f['ws.izanagi_banned'],pact=f['pact.success']??f['ws.pact_success'];
+      if(d.arcId===NAORI){flag('clansman',s.clan==='clan_uchiha');flag('campchild',['izuna','madara'].includes(s.cc?.pair));flag('nakaByYou',window.WLEDGER?.getDeath?.('char_naka_uchiha',s)?.killer==='player');}
       flag('ban',ban===true);flag('legal',ban===false);
       flag('pact',pact===true);flag('split',pact===false);
     }
@@ -574,11 +576,6 @@
       if(d.step===1&&!familyChild(d,s)&&!x.has('kin|partner|met')&&!['clan_senju','clan_uchiha','clan_uzumaki'].includes(s.clan))return 'Meet '+d.storyName+' first.';
       return '';
     }
-    if(d.arcId===NAORI){
-      if(!['clan_senju','clan_uchiha'].includes(s.clan))return 'The two ferry crews take only Senju or Uchiha hands.';
-      if(curYear(s)>d.yearMax)return 'The ferry has moved on.';
-      return d.step<=4&&!x.has('present')?'Naori is unavailable.':'';
-    }
     if(d.friction){
       if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
       return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
@@ -612,7 +609,7 @@
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
-    if(founders.includes(d.arcId))return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
+    if(founders.includes(d.arcId)||d.arcId===NAORI)return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
@@ -644,7 +641,6 @@
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
     }
-    if(d.arcId===NAORI&&(writtenState(d,s).has('naoriDead')||!writtenState(d,s).has('present')))return;
     if(d.arcId===SASUKE&&ok){
       const put=(key,value)=>window.WLEDGER.setFlag('uchiha.'+key,value,s);
       if(ch.training)put('support',Object.keys(mem).filter(k=>/^lesson[1-9]$/.test(k)).length);

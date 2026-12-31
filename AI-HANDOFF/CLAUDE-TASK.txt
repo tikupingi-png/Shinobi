@@ -463,3 +463,15 @@ answers that read the book: clapper, aoi, wager. Both founders' books are open
 and have the tags `darkened` and `eyesKept` (who got Izuna's eyes). Tests:
 tools/check-izuna-story.cjs (new), check-madara-story.cjs extended.
 Next: Naori, Kawarama, Itama and Hashirama, Mito, then Kushina.
+
+Naori's book rewritten (Claude): "Again". Base 044ca0c.
+quests/story-naori_uchiha.json: 11 chapters, 80 choices, about 13,500 words.
+Chapter 7 is the civil war event (Year -10), chapters 8 to 11 come after it.
+Memory keys `witness` and `mark` are still there (chapter 4). crisis-civilwar.js
+has three new answers: armsout (child route), wave3_cup, threewords. In quests.js
+she goes with the other open books now, no clan limit. TL in game.js: Naori from
+-29 (was -22), Naka from -30 (was -23), so that they're grown up at the shrine.
+Tests: tools/check-naori-story.cjs (new); check-naori.js keeps only the Senju
+casts. check-naori-mobile.py was adapted but not run (no Python playwright here);
+the same view was checked with node at 390 and 834.
+Next: Kawarama, Itama and Hashirama, Mito, then Kushina.

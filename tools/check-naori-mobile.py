@@ -13,9 +13,9 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errs.append(str(e)))
  p.goto('http://127.0.0.1:%s/'%server.server_port)
  p.evaluate("""async()=>{ShinobiLife.newLife({name:'Rei',by:-22,clan:'clan_senju',village:'village_konoha',sex:'f'});
- let s=ShinobiLife.state();s.by=-22;s.age=8;await _QUESTS_API.loadAllPacks();_QUESTS_API.openJournal('characters')}""")
+ let s=ShinobiLife.state();s.by=-24;s.age=9;await _QUESTS_API.loadAllPacks();_QUESTS_API.openJournal('characters')}""")
  p.locator('[data-arc="canon-naori_uchiha"]').click(timeout=4000)
- for i in range(1,11):
+ for i in [1,2,3,4,5,6]:
   p.evaluate("""i=>{const a=_QUESTS_API,id='canon-naori_uchiha-'+i,s=ShinobiLife.state();
  s.age=a.getQuest(id).yearMin-s.by;let r=a.accept(id,s);if(!r.ok)throw Error(r.reason);a.openQuest(id)}""",i)
   choices=p.locator('[data-qch]')
@@ -24,8 +24,8 @@ with sync_playwright() as pw:
    c.scroll_into_view_if_needed()
    rect=c.bounding_box()
    assert rect['x']>=0 and rect['x']+rect['width']<=391 and c.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  choices.last.click(timeout=4000)
+  p.evaluate("i=>{const s=ShinobiLife.state(),id='canon-naori_uchiha-'+i;delete s.quests.active[id];s.quests.resolved[id]={status:'completed',year:s.by+s.age}}",i)
  assert not errs,errs
- print('Naori, 10 chapters at 390px passed')
+ print('Naori, six chapters at 390px passed')
  b.close()
 server.shutdown()

@@ -1,3 +1,14 @@
+## Again: Naori's book, written anew
+- 🧱 There's a wall behind the mill, and a heap of straw. Everybody else teaches winning. Naori teaches falling. There are marks for it.
+- ⚫ Naka's never lost. He's playing against a five-year-old, and then he's shut one eye.
+- 🧊 The river's frozen over. Forty men in armour come running from both sides. They haven't been to the falling school.
+- 🪣 “I was dead,” says Rai. He's eating porridge. There are two buckets that don't fit.
+- ☀️ Twenty-three heroes on a bench in the sun. None of them can see any more. Ask about the pig.
+- ☕ An afternoon that starts again from the beginning, until you do the right thing with a blue cup.
+- 🔥 The seventh chapter is the civil war at the shrine in Year −10. The book gives you three new ways to bring Naka down from his wall.
+- 🐟 Four chapters after it, all the way to the rule of the First Hokage and beyond. Three versions of what becomes of Naka, two of the last chapter.
+- 🎂 Naori and Naka are grown up in the civil war now. They were twelve and thirteen there by mistake. People from every clan can read her book.
+
 ## I Say You're Wrong: Izuna's book, written anew
 - 🔘 He bets that people won't come home. He's owed the whole camp buttons for years. He's never been so glad about anything.
 - 🔔 There's a bell that's only ever rung for one thing. He's climbing up it at midnight with a pair of pliers. There are stairs.
