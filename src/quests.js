@@ -90,7 +90,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya'];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya','canon-madara_uchiha'];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -491,6 +491,7 @@
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
     if(founders.includes(d.arcId)){
       const who=d.arcId===founders[0]?'madara':'izuna';
+      flag('senju',s.clan==='clan_senju');flag('clansman',s.clan==='clan_uchiha');
       flag('own',s.cc?.pair===who);
       flag('nephew',s.cc?.pair===(who==='madara'?'izuna':'madara'));
       flag('falcon',Object.keys(s.en?.f||{}).some(k=>k.startsWith('madara_falcon.')));
@@ -609,7 +610,7 @@
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
-    if(founders.includes(d.arcId))return '';
+    if(founders.includes(d.arcId))return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';

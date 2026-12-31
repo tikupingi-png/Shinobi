@@ -1,3 +1,14 @@
+## The Middle of the River: Madara's book, written anew
+- 🪨 He throws stones at a river, and they all go down in the middle. “That one doesn't count. There was somebody standing behind me.”
+- 🪑 There are five stools at the table. There are two people living there.
+- 🥒 He's a simple farmer. He's got a sack on his head, because of the hair. It's Izuna's birthday, and there's a certain radish that they only make on the wrong side of the bridge.
+- 🌫️ Two armies are standing in the fog, up to their hips in water. Somebody's crying in the middle.
+- 🌊 “Highly dangerous mission,” he tells a seven-year-old. “Count the waves. Come back when you've got to three million.”
+- 🍵 The eighth chapter comes in two versions, depending on whether Izuna came home from the ford.
+- 🍃 The leaf with the hole in it. And the night when they counted the slips of paper for the hat.
+- ⛰️ What you do in the book gives you three new ways to call him down from the ridge in the Valley of the End.
+- 🪨 A new last chapter after the valley, in two versions. A chapter that you've missed no longer locks the rest.
+
 ## The Other Bank: the day they run after Sasuke (Year 76)
 - 🪵 Four people are carrying a barrel north. You can knock on it. It says: “Occupied.”
 - 🍙 At every clearing one of the boys stays behind so that the others can go on. You can stay with him, or run on. You can't do both.

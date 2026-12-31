@@ -22,7 +22,7 @@ ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendC
 const api=ctx._QUESTS_API;
 
 const key='canon-killer_b',book=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));api.registerPack(key,book);
-const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya'].map(k=>'canon-'+k);
+const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya','madara_uchiha'].map(k=>'canon-'+k);
 assert(F,'friction module is in the bundle');
 const base=life('clan_nara',48,14,60);
 Object.assign(base,{team:null,rank:'jonin',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},jin:null,bj:null,trauma:0,rep:40,crisis:{past:{}},posts:[]});

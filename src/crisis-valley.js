@@ -4,6 +4,7 @@
   const available=id=>WLEDGER.actorStatus(id).available;
   const pair=()=>S.cc?.pair;
   const bridge=()=>['madara','izuna'].some(k=>S.ledger?.flags?.['story.canon-'+k+'_uchiha.bridge']);
+  const told=(...k)=>k.some(x=>S.ledger?.flags?.['story.canon-madara_uchiha.'+x]); // what he remembers from his book
   const falcon=()=>S.en?.f?.['madara_falcon.guarded']!=null||S.en?.f?.['madara_falcon.shared']!=null;
   const knots=()=>!!(S.ep?.f?.['cc_izuna.three']||S.ep?.f?.['cc_izuna.taught']);
   function accord(X){
@@ -89,6 +90,9 @@
         {x:'A skiff lies upside down on the planks. Someone has used it for a dinner table.',ch:[
           {id:'izuna',who:I,t:'Put Izuna at the oars',ok:X=>{X.f.sent=true;X.add('trust',S.ford?.stance==='peace'?65:45);X.pts(4);return 'Izuna shoves off. “Last time someone came for me. My turn.”';}},
           {id:'timber',t:'Take a plank marked by both clans',hide:()=>!bridge(),ok:X=>{X.add('trust',60);X.pts(4);return 'Two family crests and a child’s height scratched between them. The patrol lets it through.';}},
+          {id:'behind',who:M,t:'Row across and stand behind him, as you used to',hide:()=>!told('behind'),ok:X=>{X.add('trust',60);X.pts(4);return 'He doesn’t turn round. His shoulders come down. “You’ll get wet there,” says Madara. Across the gap Hashirama has stopped shouting. He’s known him since they were twelve. He’s never seen anybody allowed to stand there.';}},
+          {id:'stone',who:M,t:'Skip a flat stone across, right between the two of them',hide:()=>!told('flatone','please'),ok:X=>{X.add('trust',45);X.pts(3);return 'It goes down in the middle. “THAT ONE DOESN’T COUNT,” they both shout, at exactly the same moment. Then neither of them knows where to look.';}},
+          {id:'waves',who:M,t:'Send Tarō across: he has a number to report',hide:()=>!told('dismissed','likethesea'),ok:X=>{X.add('trust',50);X.pts(3);return '“Three million and TWELVE,” a voice calls from the bow, breaking in the middle. “I’ve just seen another one, and it’s a big one, so please come DOWN from there!” Madara has turned his head.';}},
           {id:'nest',t:'Use the old falcon call',hide:()=>!falcon(),ok:X=>{X.add('trust',S.en?.f?.['madara_falcon.guarded']!=null?60:45);X.pts(4);return 'Madara whistles the other half. It takes him two tries.';}},
           {id:'row',t:'Ask each guard to take one oar',ok:X=>{X.add('trust',20);X.pts(2);return 'They argue all the way across. The boat goes straight.';}}]},
         {x:'You have one chance to be heard before the water takes the ridge.',ch:[

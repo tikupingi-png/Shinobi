@@ -20,10 +20,20 @@ function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);a
 ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendChild=()=>{};
 const api=ctx._QUESTS_API,wl=ctx.WLEDGER;
 ev('nextModal=function(){window.item=modalQ.shift()};save=function(){}');
+// Every scene of a chapter, one after the other. A battle is won.
+function play(d,id,s,last){
+ for(let n=0;n<9;n++){
+  const sc=api.liveScene(d,s.quests.active[id],s);assert(sc.choices.length,id+' '+sc.reason);
+  assert(!/[{}]|undefined/.test(sc.prompt),sc.prompt);
+  const list=sc.choices.filter(c=>!(c.bond<0)&&(!c.battle||last&&sc.choices.some(x=>x.keep?.includes('bridge')))),c=list.find(c=>!last&&c.keep?.includes('bridge'))||list.filter(c=>!last||!c.keep?.includes('bridge')).at(last?-1:0),r=api.choose(id,c.id,s);
+  assert(r.ok,id+' '+r.reason);if(r.battle)ctx.item.combatSpec.onEnd('win',{});if(!s.quests.active[id])return c;
+ }
+ assert.fail(id+' never ends');
+}
 for(const k of ['izuna','madara']){
  const key='canon-'+k+'_uchiha',event=k==='izuna'?'ford':'valley';
  api.registerPack(key,JSON.parse(fs.readFileSync(api.PACK_URLS[key])));
- assert.equal(api.getPack(key).quests.length,10);
+ assert.equal(api.getPack(key).quests.length,k==='madara'?11:10);
  for(const last of [false,true]){
  let s=life('clan_uchiha',-12,9,38);
  Object.assign(s,{rank:'genin',village:'village_konoha',team:null,npc:{},family:[],crisis:{past:{}}});
@@ -33,9 +43,7 @@ for(const k of ['izuna','madara']){
   s.age=d.yearMin-s.by;
   const a=api.accept(id,s);assert(a.ok,id+' '+a.reason);
   ctx.input=JSON.parse(JSON.stringify(s));ev('S=window.input');s=ctx.input;
-  const sc=api.liveScene(d,s.quests.active[id],s);assert(sc.choices.length,id+' '+sc.reason);
-  assert(!/[{}]|undefined/.test(sc.prompt),sc.prompt);
-  const c=sc.choices.at(last?-1:0),r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
+  const c=play(d,id,s,last);
   assert(!api.choose(id,c.id,s).ok);assert.equal(s.quests.resolved[id].status,'completed');
  }
  assert.equal(!!s.ledger.flags['story.'+key+'.bridge'],!last);
@@ -68,8 +76,7 @@ for(let year=-12;year<=1;year++){
   const id='canon-'+k+'_uchiha-'+i,d=api.getQuest(id);
   if(d.yearMin!==year)continue;
   const a=api.accept(id,s);assert(a.ok,id+' '+a.reason);
-  const scene=api.liveScene(d,s.quests.active[id],s),c=scene.choices[0];
-  assert(api.choose(id,c.id,s).ok,id);
+  play(d,id,s,false);
  }
  if(year<1){s.health=100;G.ageUp();}
 }

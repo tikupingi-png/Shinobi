@@ -444,3 +444,13 @@ Kimimaro's last year is now 76 (was 75). Neji's chapter 8 uses its medicine
 version after this day, and Neji stays out of the day if his book is open.
 Four follow-ups AFT-FAR-*. Test: tools/smoke-crisis-farbank.js (new).
 Next: the founders' thin books, Madara and Izuna first.
+
+Madara's book rewritten (Claude): "The Middle of the River". Base be784dd.
+quests/story-madara_uchiha.json: 11 chapters, 84 choices, about 13,000 words.
+Chapter 10 is the valley event, chapter 11 comes after it (at home, or an empty
+grave). The memory key `bridge` is still there (chapter 9). crisis-valley.js has
+three new answers that read the book: behind, stone, waves. His book is open now
+(missed chapters can be skipped). Founders' books check `rules.with`, and have
+the tags `senju` and `clansman`. Tests: tools/check-madara-story.cjs (new),
+check-founder-books.js plays all scenes of a chapter now.
+Next: Izuna.
