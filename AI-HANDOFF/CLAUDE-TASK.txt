@@ -709,3 +709,16 @@ Passed check-legacy-eyes, check-four-wishes (390 and 834 px, 42 fetched
 packs), check-wish-effects, check-arms, check-cinema and check-cinema-iii.
 Also passed smoke-msnew, smoke-ms-rework, smoke-owneyes, smoke-ms-trees,
 smoke-enton and smoke-eyefx. The videos use the Canvas fallback.
+
+Iruka's book ("Please Excuse Iruka") and the event of Year 73 in Konoha
+quests/story-iruka_umino.json (new): 11 chapters, Konoha, 57-99.
+Chapter 7 is the event src/crisis-mill.js ("The Mill"): a dam, a boat that holds nine.
+Ends: night (left alone: Iruka goes back in, found at midnight, reprimand), all (home before dark),
+counted (somebody told him they're all there), prevented (no Iruka). Nobody dies.
+The boy with the orange crayon is Naruto only if both parents are gone and he isn't the
+player's own brother, otherwise Kaito (line "ownboy", MILL.own()).
+Facts: mill.played, mill.boy, mill.dry, mill.counted, mill.reprimand, mill.mizuki.
+Reasons to be there: src/crisis-ways.js (escort, sack, oak).
+The scroll night (Years 74-75, charquests1.js) isn't touched.
+Tests: tools/check-iruka-story.cjs, tools/smoke-crisis-mill.js (both new).
+Next: Hiruzen and Danzo. No Sakura.

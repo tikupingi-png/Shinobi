@@ -1,3 +1,12 @@
+## Please Excuse Iruka
+- ✉️ **Iruka Umino has his own story**: eleven chapters, Years 57 to 99. It starts with a note from his mother (“He’s got a stomach ache. P.S. He hasn’t. There are ducks hatching”). After the night of the fox he writes them himself. Every Monday, for more than a year.
+- 🌊 **A new event in Year 73, “The Mill”**: a school trip, a dam that’s forty years old, thirty children on a roof and a boat that holds nine. Mizuki says, “That’s all of them.” One of them’s a broom.
+- 🟠 The orange crayon belongs to Naruto if he’s got nobody at home. If you’ve saved his parents, or if he’s your brother, there’s another boy who writes his own excuses.
+- 🚪 **The mill asks what you want there as well**: Iruka’s and Naruto’s people and his pupils are part of it. Everybody else comes as an escort, because of a sack of wheat, or because they once sold the dam forty planks of “oak”. Or they stay at home.
+- ☝️ Mizuki remembers what was said at the mill. Every first Tuesday somebody’s got visiting hours.
+- 🪑 One Thursday there’s an empty chair in the front row. It says FATHER on it.
+- 💔 Six choices that were perfectly sensible. He’s kept count.
+
 ## Everybody’s Got a Reason
 - 🚪 **Fifteen more events ask what it’s got to do with you.** Whoever’s related or close to somebody there, whoever’s following their story, and whoever’s Kage is part of it as before. Everybody else gets to choose: an honest way in, a secret reason, or staying at home.
 - 🍃 Konoha: Sakumo’s beans (55), the barn (60), the night Orochimaru goes (63), the birthday at the Hyūga’s (65), one minute to nine (68), Shisui’s last evening (69), the Forest of Death (75), five in the morning (76), out of order and the fifth knock (78).
