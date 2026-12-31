@@ -7,8 +7,20 @@ function WALK(id,life,clans,villages,n,also){
   const skills=ev("(function(){var o={},s=S,k0=S.learned;['seal','medic','earth'].forEach(function(k){D.clans.forEach(function(c){clanNodes(c.id).forEach(function(n){if(o[k])return;S.learned={};S.learned[n.id]=1;if(CRISIS.skill(k))o[k]=n.id;});});});S.learned=k0;return o;})()");
   for(const k of ['seal','medic','earth'])assert(skills[k],'a node teaches '+k);
   const seen=Object.assign({},also),ends={};
-  const all=[];D.routes.forEach(r=>r.stages.forEach(s=>s.ch.forEach(c=>all.push(r.id+'/'+c.id))));
+  const all=[];D.routes.filter(r=>!r.own /* what a stranger comes for: smoke-crisis-reasons.js plays every choice of those */).forEach(r=>r.stages.forEach(s=>s.ch.forEach(c=>all.push(r.id+'/'+c.id))));
   assert.equal(new Set(all).size,all.length,'every choice of a route has its own name');
+  // Random clan lives cannot reach parent-specific choices. Play each as that child.
+  for(const r of D.routes.filter(r=>r.family)){
+    const pair=r.id.slice(5);
+    for(const c of r.stages[0].ch){
+      ev(`(()=>{const k=${JSON.stringify(pair)},p=CCHILD.PAIRS[k],by=p.by[0];
+        window.ShinobiLife.newLife({name:'Aki',sex:'f',cc:k,by,clan:p.clan,village:p.village});
+        S.age=${Y}-by;S.rank='jonin';S.level=65;stS();p4ensure(S);WLEDGER.ensure(S);
+        CCHILD.mark(${JSON.stringify(c.id==='alley'?'alleys':c.id)});})()`);
+      assert(C.start(id));assert(C.choose(r.id,c.id).ok,r.id+'/'+c.id);
+      seen[r.id+'/'+c.id]=1;
+    }
+  }
   const left=()=>all.filter(k=>!seen[k]);
   const ranks=['student','genin','chunin','jonin','anbu','kage'];
   for(let i=0;i<n*4&&(i<n||left().length);i++){
@@ -16,7 +28,7 @@ function WALK(id,life,clans,villages,n,also){
     if(villages[0]==='suna'&&rank==='student')continue;
     S=life({clan:clans[rnd(clans.length)],village:villages[0],by,rank,level:5+rnd(70),anbu:rank==='anbu'});
     for(const k in skills)if(rnd(3)===0)S.learned[skills[k]]=1;
-    const cast=D.actors.map(a=>a.id);
+    const cast=D.actors.filter(a=>!a.sim).map(a=>a.id); // somebody without a record can't go missing
     if(rnd(3)===0&&cast.length){const x=cast[rnd(cast.length)];if(W.actorStatus(x).available)W.setStatus(x,['missing','captive','injured'][rnd(3)],{until:90});}
     if(rnd(4)===0&&cast.length)S.npc[cast[rnd(cast.length)]]={met:1,rel:60,mt:2};
     if(!C.start(id))continue;walks++;let guard=0;

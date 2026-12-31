@@ -6,7 +6,7 @@
    - [👁️ Use ...] Story-event choices across coups, Kage/council talks, interrogations, infiltrations, war fronts, ambushes, prisoners & duels
    - Real consequences: strain, blindness risk, chakra/HP drain, Kotoamatsukami 10y/1y (Hashirama cells) CD, and story fallout. ---------- */
 var MS_EMS='kg_eternal_mangekyo_sharingan';
-var MS_SUS=[['st_uchiha_susanoo_ribcage',0,'Ribcage'],['st_uchiha_susanoo_skeletal',25,'Skeletal'],['st_uchiha_susanoo_armoured',50,'Armoured'],['st_uchiha_susanoo_perfect',50,'Perfect',1]];
+var MS_SUS=[['st_uchiha_susanoo_ribcage',0,'Ribcage'],['st_uchiha_susanoo_skeletal',25,'Skeletal'],['st_uchiha_susanoo_humanoid',40,'Humanoid'],['st_uchiha_susanoo_armoured',50,'Armored'],['st_uchiha_susanoo_perfect',50,'Perfect',1]];
 function msWhyText(){var w=S&&S.mkWhy;if(w&&w.t&&(w.age==null||S.age-w.age<=1))return String(w.t).replace(/<[^>]+>/g,'');return null;}
 
 var _msLog=log;log=function(t){var r=_msLog.apply(this,arguments);
@@ -16,6 +16,7 @@ var _msLog=log;log=function(t){var r=_msLog.apply(this,arguments);
 function msEyeM(){return typeof mkuMastery==='function'?mkuMastery():(S&&S.mk&&S.mk.u?(S.mk.u.m||0):0);}
 
 function msSusSync(quiet){
+  msSyncRanks();
   if(!S||!S.mk||!S.learned||!hasKG('kg_mangekyo_sharingan'))return [];
   if(typeof mkuDualMS==='function'&&!mkuDualMS())return []; // Susanoo requires both sockets to hold MS eyes
   var m=msEyeM(),ems=hasKG(MS_EMS),got=[];
@@ -40,7 +41,7 @@ function msUse(c,f,o,act){
 var _msDo=doAction;doAction=function(c,f,o,act){
   var isEye=typeof act==='string'&&act.indexOf('eye:')===0;
   var r;
-  if(f&&f.isP&&S&&S.mk&&isEye&&(act==='eye:L'||act==='eye:R'||act==='eye:sus'||act==='eye:i'||act==='eye:k'||act==='eye:u')){
+  if(f&&f.isP&&S&&S.mk&&isEye&&(act==='eye:L'||act==='eye:R'||act==='eye:sus'||act==='eye:i'||act==='eye:i2'||act==='eye:k'||act==='eye:u'||window.ENTON&&ENTON.act[act])){
     msUse(c,f,o,act);
   }else{
     r=_msDo.apply(this,arguments);
@@ -139,7 +140,7 @@ function msDetectStoryCat(m){
 }
 
 function msPlayerReadyStoryAbilities(cat){
-  if(!S||!S.alive||S.blind||!S.mk||typeof mkuHas!=='function'||!mkuHas())return [];
+  if(!S||!S.alive||S.blind||window.Scars?.eyeBlocked()||!S.mk||typeof mkuHas!=='function'||!mkuHas())return [];
   var out=[],seen={};
   function tryAdd(abId,side){
     if(!abId||seen[abId]||!MS_STORY[abId]||!MKU_AB[abId])return;
@@ -152,7 +153,7 @@ function msPlayerReadyStoryAbilities(cat){
   if(typeof mkuHasSocket==='function'&&mkuHasSocket('L'))tryAdd(S.mk.L.ab,'L');
   if(typeof mkuHasSocket==='function'&&mkuHasSocket('R'))tryAdd(S.mk.R.ab,'R');
   if(typeof mkuDualMS==='function'&&mkuDualMS())tryAdd('susanoo','both');
-  if(S.mk.u2)tryAdd(S.mk.u2,'I');
+  msInherited().forEach(function(id){tryAdd(id,'I');});
   return out;
 }
 
@@ -177,7 +178,7 @@ function msApplyStory(abId,cat,side){
   S.msFallout.push({ab:abId,cat:cat||'story',type:st.falloutType,age:S.age});
   if(st.falloutType==='sensor_exposure'){S.rep=Math.max(-100,(S.rep||0)-6);}
   else if(st.falloutType==='shattered_feud'){S.rep=Math.max(-100,(S.rep||0)-4);if(S.rel&&S.clan)S.rel[S.clan]=clamp((S.rel[S.clan]||0)-5,-100,100);}
-  else if(st.falloutType==='collateral_flames'){S.rep=Math.max(-100,(S.rep||0)-5);S.happiness=clamp((S.happiness||50)-5,0,100);}
+  else if(st.falloutType==='collateral_flames'){if(window.ENTON&&ENTON.knows('out'))log('⚫ The black fire jumps to the next roof. You look at it, and it goes out.','kg');else{S.rep=Math.max(-100,(S.rep||0)-5);S.happiness=clamp((S.happiness||50)-5,0,100);}}
   else if(st.falloutType==='eye_hunter'){S.ey=S.ey||{};S.ey.heat=(S.ey.heat||0)+1;}
   else if(st.falloutType==='warhawk'||st.falloutType==='arrogance'){S.rep=Math.max(-100,(S.rep||0)-4);}
   log('👁️ '+ab.n+': '+st.outcome,'kg');
@@ -210,11 +211,11 @@ function msEmsTransplant(d){
     S.kg[MS_EMS]={stage:0,mastery:0};S.strain=0;S.blind=false;
     var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
     var pw=(MKU_OWNERS[d.cid]||[]).filter(function(i){return i!=='susanoo'&&MKU_AB[i]&&owned.indexOf(i)<0;});
-    if(pw.length)S.mk.u2=pw[0];
+    msInherit(pw,MKU_OWNER_SET[d.cid]);
     var got=msSusSync(true);
-    log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(S.mk.u2?' You inherit '+MKU_AB[S.mk.u2].n+'.':''),'kg');
+    log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(msDonorNames()?' You inherit '+msDonorNames()+'.':''),'kg');
     if(typeof tlAdd==='function')tlAdd('♾️ Eternal Mangekyō from '+d.n+'’s eyes.','kg');
-    queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own Mangekyō powers stay. '+(S.mk.u2?'You inherit '+MKU_AB[S.mk.u2].n+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
+    queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own Mangekyō powers stay. '+(msDonorNames()?'You inherit '+msDonorNames()+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
   }else{S.health=clamp(S.health-15,0,100);log('The transplant of '+d.n+'’s eyes failed. Your body rejected them.','bad');
     queueModal({title:'👁️ Transplant failed',text:'You tried to take '+d.n+'’s Mangekyō for an Eternal Mangekyō. Your body rejected the eyes (50% chance). Health −15.',choices:[{text:'Continue'}]});}
   return true;
@@ -358,6 +359,54 @@ var MS_TREE_DEFS={
     ['Father’s Shield: Five Sons','A','+35% power · blows are cut to 42%, and you catch your breath (+14% HP).'],
     ['Father’s Shield: Nobody Behind Me Falls','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 rounds, blows are cut to 35%.']
   ]},
+  hitoshizuku:{set:'hollow',label:'Mangekyō: Hitoshizuku',tiers:[
+    ['Hitoshizuku: One Drop','B','+12% power · −5% chakra & eye strain.'],
+    ['Hitoshizuku: Dry Eyes','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Hitoshizuku: It Rains','A','+35% power · the second burst hits at 75%.'],
+    ['Hitoshizuku: Sea of Tears','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the second burst hits at 95%.']
+  ]},
+  utsusemi:{set:'hollow',label:'Mangekyō: Utsusemi',tiers:[
+    ['Utsusemi: Shed Skin','B','+12% power · −5% chakra & eye strain.'],
+    ['Utsusemi: Light Step','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Utsusemi: Empty House','A','+35% power · 2 copies · blows come back at 115%.'],
+    ['Utsusemi: Nobody Home','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 3 copies · blows come back at 130%.']
+  ]},
+  shuen:{set:'floating',label:'Mangekyō: Shūen no Hi',tiers:[
+    ['Shūen no Hi: Black Seed','B','+12% power · −5% chakra & eye strain.'],
+    ['Shūen no Hi: Slow Burn','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Shūen no Hi: Hungry Flame','A','+35% power · the eruption is 10% bigger.'],
+    ['Shūen no Hi: The Last Fire','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the eruption is 25% bigger.']
+  ]},
+  ukiyo:{set:'floating',label:'Mangekyō: Ukiyo',tiers:[
+    ['Ukiyo: A Childhood','B','+12% power · −5% chakra & eye strain.'],
+    ['Ukiyo: A House by the River','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Ukiyo: Grandchildren','A','+35% power · the enemy also loses a turn.'],
+    ['Ukiyo: A Whole Life','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · even legends and beasts forget every jutsu.']
+  ]},
+  shikizuki:{set:'lastlove',label:'Mangekyō: Shikizuki',tiers:[
+    ['Shikizuki: Pencil Line','B','+12% power · −5% chakra & eye strain.'],
+    ['Shikizuki: Steady Hand','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Shikizuki: The Hour','A','+35% power · the wound bleeds 20% harder.'],
+    ['Shikizuki: The Last Day','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the wound bleeds 40% harder, for 6 rounds.']
+  ]},
+  aizogan:{set:'lastlove',label:'Mangekyō: Aizōgan',tiers:[
+    ['Aizōgan: A Known Face','B','+12% power · −5% chakra & eye strain.'],
+    ['Aizōgan: Without Blinking','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Aizōgan: Their Own Hand','A','+35% power · 3 turns.'],
+    ['Aizōgan: Nobody Left to Love','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 turns, even against legends and beasts.']
+  ]},
+  senzogan:{set:'ancestors',label:'Mangekyō: Senzogan',tiers:[
+    ['Senzogan: A Few Lamps','B','+12% power · −5% chakra & eye strain.'],
+    ['Senzogan: Lowered Lids','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Senzogan: A Hundred Lamps','A','+35% power · 5 rounds · +30% ATK.'],
+    ['Senzogan: The Whole Clan Watches','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 6 rounds · +40% ATK · enemy −40% dodge.']
+  ]},
+  kuyo:{set:'ancestors',label:'Mangekyō: Kuyō no Hi',tiers:[
+    ['Kuyō no Hi: First Lamp','B','+12% power · −5% chakra & eye strain.'],
+    ['Kuyō no Hi: Steady Flame','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Kuyō no Hi: Procession','A','+35% power · the shadows strike 8% harder.'],
+    ['Kuyō no Hi: Everybody Comes Home','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the shadows strike 20% harder.']
+  ]},
   susanoo:{set:'shared',label:'Mangekyō: Susanoo',useExisting:['st_uchiha_susanoo_ribcage','st_uchiha_susanoo_skeletal','st_uchiha_susanoo_armoured','st_uchiha_susanoo_perfect'],tiers:[
     ['Susanoo: Ribcage','A','+12% Susanoo power · −5% chakra & eye strain · Spectral ribcage armor.'],
     ['Susanoo: Skeletal','S','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
@@ -365,6 +414,8 @@ var MS_TREE_DEFS={
     ['Susanoo: Perfect','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 55% max-HP armor shield & 4-turn guard.']
   ]}
 };
+MS_TREE_DEFS.susanoo.useExisting=MS_SUS.map(function(row){return row[0];});
+MS_TREE_DEFS.susanoo.tiers.splice(2,0,['Susanoo: Humanoid','A','+26% power · 36% armor · −25% eye strain.']);
 var MS_TREE_IDS=Object.keys(MS_TREE_DEFS);
 var MS_TREE_BY_AB={};
 
@@ -380,11 +431,15 @@ function msTreesInject(){
     c.branches[br]=def.label;
     MS_TREE_BY_AB[abId]=[];
     if(def.useExisting){
+      var armor=c.nodes.find(function(n){return n.id==='st_uchiha_susanoo_armoured';});
+      var human={id:MS_SUS[2][0],name:'Susanoo: Humanoid',type:'technique',rank:'A',requires:[MS_SUS[1][0]],requirements:{kekkei_genkai:['kg_mangekyo_sharingan']},effects:[],sp_cost:0,u:1};
+      c.nodes.splice(c.nodes.indexOf(armor),0,human);
+      armor.requires=[human.id];
       def.useExisting.forEach(function(nid,i){
         var ex=c.nodes.filter(function(x){return x.id===nid;})[0];
         if(ex){
           ex.branch=br;ex.msAb=abId;ex.msTier=i+1;
-          ex.effects=ex.effects||[];
+          ex.technique_ids=[];ex.effects=[];ex.name='Susanoo: '+MS_SUS[i][2];ex.requirements.kekkei_genkai=[i===4?MS_EMS:'kg_mangekyo_sharingan'];
           ex.effects.push({text:def.tiers[i][2]});
           MS_TREE_BY_AB[abId].push(ex);
         }
@@ -421,12 +476,7 @@ function msOwnedAbilities(s){
       if(mkuHasSocket('R')&&s.mk.R&&MKU_AB[s.mk.R.ab])out[s.mk.R.ab]={side:'R',set:s.mk.R.set||MKU_AB[s.mk.R.ab].set};
       if(typeof mkuDualMS==='function'&&mkuDualMS())out.susanoo={side:'both',set:(typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi'};
     }
-    if(s.mk.u2&&MKU_AB[s.mk.u2]&&!out[s.mk.u2]){
-      out[s.mk.u2]={side:'I',set:MKU_AB[s.mk.u2].set||(typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi'};
-    }
-    if(Array.isArray(s.mk.u2s)){
-      s.mk.u2s.forEach(function(id){if(MKU_AB[id]&&!out[id])out[id]={side:'I',set:MKU_AB[id].set||'itachi'};});
-    }
+    msInherited().forEach(function(id){out[id]={side:'I',set:s.mk.donorSet||MKU_AB[id].set};});
   }finally{S=keep;}
   return out;
 }
@@ -442,7 +492,7 @@ function msTreeTier(abId,s){
   }else{
     for(var t=1;t<=4;t++){if(s.learned['st_ms_'+abId+'_'+t])best=t;}
   }
-  return best;
+  return s.kg&&s.kg[MS_EMS]?best:Math.min(best,abId==='susanoo'?4:3);
 }
 
 var MS_TIER_STATS=[
@@ -454,6 +504,10 @@ var MS_TIER_STATS=[
 ];
 function msTreeBonus(abId,s){
   var t=msTreeTier(abId,s);
+  if(abId==='susanoo'){
+    if(t===3)return {tier:3,dmg:1.26,ch:.78,strain:.75,cdSub:1,sig:false,emsPeak:false};
+    if(t>3)return Object.assign({},MS_TIER_STATS[t-1],{tier:t});
+  }
   return MS_TIER_STATS[t]||MS_TIER_STATS[0];
 }
 

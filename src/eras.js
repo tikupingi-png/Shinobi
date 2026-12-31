@@ -113,9 +113,7 @@ var ER_CH=[
  erCh(['w3_front',52,61,13,60,FIVE,2,0.5,'🩸 The Third War','The Third Shinobi World War needs everyone. Your squad is sent to the front, and half of you are under fifteen.',function(){return [
   erFightC('⚔️ Take the front line','Enemy war squad','A',function(){erGood('You survive your first real battle, and so does most of your squad.',12,350);S.warMerit=(S.warMerit||0)+1;}),
   {text:'🛰️ Scout behind enemy lines',fn:function(){if(R()<0.6)erGood('You map the enemy camps. The attack the next morning is a success.',10,300);else erBad('You are spotted and barely escape.',20);}}];},function(){return erWar('ww3');}]),
- erCh(['w3_sakumo',55,55,14,60,KON,2,1,'🐺 The White Fang’s choice','You are on Sakumo Hatake’s team. A teammate is captured, and the mission will fail if you go back for them.',function(){return [
-  {text:'🤝 Save your comrade with Sakumo',fn:function(){stSave('char_sakumo_hatake');erGood('You stand by Sakumo when the village blames him, and he does not stand alone. The White Fang lives.',10,300);}},
-  {text:'📜 Finish the mission',fn:function(){erInfo('The mission succeeds. Your comrade does not come home.');}}];},function(){return erWar('ww3');}]),
+ // the White Fang's choice is an event of its own now: crisis-whitefang.js (Year 55)
  erCh(['w3_flash',58,59,14,60,['village_iwa'],2,0.8,'⚡ The Yellow Flash','A Konoha shinobi appears in a flash of yellow. In seconds your whole company is on the ground.',function(){return [
   {text:'🏃 Run and warn the others',fn:function(){erGood('You live to report it. Iwa’s order spreads: if you see the Yellow Flash, run.',5,200);}},
   erFightC('⚔️ Fight the Yellow Flash','Minato Namikaze','S',function(){erGood('You land one hit on the Yellow Flash and live. No one in Iwa believes you.',20,600);},function(){erBad('A kunai with a seal lands beside you. Then nothing. You wake up three days later.',40);})];},function(){return erWar('ww3');}]),
@@ -164,7 +162,9 @@ var ER_CH=[
   {text:'🤝 Join a joint mission',fn:function(){erGood('You make friends from four other villages.',8,250);}},
   {text:'🏡 Rest at home',fn:function(){erInfo('You finally have time to rest.');S.health=clamp(S.health+10,1,100);}}];}])];
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
-function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
+function erOK(c,y){
+  if(c.id==='f_hashirama'&&(!canonAlive('char_tobirama_senju',y)||S.saved?.char_hashirama_senju!=null))return false;
+  if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,typeof c.x==='function'?c.x():c.x,ch);}
 function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;if(window.CRISIS&&CRISIS.active()&&/^kannabi/.test(CRISIS.active().id))return; /* this year's news waits for the outcome; the crisis calls back */
   var e=erS(),y=curYear();

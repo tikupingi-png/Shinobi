@@ -17,7 +17,7 @@ function stKonoha(){return S.village==='village_konoha';}
 function stHead(){return (S.posts||[]).indexOf('clan_head')>=0;}
 function stSave(id){if(!TL[id])return;stS();S.saved[id]=curYear();if(S.killed)delete S.killed[id];if(S.npc&&S.npc[id])delete S.npc[id].dead;}
 function stEnemy(name,cid,tier,lvAdj){tier=tier||'A';var c=cid&&CHAR[cid];
-  var lv=Math.max(1,Math.round(TIER_LV[tier]*0.8+S.level*0.2)+(lvAdj||0));
+  var lv=Math.max(1,TIER_LV[tier]+(lvAdj||0));
   if(c)return {name:c.name,lv:lv,base:TIER_STAT[tier],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,canon:1,tier:tier};
   var e=genEnemy(tier,{generic:1});e.name=name;e.lv=lv;e.tier=e.tier||tier;return e;}
 function stFight(title,en,rank,win,lose){fight({kind:'duel',rank:rank||en.tier||'A',title:title,enemy:en,lethal:false,onEnd:function(r){try{if(r==='win')win();else if(lose)lose();}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
@@ -67,7 +67,7 @@ var ST_EV=[
   {text:'📜 Report to the Hokage',fn:function(){S.rep+=6;stAddRel('char_hiruzen_sarutobi',10);stOk('🐍 The Third listens quietly. He looks older than ever.');}},
   {text:'⚡ Accept his offer of power',fn:function(){S.arc.f.curseMark=1;gainXP(900,'story');S.rep-=10;S.health=clamp(S.health-15,1,100);stOk('🐍 Orochimaru marks your neck. Power burns through you.','info');}}]);}},
 {id:'root',t:'Root wants you',y:[50,78],p:0.12,
- pre:function(){return stKonoha()&&stRk()>=3&&stAlive('char_danzo_shimura')&&S.age>=15;},
+ pre:function(){return stKonoha()&&stRk()>=3&&WLEDGER.actorStatus('char_danzo_shimura').available&&S.age>=15;},
  run:function(){stModal('🌑 Root','Danzō Shimura invites you to Root: no name, no feelings, only the village.',[
   {text:'🌑 Join Root',fn:function(){S.arc.f.root=1;gainXP(600,'story');S.happiness=clamp(S.happiness-12,0,100);stAddRel('char_danzo_shimura',20);stOk('🌑 You take the cursed tongue seal and vanish into Root.','info');}},
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
@@ -77,9 +77,9 @@ var ST_EV=[
  run:function(){CRISIS.start('pain');}},
 {id:'summit',t:'The Five Kage Summit',y:[79,79],p:1,
  pre:function(){return S.village!=='village_none'&&(S.rank==='kage'||((stRk()>=5||S.anbu)&&R()<0.5));},
- run:function(){if(SUMMIT.iron())return;var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught '+(S.ledger?.flags?.['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']?'with a hidden seal, trying to force the hand of Mifune, who leads the talks.':'using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.'),[
+ run:function(){if(SUMMIT.iron())return;if(!WLEDGER.actorStatus('char_danzo_shimura').available){stOk('The Five Kage Summit opens without Danzō.');return;}var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught '+(S.ledger?.flags?.['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']?'with a hidden seal, trying to force the hand of Mifune, who leads the talks.':'using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.'),[
   {text:'🤝 Push for an alliance',fn:function(){S.rep+=15;S.arc.f.alliance=1;stOk('🏔️ The Allied Shinobi Forces are born.');}},
-  stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
+  stKonoha()&&WLEDGER.actorStatus('char_danzo_shimura').available?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
   {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
 {id:'ww4_edo',t:'The reanimated dead',y:[79,79],p:0.9,
  pre:function(){return S.village!=='village_none'&&S.age>=16&&stRk()>=2;},
@@ -149,21 +149,16 @@ var ST_EV=[
      {text:'🤲 Spare Haku',fn:function(){stSave('char_haku_yuki');stAddRel('char_haku_yuki',30);stOk('🌊 Haku lives. He and Zabuza leave Gatō’s service.');}},
      {text:'⚔️ Finish it',fn:function(){stOk('🌊 The mission is over. The bridge is built.','info');}}]);});}},
   {text:'🛡️ Guard the bridge builder',fn:function(){S.rep+=6;stOk('🌊 The client survives. The bridge is named after a Konoha ninja.');}}]);}},
-{id:'retrieval',t:'The Sasuke Retrieval',y:[76,76],p:0.6,
- pre:function(){return stKonoha()&&S.age>=12&&S.age<=20&&stRk()>=2&&stRk()<=3&&stAlive('char_sasuke_uchiha')&&!S.arc.f.uchihaSafe;},
- run:function(){stModal('🎴 Sasuke leaves','Sasuke Uchiha is leaving for Orochimaru with the Sound Four. A team of Genin is sent after him.',[
-  {text:'⚔️ Chase him to the Valley of the End',fn:function(){stFight('🎴 The Sound Four',stEnemy('Sound Four',null,'B',3),'B',function(){stFight('🎴 Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A'),'A',function(){S.arc.f.sasukeHome=1;stAddRel('char_sasuke_uchiha',20);S.rep+=20;stOk('🎴 You bring Sasuke back. He is angry, but home.');},function(){stOk('🎴 Sasuke gets away.','bad');});});}},
-  {text:'🏥 Stay behind with the wounded',fn:function(){stOk('🎴 Sasuke leaves the village.','info');}}]);}},
 {id:'bijuu_hunt',t:'The tailed-beast hunt',y:[78,78],p:0.25,
  pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18&&!S.jin;}, // a jinchūriki player gets bijuu.js's own Akatsuki hunt
- run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']].filter(function(p){return p[0]!=='Deidara'||!(S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home']);}));
+ run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']].filter(function(p){if(p[0]==='Itachi Uchiha')return uchihaEnemy('char_itachi_uchiha',curYear())&&stAlive('char_kisame_hoshigaki');return p[0]!=='Deidara'||!cloakOff('char_deidara')&&!cloakOff('char_sasori');}));
   stModal('🐾 Akatsuki hunts the jinchūriki',pair.join(' and ')+' are after your village’s jinchūriki.',[
   {text:'⚔️ Intercept them',fn:function(){stFight('🐾 '+pair[0],stEnemy(pair[0],pair[0]==='Itachi Uchiha'?'char_itachi_uchiha':null,'S'),'S',function(){S.rep+=25;gainXP(900,'story');stOk('🐾 You beat '+pair[0]+'. The jinchūriki is safe for now.');},function(){stOk('🐾 Akatsuki takes the jinchūriki.','bad');});}},
   {text:'🛡️ Hide the jinchūriki',fn:function(){if(R()<0.5){S.rep+=8;stOk('🐾 Akatsuki searches in vain.');}else stOk('🐾 They find the hideout anyway.','bad');}}]);}},
 {id:'ame_war',t:'The Rain civil war',y:[55,61],p:0.3,
  pre:function(){return S.age>=15&&(S.village==='village_ame'||(S.level>=40&&R()<0.3));},
  run:function(){stModal('☔ Hanzō and the young Akatsuki','Yahiko’s young Akatsuki preach peace and grow popular. Hanzō, with Danzō’s Root, sets a trap for them.',[
-  {text:'🛡️ Warn Yahiko',fn:function(){stFight('☔ Root ambush',stEnemy('Root agent',null,'B',3),'B',function(){S.arc.f.yahiko=1;S.rep+=10;stOk('☔ You break the trap. Yahiko lives, and Akatsuki stays a peace movement.');},function(){stOk('☔ The trap closes. Yahiko dies, and Nagato becomes Pain.','bad');});}},
+  {text:'🛡️ Warn Yahiko',fn:function(){stFight('☔ Root ambush',stEnemy('Root agent',null,'B',3),'B',function(){S.arc.f.yahiko=1;S.rep+=10;stOk('☔ You break the trap. Yahiko lives, and Akatsuki stays a peace movement.');},function(){WLEDGER.recordDeath('char_yahiko',{year:curYear(),cause:'Fell in Hanzō’s trap',killer:'char_hanzo_ame'});stOk('☔ The trap closes. Yahiko dies, and Nagato becomes Pain.','bad');});}},
   {text:'💰 Side with Hanzō',fn:function(){S.ryo+=8000;S.rep-=5;stOk('☔ Hanzō pays you well.','info');}},
   {text:'🚶 Stay out of it',fn:function(){stOk('☔ The rain keeps falling.','info');}}]);}},
 {id:'suna_betrayal',t:'The false Kazekage',y:[74,74],p:1,
@@ -188,6 +183,13 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
+  if(y===1&&CRISIS.plan()?.def.id==='valley'){CRISIS.start('valley');return;}
+  if(y===-18&&CRISIS.plan()?.def.id==='kawarama'){CRISIS.start('kawarama');return;}
+  if(y===-15&&CRISIS.plan()?.def.id==='itama'){CRISIS.start('itama');return;}
+  if(y===-14&&CRISIS.plan()?.def.id==='riverbank'){CRISIS.start('riverbank');return;}
+  if(y===-10&&CRISIS.plan()?.def.id==='civilwar'){CRISIS.start('civilwar');return;}
+  if(y===-3&&CRISIS.plan()?.def.id==='ford'){CRISIS.start('ford');return;}
+  if(y===-2&&CRISIS.plan()?.def.id==='pact'){CRISIS.start('pact');return;}
   ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){if(window.SL_DEBUG)throw x;}}}

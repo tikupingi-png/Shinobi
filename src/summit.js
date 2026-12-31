@@ -179,7 +179,7 @@ function iron1(){
   var w=W(),y=curYear(),o=BIG.filter(function(v){return v!==S.village;}),me=S.rank==='kage',sm=w.sm={y:y,v:'',me:'iron',n:S.name,pl:'fort',K:{},deal:[],say:[],used:[],hand:[],vis:0,rd:0,q:null,iron:1};
   o.sort(function(a,b){var R=['village_kumo','village_iwa','village_kiri','village_suna','village_konoha'];return R.indexOf(a)-R.indexOf(b);});
   OT.forEach(function(s,i){sm.K[s]=seat(o[i],79);});var D={id:'char_danzo_shimura',n:'Danzō Shimura',lean:0,d:0,v:'village_konoha'};
-  if(canonAlive(D.id,79)){if(S.village==='village_konoha'){sm.D='L';sm.K.L=D;}else OT.forEach(function(s){if(sm.K[s].v==='village_konoha'){sm.K[s]=D;sm.D=s;}});}
+  if(canonAlive(D.id,79)&&WLEDGER.actorStatus(D.id,S,79).available){if(S.village==='village_konoha'){if(!me){sm.D='L';sm.K.L=D;}}else OT.forEach(function(s){if(sm.K[s].v==='village_konoha'){sm.K[s]=D;sm.D=s;}});}
   if(!me&&!sm.K.L)sm.K.L=seat(S.village,79);
   table(sm).forEach(function(k){k.lean=k.id==='char_gaara_kazekage'?1:k.id==='char_a_yotsuki'||k.id==='char_onoki_tsuchikage'?-1:0;});return sm;}
 function iron(){if(!E.manual()||!S.village||BIG.indexOf(S.village)<0||W().sm&&!W().sm.iron&&W().sm.y===curYear())return false;iron1();return true;}

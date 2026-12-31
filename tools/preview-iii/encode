@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+cd "$OUT"
+for i in Kirin Rasenshuriken Firestorm Rescue Jonin; do
+ ffmpeg -threads 2 -v error -y -i "$i.raw.mp4" -an -threads 2 -c:v libx264 -preset fast -crf 18 -g 30 -bf 2 -maxrate 7600k -bufsize 7600k -pix_fmt yuv420p -profile:v high -level 4.1 "$i.small.mp4"
+done

@@ -420,6 +420,10 @@
 
   function pSlugForId(id, year){
     if(!id || typeof id !== 'string') return null;
+    if(typeof uchihaHome==='function'&&uchihaHome(id,year)){
+      if(id==='char_itachi_uchiha')return 'itachi-anbu';
+      if(id==='char_sasuke_uchiha')return 'sasuke-genin';
+    }
     if(P_ERA[id]){
       var arr = P_ERA[id];
       for(var i = 0; i < arr.length; i++){

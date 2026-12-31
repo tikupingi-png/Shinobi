@@ -4,8 +4,8 @@ const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
 function game(){
   const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
-  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;vm.createContext(ctx);
-  for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;vm.createContext(ctx);
+for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
 const FU='char_fugaku_uchiha',MI='char_mikoto_uchiha',SH='char_shisui_uchiha',IT='char_itachi_uchiha',IZ='char_izumi_uchiha',SA='char_sasuke_uchiha',DA='char_danzo_shimura',HO='char_homura_mitokado';
@@ -173,5 +173,8 @@ life();S.quests=S.quests||{};(g._QUESTS_API||g.quests).ensure(S);S.quests.storie
 go('fan','show');go('fan','eat');for(const c of ['thief','statement'])assert(offered('fan',c).ok,c);go('cliff','sit');go('cliff','street');for(const c of ['saved','arrest'])assert(offered('cliff',c).ok,c);until(7);for(const c of ['tap','order'])assert(offered('sasuke',c).ok,c);finish();
 (g._QUESTS_API||g.quests).ensure(S);for(const b of [BOOK,FBOOK])assert.equal(S.quests.resolved[b+'-10'].status,'completed',b);
 fbook({},'lightson','statement');go('fan','show');go('fan','eat');go('fan','statement');go('office','kids');go('office','letter');go('word','both');assert(/furious/i.test(text()));
+// The living witness cannot appear on the untouched calendar.
+life();ev("stSave('char_shisui_uchiha')");start();go('ink','escort');go('ink','vouch');go('ink','expose');assert.equal(past().end,'accord');
+life();start();go('ink','press');go('ink','call');go('ink','conceal');assert.equal(S.ledger.flags['uchiha.itachi'],'framed');
 {const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

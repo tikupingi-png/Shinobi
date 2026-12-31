@@ -10,8 +10,8 @@ var DO={
   // Kagami L: an image that fights along and copies the last jutsu of the other side
   mirrorworld:function(c,f,o,b,hit){hit(.7,'genjutsu');f.mir=b.emsPeak?5:b.sig?4:3;f.mirM=b.emsPeak?.8:b.sig?.65:.5;f.mirNew=1;return 'a second '+(f.isP?'you':f.name)+' steps out of the mirror ('+f.mir+' rounds)';},
   // Kagami R: things are what they are
-  trueface:function(c,f,o,b,hit){var fake=(o.shield>0)||o.phase>0||o.mir>0||o.fgs>0||o.refl>0||(o.mods||[]).some(function(m){return m.v>0;});
-    o.shield=0;o.phase=0;o.mir=0;o.fgs=0;o.refl=0;o.fateReflect=0;o.fore=false;o.mods=(o.mods||[]).filter(function(m){return !(m.v>0);});hit(fake?(b.sig?1.45:1.25):1,'genjutsu');
+  trueface:function(c,f,o,b,hit){var fake=(o.shield>0)||o.phase>0||o.mir>0||o.fgs>0||o.refl>0||o.husk>0||(o.mods||[]).some(function(m){return m.v>0;});
+    o.shield=0;o.phase=0;o.mir=0;o.fgs=0;o.refl=0;o.husk=0;o.fateReflect=0;o.fore=false;o.mods=(o.mods||[]).filter(function(m){return !(m.v>0);});hit(fake?(b.sig?1.45:1.25):1,'genjutsu');
     var n=0;f.sts=(f.sts||[]).filter(function(s){if(/^(fum|fear|sleep|blind|charm|conf)/.test(s.k)){n++;return false;}return true;});
     var d=b.emsPeak?-45:b.sig?-35:-25;addMod(o,'def',d,3);addMod(o,'dodge',-20,3);return (fake?'every trick falls off ':'the weak side shows ')+(f.isP?o.name:'you')+' ('+d+'% defence)'+(n?', and what was in '+(f.isP?'your':f.name+'’s')+' head is gone':'');},
   // Tajima L: every wound of this fight, in one blow
@@ -39,7 +39,7 @@ var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);t
 try{combatAPI.doAction=doAction;combatAPI.enemyFighter=enemyFighter;}catch(e){}
 
 /* ==== in life ==== */
-function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||S.mk.u2===ab));}
+function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||msInherited().indexOf(ab)>=0));}
 function strain(n){if(!S)return;if(mkuEMS()){S.health=clamp((S.health||80)-Math.ceil(n/4),1,100);return;}S.strain=Math.min(100,(S.strain||0)+n);
   if(S.strain>=100&&!S.blind){S.blind=true;log('🌑 You looked once too often. It’s dark now, and it stays dark.','bad');}}
 function took(n){strain(38);S.health=clamp((S.health||80)-14,1,100);S.happiness=clamp((S.happiness||50)+6,0,100);log('🩸 Father’s Shield: the blow was meant for '+n+'. You were standing there first. '+n+' lives.','kg');if(window.ENGINE)try{ENGINE.run(['keep:shielded']);}catch(_){}}

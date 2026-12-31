@@ -12,9 +12,9 @@ function through(first){let g=0,v;while((v=E.scene())&&g++<30){const x=first?v.c
 life({age:7});ok(T.slots()===1,'a child has one');S().rank='genin';ok(T.slots()===2,'a genin two');S().rank='jonin';ok(T.slots()===3,'a jōnin three');
 life({age:9});T.set(['body']);let a=S().stats.speed+S().stats.strength,p=T.state().p.body||0;year();year();
 ok(T.plan().join()==='body','the plan is the same two years later: '+T.plan());ok(S().stats.speed+S().stats.strength>a&&T.state().p.body>p,'it grew by itself');ok(!T.state().p.nature,'and only what was planned');
-ok(T.state().res.L[0].k==='body'&&T.state().res.L[0].x.length,'the result says what came of it');ok(/Your training/.test(ev('buildAgeSummary().html')),'and it stands in the summary of the year');
+ok(T.state().res.L[0].k==='body'&&T.state().res.L[0].x.length,'the result says what came of it');ok(S().log.some(x=>x.group==='progress'&&/^🏋 Your training\. Body/.test(x.t)),'and it stands with the reports of the year');
 S().rank='genin';ok(T.plan().length===2&&T.plan()[0]==='body','a free place fills itself');T.set(['body','chakra']);T.toggle('nature');ok(T.plan().join()==='chakra,nature','the first one makes room: '+T.plan());
-ok(ev('PROG.trainPts')===2&&ev('trainLeft()')<=2,'a few extra sessions are left for lessons and children');
+ok(ev('PROG.trainPts')===3&&ev('trainLeft()')<=3,'a few extra sessions are left for lessons and children');
 
 /* 2. talent */
 life({age:12,tal:['body']});ok(T.state().tal.join()==='body'&&T.talent('body')>T.talent('chakra'),'chosen with the new life');T.gain('body',1);T.gain('chakra',1);ok(T.state().p.body>T.state().p.chakra*1.4,'learns it faster');
@@ -26,7 +26,9 @@ for(const cl of ['clan_uchiha','clan_nara','clan_hyuga','clan_inuzuka','clan_kag
 const Sr=G.openNodes.find(q=>q.rank==='S'&&q.type==='technique'&&!q.md);S().age=ev('MT_AGE.S')-1;ok(/^From age/.test(ev('mtBlock(findNode('+JSON.stringify(Sr.id)+'))')),'an S wants its age');
 
 /* 4. the plan feeds the three levels of a jutsu, the one you picked most of all */
-{const s=life({age:20,rank:'jonin'}),q=ev('PATHS.list()[0]');q.steps.slice(0,2).forEach(x=>s.learned[x.node]=1);ok(T.pinJutsu(q.steps[1].node)&&T.plan().includes('jutsu')&&T.pinned(q.steps[1].node),'a jutsu can be the plan');
+{const s=life({age:20,rank:'jonin',tal:['chakra']}),q=G.clanNodes('clan_uchiha').find(x=>x.type==='technique'&&!x.open&&x.rank==='C');s.learned[q.id]=1;const b=T.strike('ninjutsu',{tid:q.technique_ids[0]}),lv=ev('PATHS').level(ev('PATHS').step(q)),pr=(s.prac||{})[q.id]||0;
+ for(let i=0;i<4;i++)T.gain('path',1);ok(T.ours(q)&&((s.prac||{})[q.id]>pr||ev('PATHS').level(ev('PATHS').step(q))>lv),'a clan without paths trains its own jutsu, too: '+q.name);ok(T.strike('ninjutsu',{tid:q.technique_ids[0]})>b,'and they hit harder');}
+{const s=life({age:20,rank:'jonin',clan:'clan_nara'}),q=ev('PATHS.list()[0]');q.steps.slice(0,2).forEach(x=>s.learned[x.node]=1);ok(T.pinJutsu(q.steps[1].node)&&T.plan().includes('jutsu')&&T.pinned(q.steps[1].node),'a jutsu can be the plan');
  const L=()=>ev('PATHS.level(PATHS.step(findNode('+JSON.stringify(q.steps[1].node)+')))'),l=L();for(let i=0;i<4;i++)T.gain('jutsu',1);ok(L()>l,'its level goes up: '+l+' → '+L());}
 
 /* 5. real fights: hard ones and bosses most, and not without end */

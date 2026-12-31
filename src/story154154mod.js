@@ -80,6 +80,7 @@ function heritage154(){
   if(S.alive&&S.age>=6&&!hasKG(kg)&&!S.inherited154.claimed){
     S.inherited154.claimed=true;
     S.kg[kg]={stage:0,mastery:0};delete S.destiny[kg];
+    var crestFX=kgAwakenHTML(kg);if(crestFX)queueModal({title:D.kgs[kg].name+' awakened',html:crestFX,choices:[{text:'Continue'}]});
     log('Inheritance · The crest in '+lineage[1]+'’s notes answers your chakra. You awaken '+D.kgs[kg].name+'.','kg');
   }
   return lineage[1]+' · '+D.kgs[kg].name+(hasKG(kg)?' awakened':' by age 6');

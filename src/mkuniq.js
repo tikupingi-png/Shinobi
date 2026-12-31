@@ -14,9 +14,13 @@ var MKU_SETS={
   izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'},
   fugaku:{id:'fugaku',name:'Fugaku',img:'mangekyo/fugaku.png',L:'beast_command',R:'foresight',d:'A look that makes tailed beasts stand still in the left eye; the next moment, already seen, in the right.'},
   kagami:{id:'kagami',name:'Kagami',img:'mangekyo/kagami.png',L:'mirror_world',R:'true_face',d:'An image that steps out of the mirror and fights beside you in the left eye; things as they really are in the right.'},
-  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'}
+  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'},
+  hollow:{id:'hollow',own:1,name:'Hollow Echo',img:'mangekyo/hollow.png',emsImg:'mangekyo/hollow-ems.svg',L:'hitoshizuku',R:'utsusemi',d:'One burning tear in the left eye; a hollow copy that gives every blow back in the right.'},
+  floating:{id:'floating',own:1,name:'Floating World',img:'mangekyo/floating.png',emsImg:'mangekyo/floating-ems.svg',L:'shuen',R:'ukiyo',d:'A black tomoe that feeds until it erupts in the left eye; a whole false lifetime in one second in the right.'},
+  lastlove:{id:'lastlove',own:1,name:'Love’s Last Wound',img:'mangekyo/lastlove.png',emsImg:'mangekyo/lastlove-ems.svg',L:'shikizuki',R:'aizogan',d:'The wound of somebody’s last day in the left eye; love that turns to hatred in the right.'},
+  ancestors:{id:'ancestors',own:1,name:'Ancestors’ Gaze',img:'mangekyo/ancestors.png',emsImg:'mangekyo/ancestors-ems.svg',L:'senzogan',R:'kuyo',d:'The eyes of every Uchiha who died before you in the left eye; their memorial fire in the right.'}
 };
-var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima'];
+var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima','hollow','floating','lastlove','ancestors'];
 var MKU_AB={
   tsukuyomi:{n:'Tsukuyomi',set:'itachi',side:'L',kind:'trance',pw:2800,cp:15,hp:4,vs:14,cd:4,
     d:'Massive psychic burst + 2-turn stun; instantly finishes weak or low-HP foes.',
@@ -102,6 +106,38 @@ var MKU_AB={
     d:'For 3 rounds blows hit you half as hard and count twice for Blood Debt. In life: when a child, a relative or a companion would die, you can step in front.',
     story:'Take the blow that was meant for somebody else.',
     fallout:'A lot of eye strain. A saved life costs more sight than any fight.'},
+  hitoshizuku:{n:'Hitoshizuku',set:'hollow',side:'L',kind:'tear',pw:2350,cp:15,hp:3,vs:14,cd:4,
+    d:'One burning tear. It breaks every shield and guard where it lands, and bursts a second time a round later.',
+    story:'One look, and a door isn’t there any more.',
+    fallout:'Heavy eye strain. You can’t cry without hurting somebody.'},
+  utsusemi:{n:'Utsusemi',set:'hollow',side:'R',kind:'husk',pw:0,cp:13,hp:0,vs:12,cd:4,
+    d:'Leaves a hollow copy of you standing there. Whoever strikes it gets their own blow back.',
+    story:'Be gone before the blade arrives.',
+    fallout:'Eye strain. Sometimes you aren’t sure which of you walked home.'},
+  shuen:{n:'Shūen no Hi',set:'floating',side:'L',kind:'endflame',pw:2600,cp:16,hp:4,vs:15,cd:5,
+    d:'Stamps a black tomoe on the enemy. It eats their chakra for two rounds and erupts in black-red fire. The stronger and more desperate they are, the worse it gets.',
+    story:'Let somebody burn on their own hatred.',
+    fallout:'Heavy eye strain.'},
+  ukiyo:{n:'Ukiyo',set:'floating',side:'R',kind:'lifetime',scale:'genjutsu',pw:2000,cp:18,hp:4,vs:18,cd:6,
+    d:'In one second the enemy lives a whole false life in which they never learned a jutsu. They have none for the rest of the fight. Legends and beasts lose their two strongest. Once a fight.',
+    story:'Give somebody sixty years that never were.',
+    fallout:'Very heavy eye strain. You see a little of that life too.'},
+  shikizuki:{n:'Shikizuki',set:'lastlove',side:'L',kind:'deathday',pw:2300,cp:17,hp:4,vs:22,cd:6,
+    d:'Sees the wound the enemy will one day die of, and opens it now. It bleeds for 5 rounds until somebody heals it. Whoever is meant to die old only grows weak. Once a fight.',
+    story:'Know how it ends.',
+    fallout:'The highest price in sight of any eye.'},
+  aizogan:{n:'Aizōgan',set:'lastlove',side:'R',kind:'lovehate',scale:'genjutsu',pw:2200,cp:16,hp:4,vs:16,cd:6,
+    d:'The enemy sees the person they love most die by their own hand. For 2 turns they take their allies for the killers and strike them. Alone, they strike themselves.',
+    story:'Turn love into hatred.',
+    fallout:'Heavy eye strain, and faces you’ll dream about.'},
+  senzogan:{n:'Senzogan',set:'ancestors',side:'L',kind:'thousandeyes',scale:'genjutsu',pw:2100,cp:14,hp:3,vs:13,cd:5,
+    d:'You see through the eyes of every Uchiha who died before you. For 4 rounds no genjutsu reaches you, the enemy can hardly dodge, and every trick is seen through.',
+    story:'Ask the dead what they saw.',
+    fallout:'Eye strain. They don’t always look away when you do.'},
+  kuyo:{n:'Kuyō no Hi',set:'ancestors',side:'R',kind:'memorial',scale:'ninjutsu',pw:2100,cp:17,hp:4,vs:15,cd:5,
+    d:'The memorial fire. Fallen Uchiha rise as burning shadows and strike three times. The more of your family has died, the harder they strike.',
+    story:'Light a lamp for each of them.',
+    fallout:'Heavy eye strain. It’s strongest for whoever has lost the most.'},
   susanoo:{n:'Susanoo',set:'shared',side:'both',kind:'bulwark',pw:2900,cp:18,hp:4,vs:12,cd:4,
     d:'Shared dual-MS spectral titan: colossal damage + massive armor shield (requires both MS eyes).',
     story:'Hold a siege breach, defend allies, or crush war-front formations.',
@@ -120,6 +156,7 @@ var MKU_LEGACY_SET={
   false_fate:'naka',fate_reversal:'naka',
   severance_gaze:'izuna',zero_gap:'izuna',
   beast_command:'fugaku',foresight:'fugaku',mirror_world:'kagami',true_face:'kagami',blood_debt:'tajima',father_shield:'tajima',
+  hitoshizuku:'hollow',utsusemi:'hollow',shuen:'floating',ukiyo:'floating',shikizuki:'lastlove',aizogan:'lastlove',senzogan:'ancestors',kuyo:'ancestors',
   lunar_reverie:'itachi',stilled_hours:'madara',hollow_echo:'naori',omen_sight:'naka',
   ashen_pyre:'itachi',cinder_shaping:'sasuke',blood_tether:'izuna',rending_gaze:'izuna',
   twin_moons:'naka',void_slip:'obito',mirror_break:'naka',silent_command:'shisui'
@@ -192,7 +229,7 @@ function mkuMarkKoto(side){
 }
 function mkuSockState(){
   if(!S)return {L:null,R:null};
-  if(S.ey&&S.ey.sock)return S.ey.sock;
+  if(S.ey&&S.ey.sock)return eySock();
   if(hasKG('kg_sharingan')||hasKG('kg_mangekyo_sharingan')||hasKG('kg_eternal_mangekyo_sharingan'))return {L:'kg_sharingan',R:'kg_sharingan'};
   return {L:null,R:null};
 }
@@ -276,8 +313,10 @@ function mkuRoll(why,cause){
   if(!S||!S.mk)return null;
   if(S.mk.L||S.mk.R)return MKU_SETS[S.mk.set]||null;
   var f=typeof window!=='undefined'&&window.SL_FORCE_MKU;
-  var sid=mkuResolveSet(f)||pickA(MKU_SET_IDS);
+  var fordSide=FordEyes?.awakening();
+  var sid=fordSide?'izuna':mkuResolveSet(f)||pickA(MKU_SET_IDS);
   var singleSide=typeof window!=='undefined'&&window.SL_FORCE_MKU_SIDE; // 'L' or 'R' for single-socket transplant
+  if(fordSide)singleSide=fordSide==='both'?null:fordSide;
   var st=mkuSetSockets(sid,singleSide||'both');
   var abL=MKU_AB[st.L],abR=MKU_AB[st.R];
   if(why==='migrate'){
@@ -292,7 +331,7 @@ function mkuRoll(why,cause){
     text:(cause?'How it happened (age '+S.age+'): '+cause+'\n\n':'')+st.d+'\n\n'+
       '👁️ Left Eye: '+abL.n+' — '+abL.d+'\n'+
       '👁️ Right Eye: '+abR.n+' — '+abR.d+'\n'+
-      (singleSide?'⚠️ Single-eye Mangekyō: Susanoo requires both eye sockets to hold Mangekyō eyes.\n':'🛡️ Dual-MS: Susanoo unlocked (Ribcage now, Skeletal at 25, Armoured at 50, Perfect with EMS).\n')+
+      (singleSide?'⚠️ Single-eye Mangekyō: Susanoo requires both eye sockets to hold Mangekyō eyes.\n':'🛡️ Dual-MS: Susanoo unlocked (Ribcage now, Skeletal at 25, Humanoid at 40, Armored at 50, Perfect with EMS).\n')+
       (isKoto?'\n🌀 Kotoamatsukami carries a 10-year recharge (shortened to 1 year with Hashirama cells).\n':'')+
       '\n⚠️ Heavy eye strain risks blindness above 65 strain until you attain the Eternal Mangekyō.',
     choices:[{text:'Accept your eyes'}]
@@ -328,9 +367,11 @@ function mkuCleanMkObj(mk){
 }
 
 function mkuEnsure(s){
+  firstTomoe(s);
   if(!s)return s;
   var keep=S;S=s;
   try{
+    if(S.kg&&S.ey&&S.ey.sock)eySock();
     if(S.learned){Object.keys(S.learned).forEach(function(k){if(k.indexOf('st_mk_')===0||k.indexOf('tq_mk_')===0)delete S.learned[k];});}
     if(Array.isArray(S.techs))S.techs=S.techs.filter(function(t){return String(t).indexOf('tq_mk_')!==0;});
     if(Array.isArray(S.eq))S.eq=S.eq.filter(function(t){return String(t).indexOf('tq_mk_')!==0;});
@@ -378,7 +419,7 @@ function mkuMakeAction(id,ab,setId,side,mast){
   var mx=chFor(S.level,S.stats.chakra_reserve),ems=mkuEMS(),b=mkuAbBonus(ab&&ab.id);
   var cc=Math.max(1,Math.round(mx*(ab.cp||14)/100*(b.tier>0?b.ch:(mast?0.85:1))));
   var vs=ems?0:Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
-  var stages=MKU_STAGES.map(function(n){return {name:n,cc:cc,vs:vs};});
+  var stages=MKU_STAGES.map(function(){return {name:ab.id==='susanoo'?SUS_STAGE_NAMES[b.tier-1]:'Lv. '+b.tier,cc:cc,vs:vs};});
   return {
     id:id,name:ab.n,abId:ab.id,setId:setId,side:side,
     img:mkuImgFor(setId,ems),
@@ -387,8 +428,49 @@ function mkuMakeAction(id,ab,setId,side,mast){
     uq:true
   };
 }
+// One action per power. Store both donor powers even if a socket currently duplicates one.
+function msInherit(ids,setId){
+  if(!S.mk)return;
+  var pair=MKU_SETS[setId];
+  var list=pair?[pair.L,pair.R]:ids;
+  S.mk.u2s=Array.from(new Set(list.filter(function(id){return id!=='susanoo'&&MKU_AB[id];}))).slice(0,2);
+  S.mk.donorSet=pair?setId:null;
+  S.mk.u2=S.mk.u2s[0]||null;
+  msSyncRanks();
+}
+function msInherited(){
+  if(!S||!S.mk||!mkuEMS())return [];
+  var m=S.mk;
+  return Array.from(new Set([m.u2].concat(m.u2s||[]))).filter(function(id){
+    return id&&MKU_AB[id]&&id!=='susanoo'&&!(mkuHasSocket('L')&&m.L.ab===id)&&!(mkuHasSocket('R')&&m.R.ab===id);
+  }).slice(0,2);
+}
+function msDonorNames(){return msInherited().map(function(id){return MKU_AB[id].n;}).join(' & ');}
+function msSyncRanks(){
+  if(!S||!S.mk||!S.learned||!MS_TREE_BY_AB)return;
+  var m=S.mk;
+  // Old saves had only one inherited ID. Recover a partner only for an unambiguous set.
+  if(mkuEMS()&&m.u2&&!m.u2s){
+    var sets=MKU_SET_IDS.filter(function(id){var pair=MKU_SETS[id];return pair.L===m.u2||pair.R===m.u2;});
+    if(sets.length===1){m.donorSet=sets[0];var pair=MKU_SETS[m.donorSet];m.u2s=[m.u2,m.u2===pair.L?pair.R:pair.L];}
+  }
+  Object.keys(msOwnedAbilities(S)).forEach(function(id){
+    var rank=Math.max(1,msTreeTier(id,S));
+    (MS_TREE_BY_AB[id]||[]).slice(0,rank).forEach(function(node){S.learned[node.id]=1;});
+  });
+}
+function msCastVisual(act){
+  if(HEADLESS||!EYEFX.on())return;
+  var action=(mkuEyes()||[]).find(function(item){return item.id===act;});
+  if(!action)return;
+  if(action.abId==='susanoo')return showSusStage(msTreeTier('susanoo'));
+  var eye=action.setId+(mkuEMS()?'+ems':'');
+  return EYEFX.play(eye,{eyePair:action.side==='I'?null:msEyePair(eye),title:action.name,jutsu:EYEFX.JUTSU[action.abId]||''});
+}
+
 function mkuEyes(){
-  if(!mkuHas()||S.blind)return null;
+  if(!mkuHas()||S.blind||window.Scars?.eyeBlocked())return null;
+  msSyncRanks();
   var mast=mkuMastered(),out=[],seen={};
   if(mkuHasSocket('L')){
     var sl=S.mk.L,abL=MKU_AB[sl.ab];
@@ -396,17 +478,17 @@ function mkuEyes(){
   }
   if(mkuHasSocket('R')){
     var sr=S.mk.R,abR=MKU_AB[sr.ab];
-    if(abR){out.push(mkuMakeAction('eye:R',abR,sr.set,'R',mast));seen[abR.id]=1;}
+    if(abR&&!seen[abR.id]){out.push(mkuMakeAction('eye:R',abR,sr.set,'R',mast));seen[abR.id]=1;}
   }
   if(mkuDualMS()){
     var sus=MKU_AB.susanoo;
     out.push(mkuMakeAction('eye:sus',sus,mkuActiveSet()||'itachi','both',mast));
     seen.susanoo=1;
   }
-  if(S.mk.u2&&MKU_AB[S.mk.u2]&&!seen[S.mk.u2]){
-    var inh=MKU_AB[S.mk.u2];
-    out.push(mkuMakeAction('eye:i',inh,inh.set&&MKU_SETS[inh.set]?inh.set:(mkuActiveSet()||'itachi'),'I',false));
-  }
+  msInherited().forEach(function(id,i){
+    var ab=MKU_AB[id];
+    out.push(mkuMakeAction(i?'eye:i2':'eye:i',ab,S.mk.donorSet||ab.set||mkuActiveSet(),'I',false));
+  });
   return out.length?out:null;
 }
 function mkuUseSocket(c,f,o,act){
@@ -414,8 +496,9 @@ function mkuUseSocket(c,f,o,act){
   if(act==='eye:L'||act==='eye:u'){side='L';ab=S.mk&&S.mk.L?MKU_AB[S.mk.L.ab]:(S.mk&&S.mk.R?MKU_AB[S.mk.R.ab]:null);}
   else if(act==='eye:R'){side='R';ab=S.mk&&S.mk.R?MKU_AB[S.mk.R.ab]:null;}
   else if(act==='eye:sus'){side='both';ab=mkuDualMS()?MKU_AB.susanoo:null;}
-  else if(act==='eye:i'){side='I';ab=S.mk&&S.mk.u2?MKU_AB[S.mk.u2]:null;}
+  else if(act==='eye:i'||act==='eye:i2'){side='I';ab=MKU_AB[msInherited()[act==='eye:i'?0:1]];}
   else if(act==='eye:k'){side='R';ab=MKU_AB.kagutsuchi;}
+  else if(window.ENTON&&ENTON.act[act]){side='I';ab=MKU_AB[ENTON.act[act]];}
   if(!ab)return;
   var b=mkuAbBonus(ab.id),mast=b.tier>=2||mkuMastered(ab.id),stg=mkuStage(mkuMastery()),cc=mkuCost(ab,f,mast);
   f.ch=Math.max(0,f.ch-cc);
@@ -429,7 +512,12 @@ function mkuUseSocket(c,f,o,act){
     var vsAdd=Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
     f.strain=Math.min(120,(f.strain||0)+vsAdd);
   }
-  mkuFire(c,f,o,ab,stg,mast,true,side);
+  const visual=mkuFire(c,f,o,ab,stg,mast,true,side);
+  Paths.socket(c,f,o,act);
+  if(f.isP&&c.manualCast===act&&!HEADLESS&&!window.SL_AUTO&&EYEFX.on()){
+    const set=side==='I'?S.mk.donorSet:S.mk[side]?.set;
+    Cinematic.eyeCast(c,act,ab.id,set||ab.set||mkuActiveSet(),side,o,visual);
+  }
   if(S.mk){
     if(side==='L'&&S.mk.L){S.mk.L.uses=(S.mk.L.uses||0)+1;S.mk.L.m=clamp((S.mk.L.m||0)+2,0,100);}
     if(side==='R'&&S.mk.R){S.mk.R.uses=(S.mk.R.uses||0)+1;S.mk.R.m=clamp((S.mk.R.m||0)+2,0,100);}
@@ -456,7 +544,7 @@ function mkuNames(ids){return ids.map(function(i){return MKU_AB[i]?MKU_AB[i].n:i
 function mkuCharLine(cid){
   var o=MKU_OWNERS[cid],sid=MKU_OWNER_SET[cid];
   if(!o)return '';
-  var ico=sid?mkuEyeIconHTML(sid,'ms-eye-mini',cid==='char_madara_uchiha',MKU_SETS[sid].name):'🩸';
+  var ico=sid?mkuEyeIconHTML(sid,'ms-eye-mini',cid==='char_madara_uchiha'&&FordEyes?.madaraEMS(),MKU_SETS[sid].name):'🩸';
   return '<div class="muted ms-char-line" style="font-size:12px">'+ico+' <span>Mangekyō: '+esc(mkuNames(o))+'</span></div>';
 }
 function mkuFamTag(f){
@@ -469,7 +557,7 @@ function mkuFamTag(f){
 }
 function mkuTechCardHTML(label,sideTag,setId,ab,ems){
   if(!ab)return '';
-  var kotoNote='';
+  var bonus=msTreeBonus(ab.id),kotoNote='';
   if(ab.koto){
     var left=mkuKotoLeft(sideTag);
     kotoNote='<div class="muted">🌀 '+(left>0?'Recharging: '+left+' yr'+(left===1?'':'s')+' left (CD '+mkuKotoCD()+'y'+(mkuHasCells()?' · Hashirama cells':'')+')':'Ready · CD '+mkuKotoCD()+'y'+(mkuHasCells()?' (Hashirama cells)':' (1y with Hashirama cells)'))+'</div>';
@@ -477,11 +565,12 @@ function mkuTechCardHTML(label,sideTag,setId,ab,ems){
   return '<div class="ms-tech-card">'+
     mkuEyeIconHTML(setId,'ms-eye-tech',ems,ab.n)+
     '<div class="ms-tech-body">'+
-      '<div class="ms-tech-head"><b>'+esc(ab.n)+'</b> <span class="chip">'+esc(label)+'</span></div>'+
+      '<div class="ms-tech-head"><b>'+esc(ab.n)+'</b> <span class="chip">'+esc(label)+' · Lv. '+bonus.tier+'</span></div>'+
       '<div class="muted">'+esc(ab.d)+'</div>'+
       '<div class="muted">📖 Story: '+esc(ab.story)+'</div>'+
-      '<div class="muted">⚠️ Cost: '+ab.cp+'% chakra'+(ab.hp?' · '+ab.hp+'% HP':'')+' · +'+(ems?0:ab.vs)+' strain · cd '+ab.cd+'t</div>'+
+      '<div class="muted">⚠️ Cost: '+Math.round(ab.cp*bonus.ch*10)/10+'% chakra'+(ab.hp&&!ems?' · '+ab.hp*(bonus.tier>=2?.7:1)+'% HP':'')+' · +'+(ems?0:Math.round(ab.vs*bonus.strain))+' strain · cd '+Math.max(1,ab.cd-bonus.cdSub)+'t</div>'+
       kotoNote+
+      (MKU_SETS[ab.set]?.own?'<button type="button" class="btn ms-tech-preview" data-wish-preview="'+esc(ab.id)+'"><span aria-hidden="true">▶</span> Preview '+esc(ab.n)+'</button>':'')+
     '</div></div>';
 }
 function mkuEyeHTML(){
@@ -490,7 +579,7 @@ function mkuEyeHTML(){
   var hasL=mkuHasSocket('L'),hasR=mkuHasSocket('R'),dual=mkuDualMS();
   var h='<div class="mku-card">'+
     '<div class="ms-head-row">'+mkuEyeIconHTML(sid,'ms-eye-hdr',ems,st.name+' Mangekyō')+
-    '<div><b>🩸 Mangekyō — '+esc(st.name)+'</b> '+(ems?'<span class="chip ok">Eternal</span>':'<span class="chip ok">Canon</span>')+(mast?'<span class="chip ok">Mastered</span>':'')+
+    '<div><b>🩸 Mangekyō — '+esc(st.name)+'</b> '+(ems?'<span class="chip ok">Eternal</span>':'<span class="chip ok">'+(st.own?'Your own':'Canon')+'</span>')+(mast?'<span class="chip ok">Mastered</span>':'')+
     '<div class="muted">Stage: '+MKU_STAGES[stg]+' · Mastery '+m+'/100</div></div></div>'+
     relBarPos(m)+
     '<div class="muted" style="margin-top:5px">'+(ems?'♾️ Eternal Mangekyō: 0 eye strain, no blindness':'Eye strain '+Math.round(S.strain||0)+'/100'+(risk>0?' · blindness risk <b>'+Math.round(risk*100)+'%</b>/use (above 65 strain)':' · safe below 65 strain'))+'</div>';
@@ -501,7 +590,7 @@ function mkuEyeHTML(){
   else h+='<div class="muted" style="font-size:12px">Right Eye socket: no Mangekyō eye</div>';
   if(dual)h+=mkuTechCardHTML('Dual-MS','both',sid,MKU_AB.susanoo,ems);
   else h+='<div class="muted" style="font-size:12px">🛡️ Susanoo locked — requires Mangekyō eyes in both sockets.</div>';
-  if(S.mk.u2&&MKU_AB[S.mk.u2])h+=mkuTechCardHTML('Inherited EMS','I',MKU_AB[S.mk.u2].set||sid,MKU_AB[S.mk.u2],ems);
+  msInherited().forEach(function(id){h+=mkuTechCardHTML('Inherited EMS','I',S.mk.donorSet||MKU_AB[id].set||sid,MKU_AB[id],ems);});
   h+='</div>';
   h+=(typeof msSusLine==='function'?msSusLine():'')+'</div>';
   return h;

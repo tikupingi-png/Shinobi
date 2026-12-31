@@ -7,7 +7,7 @@ M.random=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(
 function game(){
   const els={},store={};const ctx={console,Math:M,JSON,Date,setTimeout:()=>0,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}},navigator:{},location:{reload(){}},scrollTo(){},addEventListener(){}};
   ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;vm.createContext(ctx);
-  for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+  for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,ev=g.__ev,N=g.NPCSIM,W=g.WLEDGER,FIVE=['village_konoha','village_suna','village_kiri','village_iwa','village_kumo'];
 const ORD={child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:6},TL=ev('TL'),CHAR=ev('CHAR'),TERMS=ev('KAGE_TERMS');
@@ -47,7 +47,7 @@ t('canon Kage, lifespans and ranks are unchanged where the player did not change
         const k0=ev("kageOf('"+q+"',"+y+")");seats++;assert(k0&&want.includes(k0.c.id),q+' '+y+' has '+(k0&&k0.c.id)+' not '+want);
         if(own&&S.rank!=='kage'){const s=S.pol&&S.pol.seat;assert(s&&(want.includes(s.id)||s.until!=null||(TERMS[q]||[]).some(r=>r[1]===y)),q+' '+y+' seat '+JSON.stringify(s));}});
       if(i%6===5)Object.keys(TL).forEach(id=>{if(!CHAR[id])return;const c=ev("canonAlive('"+id+"',"+y+")"),want=y>=TL[id][0]&&y<=TL[id][1];
-        if(c!==want&&!(S.killed&&S.killed[id]!=null)&&!(S.saved&&S.saved[id]!=null)&&!(S.story&&S.story.exl&&S.story.exl[id]!=null)){const d=W.getDeath(id);assert(d&&d.source!=='npcsim',id+' '+y+' alive '+c+' canon '+want);}});
+        if(c!==want&&!(S.killed&&S.killed[id]!=null)&&!(S.saved&&S.saved[id]!=null)&&!(S.story&&S.story.exl&&S.story.exl[id]!=null)&&!(g.AKA&&!g.AKA.hunts()&&[].concat(g.AKA.HUNTED,g.AKA.GREATWAR).includes(id))/* Yahiko lived: no hunt and no war, so nobody kills them */){const d=W.getDeath(id);assert(d&&d.source!=='npcsim',id+' '+y+' alive '+c+' canon '+want);}});
       Object.keys(S.ledger.deaths||{}).forEach(id=>{if(CHAR[id])assert.notEqual(S.ledger.deaths[id].source,'npcsim','the simulation killed '+id);});}});
   assert(seats>600,'seats compared '+seats);console.log('    '+seats+' canon seats compared in '+lives+' lives');
   life({by:55,seed:3});S.age=5;[['kakashi_hatake',60,'jonin'],['kakashi_hatake',54,'chunin'],['itachi_uchiha',64,'genin'],['itachi_uchiha',67,'chunin'],['iruka_umino',74,'chunin'],['naruto_uzumaki',77,'genin'],['shikamaru_nara',75,'chunin'],['might_guy',70,'jonin'],['ebisu',74,'spjonin']].forEach(([id,y,r])=>{if(CHAR['char_'+id])assert.equal(N.rank('char_'+id,y),r,id+' in '+y);});});
@@ -74,7 +74,7 @@ t('old saves: no record, fake ANBU cell, plain agents',()=>{
   real(3);assert(S.sim&&S.sim.y===Y()||!S.alive);if(S.alive)assert(N.list({post:true}).length>10);
   ['nonsense',[],{p:3,post:null,r:'x'}].forEach(x=>{S.sim=x;S.alive=true;N.year();N.list({near:true});assert(S.sim.p&&S.sim.post&&S.sim.r);});});
 t('a crisis stops the clock for everybody',()=>{
-  life({by:37,seed:4});S.age=24;N.year();S.rank='jonin';S.level=60;ev('p4ensure(S)');S.arc=S.arc||{};g.SL_CRISIS_MANUAL=true;S.age=25;assert(g.CRISIS.start('kyuubi'));const a=JSON.stringify(S.sim);assert.equal(N.year(),null);assert.equal(JSON.stringify(S.sim),a);
+  life({by:37,seed:4});S.age=24;N.year();S.rank='jonin';S.level=60;ev('p4ensure(S)');S.arc=S.arc||{};g.SL_CRISIS_MANUAL=true;g.SL_ANYONE=true;S.age=25;assert(g.CRISIS.start('kyuubi'));const a=JSON.stringify(S.sim);assert.equal(N.year(),null);assert.equal(JSON.stringify(S.sim),a);
   let i=0;while(g.CRISIS.active()&&i++<40)g.CRISIS.wait();assert(!g.CRISIS.active());assert(N.year(),'time moves again');g.SL_CRISIS_MANUAL=false;});
 t('the Kage names people to posts, promotes them, and they remember it',()=>{
   life({by:40,seed:6});S.age=40;N.year();const v=S.village,c=N.candidates(v,'jonin_cmdr',{count:4}).filter(x=>!N.holder(v,'jonin_cmdr')||x.id!==N.holder(v,'jonin_cmdr').id)[0];assert(c);

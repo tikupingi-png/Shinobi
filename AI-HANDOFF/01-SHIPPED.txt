@@ -1,0 +1,45 @@
+Cinematics III, designs and Life reports
+Kirin and Rasenshuriken have full and repeat casts. Firestorm and Last-Second Rescue play on squad outcomes. Jōnin plays on promotion. See docs/animation-rules.md. The new appearance choices, squad technique cards and grouped Life reports are included. No change to saved lives. Run tools/check-cinema-iii.js, tools/check-cinema.js, tools/check-threads.py, tools/check-designs.js and tools/check-reports.js against the built game.
+
+Cinematics II
+Five legendary casts, five eye techniques and five life events use adaptive rendering. Combat animations follow committed casts. Izanagi requires payment and the death timeline waits for combat playback. See docs/animation-rules.md and tools/check-threads.py. Save format unchanged.
+
+Adaptive cinematic release
+Five approved live-rendered techniques: Flying Thunder God, Susanoo, Tailed Beast Bomb, Chibaku Tensei and Edo Tensei. Full first cast per battle, short repeats, adaptive quality, Canvas fallback, skip and synchronized effects. Susanoo uses equipped eyes, hue and five progression stages. See docs/animation-rules.md. No save format changes. Browser and combat checks are in tools/check-cinema.js. Review videos remain in the private workspace.
+
+Verified game snapshot — 31bc818e7f3504d1b54daa1f0c4d89b89a65385d
+https://github.com/tikupingi-png/Shinobi/commit/31bc818e7f3504d1b54daa1f0c4d89b89a65385d
+
+The Last Crossing (dbf08db)
+Year -3, Izuna child ages 5–6 or 12–16. Camp signals, older combat route, death and rescue, political preferences and eye ownership. Check src/crisis-ford.js, ford-history.js and fordeyes.js. Family objectives also exist for Madara, Tobirama, Hashirama and Mito, Fugaku and Mikoto, Minato and Kushina.
+
+Threads of Fate (796cd67) and icon (67a23f0)
+Gold opening, eight event cinematics, distinct bone casts and corrected action mapping. src/eyefx.js, moments.js, fate-events.js and game.js. Red moon portrait icons and manifest version 9. The older broad smoke-eyefx check previously reported missing ability pictures on the baseline. Recheck before claiming full animation coverage.
+
+The Uchiha Legacy (31bc818)
+Keep Shisui, Fugaku and Itachi books. The cliff in Year 69 and district in Year 70 are shared events. Follow the courier with the burnt sleeve to collect evidence or protect the witness. Refusal followed by a forged accusation leads to The split in the seal in Year 71. A witness and independent proof can clear Itachi. Exile remains possible.
+Sasuke’s Two Stones in the River spans Years 71–80. One character card with ten chapters, two histories. See quests/story-sasuke_uchiha.json and src/quests.js. Year 80 succession uses real combat, training, withdrawal and the clan seat. The final chapter reads the winner. The player must be Uchiha, at least age 16 and level 15, and out of exile to enter.
+src/uchiha-legacy.js derives family roles from Fugaku and Mikoto’s child's birth year. 56 eldest, 57 Itachi’s twin, 58–61 middle, 62 Sasuke’s twin, 63 youngest. Do not copy the parent’s sibling role to an heir.
+The release checks covered four Sasuke playthroughs, five sibling positions, hearing, tournament, cliff, massacre, family and Rain books. Mobile Chromium opened one ready 0/10 Sasuke card as his twin. The four live Uchiha packs and built page matched the tested files. This is not exhaustive coverage of every saved life.
+
+Founding era follow-up
+Two ten-chapter books for Izuna and Madara connect the ford to The last ferry in Year 1. The old falcon story stays on Madara’s card. See docs/legendary-families.md and src/crisis-valley.js. Check tools/check-founder-books.js and tools/check-valley.js. The first test includes a single life from Year -12 through Year 1. The event tests simulate battle results and verify that the next combat respects remaining reserves.
+
+Living Shinobi and the Nine-Tails
+See docs/progression-and-nine-tails.md. Shared mission XP and annual training feed ally cards, battle power and the NPC simulation. Loyal Itachi has the first bespoke promotion route through Jōnin, ANBU command and council nomination. Other canon fighters retain their existing career paths. The Year 62 attack now has squad orders, wounds, a resumable rescue interruption, phasing, retreat, deliberate sacrifice and direct combat against Kurama. Run tools/check-growth.js, check-growth-career.js, check-nine-defense.js and check-nine-combat.js with Node after bundling.
+
+NPC training and abilities — smaller village cohorts, independent ranks, five elemental paths, four initial inheritance paths, host bond and signature moves. See docs/progression-and-nine-tails.md. Frozen event plans remain separate.
+
+The Second Knot — ten Naori chapters, Years −14 to 0, plus Volcano and Typhoon combat moves. See docs/naori.md and tools/check-naori.js. No battlefield modules included.
+
+Four lives at the founding — see docs/brothers-of-the-founding.md. Four ten-chapter books for Kawarama, Itama, Hashirama and Mito, including alternate chapters for the founders’ child. They use King’s existing ambushes, civil war and pact. Five story effects, S-rank mastery and a silent reel in docs/founding-preview.mp4. Run tools/check-founding.js, tools/check-founding-mobile.py and tools/check-founding-fx.py on the built page.
+
+Living Families & World Consistency
+People → Family → Visit. All households receive visits, training and remembered commitments. Twelve Uchiha and twelve Senju family encounters use the existing world history. No additional frozen battles. Earlier rescues remain subject to later confirmed deaths. The slot loader preserves a verified backup before repairs. See docs/living-families.md for the state contract, exception handling and tests.
+
+Village Leadership integration — Ninja → Leadership, roster filters, ANBU recruitment, duties, promotions, clan negotiations, executive decisions and saved weighted succession. Test with tools/smoke-leadership-p1.js through p4, lore and visual-qa. Playable Senju Volcano and Typhoon, higher MS trigger odds and Shisui chapter four ancestry fix. Run tools/check-quest-awakening.cjs and tools/check-shisui-story.cjs on the built game. No reroll of prior lives or replay of resolved AWK-01.
+
+Bloodlines & Scars — Skills and Clan → Bloodline. See docs/bloodlines-and-scars.md. Preserve S.kg path progress and existing eye sockets. Run tools/smoke-blood-paths.js, tools/smoke-shock.js, tools/smoke-scars.js and tools/check-blood-mobile.js. Normal battles resume after playback in memory. Reloading an ordinary fight is not a combat checkpoint.
+
+The Living World
+Team missions and direct tmBattle encounters use src/field.js. Preserve the existing solo and crisis routes. Village reports, letters, Itachi's ten-page alternate service book, the Root night and the shared council vote are connected. See docs/living-world.md for ownership, eligibility and acceptance cases. Ordinary squad encounters have no mid-round save.

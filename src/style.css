@@ -356,6 +356,8 @@ header{gap:8px}
 #hd-map,#menu-btn{background:#ffffff0d;border:1px solid var(--border);border-radius:12px;font-size:19px;min-width:42px;min-height:42px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 #hd-map{margin-left:2px}#hd-map:active,#menu-btn:active{transform:scale(.94)}
 #map-fab{display:none!important}
+.mn-sub.desk-nav{margin-inline:-10px}
+#p4scr [data-vlead-hub] button.chip{min-width:44px;min-height:44px}
 .mn-sub{position:sticky;top:-12px;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:4px -14px 10px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--border)}
 .mn-sub button{background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:11px;font-weight:700;padding:6px 2px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
 .mn-sub button span{font-size:18px}
@@ -500,6 +502,16 @@ header{gap:8px}
   align-items: center;
   gap: 6px;
   margin-bottom: 2px;
+}
+.ms-tech-preview.btn {
+  min-height: 44px;
+  margin: 8px 0 0;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ms-eye-tech {
   width: 34px;
@@ -1023,7 +1035,7 @@ header{gap:8px}
 #en-insp .en-y{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}#en-insp .en-y>div{flex:1;min-width:0}#en-insp .en-y i{display:block;height:4px;margin:6px 0 4px;border-radius:2px;background:var(--accent)}#en-insp .en-y small{color:var(--muted);line-height:1.5}
 #en-insp #en-try,#en-insp [data-c]{margin-top:10px}
 
-#eyefx{position:fixed;inset:0;z-index:95;background:#000;animation:efxin .18s both;cursor:pointer}
+#eyefx{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:95;background:#000;animation:efxin .18s both;cursor:pointer}
 #eyefx.out{opacity:0;transition:opacity .2s}
 #eyefx canvas{position:absolute;inset:0;width:100%;height:100%}
 #eyefx .efx-cap{position:absolute;left:16px;right:16px;top:63%;text-align:center;color:#fff;animation:efxcap .5s 1.7s both}
@@ -1080,6 +1092,65 @@ header{gap:8px}
 .su-d{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 12px}.su-d span{padding:4px 9px;font-size:12.5px;border:1px solid var(--gold);border-radius:8px;color:var(--text)}
 .su-b div{margin:3px 0;font-size:13.5px;line-height:1.4}.su-b small{color:var(--muted)}
 .pa-d{margin:8px 0}.pa-d summary{padding:9px 0;font-size:13.5px;color:var(--gold,#f0c45a);cursor:pointer}
+#p4scr [data-vlead-hub] details:not([open]) > :not(summary){display:none} #p4scr [data-vlead-hub] summary{min-height:44px;align-content:center}
+.bp{margin:8px 0;padding:0 12px 4px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow-wrap:anywhere;line-height:1.55;font-size:14px}
+.bp summary{min-height:46px;align-content:center;cursor:pointer;font-weight:bold}
+.bp-book{border-top:1px solid var(--border);margin-top:5px}
+.bp-step{padding:9px 12px;margin:6px 0 12px;border-left:3px solid #948270}
+.bp-ready{border-color:#c99541;background:#cd994914}
+.bp-step small{font-weight:bold;letter-spacing:1px}
+.bp button.btn{min-height:44px;white-space:normal;margin-top:8px}
+/* Squad battle */
+#mbox .sf{position:relative;font-size:13px;overflow-wrap:anywhere;color:#f5e6ca;background:#19191d;padding:8px;border-radius:9px}
+.sf-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+#mbox .sf button,.sf select{border:1px solid #736146;background:#27262a;color:#fff4db;font:inherit;border-radius:6px;max-width:100%;padding:6px 4px;cursor:pointer;min-height:36px}
+#mbox .sf-board button{display:block;width:100%;border-color:#407269;background:#183331;text-align:left;margin:3px 0;font-size:12px}
+#mbox .sf-foes button{background:#381f24;border-color:#82403d}
+.sf-board img{float:left;width:21px;height:24px;object-fit:cover;border-radius:4px;margin-right:3px}
+.sf-board :is(span,strong,small,i,b){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-board span{font-size:11px;color:#edddbd}
+.sf-board b,.sf p{color:#ffd172}
+.sf-board i{height:3px;clear:both;margin:3px 0;background:#88d0af}
+.sf-foes i{background:#f68274}
+.sf-board center{color:#d8b576;font: bold 13px Georgia;padding:4px 0}
+.sf-board center small{height:14px}
+.sf-row{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.sf-row button{flex:1 1 auto}
+#mbox .sf button[aria-pressed=true]{border-color:#ffce6d;box-shadow:inset 0 0 0 1px #ffce6d}
+#mbox .sf [data-go]{background:#e2bb79;color:#201811;font-weight:bold}
+.sf select{width:100%;font-size:16px}
+.sf details{line-height:1.55}
+#mbox .sf .sf-flash{position:absolute;top:24%;left:10%;width:80%;background:radial-gradient(ellipse,#fff5c9,#92cee8 50%,transparent 72%);color:#152329;text-transform:uppercase;letter-spacing:2px;font-weight:bold;border:0;animation:sfBurst .85s both}
+@keyframes sfBurst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;visibility:hidden;transform:scale(1.18)}}
+#eyefx.cine{isolation:isolate;touch-action:manipulation;z-index:9999}
+#eyefx.cine.out{animation:none;opacity:0;transition:opacity .15s}
+#shindai-moment.cine{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#010207;touch-action:manipulation}
+#shindai-moment.cine canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#shindai-moment.cine .cine-skip,#eyefx.cine .cine-skip{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border:0;background:#08090c8c;border-radius:22px;padding:0 17px;font:600 12px system-ui;letter-spacing:1px;color:#f1e7d4;min-height:44px;cursor:pointer}
+
+/* the awakening of the Mangekyō: one dark page over everything */
+#owneyes{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(ellipse at 50% 0,#2a0508 0,#0b0304 46%,#050203 100%);color:#efe3dc;overflow-y:auto;z-index:94}
+#owneyes::backdrop{background:#050203}
+#owneyes .oe-page{max-width:560px;min-height:100%;box-sizing:border-box;margin:0 auto;padding:max(34px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;animation:oein .7s both}
+@keyframes oein{from{opacity:0}to{opacity:1}}
+#owneyes p{font-size:17px;line-height:1.6;margin:0 0 14px}
+#owneyes p.muted{font-size:14px}
+#owneyes h3{text-align:center;font-size:25px;margin:6px 0 16px;color:#fff}
+#owneyes .oe-tag{font-size:13px;letter-spacing:.04em;color:#c98f88;margin-bottom:16px}
+#owneyes .oe-ch{margin-top:12px;display:grid;gap:9px}
+#owneyes .oe-ch .btn{margin:0;min-height:50px;font-size:16.5px;text-align:left;background:#1a0709;border:1px solid #5d1a1e;color:#fbeee8}
+#owneyes .oe-ch .btn.oe-none{background:none;border-color:#43262a;color:#cdb5ae}
+#owneyes .oe-eyes{display:flex;justify-content:center;gap:26px}
+#owneyes .oe-eye{width:104px;height:104px}
+#owneyes .oe-ab{border-left:3px solid #a3141b;padding:2px 0 2px 12px;margin:0 0 12px}
+#owneyes .oe-ab b{display:block;font-size:15.5px;color:#fff;margin-bottom:3px}
+#owneyes .oe-ab span{font-size:15px;line-height:1.45;color:#d9c8c1}
+@media (prefers-reduced-motion:reduce){#owneyes .oe-page{animation:none}}
+
+/* the flash: two eyes in the middle of the text, half gone already */
+.fl-eyes{display:flex;justify-content:center;gap:22px;margin:14px 0;opacity:.8}
+.fl-eyes .fl-eye,.fl-eyes img.fl-eye{width:64px;height:64px;border-radius:50%}
+.fl-eyes .fl-eye img,.fl-eyes .fl-eye svg{width:100%;height:100%}
 
 /* training (training.js) */
 .trp{text-align:left}.trp p{margin:0 0 8px}.trp-o{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}

@@ -57,7 +57,7 @@
     if (!L.vendettas || typeof L.vendettas !== 'object' || Array.isArray(L.vendettas)) L.vendettas = {};
     if (!L.reactions || typeof L.reactions !== 'object' || Array.isArray(L.reactions)) L.reactions = {};
     if (!L.factions || typeof L.factions !== 'object' || Array.isArray(L.factions)) L.factions = {};
-    ['flags', 'status', 'promises'].forEach(function(k){
+    ['flags', 'status', 'promises','wounds'].forEach(function(k){
       if (!L[k] || typeof L[k] !== 'object' || Array.isArray(L[k])) L[k] = {};
     });
     L.seq = Math.max(Number(L.seq) || 0, L.events.length);
@@ -108,9 +108,9 @@
         for (var i = 0; i < famList.length; i++){
           var fm = famList[i];
           if (!fm) continue;
-          if (fm.id === raw || fm.charId === raw || wlNormName(fm.name) === wlNormName(raw)){
+          if (fm.id === raw || fm.charId === raw || fm.growthId === raw || wlNormName(fm.name) === wlNormName(raw)){
             fam = fm;
-            id = fm.charId || fm.id || ('gen:' + wlSlug(fm.name));
+            id = fm.charId || fm.growthId || fm.id || ('gen:' + wlSlug(fm.name));
             if (fm.charId && fm.id && fm.charId !== fm.id) altId = fm.id;
             name = fm.name || raw;
             if (fm.charId && typeof CHAR !== 'undefined' && CHAR && CHAR[fm.charId]) ch = CHAR[fm.charId];
@@ -139,7 +139,7 @@
         }
       }
     } else if (typeof target === 'object'){
-      var cid = target.charId || target.cid || '';
+      var cid = target.charId || target.cid || target.growthId || '';
       var oid = target.id || '';
       if (cid && typeof CHAR !== 'undefined' && CHAR && CHAR[cid]) ch = CHAR[cid];
       else if (oid && typeof CHAR !== 'undefined' && CHAR && CHAR[oid]) ch = CHAR[oid];
@@ -155,7 +155,7 @@
         .concat(Array.isArray(s.kids) ? s.kids : [])
         .concat(s.partner ? [s.partner] : []);
       for (var k = 0; k < allF.length; k++){
-        if (allF[k] && (allF[k].id === id || allF[k].charId === id || (altId && allF[k].id === altId))){
+        if (allF[k] && ((allF[k].charId || allF[k].growthId || allF[k].id) === id)){
           fam = allF[k];
           if (fam.id && fam.id !== id) altId = fam.id;
           break;
@@ -165,7 +165,7 @@
     if (!ch && typeof CHAR !== 'undefined' && CHAR && CHAR[id]) ch = CHAR[id];
     return {
       id: id,
-      altId: altId || '',
+      altId: /^f_/.test(altId) ? '' : altId || '',
       name: name || (ch && ch.name) || (fam && fam.name) || id,
       ch: ch,
       fam: fam
@@ -194,7 +194,7 @@
     if (L && L.deaths){
       if (id && checkRec(L.deaths[id])) return true;
       if (altId && checkRec(L.deaths[altId])) return true;
-      if (nm && L.deadNames && L.deadNames[nm]){
+      if (!info?.fam && !info?.ch && /^gen:/.test(id) && nm && L.deadNames && L.deadNames[nm]){
         var mapped = L.deadNames[nm];
         if (checkRec(L.deaths[mapped])) return true;
       }
@@ -226,7 +226,7 @@
     if (L.deaths[info.id]) return L.deaths[info.id];
     if (info.altId && L.deaths[info.altId]) return L.deaths[info.altId];
     var nm = wlNormName(info.name);
-    if (nm && L.deadNames[nm] && L.deaths[L.deadNames[nm]]) return L.deaths[L.deadNames[nm]];
+    if (!info.fam && !info.ch && /^gen:/.test(info.id) && nm && L.deadNames[nm] && L.deaths[L.deadNames[nm]]) return L.deaths[L.deadNames[nm]];
     return null;
   }
 
@@ -235,7 +235,7 @@
     s = s || S;
     if (!s || !rec || !rec.id) return { boardPruned: 0 };
     var id = rec.id;
-    var altId = rec.altId || '';
+    var altId = /^f_/.test(rec.altId) ? '' : rec.altId || '';
     var nm = wlNormName(rec.name);
     var y = rec.year != null ? rec.year : wlCurYear(s);
     var boardPruned = 0;
@@ -284,7 +284,8 @@
       for (var i = 0; i < arr.length; i++){
         var f = arr[i];
         if (!f) continue;
-        if (f.id === id || f.charId === id || (altId && (f.id === altId || f.charId === altId)) || (nm && wlNormName(f.name) === nm && f.charId === id)){
+        // Parent and sibling slot IDs may be reused by an heir.
+        if ((f.charId || f.growthId || f.id) === id){
           f.alive = false;
           if (f.deadYear == null) f.deadYear = y;
           if (!f.deadCause && rec.cause) f.deadCause = rec.cause;
@@ -345,14 +346,14 @@
         s.rogue.board = s.rogue.board.filter(function(b){
           if (!b) return false;
           if (b.charId && (b.charId === id || b.charId === altId)) return false;
-          if (nm && wlNormName(b.name) === nm) return false;
+          if (!b.charId && nm && wlNormName(b.name) === nm) return false;
           return true;
         });
         boardPruned += (before - s.rogue.board.length);
       }
       if (s.rogue.activeBounty){
         var ab = s.rogue.activeBounty;
-        if ((ab.charId && (ab.charId === id || ab.charId === altId)) || (nm && wlNormName(ab.name) === nm)){
+        if ((ab.charId && (ab.charId === id || ab.charId === altId)) || (!ab.charId && nm && wlNormName(ab.name) === nm)){
           s.rogue.activeBounty = null;
         }
       }
@@ -872,7 +873,7 @@
         var ky = s.killed[kid];
         if (ky == null || L.deaths[kid]) return;
         wlRecordDeath(kid, {
-          year: Number(ky) || wlCurYear(s),
+          year: Number.isFinite(Number(ky)) ? Number(ky) : wlCurYear(s),
           cause: 'Slain (legacy save)',
           source: 'legacy',
           killer: 'player',
@@ -888,7 +889,7 @@
       if (!Array.isArray(arr)) return;
       arr.forEach(function(f){
         if (f && f.alive === false){
-          var fid = f.charId || f.id;
+          var fid = f.charId || f.growthId || f.id;
           if (fid && !L.deaths[fid]){
             wlRecordDeath(f, {
               year: f.deadYear != null ? f.deadYear : wlCurYear(s),
@@ -991,7 +992,7 @@
     var boardPruned = 0;
     Object.keys(L.deaths).forEach(function(did){
       var rec = L.deaths[did];
-      if (!rec || seenDeathIds[rec.id]) return;
+      if (!rec || seenDeathIds[rec.id] || rec.year > wlCurYear(s)) return;
       seenDeathIds[rec.id] = 1;
       if (rec.name && !WL_NONAME.test(rec.id)) L.deadNames[wlNormName(rec.name)] = rec.id;
       var res = wlApplyDeathToSubsystems(rec, s);
@@ -1089,8 +1090,10 @@
     if (!L || !id) return false;
     if (!st || st === 'available'){ delete L.status[id]; return true; }
     if (!WL_AWAY[st] || wlIsDead(id, null, s)) return false;
+    if(st==='injured'&&!['available','injured'].includes(wlActorStatus(id,s).state))return false;
     L.status[id] = { st: st, until: opts.until != null ? opts.until : null, why: opts.why || '', year: wlCurYear(s) };
     if (opts.lost) L.status[id].lost = 1;
+    if(st==='injured'&&window.Scars)Scars.record(id,s,L.status[id]);
     return true;
   }
 

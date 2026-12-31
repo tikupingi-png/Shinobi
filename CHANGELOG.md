@@ -1,3 +1,480 @@
+## One Thing Wrong – Kurenai
+- 🌺 **Kurenai has a story**: eleven chapters, Years 53 to 90. Every evening her father changes one thing in the kitchen, and there isn’t any supper before she’s found it. One always leaves a door in a picture. Otherwise nobody finds the way out.
+- 🎩 A carp in a top hat, a robber with a cold, three children and a dog at seven in the morning, and a man on a balcony who never turns round. If Asuma’s alive, he’s building a cradle instead.
+- 🎨 **A new event in Year 77, “Wet Paint”**: a corner’s missing from the sky over Konoha. Yakumo Kurama’s painting the village, and what she paints comes true. Calm down the market, hold up the masks, knock on the door, or go in by the back.
+- 🚪 It can end as it’s told. It can end with a blue door that’s open in the evenings. Or it can be “settled”.
+- 📦 If you don’t know either of them, the day asks what you’re doing there. There’s a dealer on the coast who pays for pictures.
+- 🐛 **Fixed:** chapter six of Hiruzen and Danzō (“The Good Robe”) was skipped whenever Minato already counted as Hokage in Year 61. It opens now.
+
+## I Was Just About To – Hiruzen and Danzō
+- 📏 **Hiruzen and Danzō share a story**: eleven chapters, Years 14 to 99. Two boys at a door frame, and one of them’s half a finger shorter. The one always goes first without thinking. The other one was just about to.
+- 🏮 **A new event in Year 64, “The Short Way”**: once a year the Third Hokage walks through the wood on his own with a lantern. This year there are eleven people sitting in the trees, and somebody’s standing right at the back. You can protect the light, talk to the ones in the trees, or go to where it’s dark.
+- 🌑 Danzō can be the first one for once. Or the two of them say it to each other. Or it goes as it’s told: a biscuit, and then they talk about the drains.
+- 🚪 If you’re close to neither of them, the evening asks what you’re doing there. One of the reasons is a white mask with a twelve on the inside.
+- 🪝 Later there’s a chest full of names, a cup with a D on it, and a door without a house. What Danzō did isn’t excused. It’s read out.
+- 🎩 Chapters under the hat need a world in which Hiruzen really wears it.
+- 💔 Six choices that were quite correct. He’s thanked you for every one.
+
+## Please Excuse Iruka
+- ✉️ **Iruka Umino has his own story**: eleven chapters, Years 57 to 99. It starts with a note from his mother (“He’s got a stomach ache. P.S. He hasn’t. There are ducks hatching”). After the night of the fox he writes them himself. Every Monday, for more than a year.
+- 🌊 **A new event in Year 73, “The Mill”**: a school trip, a dam that’s forty years old, thirty children on a roof and a boat that holds nine. Mizuki says, “That’s all of them.” One of them’s a broom.
+- 🟠 The orange crayon belongs to Naruto if he’s got nobody at home. If you’ve saved his parents, or if he’s your brother, there’s another boy who writes his own excuses.
+- 🚪 **The mill asks what you want there as well**: Iruka’s and Naruto’s people and his pupils are part of it. Everybody else comes as an escort, because of a sack of wheat, or because they once sold the dam forty planks of “oak”. Or they stay at home.
+- ☝️ Mizuki remembers what was said at the mill. Every first Tuesday somebody’s got visiting hours.
+- 🪑 One Thursday there’s an empty chair in the front row. It says FATHER on it.
+- 💔 Six choices that were perfectly sensible. He’s kept count.
+
+## Everybody’s Got a Reason
+- 🚪 **Fifteen more events ask what it’s got to do with you.** Whoever’s related or close to somebody there, whoever’s following their story, and whoever’s Kage is part of it as before. Everybody else gets to choose: an honest way in, a secret reason, or staying at home.
+- 🍃 Konoha: Sakumo’s beans (55), the barn (60), the night Orochimaru goes (63), the birthday at the Hyūga’s (65), one minute to nine (68), Shisui’s last evening (69), the Forest of Death (75), five in the morning (76), out of order and the fifth knock (78).
+- 🌍 Elsewhere: the sandal (Suna 57), the night before the hat (Suna 76), a cup of tea for the Mizukage (Kiri 76), two doors (Kumo 78), the fourth sentence (Kiri 79).
+- 💰 **Each one’s got a reason that one doesn’t tell anybody about**, with a scene of its own: writing letters without a name, selling a floor plan to Kumo, helping Orochimaru pack, taking boots from a barn, haggling with Kakuzu. You can always change your mind at the last moment, and the evening goes differently because of it.
+- 📰 If you stay at home, you hear in the morning what everybody hears. That’s different for every night.
+- 🏛️ What happens to a whole village stays everybody’s business: the Nine-Tails, the wars, the Crush, Pain.
+- 🛠️ Genin really are candidates in the Forest of Death now. They’d been given guard duty by mistake.
+
+## What’s It Got to Do With You?
+- 🌑 **The night of the Uchiha isn’t for everybody any more.** You’re part of it if you’re an Uchiha, if you’re related to one or close to one, if you’re following one of their stories, if you’re in the ANBU or if you’re the Hokage.
+- 🚪 **Everybody else needs a reason of their own.** Whoever’s got one gets asked. Whoever stays at home isn’t there: in the morning you hear at the market what everybody hears, and that isn’t the truth.
+- 🫙 **New reason: the eyes.** A man in a pub’s told you what a pair of red ones costs. You’ve got a jar with you, it says PLUMS on it. There’s a girl sitting in the cupboard who sees it, and at the end of the lane there’s somebody standing who wants it back.
+- 🧿 If you keep the jar, then you’ve got a real Sharingan pair (Clan → Bloodline). A few years later there’s a knock at your door because of it.
+- 🌑 **New reason: Danzō.** He’s got a small job for you: somebody’s got to shut the east gate. There’s an old woman standing in front of it with two children. You can do what you’re paid for, you can look at the stars, or you can send his nine men home in his own voice.
+- 🏮 **New reason: it’s your gate.** Whoever’s well liked in Konoha is on duty there that week. Somebody’s crossed your name out with a ruler. A fire drill’s got one great advantage: people grumble, but nobody’s afraid.
+- 📜 The other personal nights are getting the same question next.
+
+## Ten Minutes – Yugito
+- 🔔 **Yugito Nii has her own story**: eleven chapters, Years 55 to 99. At six o’clock the gong goes in Kumo, and then a small girl’s allowed to be angry for ten minutes. She’s usually finished sooner. She lends the rest to the cat that lives in her.
+- 🚪 **A new event in Year 78, “Two Doors”**: Hidan and Kakuzu are coming for the Two-Tails. She’s got a mine, two iron doors and a chair with a cushion. There’s only one thing missing from her plan: how she gets out again.
+- 🏫 There’s a school on top of it, with twenty-six pairs of slippers in the hall. One can pull her through the wall, or one can bore two men so much that they want to go home.
+- 👞 Master Kanbei’s shoes, and why nobody was allowed to mend them.
+- 🐈 One rainy night there’s a knock at your door. All your cups fall off the shelf. It’s somebody with excellent manners.
+- 🐙 If you were in the harbour with Killer B, that counts here as well.
+- 💔 Seven choices that she swallows. They’re all still down there.
+
+## The White Card – Kabuto
+- 🃏 **Kabuto Yakushi has his own story**: eleven chapters, Years 61 to 97. He’s got a biscuit tin with a card about everybody: what they like, what they can’t stand, where it hurts. There’s one left over at the back. It’s his, and there’s nothing on it.
+- 🕘 **A new event in Year 68, “One Minute to Nine”**: Root’s sent two people to the same inn, each with a wrong drawing of the other. One’s Kabuto, and the other one’s the woman who brought him up. You’ve got until nine o’clock, and there’s a man at the counter who mustn’t notice anything.
+- 🐝 She can be saved. After that he’s somebody else for the rest of his life, and he’s himself.
+- 🌉 Once a month there’s a boy on the old bridge, with a different name each time. He pushes up glasses that he isn’t wearing.
+- 🍂 The clearing where it’s been nine o’clock for weeks, and how one gets somebody out of there.
+- 💔 Seven choices after which he’s got a very nice face on that you don’t know.
+
+## That’s Everybody – Temari & Kankurō
+- 🪵 **Temari and Kankurō have a story together**: eleven chapters in Suna, Years 66 to 97. There’s a chest of drawers in front of their bedroom door, from the inside, because of their little brother. In the evening Temari counts everybody. She stops at two.
+- 🎩 **A new event in Year 76, “The Night Before the Hat”**: Gaara’s got to sit in an empty room until it gets light, without a single grain of sand. Nobody wants to kill him. Somebody wants him to fall asleep.
+- 🚪 This time the chest’s standing on the other side. You keep him awake: with a theatre in a drawer, with times tables for a raccoon, or with sixty people in nightshirts.
+- 🎭 The Crow doesn’t squeak any more. Somebody’s sabotaging it. It’s never been so good.
+- 🕯️ The late chapters are there twice, in case there’s a brother missing. She’s got to find out how one counts then.
+- 💔 Seven choices after which there’s one cup too few on the table.
+
+## And You? – Rin
+- 🌸 **Rin Nohara has her own story**: eleven chapters in Konoha, Years 54 to 95. She asks everybody how they are, and she keeps all the splinters that she’s ever taken out in a tin with a crane on it. There’s one in her own thumb. She’s never told anybody.
+- 🕯️ **A new event in Year 60, “The Quiet Ones”**: a barn behind the front, one night, nineteen wounded. You decide who comes first. Whoever’s shouting has air. Everybody’s got less time than they say.
+- 🛒 It can really be done: all nineteen. It depends on the order, and on somebody asking the twentieth.
+- 🌨️ The last three chapters are there twice, for a life in which she’s gone since that winter, and for one in which she isn’t. What you did after Kannabi Bridge counts.
+- 🦔 There’s a hedgehog. He’s called Colleague.
+- 💔 Seven choices after which she only says “Fine, thank you”.
+
+## Three Sentences, One Lie – Kisame
+- 🦈 **Kisame Hoshigaki has his own story**: eleven chapters in Kiri, Years 54 to 93. There’s a boy sitting at the end of a pier with his feet in the water. If you put yours in as well, he can hear whether you’re fibbing.
+- 🖐️ He’s got a game: three sentences, two are true, one’s a lie. He’s told you something with it once, when he was eleven. It’s taken twenty-two years until somebody works it out.
+- 🌊 **A new event in Year 79, “The Fourth Sentence”**: he’s sitting tied up on an island that swims, and he won’t talk. You play his game against him. Listen to HOW he says things, the lie can really be found.
+- 🍎 Three endings. In one of them he lives, and there’s a line painted across the pier.
+- 📦 The ninth: if he promised you something in the Cypher Division, then there’ll be a wet handprint on your shutter. And count the lunch boxes.
+- 🐟 There’s a goldfish with one eye. He’s called General, and he stays.
+- 💔 Eight choices after which he does his boots up again.
+
+## What Does It Weigh? – Ōnoki, and Deidara
+- 🪨 **Ōnoki and Deidara share a story**: eleven chapters in Iwa, Years 62 to 95. It’s about a pebble that weighs as much as everything one’s never told anybody, and about a boy of six who can lift it with two fingers.
+- 🕊️ **A new event in Year 78, “Look, hm”**: at noon there’s a clay sparrow on the Tsuchikage’s desk. TODAY. SUNDOWN. LOOK WEST. He’s in a meeting about gravel. Get him off his crate, fly west with him, and don’t forget his glasses.
+- 🎆 Three endings: “What was that?”, somebody was looking, or it’s got ears. In the last one Deidara lives, and nobody comes to fetch him for the red clouds any more.
+- 🗺️ A child can come along, on the old man’s back, with the map.
+- ❄️ The five Kage sit at one table in Year 79. There’s a crack in it now. Who’s sitting there depends on who’s still alive in your world.
+- 🔗 It fits with Kitsuchi’s story: if Deidara came home on the night of the white bird, or if Kitsuchi knows about the hill, then this book knows it too.
+- 💔 Seven choices make somebody’s pocket heavier.
+
+## Who’s the Coldest One Here? – Mei Terumī, the Fifth Mizukage
+- 🫖 **Mei has her own story**: eleven chapters in Kiri, from the kettle without a fire (Year 54) to a knock at the bottom of a door (Year 94). There’s one warm chair in the whole village, and only one rule about who gets to sit on it.
+- 🔨 **A new event in Year 76, “A cup of tea for the Mizukage”**: the longest night of the year. Somebody else has been sitting behind Yagura’s eyes for fifteen years. Two hundred people with swords are waiting under the floor, and they’ll wait until it gets light. Three endings: first light, the sea, or a very angry small man with a duck on his bib.
+- 👁️ There’s somebody sitting on the roof. You can fight him, or you can offer him a cup of tea.
+- 🥣 A child can come along too: somebody’s got to carry the sugar.
+- 🐟 If Yagura wakes up, he lives, and he turns up again in Mei’s later chapters. If Ao comes home from the war, he goes to Konoha himself.
+- 💔 Seven choices can hurt her. She can stop putting the kettle on for you, and you can sit down in the gap behind the counter yourself.
+
+## Please Use the Door: the Fourth Raikage has a book
+- 🧱 There's a hole in the wall of the Raikage's tower. It's got a head, two shoulders and two arms. What belongs in it is sitting in the cabbages, and it's smoking. Supper's in two hours, and Mrs Toki, the mason, has only got red bricks.
+- 🐴 Four hundred pairs of boots, and a mule called Minister who thinks about every step.
+- 🚪 New event in Year 59: "The last one through". The Third Raikage holds a pass alone, for three days, against ten thousand. He may go when somebody taps him on the shoulder. Nobody has. You can ask the right question at the right table, climb back up, stand in for him, or walk out to the other side with your shirt on a stick. A child with a slate at the village gate can do it as well.
+- 👑 Whether he comes home is remembered: he sits in the laundry and cheats at cards, or his son wears his belt.
+- 🪿 Sixty-one people and a goose in one anteroom. A long box from Konoha that nobody wants to have ordered. Nineteen pumpkins that arrive as soup. A boy who's locked himself in, and thinks.
+- 🌫️ In the last war there's something in the fog that fits exactly between two rocks.
+- 🌩️ Two hundred and thirteen holes, a storm, and a school class on the top floor.
+- For lives in Kumo, Years 52 to 94. You can come in late.
+
+## Thirty-Nine Pieces: Shikamaru has a book, and Asuma's in it
+- ☁️ There's a boy lying on the roof of a deer shed. Chōji's eaten the king. "Then nobody can lose any more," says Shikamaru, and he's very pleased about that.
+- ♟️ One game, one move each, whenever somebody comes by. Your pawn's walking through the whole book.
+- 🦌 Forty-two deer who count themselves, and one of them's missing.
+- 📝 Nought out of a hundred. There's something written on the back.
+- 🍲 A haunted cooking pot, eleven pockets, a lance that moves by itself, and a man who thinks that nobody knows about the flowers.
+- 🚬 New event in Year 78: "Out of order". It's the day by the small house, with Asuma, Hidan and Kakuzu. You can fight, you can fetch the others, you can let yourself be cut in his place, or you can work out for Kakuzu what an egg costs. There's a cleaning lady there, too, and she's got a mop.
+- 🏥 Whether Asuma comes home changes everything that follows. The fifth knock (Jiraiya) comes after it in the same year.
+- 🏔️ Forty people under the snow, eleven important people who are shouting, and one who's thinking under the table.
+- The old rescue quest for Asuma can't be started in Konoha any more. His day is told here now.
+
+## Snail Post: Hinata has a book
+- 🐌 There's a small girl kneeling behind the watering cans. She's knocking on a snail. "Is a-anybody in?"
+- 🧦 Whatever she can't say goes into an empty shell, and then she puts moss in it. There's a drawer full of them, under the winter socks. One of them's for you. You mustn't listen.
+- 🧣 Half a scarf in a tree, and a boy with yellow hair who's lost quite badly.
+- 🔔 A giant who steals bells, because it's been ringing in his head for thirty years. Shino counts her words.
+- 🌙 Somebody's been at her drawer in the night. He's in his nightshirt, and he's gone just as red as she does.
+- 🔥 An iron bowl on the fire, six old men, and one very small word.
+- 🌧️ The eighth chapter is the day that Pain comes. If you know her well, you've got two new ways of standing by her there.
+- 🍐 Forty shells for Neji. It goes differently if he's no longer there.
+- 🌊 Four thousand people at a new bridge, and the shortest speech that's ever been given at one.
+
+## The Right Way Up: Rock Lee has a book
+- 🙃 There's a boy walking through the market on his hands and wishing everybody a good morning. "Isn't this a friendly village?" The fishmonger's got a face like a wet cellar.
+- 🦊 Founding Day at the Academy. Lee's the back half of the Nine-Tails. Neji's the front half. He was told that it was a leading role.
+- 🥒 The clone examination, sixty gherkin jars full of failures, and a very careful reading of paragraph nine.
+- 🪟 An old woman at a window whom the children are afraid of. He thinks that she's the happiest person in Konoha.
+- 🍑 One plum. Forty-one plates.
+- 🐿️ New event in Year 75: "The squirrel". It's the third night in the Forest of Death, and Lee's standing alone in front of three people from Oto. You can stand next to him, fetch the other two, or ask those three what they've really been sent for. The Konoha Crush follows straight after it.
+- 🏥 Bed number nine, a state visit with an item three, and a note that somebody wrote into a fox's head when he was nine.
+- 🌅 The last chapter's called "Five to Six". It's different if Lee's no longer there.
+
+## Who Lets Go First: Sasori has a book, and Chiyo's in it
+- ⏳ There's a boy sitting at the gate of Suna with a sand-glass. He's measuring how long people hug each other. He needs the number for something.
+- 🪚 There's only one big piece of wood in the whole desert, and the council's sitting at it.
+- 🧂 Supper with six people. Two of them aren't breathing. One of them passes you the salt.
+- 🦎 A wooden arm that's got a hundred and twelve parts, a lizard the size of a market stall, and a wedding.
+- 🗝️ His parents made of wood always let go too soon. He looks for the mistake for years. You find out where it is, and then it's up to you what you do with that.
+- 🐎 The Third Kazekage makes very small horses out of iron, and he sits on his hat.
+- 🩴 New event in Year 57: "The sandal". It's the night that Sasori leaves. You can save the Third Kazekage, and you can bring Sasori home.
+- 🦾 If he stays, he's at home everywhere: no cloak, no bounty, no dune in Year 78. There's a queue in front of his workshop instead.
+- 🔩 The last two chapters have one version for a life in which he stayed, one for a life in which he left, and one for afterwards.
+- 🧹 The old short quest about the Third Kazekage and iron sand has been replaced by the event. If you've already started it, you can still finish it.
+
+## Only Borrowed: Sakumo has a book, and a summer of his own
+- 🪨 The White Fang takes a stone from every place he's sent to. It's only borrowed, he says, so he's got to come back. There's a whole drawer of them.
+- 🐌 It starts with a snail in the middle of the road, and a man who won't let anybody hurry it.
+- 🐦 Two yellow stones and a wooden bird that isn't finished. They belong to somebody in the desert.
+- 🍵 The tea's always too hot. He's surprised every evening.
+- 🌱 New event in Year 55: "The beans are up". Five people come home, the box doesn't, and the whole village has got an opinion about it.
+- 🚪 There are several ways to get him through that summer. One's in the gorge, one's five doors in the village, and one's his own kitchen.
+- 📖 The book teaches you answers that you'll be able to use there.
+- 🏜️ The last two chapters take the drawer apart, stone by stone, with him or without him.
+- 🐕 Kakashi's book knows now if his father's still alive, and tells those evenings differently.
+- 🧹 The old short quest and the old one-click event about the same summer are gone. If you've already started the quest, you can still finish it.
+
+## Tomato: Kushina has a book of her own
+- 🍅 It's raining tomatoes at the Academy. There's a girl standing on the roof with a crate. She's been here since Tuesday.
+- 🌊 A soup that's meant to taste of home. One pinch of salt, it said on the jar. She's taken all of it, and now the sea's coming down the stairs.
+- 🧹 A broom cupboard, eleven elders, and three questions that nobody's ever asked her.
+- 🧵 A red hair every twelve paces, right through the snow.
+- 🐐 A whole day without a word, for a month of puddings. The goat's a misunderstanding.
+- 🗼 Back to the island. There's a version for lives in which Uzushio fell, and one for lives in which it held out.
+- 🌶️ A kitchen twelve paces behind the front, and an order that hasn't got her name in it.
+- 🍲 Eleven pots, two hundred guests and a torn dress. Whose party it is depends on your life.
+- 🦊 The tenth chapter is the night of the Nine-Tails. The book gives you six new answers there.
+- 👟 The last chapter is about a boy with one shoe too many: with his mother, or without her.
+
+## Later: Mito's book, written anew
+- 🗄️ It's snowing paper in the room with the drawers. There are three hundred and twelve of them. One's got a wind in it, one's got her grandmother's laugh, and the biggest one says LATER.
+- 📦 At some point it's had enough. It's coming down the stairs at night with six years in it.
+- 🛢️ Thirty-eight raiders in thirty-eight barrels, all swearing. The island wants them in the whirlpool. She'd like to know their names first.
+- 🖋️ An ink seller who's hard of hearing in one ear is having a look at the Senju. A goose gets involved.
+- 🌿 The sixth chapter is the pact in Year −2. The book gives you four new answers there.
+- 🏘️ Four hundred slips on four hundred doors in one night. By seven in the morning they're all standing in the street.
+- 🦊 The Nine-Tails comes. There's a version for lives in which Mito carries it, one for lives in which nobody does, and one if it's yours.
+- 🍵 A third cup of tea, for somebody who says that he can't smell it.
+- 👞 The day on which the big drawer won't shut any more.
+- 🏷️ The last chapter has one version with her and one without her. Her partner, her family and her child get lines of their own in the book.
+
+## No Helping: Hashirama's book, written anew
+- 🍎 There's an apple tree growing out of the kitchen roof, and a boy's hanging in it by one trouser leg. The apples are wonderful. They taste of nothing.
+- 🏠 He makes a house for thirty-four people in one breath. He forgets to tell it to stop.
+- ⛏️ Nineteen graves that he digs by hand, because it mustn't go quickly.
+- 🪵 There are two of him. The one made of wood goes to the council. He's only got until supper, so he tells them everything.
+- 👖 He's gambled away three hundred pairs of trousers. The whole clan's standing there in its shirts.
+- 🌲 A forest with eight hundred people in the trees, and a soup that they all call excellent. It's your job to say what it really tastes like.
+- 🪑 He can grow a palace. Making one single chair takes him nineteen evenings.
+- 🌊 The fourth chapter is the riverbank in Year −14. The book gives you four new ways to keep two boys from losing each other there.
+- 🍏 The last two chapters have a version for a life in which he's still there, and one for a life in which he isn't.
+- 🔓 Repaired: the last chapters of Kawarama, Itama, Naori, Madara and Izuna shut in Year 16, although they were meant to stay open for longer.
+
+## The Bigger Half: Itama's book, written anew
+- 🍈 A boy with half black and half white hair is crying in front of a melon. It's a whole one. He can't start until somebody's there for the other half.
+- 🧥 Half a coat for him, half for an Uchiha boy on the other bank. They've never been so cold or so happy.
+- 🏺 Twenty strokes for forty broken bowls. “Ten of those are mine,” says Itama. Then a queue forms.
+- 🐟 A wooden fish, broken in two, in case it's foggy. The fifth chapter is the gravel bank in Year −15, and there the fish can matter.
+- 🌫️ Three new ways through that fog, and they come from what you did together before it. One of them belongs to an Uchiha.
+- 🥬 If he comes home, he doesn't share any more. There are thirty-one dried fish under his bedding.
+- 🪨 If he doesn't, there's a flat stone by the ferry, and every night somebody brings half of something. Four chapters have a version for that life.
+- 🍾 One bottle of medicine, two patients. Half of it doesn't help anybody.
+- 🐸 Four hundred people with spades and a dry river. One side cuts, the other one chooses.
+
+## Ready or Not: Kawarama's book, written anew
+- 🙈 Hashirama's little brother has been hidden since breakfast. Yesterday's. Nobody's ever found him.
+- 🐟 There are three kinds of places. The third kind is warm. That's the worst thing about it.
+- 🏮 An old woman with a lantern is walking across the battlefield. “Dead or alive?” she's asking. She looks for everybody.
+- 🌫️ The fourth chapter is the wet alder in Year −18. Whoever's played with him knows how one gets him out. An Uchiha can count to fifty.
+- 🌳 The book doesn't end if he dies there. Four chapters are waiting that belong to that life: his little brother's still counting, with his face against the tree.
+- 🐄 If he comes home, he digs: a hole for sixty people and a cow, a duel in a wood made of ash, a stool in front of forty-four deserters.
+- ⛰️ And in the end the whole village plays. Two versions of the last evening. In both of them somebody's found.
+- 🔤 Long names no longer break in the middle on the story cards.
+
+## Again: Naori's book, written anew
+- 🧱 There's a wall behind the mill, and a heap of straw. Everybody else teaches winning. Naori teaches falling. There are marks for it.
+- ⚫ Naka's never lost. He's playing against a five-year-old, and then he's shut one eye.
+- 🧊 The river's frozen over. Forty men in armour come running from both sides. They haven't been to the falling school.
+- 🪣 “I was dead,” says Rai. He's eating porridge. There are two buckets that don't fit.
+- ☀️ Twenty-three heroes on a bench in the sun. None of them can see any more. Ask about the pig.
+- ☕ An afternoon that starts again from the beginning, until you do the right thing with a blue cup.
+- 🔥 The seventh chapter is the civil war at the shrine in Year −10. The book gives you three new ways to bring Naka down from his wall.
+- 🐟 Four chapters after it, all the way to the rule of the First Hokage and beyond. Three versions of what becomes of Naka, two of the last chapter.
+- 🎂 Naori and Naka are grown up in the civil war now. They were twelve and thirteen there by mistake. People from every clan can read her book.
+
+## I Say You're Wrong: Izuna's book, written anew
+- 🔘 He bets that people won't come home. He's owed the whole camp buttons for years. He's never been so glad about anything.
+- 🔔 There's a bell that's only ever rung for one thing. He's climbing up it at midnight with a pair of pliers. There are stairs.
+- 🌧️ It's raining so hard that nobody can fight any more. He's standing back to back with Tobirama under an oak. It's twenty-six to twenty-seven.
+- 🎲 Uncle Shigeru's gambled away the winter's rice. Somebody who always loses is supposed to win it back.
+- ✉️ There's a box under his bed. It's full of letters, in case.
+- 👻 Somebody's coughing under the boat. Can you do a ghost?
+- 🦶 Two in the morning: four hundred people are carrying barrels out of Madara's way, on tiptoe. He thinks that nobody knows.
+- 🌊 What you do in the book gives you three new ways to bring him home from the ford in Year −3.
+- 🥕 A new last chapter in two versions. Either he owes four hundred and six people a radish, or there's a queue in the rain that wants to pay him.
+- 👁️ Madara's eighth chapter now has a third version, for lives in which he didn't get his brother's eyes. Children of either brother are spoken to as family.
+
+## The Middle of the River: Madara's book, written anew
+- 🪨 He throws stones at a river, and they all go down in the middle. “That one doesn't count. There was somebody standing behind me.”
+- 🪑 There are five stools at the table. There are two people living there.
+- 🥒 He's a simple farmer. He's got a sack on his head, because of the hair. It's Izuna's birthday, and there's a certain radish that they only make on the wrong side of the bridge.
+- 🌫️ Two armies are standing in the fog, up to their hips in water. Somebody's crying in the middle.
+- 🌊 “Highly dangerous mission,” he tells a seven-year-old. “Count the waves. Come back when you've got to three million.”
+- 🍵 The eighth chapter comes in two versions, depending on whether Izuna came home from the ford.
+- 🍃 The leaf with the hole in it. And the night when they counted the slips of paper for the hat.
+- ⛰️ What you do in the book gives you three new ways to call him down from the ridge in the Valley of the End.
+- 🪨 A new last chapter after the valley, in two versions. A chapter that you've missed no longer locks the rest.
+
+## The Other Bank: the day they run after Sasuke (Year 76)
+- 🪵 Four people are carrying a barrel north. You can knock on it. It says: “Occupied.”
+- 🍙 At every clearing one of the boys stays behind so that the others can go on. You can stay with him, or run on. You can't do both.
+- 🎒 You can carry one thing: the watering can, a rice ball, or the gatekeeper's washing line. It decides what Sasuke has got in his pocket if he goes.
+- 🧺 Or you turn round and fetch everybody who said that he'd catch up.
+- 🦴 There's a white-haired boy standing in the grass. If you once asked what his flower was called, he sits down.
+- 🗿 Four endings. In two of them he comes home, and his book goes on from there.
+- 📖 It starts straight after the bench in Sasuke's book, if he goes. In a life without his book it comes in Year 76. It takes the place of the old one-screen version.
+- 🍵 Four new short stories afterwards: ward three, a second helping, three months on a porch, and a pinch of salt.
+
+## The Spare Sandal: Jiraiya's book, written anew
+- 👡 He leaves a left sandal behind every door, because then one's got to come back. There are a hundred and twelve. He's never fetched one.
+- 🧱 You're both in the lock-up, with a wall in between. He teaches you to knock through it. Four times means run. There's a fifth one, too.
+- 🐟 On the market there's a dead carp that turns its head. When it sees him, it shuts its eyes. Carp haven't got any eyelids.
+- 🏚️ Three small desks in the rain. There's dust on everything except on one shoe.
+- 🌙 At two in the morning he's sitting by the window and counting how often Naruto breathes.
+- 🪢 What you do in the first nine chapters decides what you've got with you in Year 78.
+- 🚪 A new last chapter, in two versions. Either he's standing outside your door and has come for his shoe. Or somebody else is.
+
+## The Front Row: Naruto's book, written anew
+- 🎨 There are a hundred people cheering for a boy of ten. He's painted them himself. You're the first one who claps.
+- 🦊 There's one sitting in the back row whom he never painted. He always turns up. He's never clapped.
+- 🌀 The story knows who's got the fox: he, you, or neither of you. If it's you, then you're the one who wakes up in the middle of all the fallen trees, and he's sitting there and says that he's fallen over.
+- 🏠 If his parents are alive, he isn't waiting for just anybody. He's waiting for his dad to come out of the meeting.
+- 🔔 Two short whistles. You practise it together at three in the morning, with two hundred people in nightshirts. You'll need it in Year 79.
+- 🍦 A new last chapter after that day: the bench is full, and there's one too many.
+- 💔 You can lose him as a friend, and you can win him back.
+
+## Ninety-One Pots: Sasuke's book, written anew
+- 🪴 After that night nobody told the plants. A boy of nine goes round at five every morning with a watering can, from one empty house to the next. Ninety-one pots. Not from above.
+- 🌵 There's one that he doesn't water. It's in his brother's room, and it's allowed to die. It doesn't.
+- 🏘️ If the clan's alive, it's a completely different book: there's only the cactus, and Itachi said once a month. Sasuke waters it every day. On Sundays twice.
+- 🌙 Year 76, the bench by the gate. Whether he goes or stays depends on what you know, and on a tomato. Underground he's still watering something. It's made of wood.
+- 👉 Itachi may be at home, on the run, saved, or long dead, and the story goes differently every time.
+- 💔 You can lose him as a friend, and you can win him back.
+- 📖 Chapters that you've missed no longer block the ones after them.
+
+## Everybody In: Obito's later years
+- 🎞️ Obito's book has two more chapters, Year 72 to 78, and Year 80 and later. They're different ones, depending on what happened at the bridge.
+- 🎟️ If he came home, he's got three pupils: one's too short, one cries, and one bites. He's supposed to do the test with two bells, and he can't.
+- 🌀 If he didn't, there's somebody sitting in the last row of your theatre one winter, with one hole in his mask. He falls over everything on your stage, only not over the loose board.
+- 📸 At the end there's going to be a picture with the whole village in it, all eleven thousand of them. Somebody's got to pull the cord.
+- 🌑 What you said to the man in the mask counts on the last night of the war.
+- 🐇 It's a rabbit. It's a very bad one.
+
+## Four Seconds and the Dry Side: Nagato and Konan, told properly
+- 🌧️ Nagato's and Konan's books are four times as long now. Everything that you know is still there; each chapter simply goes on where it used to stop.
+- 🚪 There's a girl with half a door hinge who shouts at a god. There's a postman whom he has to give back. There are thirty-eight people on a ferry, and it's the wrong lever.
+- 🪿 Konan's missing a finger, an eyebrow and a collarbone. A baby's got one, a goose has eaten one, and the third one's hanging in a kitchen.
+- 🥚 She brings a child her lunch, she keeps a bed free for somebody who's late, and one evening she tells you what she really wanted to be.
+- 🏫 Each of them has an eleventh chapter, from Year 80 on. They're different ones, depending on whether the two of them survived Year 79.
+- 🌳 What you've been allowed to do in these books counts on Pain's day. You can knock four times, bring lunch as agreed, hold a banister, or tell a god that he's talking rubbish.
+- ☂️ In lives where Yahiko's alive, they talk about him as somebody who's simply never at home.
+- 💾 If you were in the middle of a chapter, you carry on in it. If you'd finished both books, there's one more chapter waiting.
+
+## Good Night: Gaara's story
+- 🏜️ Gaara has eleven chapters of his own now, from Year 67 to Year 80 and later. It starts with a very small boy on a swing who's holding a ball out to you, after six other children have run away.
+- 🩹 You go from door to door with him and a tin of ointment. You're there on the evening when his uncle comes up to the roof, and somebody has to carry a fourth plate up the stairs.
+- 🌑 Year 78, the night they come for him, is a playable event. There's a bird in the sky without any stars round it. You can hold the sky with him, warn him early, bring him back in time, share the price with old Chiyo, or come too late.
+- 🛏️ Afterwards he's got a bed for the first time. If Shukaku's still in there, the two of them negotiate about sleep. If it's gone, he can sleep at last, and he doesn't know how one does it.
+- 👐 In chapter ten he finds out what has always been quicker than he is, and why. His father tells him, dead or alive, or a letter in a wall does.
+- 🪣 The last chapter is a different one if he lives or if he died. The ball's on the wall again.
+- 📖 Three small stories come after the three days, depending on how they end.
+- ✂️ Gaara can break with you, too. Then he draws a line in the sand, and it's the first one that he's ever been allowed to draw himself.
+- 🎩 “Ten Steps from Gaara” stays as a side story. Whatever you've done in it is still there.
+
+## One Degree: Neji's story
+- 🪁 Neji Hyūga has eleven chapters of his own now, from Year 64 to Year 80 and later. It starts with a very small boy who's watching a kite in a pear tree, so that it doesn't feel alone.
+- 🎂 Year 65, Hinata's birthday, is a playable event. A stranger climbs over the wall, and Kumo wants a body for him. Neji's father can come home by the front door, or live in secret, or go the way it's written, with a goodbye or without one.
+- 🌰 There's one single degree that Neji can't see. You find it by mistake, with a chestnut. What you do with it goes with him right up to the last night of the war.
+- 🐦 You carry forty finches through the village, sit in the stands when he fights Hinata, and look for him in a hole in the ground after Naruto. In a forest full of threads you're the one who stands behind him.
+- 🪑 Later there's another small boy on the same bench, swinging his legs. This time you can do something about it.
+- 🚪 The last chapter is a different one if he lives, if he died in the crater, or if the war never came, and it knows what became of his father.
+- 📖 Three small stories come after the birthday, one for each way it can end.
+- ✂️ Neji can break with you, too, and he can turn his back on you again. That's a good sign.
+- 🐛 If the Fourth War never comes, the people who would have died in it now really do grow old.
+
+## Once Round the Village: Might Guy's story
+- 🌿 Might Guy has ten chapters of his own now, from Year 54 to Year 85 and later. It starts with a boy who goes past the Academy gate on his hands, because he's number thirty-one and there are only thirty places.
+- 🧺 You meet his father, who pulls up weeds. You see what the rule for the Eight Gates is about, and who made it up.
+- 🚪 You lie in front of Kakashi's shutters. You see Lee kick a log at midnight, and what happens to him later. You wait outside an operating theatre with Guy for nine hours.
+- 🌑 Year 79, the last night of the war, is a playable event. Wooden spikes fly in the first hour, and Neji Hyūga is standing in front of two people. You can save him in four ways.
+- 🔴 Later Guy sits on a rock and folds up his weights. He can come home on his own feet, or lose his leg, or not come home. That depends on who is there to catch him.
+- 🪑 Chapters nine and ten are different ones for each of these lives, and for a world in which there was no war.
+- 🎁 Three small stories come afterwards: Lee and the score, Neji and fourteen kinds of noodles, and Kakashi with an exercise book.
+- 💬 In events you can ask a question now without losing the moment.
+- 🐛 The Fourth War waits until Pain's day is over. Before, both could start on top of each other.
+
+## Good Question: Orochimaru's story
+- 🥚 Orochimaru has ten chapters of his own now, from Year 33 to Year 81 and later. It starts with a boy on a grave who's hatching an egg, and who gets the same two words from every grown-up. What you answer him stays with him all his life.
+- 🍲 You sit in a well with him, Jiraiya and Tsunade. You're there when he irons a jacket in size small. You sit at a table that he's laid for three.
+- 🍡 You see him teach Anko, and you find out what's under the bathhouse, and whose stamp is on the list.
+- 🏮 Year 63, the night he goes, is a playable event. There are nine children in a burning cellar, a girl on a doorstep with her shoes on, an old man who can't get up from his chair, and one last lamp at the north gate. You can't be everywhere.
+- 🚪 It can end in four ways. If he stays, chapters eight and nine are different ones, nobody attacks Konoha in Year 75, and Hiruzen lives.
+- 👟 Three small stories come afterwards: Anko's shoelaces, the children who wait for Wednesday, and nineteen steps down to a cell.
+- ✂️ He can break with you, too, and not everything you say can be taken back.
+
+## Black fire, war fan and Eternal eyes
+- ⚫ Kagutsuchi and the Gunbai have their own animations in a fight now: Wall, Blade, Spear, Around Susanoo, Clear the Air, Uchiha Return, Uchiha Reflection and The Great Fan.
+- 🔥 They show what's really happening. The spear is thin when there's no black fire left, and wide when somebody's burning.
+- 👁️ Hollow Echo, Floating World, Love’s Last Wound and Ancestors’ Gaze each have an Eternal pattern of their own.
+- ▶️ On the Clan tab under Bloodline you can watch the powers of these four pairs as often as you like. It costs nothing.
+
+## What they want, and what you leave behind
+- 💭 Every child of yours has a wish of its own now: healing, inventing, baking, the road, the front row, the council, or a mask. You find out what it is, and then they decide, with you, without you or against you. The button shows whether they trust you enough.
+- 🏠 Grown children have a life's work, and it does something every year. A healer keeps you healthy, a traveller makes friends abroad, somebody leaves an envelope on the table. If you parted in anger they don't come home, but you can put it right.
+- 🧬 Make your own version of a jutsu your family invented. One thing changes, and the old one stays. Children who invent do it, too, and can teach it to you. The jutsu shows who had it from whom.
+- 🎗️ As an heir you meet what your parent left: a promise nobody kept, an old friend on a bench, a drawer in the Kage's office, an envoy who only trusted one hand, and somebody on a bridge who has been waiting for your name.
+- 📖 You decide what the chronicle says about your parent. Two generations later a school class hears it.
+- 🏯 The dynasty page shows what people say about your family, the family tree of your jutsu and what became of your children.
+
+## Your clan decides
+- 🏯 Every clan has four people now who speak for the elders, the main family, the branch and the young ones. They have names, wishes, friends and grudges. You'll find them on the Clan tab.
+- ✋ Your clan votes, and it's never a roll of the dice. You see the hands before you decide, and you've got two visits to change somebody's mind.
+- 📜 May everybody read the clan's scrolls? Who gets married, and to whom? Whose names are missing on the stone? Who comes after the head? Every answer changes the next vote.
+- 💍 A clan you marry into gets a hand in yours.
+- 🔥 With too many grudges half of the cushions stay empty. You can settle it, let them go in peace, or fight in your own courtyard. A clan can stay divided for generations, and it can come home again.
+- 🪨 Heirs inherit it all: the head's seat, the friends, the promises and the grudges. Somebody may stand at your door because of something your parent did.
+- 🐛 “Name your heir” offers your own children now, and not only brothers and sisters.
+
+## Inside Akatsuki
+- ☁️ Joining Akatsuki is a real membership now. You choose your partner (Kisame, Kakuzu, Sasori, Deidara, Itachi or Konan), go to meetings and do jobs together. One visit a year, from This Year or from People.
+- 🐾 You can play the hunt from both sides. Hunt Yugito, Rōshi, Han or Utakata, warn them, or cut their chain in the second night. Or stand beside them when the cloaks come, and fetch them out of the cave.
+- 🕯️ Every hunt is settled once. Whoever you save lives on with their beast. Whoever dies stays dead.
+- 🌧️ If Akatsuki catches you as a host, you fight for your beast yourself.
+- 👑 Konan hears something on the stairs. You can plot with her, betray her, challenge Pain, lead Akatsuki, or talk him out of the hunt. If you do it before the hunt, Pain never comes to Konoha and there's no Great War.
+- 🚪 You can leave. Your old partner will come for you.
+- 🍲 The peaceful Akatsuki has its own years: somebody to take in, the most hated man in the valley, a war over salt, a traitor in the kitchen, a vote with onions, and three endings.
+
+## Years with a master
+- 🥋 Eight legends take apprentices now: Tobirama, Jiraiya, Tsunade, Might Guy, Chiyo, Ōnoki, the Third Raikage and Mei Terumī. You need a bond of 45. It takes at least five years, one visit a year.
+- 🎯 Each of them has a trial of their own: two jars of ink at once, Gamabunta's head until sunset, ten eggs in the desert. If you fail, you come back next year. If you pass, you learn their technique.
+- 🌀 At the end you make your own version of it. There are two for every master, with three levels. You can teach it, and your heirs can find it.
+- ⚔️ Years later your master sends for you. You can surpass them or carry on their art.
+- 🕯️ If your master dies first, you can finish it alone. If a war comes between you, you can meet in secret, wait, or give up your master.
+- 🎓 Your students go their own way. They change your jutsu, leave for another master, challenge you, and turn up with a student of their own.
+- 🏠 If you play on as your child, your old students remember you. They can teach your child what you taught them.
+
+## The Uchiha across the river
+- 🌊 If you get most of the Uchiha across the river, the summary now says so: the clan is alive. The dead are the armed ones who wanted the coup. Itachi hasn't fled, and he's no missing-nin.
+- ⚖️ New event in year 71: What the tower can live with. Danzō wants to finish his list and asks for the dead men's eyes, and the Hokage looks for a sentence he can say aloud. Talk to the council, the people at the ferry, Fugaku and Itachi.
+- 🏮 Three ways it can end: they come home by the front gate, they live under watch, or Itachi takes the blame because you let him.
+- 🎬 The year bar, the canon moments, Sasuke's story and other Uchiha in the village follow what really happened.
+
+## One breath
+- 👁️ A gifted Uchiha with two tomoe can survive a blow that should have killed them: for one breath the Mangekyō opens, long before its time. Once in a life, and nobody can call it.
+- 🩸 It costs: days in bed, burning eyes, and a Sharingan that stays shut until next year.
+- 🌊 You see which pair is coming. When it really awakens later, it's that pair, and the scene remembers that breath and whether you told anybody.
+- ✨ Gifted means born a Prodigy or Sharp Eyed, or with two tomoe while still a child.
+
+## The Gunbai
+- 🪭 The fan techniques of the Uchiha now need a Gunbai. Carrying one is enough. If you know a fan technique, you get a plain one from the clan, and the smith sells them to Uchiha.
+- 🔁 Uchiha Reflection really gives a jutsu back now: the next one is swallowed whole and hits whoever cast it. It doesn't work against fists or genjutsu.
+- 🪭 New: Uchiha Return holds the next blow and hits straight back. Clear the Air blows away smoke, fire and genjutsu, for your side too.
+- 🟡 With Madara's Gunbai in your hands, all fan techniques are 25% stronger. With both Mangekyō eyes, Susanoo can swing it: The Great Fan breaks every shield and costs 20 eye strain.
+
+## Kagutsuchi: shape the black fire
+- ⚫ Whoever has Amaterasu can now learn Kagutsuchi in a skill tree of its own. It doesn't cost you your second eye. Sasuke's pair already knows the first step.
+- 🔥 Five steps: put the black fire out, hold it as a wall, close your hand around it as a blade, call all of it together into a spear, and wrap it round Susanoo.
+- ⚔️ They work together. Amaterasu lights the fire, the blade hits harder on whoever burns, and the spear spends everything that was still going to burn in one thrust.
+- 🩸 Shaping the fire costs more eye strain than lighting it. Only an Eternal Mangekyō does it for free.
+- 👁️ The steps open with the mastery of your Mangekyō, and the powers get stronger with your level in Amaterasu.
+
+## Eight Mangekyō animations, and letters from friends
+- 🎬 Both powers of all four new Mangekyō pairs have their own animation and sound: the burning tear, the cicada shell, the black tomoe, the tree under the moon, the cracking mask, the two cranes, the eyes of the dead and the memorial fire. The first use in a fight shows the whole scene, after that only the impact.
+- 👁️ A Sharingan now awakens with one tomoe instead of none. Lives that still had an empty Sharingan get their first tomoe too.
+- ✉️ Friends in other villages write to you: Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi each have a letter of their own. What you advise can matter later.
+- 🤝 Friends help each other without you: Kagami and Tobirama, Shikamaru with Temari’s signal, Kurotsuchi and Akatsuchi step in during three big events.
+
+## Eyes of your own
+- 🩸 Four new Mangekyō pairs, each with its own pattern, two powers and a full skill tree: Hollow Echo (Hitoshizuku, Utsusemi), Floating World (Shūen no Hi, Ukiyo), Love’s Last Wound (Shikizuki, Aizōgan) and Ancestors’ Gaze (Senzogan, Kuyō no Hi).
+- 🕯️ The Mangekyō awakening is now a scene of its own. It’s about the person who died, it uses a memory you really had with them, and what you wish for in that moment decides your eyes. Wish for nothing and you get a canon pattern, or one from your own family.
+- 👁️ The eye animation is no longer hidden behind another scene. It waits its turn and then plays on top, and the explanation of both powers follows straight away.
+- 💾 If you close the game in the middle of the awakening, it carries on where you were.
+
+## Friends with plans of their own
+- 🤝 Six people from four villages now want something of their own: Kagami, Pakura, Darui, Temari, Chōjūrō and Kurotsuchi. You can help, argue, break a promise, or be betrayed.
+- 💔 Whoever you let down stops teaching you and won't fight beside you. Their card says what it would take to earn their trust back, and you can really do it.
+- 🛡️ Friends you stood by turn up later: on the way home from Kumo, when Pain comes, and in the War for the Rain.
+- 🏠 Thirteen new family conversations. Parents, twins, brothers and sisters, and partners each have their own.
+- 👁️ Three evenings in Fugaku's house: one for his eldest, one for Itachi's twin, one for Sasuke's twin.
+
+## Who wears the hat
+- 🏛️ A Kage you save stays Kage. Minato keeps the hat until Naruto takes it as the Fifth. Rasa keeps his until 83, when Gaara follows him. It's the same in your own village and seen from another one.
+- 🎩 Tobirama and Hiruzen now hand over on time if they live, just as their own stories say.
+- 📰 The headlines follow your life. A dead Tsunade no longer becomes Hokage, a dead Orochimaru no longer founds a village, and a new Kage is announced only when there is one.
+- ⚡ If Minato is alive when Pain comes, he's there.
+- 🏜️ How the Chūnin finals end now changes how Konoha and Suna stand to each other.
+
+## The ones who lived
+- 🕯️ People you save now have a life of their own afterwards. Izuna, Shisui, Fugaku, Mikoto, Itachi and Jiraiya each want something, and ask you about it. Twelve new scenes.
+- 🛶 A ferry where two clans used to kill each other, two children who can't say what they're called, an applicant with a dog, a drawer that sticks, a red napkin, a book without an end.
+- ⏳ Years later each of them comes back, and what happens depends on what you said the first time.
+- 🛡️ They turn up when it matters: on the way home from Kumo, when Pain comes, and in the War for the Rain.
+- 📅 The year bar no longer says “Uchiha Massacre era” in a life where that night never came.
+- 👶 Your children grow up in the world you decided on. Nobody asks them the same question again.
+
+## The War for the Rain
+- ☔ If Yahiko lives, the Fourth War is a different one. Nobody has taken the tailed beasts, so the masked man comes for the only thing that's left: Nagato's eyes. One night, one town, one dam and a queue for soup.
+- 🎭 Find the White Zetsu among the refugees, get people out, hold the dam against Hanzō and the dead, or go up the tower to Nagato. You can't do everything.
+- 🐐 What you did before comes back: the well, the bridge, the goat, your place in Akatsuki, and which tailed-beast hosts are still alive.
+- 🌀 The night has different endings for the masked man, Nagato and Yahiko, and somebody will want your word on it a year later.
+- 🕊️ In that life Neji, Shikaku and Inoichi don't die in a war that never came. If Yahiko died, the great Fourth War is the same as before.
+- 🔧 The game now remembers after Year 79 how your Fourth War ended.
+
+## Yahiko lives, and it matters
+- ☁️ If you save Yahiko, Akatsuki really stays peaceful: nobody hunts the tailed beasts, no Kisame at your door, and Yahiko himself doesn't quietly count as dead a few years later.
+- 🐾 The hosts keep their beasts. Yugito, Rōshi, Han, Utakata, Asuma and Chiyo live, because nobody comes for them.
+- 🍲 You can join Yahiko's Akatsuki: a well with two villages, nineteen people and a goat, and a question at the end that depends on how you did.
+- 🕊️ If you carry a beast yourself, Konan writes to warn you instead of sending hunters.
+- 📜 A treaty in the Rain ends the hunt, too, and the captured beasts go free.
+
+## Fixes, 29 December
+- ✉️ The private letters window sits in the middle of the screen again, and two people no longer send you the same letter.
+- ⛰️ If you save the Second Raikage, he hands over his seat in Year 41 in your own Kumo life, too, as the history of the world says.
+- 🔧 The automatic tests can reach the game again. Since the opening animation was added, many of them hadn't really run.
+
 ## v0.5.228 — Three levels for every jutsu, and no more mastery locks
 - 🌀 Every jutsu of every clan, and of characters without one, now has three levels. Tap a jutsu to see them. Level 2 costs less chakra or needs less rest, level 3 can do something it couldn't before.
 - 🔓 The jutsu of your clan no longer ask for mastery 2 or higher. You only need the jutsu before them. Levels never lock anything.

@@ -64,7 +64,13 @@ function cvEnsure(){if(!S||!S.village||S.village==='village_none')return null;va
   if(!c||typeof c!=='object'||c.v!==S.village||!Array.isArray(c.m)){c=S.cv={v:S.village,m:[],fac:{hawk:50,dove:50,clan:50,trad:50},log:[],owe:null,peY:-1,act:{}};}
   if(!c.fac||typeof c.fac!=='object')c.fac={hawk:50,dove:50,clan:50,trad:50};Object.keys(CV_FAC).forEach(function(f){c.fac[f]=clamp(Math.round(cvNum(c.fac[f],50)),0,100);});
   if(!Array.isArray(c.log))c.log=[];if(!c.act||typeof c.act!=='object')c.act={};c.peY=cvNum(c.peY,-1);
-  c.m=c.m.filter(function(m){return m&&CV_ROLE[m.role]&&CV_FAC[m.f];});
+  c.m=c.m.filter(function(m){return m&&CV_ROLE[m.role]&&CV_FAC[m.f]&&!(m.cid&&window.VLEAD&&VLEAD.isDisplacedCanonKage(m.cid,S.village));});
+  var _cvSeenCid={},_cvSeenNR={};
+  c.m=c.m.filter(function(m){
+    if(m.cid){if(_cvSeenCid[m.cid])return false;_cvSeenCid[m.cid]=1;}
+    var _k=String(m.n||'').trim().toLowerCase()+'|'+String(m.role||'');
+    if(_cvSeenNR[_k])return false;_cvSeenNR[_k]=1;return true;
+  });
   if(!c.m.length){var cls=kpList(S).filter(function(id){return id!==S.clan||!p4has(S,'clan_head');}).slice(0,3),usedIds=[];
     ['elder','elder','post','post'].forEach(function(r){c.m.push(cvMkMember(r,S.village,null,usedIds));});
     cls.forEach(function(id){c.m.push(cvMkMember('clan_head',S.village,id,usedIds));});

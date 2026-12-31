@@ -43,16 +43,17 @@ var WD_RANK={genin:'Genin',chunin:'Chūnin',jonin:'Jōnin',anbu:'ANBU'};
 function wdVillages(){return Object.keys(VSTR).filter(function(v){return v!==S.village&&!(v==='village_uzushio'&&uzFallen());});}
 function wdEnsure(){if(!S)return null;var w=S.world;
   if(!w||w.v!==1){w=S.world={v:1,own:{},rel:{},ally:{},wars:[],warn:{},ap:3,apY:curYear(),log:[]};WR.forEach(function(r){w.own[r[0]]=r[3];});
-    Object.keys(VSTR).forEach(function(v){w.rel[v]=v===S.village?100:ri(-25,25);});var str=VSTR[S.village]||30;w.forces={genin:Math.round(str*2),chunin:Math.round(str*1.2),jonin:Math.round(str*0.5),anbu:Math.round(str*0.15)};}
+    Object.keys(VSTR).forEach(function(v){w.rel[v]=v===S.village?100:ri(-25,25);});var str=VSTR[S.village]||30;w.forces=wdArmy(str);}
   WR.forEach(function(r){if(!(r[0] in w.own))w.own[r[0]]=r[3];});
   if(w.apY!==curYear()){w.apY=curYear();w.ap=3;}
   if(uzFallen()&&w.own.uzu==='village_uzushio')w.own.uzu='none';
   return w;}
 function wdRel(v){return wdEnsure().rel[v]||0;}
 function wdAtWar(v){return wdEnsure().wars.filter(function(x){return x.fronts[v]&&!x.fronts[v].done;})[0]||null;}
-function wdStatus(v){var w=wdEnsure();if(wdAtWar(v))return ['At war','no'];if(w.ally[v])return ['Ally','ok'];var r=w.rel[v]||0;return r<=-50?['Hostile','no']:r<=-15?['Tense','d']:r>=40?['Friendly','ok']:['Neutral',''];}
+function wdStatus(v){var w=wdEnsure(),c=w.conq&&w.conq[v];if(c&&c.by===S.village)return [c.how==='annex'?'Annexed':c.how==='vassal'?'Vassal':'Occupied','ok'];if(wdAtWar(v))return ['At war','no'];if(w.ally[v])return ['Ally','ok'];var r=w.rel[v]||0;return r<=-50?['Hostile','no']:r<=-15?['Tense','d']:r>=40?['Friendly','ok']:['Neutral',''];}
 function wdIsKage(){return !!(S&&S.alive&&S.rank==='kage');}
 function wdRegionsOf(v){var w=wdEnsure();return WR.filter(function(r){return w.own[r[0]]===v;});}
+function wdArmy(str){return {genin:Math.round(str*2),chunin:Math.round(str*1.2),jonin:Math.round(str*0.5),anbu:Math.round(str*0.15)};}
 function wdStr(v){return (VSTR[v]||20)*(0.7+0.15*wdRegionsOf(v).length);}
 function wdNb(a,b){ // a region of b that borders a's land (share a vertex roughly) for territory deals
   var w=wdEnsure(),ra=wdRegionsOf(a),rb=wdRegionsOf(b);function pts(r){return r[5].split(' ').map(function(p){return p.split(',').map(Number);});}
@@ -131,9 +132,18 @@ function wdStartWar(v,by,surprise){var w=wdEnsure(),x={id:'w'+curYear()+v,start:
   wdVillages().forEach(function(o){if(o!==v&&!w.ally[o]&&(w.rel[o]||0)<=-55&&R()<0.4){x.fronts[o]={s:50,dep:{genin:0,chunin:0,jonin:0,anbu:0},clans:[],ph:[]};}});
   w.wars.push(x);w.rel[v]=-100;delete w.ally[v];delete w.warn[v];
   wdAutoDeploy(x);return x;}
-function wdAutoDeploy(x){ // the council sends a sensible force when the Kage has not chosen one (and for non-Kage lives)
-  var w=wdEnsure(),fr=Object.keys(x.fronts).filter(function(v){return !x.fronts[v].done;}),n=fr.length||1,f=w.forces;
-  fr.forEach(function(v){var d=x.fronts[v].dep;if(d.genin+d.chunin+d.jonin+d.anbu>0)return;d.genin=Math.floor(f.genin*0.4/n);d.chunin=Math.floor(f.chunin*0.5/n);d.jonin=Math.floor(f.jonin*0.5/n);d.anbu=Math.floor(f.anbu*0.3/n);});}
+function wdAutoDeploy(x){
+  // Leave reserves and split only uncommitted troops across empty fronts.
+  var open=Object.keys(x.fronts).filter(function(v){
+    var fr=x.fronts[v];
+    return !fr.done&&!fr.awaitingTerms&&!Object.keys(WD_W).some(function(k){return fr.dep[k]>0;});
+  });
+  if(!open.length)return;
+  Object.keys(WD_W).forEach(function(k){
+    var count=Math.floor(wdFree(k)*0.85/open.length);
+    open.forEach(function(v){x.fronts[v].dep[k]=count;});
+  });
+}
 function wdAct(a,v,arg){
   var w=wdEnsure(),nm=vname(v);if(!wdIsKage()&&a!=='front')return;
   if(a==='envoy'){if(S.ryo<2000||!wdUseAP())return;S.ryo-=2000;var g=ri(8,16);w.rel[v]=clamp((w.rel[v]||0)+g,-100,100);if(w.warn[v]&&w.rel[v]>-40){delete w.warn[v];wdLog('🕊️ Your envoy calmed '+nm+'. The war they were planning is called off.','good');}else wdLog('🕊️ You sent an envoy to '+nm+' (relations +'+g+').','info');}
@@ -150,7 +160,45 @@ function wdAct(a,v,arg){
   if(a==='ph'){var p3=arg.split(':'),x4=w.wars.filter(function(q){return q.id===p3[0];})[0];if(!x4)return;var f4=x4.fronts[v];w.wars.forEach(function(q){Object.keys(q.fronts).forEach(function(o){var c=q.fronts[o].ph;var i=c.indexOf(p3[1]);if(i>=0&&!(q===x4&&o===v))c.splice(i,1);});});var ph=f4.ph,k2=ph.indexOf(p3[1]);if(k2>=0)ph.splice(k2,1);else ph.push(p3[1]);}
   if(a==='promote'){if(!wdUseAP())return;var f=w.forces;if(v==='chunin'){var n=Math.min(10,f.genin);f.genin-=n;f.chunin+=n;wdLog('🎖️ You promoted '+n+' Genin to Chūnin.','good');}else if(v==='jonin'){var n2=Math.min(5,f.chunin);f.chunin-=n2;f.jonin+=n2;wdLog('🎖️ You promoted '+n2+' Chūnin to Jōnin.','good');}else if(v==='anbu'){var n3=Math.min(2,f.jonin);f.jonin-=n3;f.anbu+=n3;wdLog('🎭 You moved '+n3+' Jōnin into the ANBU.','good');}}
   save();wdDraw();}
-function wdPeaceModal(v){var w=wdEnsure(),x=wdAtWar(v);if(!x)return;var s=x.fronts[v].s,nm=vname(v);
+// A defeated front remains active until its settlement is signed.
+var wdTalksOpen=new WeakSet();
+function wdSurrender(x,v,fallback,settle){
+  var fr=x.fronts[v];if(!fr||fr.done||wdTalksOpen.has(fr))return;
+  if(!wdIsKage()){wdPeace(x,v,fallback||'land');return;}
+  fr.s=100;fr.awaitingTerms=true;
+  wdTalksOpen.add(fr);
+  var w=wdEnsure(),side=S.village,regions=wdRegionsOf(v),nm=vname(v);
+  function term(label,k){return {text:label,fn:function(){
+    wdTalksOpen.delete(fr);
+    if(!wdIsKage()||S.world!==w||S.village!==side||fr.done||!fr.awaitingTerms||!settle&&w.wars.indexOf(x)<0)return;
+    delete fr.awaitingTerms;
+    if(settle){settle(k);save();return;}
+    if(k==='annex'||k==='vassal'){
+      wdTakeVillage(v,k);
+      wdPeace(x,v,'conquered');
+      if(k==='annex')queueModal({title:vname(v)+' annexed',text:'All remaining regions now belong to '+vname(side)+'. The world map shows your colors. Annual taxes start next year.',choices:[{text:'Continue'}]});
+    }else wdPeace(x,v,k);
+    save();
+  }};}
+  var choices=[term('Annex '+nm+' and all its remaining land · collect taxes','annex'),
+    term('Make it a vassal · keep its Kage and collect tribute','vassal')];
+  if(regions.length){
+    if(regions.length>1&&wdNb(side,v))choices.push(term('Take one border region','land'));
+    choices.push(term('Demand reparations · 20,000–60,000 ryō','rep'),term('Sign white peace · no further demands','white'));
+  }
+  queueModal({tag:'SURRENDER · '+curYear(),title:'Peace negotiations with '+nm,
+    text:nm+' has surrendered. As '+(VILLAGES[side].kage||'Kage')+', you decide the terms before this front closes. '+(regions.length?'Remaining territory: '+regions.map(function(r){return r[1];}).join(', ')+'.':'You control every region.')+' Annexation carries a higher risk of rebellion than a vassal treaty.',choices:choices});
+}
+function wdTakeVillage(v,how){
+  var w=wdEnsure();
+  wdRegionsOf(v).forEach(function(r){w.own[r[0]]=S.village;});
+  wtConq()[v]={by:S.village,y:curYear(),how:how};
+  delete w.warn[v];delete w.ally[v];
+  w.ai=(w.ai||[]).filter(function(a){return a.a!==v&&a.b!==v;});
+  wtConqFate(v,how,true);
+  if(typeof GWV!=='undefined'){GWV.recolor=true;GWV.dirty=2;}
+}
+function wdPeaceModal(v){var w=wdEnsure(),x=wdAtWar(v);if(!x)return;if(x.fronts[v].s>=100&&wdIsKage()){modalOn=false;wdSurrender(x,v);return;}var s=x.fronts[v].s,nm=vname(v);
   var terms=[['white','🕊️ White peace (no terms)',clamp(0.25+s/150,0.1,0.9)],['rep','💰 Demand reparations',s>=60?clamp((s-40)/60,0.1,0.95):0],['land','🗺️ Demand territory',s>=75?clamp((s-55)/50,0.1,0.95):0],['pay','💸 Offer reparations (20,000 ryō)',S.ryo>=20000?clamp(0.5+(60-s)/80,0.3,0.95):0]];
   var h='<h3>🏳️ Peace talks with '+esc(nm)+'</h3><div class="muted">Front strength '+Math.round(s)+'/100 (50 = even). Stronger fronts let you ask for more. Talks use a Kage action.</div>'+
     terms.map(function(t){return '<button class="btn" data-pt="'+t[0]+'"'+(t[2]>0&&w.ap>0?'':' disabled')+'><div class="grow">'+t[1]+'<small>'+(t[2]>0?'Chance about '+Math.round(t[2]*100)+'%':'Your front is not strong enough')+'</small></div></button>';}).join('')+'<button class="btn" id="pt-x">Back</button>';
@@ -160,6 +208,7 @@ function wdPeaceModal(v){var w=wdEnsure(),x=wdAtWar(v);if(!x)return;var s=x.fron
 function wdPeace(x,v,k){var w=wdEnsure(),nm=vname(v),fr=x.fronts[v];fr.done=k||'white';w.rel[v]=-30;
   if(k==='rep'){var g=ri(20000,60000);S.ryo+=g;wdLog('🏳️ Peace with '+nm+': they pay '+fmt(g)+' ryō in reparations.','good');}
   else if(k==='land'){var r=wdNb(S.village,v);if(r){w.own[r[0]]=S.village;wdLog('🏳️ Peace with '+nm+': '+r[1]+' becomes part of '+vname(S.village)+'.','good');}else wdLog('🏳️ Peace with '+nm+'.','good');}
+  else if(k==='conquered'){wdLog('🏳️ The surrender of '+nm+' is signed.','good');}
   else if(k==='pay'){S.ryo-=20000;wdLog('🏳️ You paid '+nm+' 20,000 ryō to end the war.','info');}
   else wdLog('🏳️ White peace with '+nm+'. The front goes quiet.','info');
   wdEndCheck(x);}
@@ -171,6 +220,7 @@ function wdClans(){var ks=S.kp&&S.kp.clans?Object.keys(S.kp.clans):D.clans.filte
 function wdForcesHTML(){var w=wdEnsure(),f=w.forces,h='<div class="card"><b>🛡️ '+esc(vname(S.village))+' forces</b><div class="wd-f">'+['genin','chunin','jonin','anbu'].map(function(k){return '<span><b>'+f[k]+'</b> '+WD_RANK[k]+' <small>('+wdFree(k)+' free)</small></span>';}).join('')+'</div>'+
   '<div class="wd-b"><button class="chip actchip" data-wd="promote|chunin"'+(w.ap>0?'':' disabled')+'>🎖️ Promote 10 Genin → Chūnin</button><button class="chip actchip" data-wd="promote|jonin"'+(w.ap>0?'':' disabled')+'>🎖️ Promote 5 Chūnin → Jōnin</button><button class="chip actchip" data-wd="promote|anbu"'+(w.ap>0?'':' disabled')+'>🎭 2 Jōnin → ANBU</button></div><div class="muted">Kage actions left: '+w.ap+'/3. Academy graduates join every year.</div></div>';
   if(!w.wars.length)return h+'<div class="muted">No war right now. Declare one in the Villages tab, or help an ally.</div>';
+  h+=Scars.roster(true);
   var phs=wdPowerhouses(),cls=wdClans();
   w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){var fr=x.fronts[v];if(fr.done)return;var V=VILLAGES[v];
     h+='<div class="card"><b>⚔️ Front: '+V.e+' '+esc(V.n)+'</b>'+wdFrontBar(fr.s)+['genin','chunin','jonin','anbu'].map(function(k){return '<div class="wd-dep"><span>'+WD_RANK[k]+'</span><button class="chip actchip" data-wd="dep|'+v+'|'+x.id+':'+k+':-10">−10</button><button class="chip actchip" data-wd="dep|'+v+'|'+x.id+':'+k+':-1">−1</button><b>'+fr.dep[k]+'</b><button class="chip actchip" data-wd="dep|'+v+'|'+x.id+':'+k+':1">+1</button><button class="chip actchip" data-wd="dep|'+v+'|'+x.id+':'+k+':10">+10</button></div>';}).join('')+
@@ -184,10 +234,18 @@ function wdOurPow(fr){var p=0;Object.keys(WD_W).forEach(function(k){p+=(fr.dep[k
   fr.ph.forEach(function(id){
     var c=available.find(function(row){return row.id===id;});
     if(c)p+=c.tier==='S'?45:22;
-  });if(fr.me)p+=20;return p;}
-function wdTheirPow(x,v){var n=Object.keys(x.fronts).length;var elite=fieldRoster(v).filter(function(p){return p.id.indexOf('local_')===0;}).slice(0,2);
-  var bonus=elite.reduce(function(total,p){return total+(p.tier==='S'?8:4);},0);
-  return (wdStr(v)*1.6+bonus)/Math.max(1,Math.sqrt(n));}
+  });if(fr.me&&!Scars.blocked())p+=20;return p;}
+function wdDefense(v){
+  // Each defending village fields its own army. Territory affects recruitment,
+  // but a large empire cannot put every district on the same border.
+  var strength=VSTR[v]||20,land=clamp(wdStr(v)/strength,0.8,1.12);
+  var army=wdArmy(strength),troops=0;
+  Object.keys(WD_W).forEach(function(k){troops+=Math.round(army[k]*0.85*land)*WD_W[k];});
+  var commanders=fieldRoster(v).filter(function(p){return p.tier==='A'||p.tier==='S';})
+    .sort(function(a,b){return Number(b.tier==='S')-Number(a.tier==='S');}).slice(0,3);
+  return {troops:troops,leaders:commanders.reduce(function(total,p){return total+(p.tier==='S'?45:22);},0)};
+}
+function wdTheirPow(x,v){var d=wdDefense(v);return d.troops+d.leaders;}
 function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
   if(cw)h+='<div class="card"><b>🔥 '+esc(cw.n)+'</b><div class="muted">'+esc(vname(cw.a))+' against '+cw.foes.map(vname).join(', ')+'. The Shinobi World War is fought on its own fronts (war missions and the war map).</div></div>';
   w.wars.forEach(function(x){h+='<div class="card"><b>⚔️ War since '+x.start+'</b> <span class="muted">'+(x.by==='player'?'you declared it':x.by==='ally'?'helping an ally':'declared on you')+'</span>';
@@ -198,10 +256,60 @@ function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
   var L=w.log.slice(-6).reverse();if(L.length)h+='<h3 style="margin-top:8px">Recent</h3>'+L.map(function(e){return '<div class="muted">Year '+e.y+': '+esc(e.t)+'</div>';}).join('');
   return h;}
 function wdMyFront(){var w=wdEnsure(),r=null;w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(x.fronts[v].me&&x.fronts[v].meY===curYear())r=[x,v];});});return r;}
-var _wdAct0=wdAct;wdAct=function(a,v,arg){if(a==='front'){var w=wdEnsure(),x=w.wars.filter(function(q){return q.id===arg;})[0];if(!x||wdMyFront())return;var fr=x.fronts[v];fr.me=1;fr.meY=curYear();
+var _wdAct0=wdAct;wdAct=function(a,v,arg){if(a==='front'){if(Scars.blocked()){toast('Treat your deep wound before deploying.');return;}var w=wdEnsure(),x=w.wars.filter(function(q){return q.id===arg;})[0];if(!x||wdMyFront())return;var fr=x.fronts[v];fr.me=1;fr.meY=curYear();
   wdLog((wdIsKage()?'👑 You take the field':'🎒 You are posted')+' at the '+vname(v)+' front for the year.','info');save();modalOn=false;nextModal();wdFrontFight(x,v);return;}return _wdAct0(a,v,arg);};
-function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=typeof canonEnemy==='function'?canonEnemy(rk,{strict:1,village:v,minAge:16,allowKage:false}):genEnemy(rk);if(!en.canon)en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
-  fight({kind:'mission',rank:rk,title:'⚔️ War front — '+en.name,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed at the '+vname(v)+' front',onEnd:function(res){if(fr.done)return;fr.s=clamp(fr.s+(res==='win'?7:res==='lose'?-5:0),0,100);}});}
+// Two squad actions open the way to a third engagement at the enemy line.
+function wdBattleLine(war,v,finish){
+  var field=pickA([
+    ['Cedar forest','Paper bombs tear through the canopy. Your scouts spot a second column moving between the trunks.','Clear the canopy','Flank along the ravine','A medic team is pinned behind a fallen cedar. The enemy is closing the gap.','Break the ambush','Cut off the reinforcements','Storm the command post'],
+    ['Flooded river','Mist rolls over the crossing. The first squad disappears under a barrage from the far bank.','Hold the bridge','Cross upstream','Earth walls split the current. A fresh platoon is moving across the shallows behind your line.','Protect the ferry','Break the earth walls','Take the far bank'],
+    ['Mountain pass','A landslide seals the trail behind your column. Signal flares rise along the ridge.','Secure the trail','Climb the ridge','The enemy pushes boulders toward the wounded as your reserves climb out of the gorge.','Shield the evacuation','Silence the ridge guard','Overrun the lookout']
+  ]),stage=0,reserve=true,report='',life=S;
+  function active(){
+    if(S!==life||!S.alive||wtIsConq(v))return false;
+    if(war.kind==='w'){var fr=war.x.fronts[v];return !!(fr&&!fr.done&&!fr.awaitingTerms&&wdAtWar(v)===war.x);}
+    var live=wtWar(war.k);return !!(live&&live.fronts.indexOf(v)>=0&&wtStr(live,v)>0&&wtStr(live,v)<100);
+  }
+  function show(){
+    if(!active())return;
+    var at=stage?4:1;
+    var choices=stage===2?[{text:'⚔️ '+field[7],fn:function(){if(active())finish(field);}}]:[
+      {text:'🛡️ '+field[at+1]+' · steady advance (+3 / −2)',fn:function(){engage(false,false);}},
+      {text:'⚔️ '+field[at+2]+' · exposed flank (+6 / −4)',fn:function(){engage(true,false);}}];
+    if(reserve&&stage<2)choices.push({text:'📯 Commit reserves · squad power +35% once (+4 / −2)',fn:function(){engage(false,true);}});
+    choices.push({text:'Withdraw under cover · concede 2 front strength',fn:function(){if(active())wtNudge(war,v,-2,'an orderly withdrawal');}});
+    wtQ({tag:vname(v)+' front · '+Math.round(wtStr(war,v))+'/100',title:field[0]+' · '+(stage+1)+'/3',
+      text:report+(stage===2?'Your squads converge on the last position. The enemy commander is gathering the survivors for a counterattack.':field[at]),choices:choices});
+  }
+  function engage(flank,reinforce){
+    if(!active())return;
+    if(reinforce)reserve=false;
+    var tier=flank?(stage?'A':'B'):(stage?'B':'C'),us=tmOurTeam(v,4),them=[],foe=tmGeneric(v,tier==='A'?3:tier==='B'?2:1);
+    foe.tier=tier;foe.n=vname(v)+(flank?' strike leader':stage?' platoon leader':' advance scout');
+    them.push(foe);for(var i=0;i<4;i++)them.push(tmGeneric(v,stage+1));
+    if(reinforce)us=us.map(function(a){return Object.assign({},a,{reinforced:true,pl:Math.round(a.pl*1.35)});});
+    tmBattle({title:field[0]+' · '+field[(stage?5:2)+(flank?1:0)],v:v,us:us,them:them,foe:foe,rank:tier,noKS:true,noReport:true,deathChance:0.025,
+      onDone:function(r){
+        if(!active())return;
+        var d=r.duel==='flee'?-2:r.win?(flank?6:reinforce?4:3):flank?-4:-2;
+        wtNudge(war,v,d,field[0]);
+        report=(d>0?'Your squad takes the position. +':'Your squad falls back. ')+d+' front strength.\n'+r.lines.slice(1,3).join('\n')+'\n\n';
+        log(field[0]+' · '+report.split('\n')[0],d>0?'good':'bad');
+        if(r.duel==='flee'||r.duel==='lose')return;
+        stage++;show();
+      }});
+  }
+  show();
+}
+function wdFrontFight(x,v){
+  var war=wtWar(x.id);if(!war)return;
+  wdBattleLine(war,v,function(field){
+    var foe={n:vname(v)+' field commander',tier:'A',gen:1,pl:tmPL({tier:'A'})};
+    var them=[foe];for(var i=0;i<5;i++)them.push(tmGeneric(v,2));
+    tmBattle({title:field[0]+' · '+field[7],v:v,us:tmOurTeam(v,5),them:them,foe:foe,rank:'A',noKS:true,deathChance:0.05,
+      onDone:function(r){if(!x.fronts[v].done)wtNudge(war,v,r.win?5:-4,field[7]);}});
+  });
+}
 /* ----- yearly world ----- */
 function wdYear(){
   var w=wdEnsure(),y=curYear();if(!S.alive)return;var f=w.forces,str=VSTR[S.village]||30;
@@ -213,17 +321,17 @@ function wdYear(){
   // wars elsewhere (who fights whom on the map)
   w.ai=(w.ai||[]).filter(function(x){return R()>0.3;});if(!cw&&R()<0.12&&w.ai.length<2){var vs=wdVillages(),a=pickA(vs),b=pickA(vs);if(a!==b)w.ai.push({a:a,b:b,y:y});}
   // fronts move
-  w.wars.slice().forEach(function(x){wdAutoDeploy(x);Object.keys(x.fronts).forEach(function(v){var fr=x.fronts[v];if(fr.done)return;var our=wdOurPow(fr),th=wdTheirPow(x,v)*(0.8+R()*0.4);
+  w.wars.slice().forEach(function(x){wdAutoDeploy(x);Object.keys(x.fronts).forEach(function(v){var fr=x.fronts[v];if(fr.done)return;if(fr.awaitingTerms||fr.s>=100){wdSurrender(x,v);return;}var our=wdOurPow(fr),th=wdTheirPow(x,v)*(0.8+R()*0.4);
     var d=clamp((our-th)/Math.max(10,th)*18,-22,22)+ri(-4,4);fr.s=clamp(fr.s+d,0,100);
     var loss=d<0?0.08:0.04;Object.keys(WD_W).forEach(function(k){var l=Math.round((fr.dep[k]||0)*loss*R());fr.dep[k]-=l;w.forces[k]=Math.max(0,w.forces[k]-l);});
     fr.me=fr.meY===y?fr.me:0;
-    if(fr.s>=100){wdPeace(x,v,R()<0.5?'land':'rep');wdLog('🏆 '+vname(v)+' was beaten on its front and sued for peace. Your forces there are free for the other fronts.','good');}
+    if(fr.s>=100){wdSurrender(x,v,R()<0.5?'land':'rep');}
     else if(fr.s<=0){fr.done='lost';var r=wdNb(v,S.village);if(r){w.own[r[0]]=v;}var pay=Math.min(S.ryo,ri(10000,30000));if(wdIsKage())S.ryo-=pay;w.rel[v]=-40;wdLog('💀 The '+vname(v)+' front collapsed.'+(r?' '+r[1]+' was lost to '+vname(v)+'.':'')+(wdIsKage()?' You paid '+fmt(pay)+' ryō in reparations.':''),'bad');wdEndCheck(x);}
   });});
   // a shinobi of the village at war stays at a front for the year
-  if(!wdIsKage()&&RANK_IDX[S.rank]>=2&&w.wars.length&&!HEADLESS){var open=[];w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(!x.fronts[v].done)open.push([x,v]);});});
+  if(!wdIsKage()&&!Scars.blocked()&&RANK_IDX[S.rank]>=2&&w.wars.length&&!HEADLESS){var open=[];w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(!x.fronts[v].done)open.push([x,v]);});});
     if(open.length)queueModal({title:'🗺️ The war needs you',text:'Your village is at war. Choose the front where you will serve this year (you stay there for the whole year).',choices:open.slice(0,4).map(function(o){return {text:'🎒 '+vname(o[1])+' front ('+Math.round(o[0].fronts[o[1]].s)+'/100)',fn:function(){var fr=o[0].fronts[o[1]];fr.me=1;fr.meY=curYear();wdLog('🎒 You are posted at the '+vname(o[1])+' front for the year.','info');wdFrontFight(o[0],o[1]);}};})});}
-  else if(!wdIsKage()&&RANK_IDX[S.rank]>=2&&w.wars.length&&HEADLESS){var x0=w.wars[0],v0=Object.keys(x0.fronts).filter(function(v){return !x0.fronts[v].done;})[0];if(v0){x0.fronts[v0].me=1;x0.fronts[v0].meY=curYear();wdFrontFight(x0,v0);}}
+  else if(!wdIsKage()&&!Scars.blocked()&&RANK_IDX[S.rank]>=2&&w.wars.length&&HEADLESS){var x0=w.wars[0],v0=Object.keys(x0.fronts).filter(function(v){return !x0.fronts[v].done;})[0];if(v0){x0.fronts[v0].me=1;x0.fronts[v0].meY=curYear();wdFrontFight(x0,v0);}}
 }
 var _wdAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_wdAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wdYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* entry points: menu, year bar, Kage card on the Ninja tab */

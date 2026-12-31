@@ -166,7 +166,7 @@ function bbActBtn(e){if(!bbHuntable(e))return '';var bl=bbHuntBlock(e);return '<
 function bbAct(g){var p=String(g).split('|'),id=p.slice(1).join('|');if(p[0]!=='hunt')return;var e=bbFind(id);if(!e||!bbHuntable(e)||bbHuntBlock(e))return;if(!useAction())return;modalOn=false;$('modal').classList.remove('on');bbHunt(e);save();}
 function bbKey(e){var id=e.id.slice(2),fk=S.wt&&S.wt.fk||{},hit=null;Object.keys(fk).forEach(function(k){(fk[k]||[]).forEach(function(q){if(q.id===id)hit={q:q,k:k.split('#')[0]};});});return hit;}
 function bbEnemy(e){var en,g=e.g==='K'?'S':e.g,kq=e.kind==='key'?bbKey(e):null;
-  if(kq){var q=kq.q;en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;if(!q.cid&&typeof wtTitled==='function')wtTitled(en,q.t);if(wtWar(kq.k))en.wtKey=kq.k+'|'+q.id;en.lv=Math.max(en.lv||1,S.level+(q.t==='S'?4:1));}
+  if(kq){var q=kq.q;en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;if(!q.cid&&typeof wtTitled==='function')wtTitled(en,q.t);if(wtWar(kq.k))en.wtKey=kq.k+'|'+q.id;en.lv=Math.max(en.lv||1,TIER_LV[q.t]+(q.t==='S'?4:1));}
   else if(e.cid&&CHAR[e.cid])en=stEnemy(e.n,e.cid,g,e.g==='K'?6:0);
   else{en=stEnemy(e.n,null,g,e.g==='K'?6:0);if(typeof wtTitled==='function')wtTitled(en,g);en.name=e.n+(e.ep?' '+e.ep:'');}
   en.tough=false;en.bbId=e.id;en.v=e.v;return en;}

@@ -536,7 +536,7 @@
      },
      {
       "id": "cup",
-      "prompt": "“That’s my father’s,” he says. “He took his tea too hot. Every evening he burnt his tongue, and every evening he was surprised.”",
+      "prompt": "“That’s my father’s,” he says. “{cup3}",
       "choices": [
        {
         "id": "c0",
@@ -550,8 +550,8 @@
        },
        {
         "id": "c1",
-        "label": "“Was he a good cook?”",
-        "passText": "“Terrible,” says Kakashi, so quickly that he startles himself. “He put salt in everything. Everybody ate it. They’d have eaten the table if he’d put it on a plate for them.”",
+        "label": "{cook3}",
+        "passText": "“Terrible,” says Kakashi, so quickly that he startles himself. {cook3x}",
         "bond": 5,
         "nextScene": "table",
         "keep": [
@@ -585,7 +585,7 @@
      },
      {
       "id": "door",
-      "prompt": "“My father once had a mission,” says Kakashi. He says it to his plate. “He could finish it, or he could go back for his people. He went back. They all lived.”\n\nIt has got dark outside. Neither of you has lit the lamp.\n\n“Nobody forgave him. Not even the ones he had carried home. In the end he didn’t either. I came in from training. I was seven. It was very quiet.” He looks up. “I was late.”",
+      "prompt": "“My father once had a mission,” says Kakashi. He says it to his plate. “He could finish it, or he could go back for his people. He went back. They all lived.”\n\nIt has got dark outside. Neither of you has lit the lamp.\n\n{door3}",
       "choices": [
        {
         "id": "c0",
@@ -609,7 +609,7 @@
        },
        {
         "id": "c3",
-        "label": "“If he’d finished the mission, he’d still be here.”",
+        "label": "{sum3}",
         "passText": "You’ve only done the sum. He’s good at sums, you’d thought he’d like it. “Yes,” says Kakashi. “I worked that out when I was seven.” He picks up your plate, although you haven’t finished. He washes it, and dries it, and puts it away, and stands there with the cloth in his hand. “And then I believed it for six years,” he says to the cupboard. “It’s how people get killed.”",
         "bond": -16,
         "keep": [
@@ -620,7 +620,7 @@
        {
         "id": "c2",
         "label": "“He was right to go back.”",
-        "passText": "“That’s what I can’t work out,” says Kakashi. “If he was right, then all the others were wrong. And if he was wrong, I needn’t miss him so much.” He has never said that aloud before. You can tell, because he looks round to see who it was.",
+        "passText": "“That’s what I can’t work out,” says Kakashi. “If he was right, then all the others were wrong. {right3} He has never said that aloud before. You can tell, because he looks round to see who it was.",
         "bond": 8,
         "nextScene": "night",
         "keep": [
@@ -631,7 +631,7 @@
      },
      {
       "id": "night",
-      "prompt": "He walks to the end of the corridor and puts his hand on the wood. “I dust the handle,” he says. “Saturdays.”",
+      "prompt": "He walks to the end of the corridor and puts his hand on the wood. {night3}",
       "choices": [
        {
         "id": "c0",
@@ -1530,7 +1530,7 @@
      },
      {
       "id": "names",
-      "prompt": "The stone is black. The names are close together. {stone}\n\n“Everybody thinks I come because of the names,” says Kakashi. “I come because of one that isn’t there. You only get on to it if you die on a mission. My father died of one. They said that doesn’t count.”\n\nHe unfolds the cloth. A hammer. A chisel. He bought them, you can see from the price tag.",
+      "prompt": "The stone is black. The names are close together. {stone}\n\n“Everybody thinks I come because of the names,” says Kakashi. “I come because of one that isn’t there. {stone9}\n\nHe unfolds the cloth. A hammer. A chisel. He bought them, you can see from the price tag.",
       "choices": [
        {
         "id": "c0",
@@ -1592,7 +1592,7 @@
        {
         "id": "c1",
         "label": "Hold the lantern. Let him do it.",
-        "passText": "You hold it until your arm goes numb. He does every blow with his tongue between his teeth; you can see it through the mask. When it’s done, he puts his palm on it. “He’s cold,” says Kakashi. Then he laughs at himself, and it turns into something else, and you put the lantern down and take care of that first.",
+        "passText": "You hold it until your arm goes numb. He does every blow with his tongue between his teeth; you can see it through the mask. When it’s done, he puts his palm on it. {cold9}",
         "bond": 10,
         "nextScene": "done",
         "keep": [
@@ -1903,7 +1903,8 @@
      "jiraiya": "char_jiraiya",
      "naruto": "char_naruto_uzumaki",
      "sakura": "char_sakura_haruno",
-     "sasuke": "char_sasuke_uchiha"
+     "sasuke": "char_sasuke_uchiha",
+     "dad": "char_sakumo_hatake"
     },
     "conditions": {
      "fell": {
@@ -1969,6 +1970,10 @@
       [
        "rinGone",
        "“He made a promise about a girl,” says the dog. “He couldn’t keep it. He counts that among the things he’s been late for.”"
+      ],
+      [
+       "dad",
+       "“There was a summer when he nearly came home too late,” says the dog. “It goes on with everybody he hasn’t lost yet.”"
       ],
       [
        "",
@@ -2135,6 +2140,10 @@
      ],
      "back": [
       [
+       "fell&dad",
+       "“I was dead for a while, you know,” he says. “It was very quiet there. I sat by a fire and waited for somebody whom I know. There wasn’t anybody. I was so glad, I can’t tell you.”"
+      ],
+      [
        "fell",
        "“I was dead for a while, you know,” he says. “I met my father. I told him everything. He asked what happens at the end of the book, and I didn’t know.”"
       ],
@@ -2159,6 +2168,96 @@
       [
        "",
        "He gets his medal. He hangs it round the neck of the smallest dog. “Heavy,” says Pakkun, in front of the whole village. Then he remembers. “Woof,” he says."
+      ]
+     ],
+     "cup3": [
+      [
+       "dad",
+       "He’s away. He’s bringing back stones, it’s a long story. He takes his tea too hot. Every evening he burns his tongue, and every evening he’s surprised.”"
+      ],
+      [
+       "",
+       "He took his tea too hot. Every evening he burnt his tongue, and every evening he was surprised.”"
+      ]
+     ],
+     "cook3": [
+      [
+       "dad",
+       "“Is he a good cook?”"
+      ],
+      [
+       "",
+       "“Was he a good cook?”"
+      ]
+     ],
+     "cook3x": [
+      [
+       "dad",
+       "“He puts salt in everything. I eat it. I’d eat the table if he put it on a plate for me.” He’s gone red above the mask. “That stays in this room,” he says."
+      ],
+      [
+       "",
+       "“He put salt in everything. Everybody ate it. They’d have eaten the table if he’d put it on a plate for them.”"
+      ]
+     ],
+     "door3": [
+      [
+       "dad",
+       "“Nobody forgave him. Not even the ones he had carried home, not at first. For a whole summer. One evening I came in from training. I was seven. It was very quiet.” He looks up. “I was early that day. By a quarter of an hour. I’ve worked it out. It’s a quarter of an hour wide, all of it: the tea, and the salt, and the stones.”"
+      ],
+      [
+       "",
+       "“Nobody forgave him. Not even the ones he had carried home. In the end he didn’t either. I came in from training. I was seven. It was very quiet.” He looks up. “I was late.”"
+      ]
+     ],
+     "sum3": [
+      [
+       "dad",
+       "“If he’d finished the mission, you’d all have been spared that.”"
+      ],
+      [
+       "",
+       "“If he’d finished the mission, he’d still be here.”"
+      ]
+     ],
+     "right3": [
+      [
+       "dad",
+       "And if he was wrong, then I needn’t be so proud of him.”"
+      ],
+      [
+       "",
+       "And if he was wrong, I needn’t miss him so much.”"
+      ]
+     ],
+     "night3": [
+      [
+       "dad",
+       "“That’s his. I dust the handle,” he says. “Saturdays. So that it’s nice when he comes back.”"
+      ],
+      [
+       "",
+       "“I dust the handle,” he says. “Saturdays.”"
+      ]
+     ],
+     "stone9": [
+      [
+       "dad",
+       "You only get on to it if you don’t come home. There are five who aren’t on it, because somebody went back for them. It doesn’t say that anywhere. I think that ought to be on it, too.”"
+      ],
+      [
+       "",
+       "You only get on to it if you die on a mission. My father died of one. They said that doesn’t count.”"
+      ]
+     ],
+     "cold9": [
+      [
+       "dad",
+       "“If I show him that,” says Kakashi, “he’ll apologise to the stone.” Then he laughs, and it turns into something else, and you put the lantern down and take care of that first."
+      ],
+      [
+       "",
+       "“He’s cold,” says Kakashi. Then he laughs at himself, and it turns into something else, and you put the lantern down and take care of that first."
       ]
      ]
     }

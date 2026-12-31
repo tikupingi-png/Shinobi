@@ -68,6 +68,7 @@ function spCaught(T,opt){var y=curYear(),ag=spAgents();spRel(T,-ri(22,38));spFla
   if(!(opt&&opt.quiet))spModal('🕵️ Caught!',T.name+' caught '+(ag?'your agents':'you')+' watching. They will not forget.'+(anger?'\nThe '+cname(cl)+' clan takes it as an insult.':''),
     [{text:'Apologise (−300 ryō)',fn:function(){if(S.ryo>=300){spPay(300);spRel(T,12);log('You apologised to '+T.name+'.','info');}else log('You could not afford the gesture.','bad');}},{text:'Deny everything',fn:function(){if(R()<0.4+S.stats.intelligence/250){spRel(T,8);log(T.name+' is not sure what to believe.','info');}else{spRel(T,-6);log(T.name+' does not believe you.','bad');}}}],'Spy');}
 function spReveal(T,free,quiet){spEnsure();var r=T.rec;if(!r.sec||typeof r.sec!=='object')r.sec=spGen(T);var s=r.sec;s.rev=1;s.ry=curYear();s.st=s.st||'new';spFlag('spied');spCount('spied');
+  if(s.k==='betrayal'&&(T.own||r.rel>=60))Shock.attempt('betrayal',T.name,s);
   var d=SPY_K[s.k]||SPY_K.none;
   if(s.k==='none'){log('🕵️ '+(free?'Your agents report':'You watched')+' '+T.name+'. Nothing to hide.','info');if(!free&&!quiet)spModal('🕵️ '+T.name,s.tx,[{text:'OK'}],'Spy');return s;}
   log('🕵️ '+(free?'Your agents report':'You discover')+': '+s.tx,'info');

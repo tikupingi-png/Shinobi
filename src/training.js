@@ -1,6 +1,6 @@
 /* ---------- Training (training.js, training-scenes.js) ----------
-   A plan for the year instead of points: one focus as a child, two from genin on, three from jōnin on. It grows by itself all year, the result stands in the
-   summary of the year, and the plan stays until somebody changes it. Levels make things stronger and never lock anything (mastery.js: only the age counts).
+   A plan for the year instead of points: one focus as a child, two from genin on, three from jōnin on. It grows by itself all year, the result stands with the
+   reports of the year on Life, and the plan stays until somebody changes it. Levels make things stronger and never lock anything (mastery.js: only the age counts).
    The three levels of a jutsu belong to paths.js; the plan feeds them through PATHS.grow.
    Faster: talent (one or two, chosen with the new life), real fights (the harder, the better), short trips, and at most two long journeys with a master.
    State S.tr={f:[focus], set:places filled by hand, pin:{jutsu:node, nature:element}, tal:[focus], p:{focus:points}, run:{focus:years in a row}, res:{y,L:[{k,x,a,b}]}, fy:{y,n:[ordinary,strong,boss]},
@@ -10,13 +10,15 @@ var TRAIN=(function(){
   'use strict';
   var E=ENGINE,EP=EPISODE,JMAX=2,TOP=10,TRIP=2;
   var F={
-    path:{i:'⛰️',n:'Path',d:'The steps of your path and your bloodline',g:function(l){return '+'+l+'% with the jutsu of your path';}},
+    path:{i:'⛰️',n:'Path',d:'The jutsu of your clan and your bloodline',g:function(l){return '+'+l+'% with the jutsu of your clan';}},
     jutsu:{i:'🌀',n:'Jutsu',d:'What you already know, until you can do it asleep',g:function(l){return '+'+l+'% with every jutsu';}},
     body:{i:'🥋',n:'Body',d:'Strength, speed, health, taijutsu',g:function(l){return '+'+l*2+'% health, +'+l+'% taijutsu';}},
     chakra:{i:'🔵',n:'Chakra',d:'Reserves, control, genjutsu',g:function(l){return '+'+l*2+'% chakra';}},
     nature:{i:'🔥',n:'Nature',d:'Fire, wind, lightning, earth, water',g:function(l){return '+'+l+'% with jutsu of a nature';}}};
   var K=Object.keys(F),STAT={path:['ninjutsu','willpower'],jutsu:['ninjutsu','intelligence'],body:['taijutsu','speed','strength','stamina'],chakra:['chakra_reserve','chakra_control','genjutsu'],nature:['ninjutsu','chakra_control']};
 
+  /* the arts of your own people: a step of a path (paths.js) or anything in the tree of your clan */
+  function ours(n){return !!n&&(!!PATHS.own(n)||!n.open&&clanNodes(S.clan).indexOf(n)>=0);}
   /* ---- state ---- */
   function st(){if(!S)return null;var t=S.tr;if(!t||typeof t!=='object')t=S.tr={};['p','run','pin'].forEach(function(k){if(!t[k])t[k]={};});if(!t.f)t.f=[];if(!t.tal)t.tal=birth(null);if(!t.jn)t.jn=0;return t;}
   function slots(){var r=RANK_IDX[S.rank]||0;return r>=RANK_IDX.jonin?3:r>=2?2:1;}
@@ -29,7 +31,7 @@ var TRAIN=(function(){
   function plan(){ // what is trained this year: what was chosen, and for free places what suits this life
     var L=st().f.filter(function(k){return F[k];}).slice(0,slots());if(L.length<slots())suits().some(function(k){if(L.indexOf(k)<0)L.push(k);return L.length>=slots();});return L;}
   function suits(){
-    var own=clanNodes(S.clan).some(function(n){return S.learned[n.id]&&PATHS.own(n);}),w={path:own?3:1,jutsu:Object.keys(S.learned).length>3?2.4:.6,body:2,chakra:1.6,nature:1.8},v={};
+    var own=clanNodes(S.clan).some(function(n){return S.learned[n.id]&&ours(n);}),w={path:own?3:1,jutsu:Object.keys(S.learned).length>3?2.4:.6,body:2,chakra:1.6,nature:1.8},v={};
     K.forEach(function(k){v[k]=w[k]*talent(k)*(1-lv(k)*.05)+E.roll('suit'+k);});return K.slice().sort(function(a,b){return v[b]-v[a];});}
   function set(L){var t=st();t.f=L.filter(function(k,i){return F[k]&&L.indexOf(k)===i;}).slice(-slots());t.set=slots();return t.f;}
   function toggle(k){var L=plan();if(L.indexOf(k)>=0)return L;if(L.length>=slots())L.shift();L.push(k);return set(L);} // the one you chose first makes room
@@ -51,12 +53,12 @@ var TRAIN=(function(){
     if(s){a=PATHS.level(s);PATHS.grow(s,x*2);return PATHS.level(s)>a?n.name+' level '+PATHS.level(s):'';}
     return Math.floor(S.prac[n.id]/2)>Math.floor(p/2)?n.name+' '+'★'.repeat(Math.floor(S.prac[n.id]/2)):'';}
   function easy(own){ // the next simple jutsu comes by itself; the strong ones want somebody who shows them
-    var n=clanNodes(S.clan).filter(function(n){return n.type==='technique'&&!n.open&&'DC'.indexOf(n.rank)>=0&&!!PATHS.own(n)===own&&!S.learned[n.id]&&nodeVisible(n)&&!nodeBlock(n)&&!natGate(n);}).sort(function(a,b){return -byRank(a,b);})[0];
+    var n=clanNodes(S.clan).filter(function(n){return n.type==='technique'&&!n.open&&'DC'.indexOf(n.rank)>=0&&(own?ours(n):!PATHS.own(n))&&!S.learned[n.id]&&nodeVisible(n)&&!nodeBlock(n)&&!natGate(n);}).sort(function(a,b){return -byRank(a,b);})[0];
     return n&&learn(n.id)?'New: '+n.name:'';}
   function gain(k,x){
     if(!F[k]||!(x>0)||!S.alive)return [];var t=st(),L=[],a=lv(k),ns;x*=talent(k);t.p[k]=Math.round(((t.p[k]||0)+x)*100)/100;
     STAT[k].forEach(function(s){L.push(up(s,x));});
-    if(k==='path'){L.push(star('clan',42*x));known().filter(function(n){return PATHS.own(n)&&!full(n);}).sort(byRank).slice(0,3).forEach(function(n){L.push(drill(n,1.5*x));});
+    if(k==='path'){L.push(star('clan',42*x));known().filter(function(n){return ours(n)&&!full(n);}).sort(byRank).slice(0,3).forEach(function(n){L.push(drill(n,1.5*x));});
       Object.keys(S.kg).forEach(function(q){var o=S.kg[q].mastery;if(q.indexOf('mangekyo')>=0||usesClanMastery(q)||!(o<100))return;addMastery(q,Math.round(9*x));if(S.kg[q]&&S.kg[q].mastery>o)L.push(D.kgs[q].name+' +'+(S.kg[q].mastery-o));});if(x>=.8)L.push(easy(true));}
     else if(k==='jutsu'){var pin=t.pin.jutsu;known().filter(function(n){return !full(n);}).sort(function(p,q){return (q.id===pin)-(p.id===pin)||byRank(p,q);}).slice(0,4).forEach(function(n,i){L.push(drill(n,(n.id===pin?4:i<2?2:1)*x));L.push(star(mtTrack(n),14*x));});if(x>=.8)L.push(easy(false));}
     else if(k==='body')L.push(star('tai',60*x));
@@ -74,7 +76,7 @@ var TRAIN=(function(){
     if(gone)roadYear(t);t.res.L.forEach(function(r){r.a=old[r.k];r.b=lv(r.k);});
     if(t.sp&&t.sp.y<y-1)t.sp=null;
     if(!t.sp&&!away()&&S.age>=8&&y-(t.sy||-99)>=4){var c=L.filter(function(k){return t.run[k]>=2;}),q=E.roll('spark'+y);if(c.length&&q<.2)t.sp={k:c[Math.floor(q*50)%c.length],y:y,by:'year'};}
-    if(!E.manual())quiet(t,y);}
+    if(!E.manual())quiet(t,y);else report();}
   function quiet(t,y){ // a life nobody plays: the same things, without the scenes
     if(t.sp){gain(t.sp.k,1);t.sy=y;t.sp=null;}if(t.j){if(t.j.end)home();return;}
     if(t.ty!==y&&E.roll('trip'+y)<.12&&!tripBlock()){t.ty=y;S.actions-=TRIP;gain(plan()[0],1);}
@@ -83,7 +85,7 @@ var TRAIN=(function(){
   /* ---- real fights ---- */
   function strike(kind,m){ // what the levels do in a fight
     var s=1+(kind==='taijutsu'?.01*lv('body'):0),n=m&&m.tid&&nodeForTech(m.tid),T=m&&D.techs[m.tid];if(!T)return s;
-    s*=1+.01*lv('jutsu');if(NAT_EL.indexOf(T.na)>=0)s*=1+.01*lv('nature');if(n&&PATHS.own(n))s*=1+.01*lv('path');return n?s*(1+.03*(mtGet(mtTrack(n)).lv-1)):s;}
+    s*=1+.01*lv('jutsu');if(NAT_EL.indexOf(T.na)>=0)s*=1+.01*lv('nature');if(ours(n))s*=1+.01*lv('path');return n?s*(1+.03*(mtGet(mtTrack(n)).lv-1)):s;}
   var NOW=null,_do=doAction;doAction=function(c,f,o,act){
     if(!f||!f.isP)return _do.apply(this,arguments);var m=(f.moves||[]).filter(function(x){return x.id===act;})[0]||null,was=NOW;NOW={f:f,m:m};
     if(m&&m.tid){c.trU=c.trU||{};c.trU[m.tid]=(c.trU[m.tid]||0)+1;}else if(act==='basic')c.trB=(c.trB||0)+1;
@@ -92,7 +94,7 @@ var TRAIN=(function(){
     if(!att||!att.isP||att===def||!S)return _dd.apply(this,arguments);var a=[].slice.call(arguments);a[3]=power*strike(scale,NOW&&NOW.f===att?NOW.m:null);return _dd.apply(this,a);};
   var _hp=cbPlayerHP;cbPlayerHP=function(){return _hp.apply(this,arguments)*(1+.02*lv('body'));};
   var _pf=playerFighter;playerFighter=function(){var f=_pf.apply(this,arguments),b=1+.02*lv('chakra');if(f&&f.maxch){f.maxch=Math.round(f.maxch*b);f.ch=Math.min(f.maxch,Math.round(f.ch*b));}return f;};
-  function kindOf(n){var T=D.techs[(n.technique_ids||[])[0]]||{};return PATHS.own(n)?'path':T.t==='taijutsu'?'body':NAT_EL.indexOf(T.na)>=0?'nature':T.t==='genjutsu'?'chakra':'jutsu';}
+  function kindOf(n){var T=D.techs[(n.technique_ids||[])[0]]||{};return ours(n)?'path':T.t==='taijutsu'?'body':NAT_EL.indexOf(T.na)>=0?'nature':T.t==='genjutsu'?'chakra':'jutsu';}
   var PER=[5,3,2]; // so many fights a year teach something: ordinary, strong, boss
   function lesson(c,res){ // whoever survives a hard fight has learned more than in half a year at home
     var t=st(),y=curYear(),h=c.spar?0:c.hard||0;if(!t.fy||t.fy.y!==y)t.fy={y:y,n:[0,0,0]};if(t.fy.n[h]>=PER[h])return;t.fy.n[h]++;
@@ -105,7 +107,7 @@ var TRAIN=(function(){
 
   /* ---- short trips: a few months, two actions, once a year ---- */
   function blocked(){return S.crisis&&S.crisis.active?'Not now':S.rogue&&S.rogue.active?'You’re on the run. That’s journey enough':'';}
-  function busy(){var e=S.en||{};return !!(e.trs||e.ls||e.iv||S.ep&&S.ep.cur);}
+  function busy(){var e=S.en||{};return !!(e.trs||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||S.ep&&S.ep.cur);}
   function tripBlock(){return S.age<8?'From age 8':away()?'You’re on the road already':busy()?'You’re in the middle of something':blocked()||(st().ty===curYear()?'You’ve been away this year':S.actions<TRIP?'Takes '+TRIP+' ⚡, you have '+S.actions:'');}
   function trip(k){var w=tripBlock();if(w||!F[k]){if(w)toast(w+'.');return false;}st().ty=curYear();S.actions-=TRIP;if(!play({st:'trip',k:k})){var L=gain(k,1);log('🎒 You were away for a few months, training. '+said(k,L),'good');toast('Back again. '+said(k,L));}save();return true;}
   function said(k,L){return F[k].n+(L.length?': '+L.join(', '):' grows')+'.';}
@@ -121,9 +123,9 @@ var TRAIN=(function(){
   function other(cid,y){var r=(ELSE[bare(cid)]||[]).filter(function(q){return y>=q[0]&&y<=q[1];})[0];return r?r[2]:'';}
   function roadBlock(){
     var t=st();return t.j?'You’re on the road already':t.jn>=JMAX?'Two long journeys are enough for one life':S.age<12?'From age 12':(RANK_IDX[S.rank]||0)<2?'First you have to be a genin':S.rank==='kage'?'A Kage can’t be away for a year':S.age>60?'Your knees say no':blocked()||(wtWars().length?'There’s a war on. Nobody lets you go now':'');}
-  function masters(){ // everybody of the series you know who is strong enough to take you along
+  function masters(){ // everybody of the series you know who is strong enough to take you along. Whoever has left home to wander (Jiraiya, Tsunade) can take you, too
     var y=curYear(),se=S.team&&S.team.sensei,ids=Object.keys(S.npc||{});if(se&&CHAR[se.id]&&ids.indexOf(se.id)<0)ids.push(se.id);
-    return ids.filter(function(c){var P=CHAR[c],mine=se&&se.id===c,a;if(!P||tcDead(c)||S.canonId===c||!mine&&tcCanTeach(c)||S.partner&&S.partner.charId===c||'AS'.indexOf(P.tier)<0)return false;a=charAgeIn(P,y);return a!=null&&a>=20&&a>=S.age+6&&a<=75;}).map(function(c){
+    return ids.filter(function(c){var P=CHAR[c],mine=se&&se.id===c,a;if(!P||tcDead(c)||S.canonId===c||!mine&&(!isMet(P)||!HISTORY_GUARD.present(c,y,false)||/^(child|student)$/.test(caStage(c)))||S.partner&&S.partner.charId===c||'AS'.indexOf(P.tier)<0)return false;a=charAgeIn(P,y);return a!=null&&a>=20&&a>=S.age+6&&a<=75;}).map(function(c){
       var P=CHAR[c],b=tcBond(c),g=se&&se.id===c?20:35,q=WLEDGER.actorStatus(c,S),max=0,w='',he=P.sex==='f'?'She':'He';while(max<3&&!other(c,y+max)&&canonAlive(c,y+max+1))max++;
       if(tcHostile(c))w='The two of you are on different sides';else if(isVillageKage(P))w=he+' can’t leave the village';else if(q&&q.exists&&!q.available)w=he+' is away';else if(!max)w=other(c,y)||he+' has no time';else if(b<g)w='Bond '+g+' first (now '+Math.round(b)+')';
       return {cid:c,name:P.name,k:field(c),max:max,bond:b,why:w};}).sort(function(a,b){return (a.why?1:0)-(b.why?1:0)||b.bond-a.bond||(a.cid<b.cid?-1:1);});}
@@ -177,7 +179,7 @@ var TRAIN=(function(){
     finally{e.trs=old||null;}
     return L.length?L.sort(function(a,b){return a[0]-b[0]||(a[1]<b[1]?-1:1);})[0][1]:null;}
   function play(c){
-    if(!E.manual())return false;var e=E.state(),k;if(e.trs||e.ls||e.iv)return false;k=choice(c);if(!k)return false;
+    if(!E.manual())return false;var e=E.state(),k;if(e.trs||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln)return false;k=choice(c);if(!k)return false;
     c.b={last:e.last==null?null:e.last,kind:e.kind||null,mood:e.mood||null,cur:e.cur||null,off:e.off||null};e.trs=c;e.cur=null;if(!E.start(k)){back(e,c);return false;}if(!HEADLESS)E.show();return true;}
   function settle(){var e=S&&S.en,c=e&&e.trs;if(!c)return;e.cur=null;after(e,c);}
 
@@ -199,7 +201,9 @@ var TRAIN=(function(){
   /* ==== the screen ==== */
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
   function resHTML(r){return r.L.map(function(q){return '<div class="trp-r"><span>'+F[q.k].i+'</span><div><b>'+F[q.k].n+(q.b>q.a?' '+q.a+' → '+q.b:' '+q.b)+'</b><small>'+esc(q.x.filter(function(s){return !/^Level \d+$/.test(s);}).join(' · ')||'Slow and steady')+'</small></div></div>';}).join('');}
-  var _bs=buildAgeSummary;buildAgeSummary=function(){var m=_bs.apply(this,arguments),t=S&&S.tr;if(m&&t&&t.res&&t.res.y===curYear()&&t.res.L.length)m.html=m.html.replace('<h3 style="margin-top:10px">🌍',function(h){return '<h3 style="margin-top:10px">🏋 Your training</h3><div class="trp">'+resHTML(t.res)+'</div>'+h;});return m;};
+  function report(){ // the year's result stands with the other reports on Life
+    var r=st().res;if(!E.manual()||!r||!r.L.length)return;
+    log('🏋 Your training. '+r.L.map(function(q){return F[q.k].n+(q.b>q.a?' '+q.a+' → '+q.b:' '+q.b)+': '+(q.x.filter(function(s){return !/^Level \d+$/.test(s);}).join(', ')||'slow and steady');}).join(' · '),'good','progress');}
   function names(){return plan().map(function(k){return F[k].n;}).join(', ');}
   function chips(a,L,v){return '<div class="iv-r">'+L.map(function(q){return '<button type="button" class="lw-j'+(v===q[0]?' on':'')+'" data-t="'+a+'|'+esc(q[0])+'">'+esc(q[1])+'</button>';}).join('')+'</div>';}
   var ALL=false;
@@ -239,6 +243,6 @@ var TRAIN=(function(){
     function of(w){var L=(String(when||'').match(new RegExp('(?:^|[^!])'+w+'\\.\\w+','g'))||[]).map(function(x){return x.split('.')[1];});return L[t%L.length];}
     var g=of('guided'),c={st:s,k:of('focus')||K[t%5],by:of('clicked')||'year',b:{}},y=of('gifted');if(y)st().tal=[y];
     if(s==='leave'||s==='road'||s==='back'){c.cid='char_'+(g||['might_guy','kakashi_hatake','chiyo','yamato'][t%4]);st().j={cid:c.cid,n:3,d:s==='back'?3:t%3,k:c.k,on:1,end:s==='back'?1:0,p0:{}};}E.state().tn=c;return c;}
-  return {F:F,KEYS:K,PER:PER,JMAX:JMAX,TRIP:TRIP,state:st,slots:slots,plan:plan,set:set,toggle:toggle,talent:talent,birth:birth,lv:lv,lvAt:lvAt,need:need,gain:gain,year:year,away:away,busy:busy,trip:trip,tripBlock:tripBlock,masters:masters,roadBlock:roadBlock,field:field,go:go,road:road,home:home,turnBack:turnBack,spark:spark,cur:cur,choice:choice,settle:settle,lesson:lesson,strike:strike,draw:draw,open:open,act:act,bind:bind,names:names,pinJutsu:pinJutsu,pinned:pinned,sample:sample};
+  return {F:F,KEYS:K,PER:PER,JMAX:JMAX,TRIP:TRIP,state:st,slots:slots,plan:plan,set:set,toggle:toggle,talent:talent,birth:birth,lv:lv,lvAt:lvAt,need:need,gain:gain,ours:ours,year:year,away:away,busy:busy,trip:trip,tripBlock:tripBlock,masters:masters,roadBlock:roadBlock,field:field,go:go,road:road,home:home,turnBack:turnBack,spark:spark,cur:cur,choice:choice,settle:settle,lesson:lesson,strike:strike,draw:draw,open:open,act:act,bind:bind,names:names,pinJutsu:pinJutsu,pinned:pinned,sample:sample};
 })();
 window.TRAIN=TRAIN;

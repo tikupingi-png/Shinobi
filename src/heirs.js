@@ -40,7 +40,8 @@ function hrKeep(f){var b={};(S.kids||[]).forEach(function(k){b[k.id]=JSON.parse(
 var _hrKA=kidAct;kidAct=function(){var a=arguments,t=this;return hrKeep(function(){return _hrKA.apply(t,a);});};
 var _hrFY=famYear;famYear=function(){var a=arguments,t=this;var r=hrKeep(function(){return _hrFY.apply(t,a);});try{(S.kids||[]).forEach(function(k){if(k.alive)hrYear(k);});}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 function hrMine(k){return Object.keys(S.learned||{}).map(findNode).filter(function(n){if(!n||n.type!=='technique'||k.jutsu.indexOf(n.id)>=0||hrKgNode(n))return false;var r=n.requirements||{};if(r.kekkei_genkai&&r.kekkei_genkai.some(function(x){return !(k.blood&&Object.keys(k.blood).length&&k.destiny&&k.destiny[x]);}))return false;return (HR_RORD[n.rank]||9)<=hrMaxRank(k)+1;});}
-function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0];if(!k||!k.alive)return;hrEnsure(k);if(k.age<4){toast('Too young to train (4+).');return;}if(!useTrain())return;
+function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!FamilyLife.available(k)||S.crisis?.active)return;hrEnsure(k);if(k.age<4){toast('Too young to train (4+).');return;}if(!useTrain())return;
+  if(k.age>=6&&Growth.practice(k))FamilyLife.settle(k,"train");
   var nm=k.name.split(' ')[0],g=k.pot>=1.6?2:1;hrLevel(k,g);k.rel=clamp(k.rel+ri(2,5),0,100);var msg='You trained '+nm+' (+'+g+' level'+(g>1?'s':'')+', now LV '+k.lv+').';
   var mine=hrMine(k);if(mine.length&&R()<0.5){var n=pickA(mine);k.jutsu.push(n.id);msg+=' You taught '+nm+' '+n.name+'!';}
   else if(k.rank!=='student'&&k.rank!=='child'&&R()<0.25){var n2=hrLearn(k);if(n2)msg+=' '+nm+' worked out '+n2.name+'.';}
@@ -48,7 +49,7 @@ function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0
 /* People tab: every child card shows rank, level, power and jutsu, with a train button */
 var _hrFam=famPeopleHTML;famPeopleHTML=function(){var h=_hrFam.apply(this,arguments);try{(S.kids||[]).forEach(function(k){if(!k.alive)return;hrEnsure(k);
     var re=new RegExp('(<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">[^<]*</button>)');
-    var js=k.jutsu.map(findNode).filter(Boolean),info='<div class="muted" style="font-size:12.5px">'+hrRankName(k.rank)+(k.rank!=='child'?' · LV '+k.lv:'')+' '+tmChip(hrPL(k))+' · potential '+(k.pot>=1.5?'🌟 exceptional':k.pot>=1.2?'strong':k.pot>=0.95?'normal':'modest')+'</div>'+
+    var js=k.jutsu.map(findNode).filter(Boolean),info='<div class="muted" style="font-size:12.5px">'+hrRankName(k.rank)+(k.rank!=='child'?' · LV '+Math.min(44,k.lv+Growth.read(k).levels):'')+' '+tmChip(hrPL(k))+' · potential '+(k.pot>=1.5?'🌟 exceptional':k.pot>=1.2?'strong':k.pot>=0.95?'normal':'modest')+'</div>'+
       (js.length?'<div class="muted" style="font-size:12px">🌀 '+esc(js.map(function(n){return n.name+' ('+n.rank+')';}).join(', '))+'</div>':'');
     var btn=k.age>=4&&S.alive?' <button class="chip actchip" style="margin-top:6px" data-a="kidtrain" data-g="'+k.id+'">🥋 train (1 🏋)</button>':'';
     if(re.test(h))h=h.replace(re,info+'$1'+btn);});}catch(e){if(window.SL_DEBUG)throw e;}return h;};

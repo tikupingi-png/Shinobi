@@ -1,11 +1,11 @@
 // Year 79, Pain's attack. Same headless harness as smoke-crisis.js.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');const APP=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const html=fs.readFileSync(process.argv[2]||path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
 function game(){
   const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
-  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;vm.createContext(ctx);
-  for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;vm.createContext(ctx);
+  for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
 const NAG='char_nagato_uzumaki',KON='char_konan',NA='char_naruto_uzumaki',KAK='char_kakashi_hatake',HI='char_hinata_hyuga',KO='char_konohamaru_sarutobi',TS='char_tsunade_senju';
@@ -50,8 +50,8 @@ life({by:70,rank:'student',level:4});ev("S.jin={k:'kurama'}");start();until(8);g
 // 9. Absent people stay absent.
 life();W.setStatus(HI,'missing',{until:81});start();finish();assert(!/Hinata/.test(text()));
 life();W.setStatus(KON,'missing',{until:81});start();go('gate','feel');go('gate','west');until(9);go('tree','talk');go('tree','story');go('tree','carry');finish();assert(!/Konan/.test(text()));
-// 10. Same save, same day.
-life();start();const snap=JSON.stringify(S);function replay(){ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('street','eat');C.choose('street','lie');until(3);C.choose('kak','five');finish();return JSON.stringify([past(),S.ryo,S.health]);}assert.equal(replay(),replay());
+// 10. Same save, same day. (The war that begins right after it rolls its own dice; it isn't part of this day.)
+life();S.war4={active:false,resolved:true};start();const snap=JSON.stringify(S);function replay(){ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('street','eat');C.choose('street','lie');until(3);C.choose('kak','five');finish();return JSON.stringify([past(),S.ryo,S.health]);}assert.equal(replay(),replay());
 // 11. The stories afterwards, each with its own condition, each once.
 const Q=g.quests||g._QUESTS_API,ready=()=>Q.allQuests().filter(d=>/^AFT-PAI-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
 function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQuests().find(q=>q.id===id),p=(S.quests.active||{})[id],s=d.scenes.find(x=>x.id===(p&&(p.scene||p.sceneId)))||d.scenes[n];r=null;for(const ch of s.choices){r=Q.choose(id,ch.id,S);if(r.ok)break;}assert(r&&r.ok,id+' can be played: '+JSON.stringify(r));n++;}while(!r.completed&&n<6);assert(r.completed,id);assert(!ready().includes(id),'once');}
@@ -66,5 +66,32 @@ life();start();until(2);assert(!/You’re late/.test(C.scene('kak').text));asser
 {const NAR='char_naruto_uzumaki',kin=()=>S.family.push({id:'f_nar',name:'Naruto Uzumaki',role:'Younger brother',sib:1,sex:'m',age:17,alive:true,rel:80,charId:NAR});
 life();start();go('street','eat');assert(!C.choose('street','brother').ok,'only for his family');
 life();kin();start();go('street','eat');assert(/Not by blood/.test(go('street','brother').text));finish();}
+// Rain choices persist into the siege. The rescue, intelligence and negotiation are independent.
+const JI='char_jiraiya';
+function rainScene(flags){
+  life();W.setFlag('rain.played',true);
+  for(const key of flags)W.setFlag('rain.'+key,true);
+}
+rainScene(['peace']);start();assert(!A());assert.equal(past().end,'prevented');assert(!flag('flat'));assert(!flag('played'));assert(!ev("worldLines(79).join(' ').includes('levels Konoha')"));
+life();W.recordDeath(NAG,{year:78,cause:'fell in Ame',source:'crisis'});start();assert(!A());assert.equal(past().end,'prevented');assert(dead(NAG));
+rainScene([]);start();assert(!A().f.six);assert(A().m.knows>15);assert.notEqual(route('cistern').st,'open');until(2);assert(!C.scene('read').text.includes('Jiraiya'));finish();
+rainScene(['intel','located']);start();assert(A().f.six&&A().f.quiet&&A().f.cold);assert(A().m.safe>8);finish();
+function rescued(){rainScene(['saved']);ev("stSave('char_jiraiya')");assert(W.actorStatus(JI).available);}
+rescued();start();go('cistern','bird');assert(A().f.six&&A().f.five);until(3);go('deva','move');go('deva','duel');finish();assert(!flag('flat'));assert.equal(flag('cistern'),'bird');
+rescued();start();go('cistern','drain');finish();assert.equal(flag('cistern'),'field');
+rescued();W.recordDeath(JI,{year:79,cause:'died on patrol',source:'crisis'});start();assert.notEqual(route('cistern').st,'open');finish();
+life();(g._QUESTS_API.ensure(S).stories??={})['canon-tsunade_senju']={mudline:true};start();until(1);assert(/Hachi/.test(go('roof','squads').text));finish();assert.equal(flag('deployment'),'squads');
+life();Object.assign(g._QUESTS_API.ensure(S).stories??={},{
+ 'canon-konan':{trust:true,refuge:true},'canon-nagato_uzumaki':{parley:true},'canon-naruto_uzumaki':{rescue:true,signal:true,pursuit:true}});
+start();assert(A().f.quiet);until(9);assert(A().f.tower);go('tree','escort');go('tree','story');go('tree','armistice');finish();assert(flag('peace')&&flag('answered'));assert(!flag('hinata'));
+// What the two rain books remember: a knock, an egg, a banister, and one word that nobody else may say to him.
+const book=(k,m)=>{(g._QUESTS_API.ensure(S).stories??={})['canon-'+k]=m;};
+life();start();for(const c of ['knock'])assert(!C.scene('deva')?.choices?.some(x=>x.id===c));finish();
+life();book('nagato_uzumaki',{fourknocks:true});start();until(3);{const k=A().m.knows;assert(/I hear you/.test(go('deva','knock').text));assert(A().f.asked&&A().m.knows<k);}finish();
+life();book('konan',{eggatgate:true});book('nagato_uzumaki',{rubbish9:true,tower:true});start();until(9);assert(/did look down/.test(go('tree','egg').text));go('tree','story');assert(/Rubbish|best part/.test(go('tree','rubbish').text));finish();assert(flag('peace')&&flag('answered'));
+life();book('konan',{loosestair:true});book('nagato_uzumaki',{tower:true});start();until(9);assert(/third one/.test(go('tree','stair').text));finish();
+// What Hinata's book remembers: a present, and somebody who counts.
+life();start();while(A()&&!A().f.here)C.wait();assert(!C.choices('hina').some(x=>x.id==='present'));go('hina','why');assert(!C.choices('hina').some(x=>x.id==='count'),'only for somebody who has counted for her before');finish();
+life();book('hinata_hyuga',{itsapresent:true,sixtyfour:true});start();while(A()&&!A().f.here)C.wait();assert(/put it on the shelf/.test(go('hina','present').text));go('hina','count');assert.equal(A().f.hina,'with');finish();assert(flag('hinata'));
 const w=WALK('pain',o=>life(o),['nara','uchiha','hyuga'],['konoha'],260,deeds);assert.deepEqual(w.never,[],'every choice can be reached');for(const e of ['return','names','struck','rain_stops'])assert(w.ends.includes(e),e+' '+w.ends);
 console.log('Year 79 passed: prevention, time bought by silence, the fire, the paper tree, absent people, replay, follow-ups and '+count()+' random days. Endings: '+w.ends.join(', '));

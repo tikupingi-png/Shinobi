@@ -74,12 +74,12 @@ function bjLM(r){var l=BJ_LM[r]||[BJ_REG[r]];return l[Math.floor(R()*l.length)];
 function bjName(k){var d=BJ_D[k];return d.n+' ('+d.tn+')';}
 /* who holds beast k in year y: {wild:1} | {host,cid,vil,you} | {aka:1} | {jar:1} */
 function bjCanon(k,y){if(y<0||wsDiverged())return {wild:1};var L=BJ_HOST[k],h=null;for(var i=0;i<L.length;i++)if(y>=L[i][0])h=L[i];
-  if(BJ_AKA[k]&&y>=BJ_AKA[k]){if(y>=80)return {wild:1};return {aka:1};}
+  var tk=BJ_AKA[k]&&y>=BJ_AKA[k]?(window.AKA?AKA.taken(y):y<80):null;if(tk!=null)return tk?{aka:1}:{wild:1};
   if(!h)return {wild:1};var o={host:h[1],cid:h[2],vil:h[3]};
   if(o.cid&&S&&S.killed&&S.killed[o.cid]!=null)return {wild:1,freed:1};return o;}
 function bjWho(k,y){var b=bjS();y=y==null?bjY():y;if(S&&S.jin&&S.jin.k===k)return {host:S.name,vil:S.village,you:1};
   if(S&&S.jin&&(S.jin.ex||[]).indexOf(k)>=0)return {host:S.name,vil:S.village,you:1,extra:1};
-  var o=b&&b.st[k];if(o&&!(o.until!=null&&y>o.until))return o;return bjCanon(k,y);}
+  var o=b&&b.st[k];if(o&&!(o.until!=null&&y>o.until)&&!(o.aka&&window.AKA&&!AKA.taken(y)))return o;return bjCanon(k,y);}
 function bjWild(k,y){return !!bjWho(k,y).wild;}
 function bjMem(k,d){var b=bjS();if(d)b.mem[k]=clamp((b.mem[k]||0)+d,-100,100);return b.mem[k]||0;}
 function bjRemembers(k){var m=bjMem(k);return m>=30?'friend':m<=-30?'foe':'';}
@@ -205,7 +205,7 @@ var BJ_T={
  tq_jin_chomei:['Chōmei: Blinding Scale Powder','wind',1200,'blinded',0.8,'Six wings beat a cloud of glittering scale powder into the enemy’s eyes.'],
  tq_jin_gyuki:['Gyūki: Octopus Ink Spray','water',1300,'blinded',0.75,'A wall of black ink, then eight tails strike from inside it.'],
  tq_jin_kurama:['Kurama: Chakra Arms',null,1900,'bound',0.6,'Red chakra arms grab the enemy from far away and slam them down.']};
-(function(){Object.keys(BJ_T).forEach(function(id){var x=BJ_T[id];if(!D.techs[id])D.techs[id]={n:x[0],r:'S',t:'ninjutsu',na:x[1],c:180,cd:4,e:[{k:'d',p:x[2],s:'ninjutsu'},{k:'t',s:x[3],c:x[4],t:2}],p:x[2],g:'off',cl:'canon',o:1,x:1,d:x[5]+' Jinchūriki of this beast only.'};});
+(function(){Object.keys(BJ_T).forEach(function(id){var x=BJ_T[id];x[2]=Math.round(x[2]*1.5);if(!D.techs[id])D.techs[id]={n:x[0],r:'S',t:'ninjutsu',na:x[1],c:180,cd:4,e:[{k:'d',p:x[2],s:'ninjutsu'},{k:'t',s:x[3],c:x[4],t:2}],p:x[2],g:'off',cl:'canon',o:1,x:1,d:x[5]+' Jinchūriki of this beast only.'};});
   OPEN_BR.jin='🦊 Jinchūriki';
   var mk=function(id,name,req,tech,txt,ord){var n=OPEN_BY_ID[id];if(n){n.branch='jin';n.bj=1;n.requires=req;n.bjo=ord;return;}n={id:id,type:'technique',name:name,rank:'S',branch:'jin',technique_ids:tech?[tech]:[],requires:req,requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'bijuu',bj:1,bjo:ord,effects:txt?[{text:txt}]:[]};OPEN_NODES.push(n);OPEN_BY_ID[id]=n;};
   mk('st_mode_bijuu','Tailed Beast Mode (Version 1 Cloak)',[],'tq_mode_bijuu',null,1);
@@ -297,10 +297,10 @@ var BJ_AKA_P=[['Itachi Uchiha','char_itachi_uchiha','Kisame Hoshigaki','char_kis
 function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(t)<0)S.titles.push(t);}
 function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;if(!S.jin&&window.BEAST)BEAST.strip();}
   else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
-function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||S.jin.bk||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
-  var pr=BJ_AKA_P.filter(function(p){return !(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
+function bjAkatsuki(){var b=bjS(),y=bjY();if(window.AKA&&!AKA.hunts())return;if(!S.jin||S.jin.bk||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
+  var pr=BJ_AKA_P.filter(function(p){return uchihaEnemy(p[1],y)&&!cloakOff(p[1])&&!cloakOff(p[3])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
   var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
-  var lost=function(){var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}
+  var lost=function(){if(window.CLOAK&&CLOAK.statue())return;var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}
     else if(r<0.8||S.jin.tn){bjLoseBeast(k,{aka:1,until:79});S.health=clamp(S.health-50,1,100);log('🌧️ Akatsuki rips the '+d.n+' out of you over three days. Somehow you survive, empty and cold.','bad');}
     else die('The '+d.n+' was extracted by Akatsuki');};
   stModal('🌧️ Akatsuki is hunting you',p[0]+' and '+p[2]+' in black cloaks with red clouds are asking about the '+d.n+' jinchūriki. They are after you.',[
@@ -341,7 +341,7 @@ function bjLegendYear(){var b=bjS(),L=b.legend=b.legend||{ch:0};if(L.ch>=4||S.ag
 var _bjNC2=newCombat;newCombat=function(spec){var c=_bjNC2.apply(this,arguments);try{var L=S&&S.bj&&S.bj.legend;if(c&&c.p){if(L&&L.bless)c.p.kgAtk+=L.bless===2?0.08:0.05;
   if(S.jin&&S.jin.ten){var a=Math.round(c.p.maxhp*0.5);c.p.maxhp+=a;c.p.hp+=a;c.p.kgAtk+=0.25;}}}catch(e){if(window.SL_DEBUG)throw e;}return c;};
 try{combatAPI.newCombat=newCombat;}catch(e){}
-(function(){if(!D.techs.tq_jin_ten)D.techs.tq_jin_ten={n:'Ten-Tails: Great Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:400,cd:5,e:[{k:'d',p:4200,s:'ninjutsu'}],p:4200,g:'off',cl:'canon',o:1,x:1,d:'The Ten-Tails’ own bomb, big enough to erase a mountain range. Ten-Tails jinchūriki only.'};
+(function(){if(!D.techs.tq_jin_ten)D.techs.tq_jin_ten={n:'Ten-Tails: Great Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:400,cd:5,e:[{k:'d',p:9000,s:'ninjutsu'}],p:9000,g:'off',cl:'canon',o:1,x:1,d:'The Ten-Tails’ own bomb, big enough to erase a mountain range. Ten-Tails jinchūriki only.'};
   if(!OPEN_BY_ID.st_jin_ten){var n={id:'st_jin_ten',type:'technique',name:'Ten-Tails Jinchūriki',rank:'S',branch:'jin',technique_ids:['tq_jin_ten'],requires:['st_bijuu_bomb'],requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'bijuu',bj:1,bjo:7,effects:[{text:'All nine beasts in one body: +50% HP, +25% damage.'}]};OPEN_NODES.push(n);OPEN_BY_ID[n.id]=n;}})();
 var _bjBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.id==='st_jin_ten'&&!S.learned[n.id])return 'Seal all nine tailed beasts inside you';return _bjBlock2.apply(this,arguments);};
 var _bjVis2=nodeVisible;nodeVisible=function(n){if(n&&n.id==='st_jin_ten')return !!(S&&(S.learned[n.id]||(S.jin&&!bjHid()&&(S.jin.ex||[]).length)));return _bjVis2.apply(this,arguments);};

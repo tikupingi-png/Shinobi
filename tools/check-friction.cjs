@@ -22,7 +22,7 @@ ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendC
 const api=ctx._QUESTS_API;
 
 const key='canon-killer_b',book=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));api.registerPack(key,book);
-const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame'].map(k=>'canon-'+k);
+const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya','madara_uchiha','izuna_uchiha','naori_uchiha','kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki','kushina_uzumaki','sakumo_hatake','sasori','rock_lee','hinata_hyuga','shikamaru_nara','a_yotsuki','mei_terumi','onoki_tsuchikage','kisame_hoshigaki','rin_nohara','temari_kazekage','kabuto_yakushi','yugito_nii','iruka_umino','hiruzen_sarutobi','kurenai_yuhi'].map(k=>'canon-'+k);
 assert(F,'friction module is in the bundle');
 const base=life('clan_nara',48,14,60);
 Object.assign(base,{team:null,rank:'jonin',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},jin:null,bj:null,trauma:0,rep:40,crisis:{past:{}},posts:[]});
@@ -37,8 +37,10 @@ const books=KEYS.map(key=>{const raw=JSON.parse(fs.readFileSync(api.PACK_URLS[ke
 function setup(b,i,o={}){const d=b.ch[i-1],y=o.year||d.yearMin,age=o.age||(b.key==='canon-shisui_uchiha'||b.key==='canon-obito_uchiha'?14:25),s=use(JSON.parse(clean));s.by=y-age;s.age=age;s.village=b.B.rules.home;if(age<=15)s.rank='chunin';
  s.npc[b.lead]={met:true,rel:o.bond??50,bf:{trust:30},mt:{how:'x',y:y-1}};
  for(let n=1;n<i;n++)s.quests.resolved[b.key+'-'+n]={status:'completed',year:y-2};
+ for(const q of b.ch.slice(0,i-1))if(q.eventId&&q.yearMin===y)s.crisis.past[q.eventId]={y,end:'given',title:'t',text:['t']}; // that day is over, and the next chapter's still in the same year
  if(b.key==='canon-obito_uchiha')s.quests.resolved['canon-minato_namikaze-5']={status:'completed',year:y-2};
  if(y>=61&&b.key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};
+ for(const [n,y] of [['kawarama',-18],['itama',-15]])if(b.key==='canon-'+n+'_senju'&&i>1){(s.saved??={})[b.lead]=y;const f=((s.ledger??={}).flags??={});f[n+'.alive']=f[n+'.saved']=true;s.crisis.past[n]={y,end:'saved'};} // he came home
  if(b.key==='canon-obito_uchiha'&&i>=7){(s.saved??={})[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
  return s;}
 const bondOf=(b,s)=>api.actorInfo(b.lead,s).bond;
@@ -58,7 +60,7 @@ for(const b of books){
  const roles=new Set(['met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','present','date','reciprocal','leader','returned','by_never','by_blood','by_sore','by_breaks','retry','mended',...cast,...cast.map(k=>k+'Gone'),...cast.map(k=>k+'Leads'),...Object.keys(B.rules.conditions),...Object.keys(B.rules.combine||{}),...Object.keys(B.rules.events||{})]);
  for(const {d,v,c} of hurts){const at=place(d.step+' '+v.id+' '+c.id);assert(c.bond>=-18,at+' '+c.bond);assert(words(c.passText)>=25,at+' they react on the spot');assert(c.keep?.length,at+' is remembered');
   assert(v.choices.some(x=>!wrong(x)&&!x.if),at+' there is another answer');for(const id of c.tell||[])assert(CH[id],at+' '+id);}
- const last=ch.findIndex(d=>d.eventId)+1||B.rules.after||ch.length;
+ const last=ch.findLastIndex(d=>d.eventId)+1||B.rules.after||ch.length;
  for(const {d,c} of hurts)if(d.step<=last-3)assert(fr.echo.some(e=>c.keep.includes(e[0])&&e[1]>d.step&&e[1]<=ch.length),place(c.keep+' comes back in a later chapter'));
  for(const [k,from,text,when] of fr.echo){assert(kept.get(k)<from,place('echo '+k));assert(words(text)>8);for(const t of terms(when))assert(roles.has(t)||kept.has(t),place('echo '+t));}
  for(const r of fr.doors){const v=ch[r.step-1].scenes.find(v=>v.id===r.scene);assert(v?.choices.some(c=>c.id===r.choice&&!wrong(c)),place('door '+r.scene));assert(v.choices.filter(c=>c.id!==r.choice&&!c.if).length,place('a shut door leaves another one open'));for(const t of terms(r.if))assert(kept.get(t)<=r.step,place(t));
@@ -110,7 +112,7 @@ for(const b of books){
      if(x.mend){assert(F.mended(key,z)&&!F.broken(key,z)&&bondOf(b,z)>=25,place('friends again'));const y=z.by+z.age,open=ch.slice(step).filter(q=>!q.eventId&&y>=q.yearMin&&y<=q.yearMax);for(const q of open.slice(0,1)){const r=elig(q,z);assert(r.status!=='broken',place(r.reason));}
       assert(elig(next,z).status!=='broken');z.age+=1;const t=F.of(key,z);assert(t.pace!=='never'&&t.line);}
      else{assert(F.broken(key,z));assert(!api.accept(mend.id,z).ok,place('not again at once'));z.age+=2;const again=api.accept(mend.id,z),twice=again.ok;if(/is unavailable/.test(again.reason||'')){assert(!/Perhaps/.test(F.reason(key,z))||api.actorInfo(b.lead,z).away,place(F.reason(key,z)));continue;}assert.equal(twice,(fr.mend.tries||1)>1,place('a second try: '+again.reason));
-      if(twice){let q=live(mend,z);while(q.id!==mend.scenes.at(-1).id){pick(mend,q.choices[0],z);q=live(mend,z);}pick(mend,x,z);z.age+=4;assert(!api.accept(mend.id,z).ok,place('that was the last time'));if(rival)assert(api.accept(rival.id,z).ok,place('then as rivals'));assert(words(F.reason(key,z))>8);}}
+      if(twice){let q=live(mend,z);while(q.id!==mend.scenes.at(-1).id){pick(mend,q.choices[0],z);q=live(mend,z);}pick(mend,x,z);z.age+=4;assert(!api.accept(mend.id,z).ok,place('that was the last time'));if(rival){const q=api.accept(rival.id,z);assert(q.ok||/is unavailable/.test(q.reason||'')&&!wl.actorStatus(b.lead,z,z.by+z.age).available,place('then as rivals'));}assert(words(F.reason(key,z))>8);}}
     }}}
   if(rival&&(cause==='never'||!mend)&&cause!=='blood'){const z=use(copy(back));z.age+=1;const g=api.accept(rival.id,z);assert(g.ok,place('rivals: '+g.reason));pick(rival,live(rival,z).choices[0],z);assert(F.peek(key,z).rival);assert.equal(elig(next,z).status,'broken');}
  }
@@ -127,7 +129,8 @@ for(const b of books){
   const f=copy(s);use(f);f.killed={a:1,b:1,c:1,d:1};f.rep=-40;(f.ledger.promises??={}).z={state:'broken'};let m=0;for(let i=0;i<N;i++){f.quests.chem=i*7919+13;if(F.of(key,f).never)m++;}assert(m/N<=.53,place('at worst '+m/N));b.worst=m/N;
   const k=copy(s);use(k);k.family=[{charId:b.lead,rel:60,relation:'brother',alive:true}];for(let i=0;i<300;i++){k.quests.chem=i;assert(!F.of(key,k).never,place('family stays family'));}assert(F.limit(key,k)>=F.limit(key,use(f))+15,place('harder to lose'));}
  // 6. Play: with care every book can be read to the end, even with a wrong word in it; without care it breaks, and nobody is left hanging.
- const play=(choose,o={})=>{const s=setup(b,1,{age:o.age});if(o.chem!=null)s.quests.chem=o.chem;const read1=[];for(const q of ch){if(q.eventId||q.epilogue)break;const y=Math.max(q.yearMin,s.by+s.age);if(y>q.yearMax)continue;s.age=y-s.by;if(y>=61&&key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(q.step>=7&&b.key==='canon-obito_uchiha'){s.saved[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
+ const play=(choose,o={})=>{const s=setup(b,1,{age:o.age});if(o.chem!=null)s.quests.chem=o.chem;const read1=[];for(const q of ch){if(q.eventId&&(q.step<7||ch.some(d=>d.eventId&&d.step>q.step))){s.age=q.yearMin-s.by;s.crisis.past[q.eventId]={y:q.yearMin,end:'given',title:'t',text:['t']};s.quests.resolved[q.id]={status:'completed',year:q.yearMin};if(q.step<7){(s.saved??={})[b.lead]=q.yearMin;Object.assign(s.ledger.flags??={},{[q.eventId+'.alive']:true,[q.eventId+'.saved']:true});}continue;} // an event in the middle of the book
+  if(q.eventId||q.epilogue&&!ch.some(d=>d.eventId&&d.step<7))break;const y=Math.max(q.yearMin,s.by+s.age);if(y>q.yearMax)continue;s.age=y-s.by;if(y>=61&&key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(q.step>=7&&b.key==='canon-obito_uchiha'){s.saved[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
    if(q.step%3===0){const z=copy(s);api.ensure(z);Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,z);use(s);}
    if(F.due(key,s)||F.broken(key,s)){read1.stop=q.step;break;}const g=read(b,q,s,v=>choose(v,q,s));if(g.ok)read1.push(q.step);else{assert(words(g.reason)>2);(read1.why??=[]).push(q.step+' '+g.reason);}}read1.s=s;return read1;};
  const best=v=>v.choices.filter(c=>!wrong(c)).sort((a,b)=>(b.bond||0)-(a.bond||0))[0],any=v=>{const c=v.choices.filter(c=>!wrong(c));return c[Math.floor(math.random()*c.length)];};

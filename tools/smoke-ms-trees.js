@@ -1,18 +1,18 @@
-// Comprehensive smoke test for Per-Ability Mangekyō Sharingan Skill Trees (15 unique MS abilities + Susanoo)
+// Per-ability Mangekyō Sharingan skill trees, including all five Susanoo stages.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');
 const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function mkEl(){return {innerHTML:'',textContent:'',value:'',clientWidth:390,clientHeight:640,scrollHeight:1200,scrollTop:0,scrollLeft:0,style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
 const els={},store={};
-const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,innerWidth:390,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
+const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,innerWidth:390,confirm:()=>true,document:{addEventListener(){},getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;
 vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=G.mku,X=G.msys,CB=G.combat;
 const fail=m=>{console.error('SMOKE-MS-TREES FAIL: '+m);process.exit(1);};
 
-const EXPECTED_16=['tsukuyomi','amaterasu','kagutsuchi','kamui_long','kamui_short','koto_subtle','koto_command','jikan_record','jikan_rewind','reality_gaze','echo_loop','false_fate','fate_reversal','severance_gaze','zero_gap','beast_command','foresight','mirror_world','true_face','blood_debt','father_shield','susanoo'];
+const EXPECTED=['tsukuyomi','amaterasu','kagutsuchi','kamui_long','kamui_short','koto_subtle','koto_command','jikan_record','jikan_rewind','reality_gaze','echo_loop','false_fate','fate_reversal','severance_gaze','zero_gap','beast_command','foresight','mirror_world','true_face','blood_debt','father_shield','hitoshizuku','utsusemi','shuen','ukiyo','shikizuki','aizogan','senzogan','kuyo','susanoo'];
 
 function mkUchiha(maxed){
   G.newLife({name:'Test',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});
@@ -51,19 +51,21 @@ function checkNoOverlaps(lay,label){
 }
 console.log('1. Generic MS/EMS branch removed & normal Uchiha branches intact (0 overlaps): OK');
 
-// 2. All 15 unique MS abilities + Susanoo (16 total) have dedicated 4-tier skill trees with 0 overlaps
+// 2. All MS abilities end with EMS. Susanoo has an additional Humanoid form.
 {
-  if(X.treeIds.length!==22)fail('expected 22 MS ability trees, got '+X.treeIds.length);
-  for(const abId of EXPECTED_16){
+  if(X.treeIds.length!==EXPECTED.length)fail('expected '+EXPECTED.length+' MS ability trees, got '+X.treeIds.length);
+  for(const id of EXPECTED)if(!X.treeIds.includes(id))fail('missing ability '+id);
+  for(const abId of X.treeIds){
     if(!X.trees[abId])fail('missing MS_TREE_DEFS for '+abId);
     const ns=X.treeNodes[abId];
-    if(!ns||ns.length!==4)fail(abId+' expected 4 tier nodes, got '+(ns?ns.length:0));
-    if(ns[0].msTier!==1||ns[1].msTier!==2||ns[2].msTier!==3||ns[3].msTier!==4)fail(abId+' bad msTier sequence');
-    if(ns[1].requires[0]!==ns[0].id||ns[2].requires[0]!==ns[1].id||ns[3].requires[0]!==ns[2].id)fail(abId+' broken prereq chain');
-    if((ns[3].requirements.kekkei_genkai||[]).indexOf('kg_eternal_mangekyo_sharingan')<0)fail(abId+' tier 4 does not require EMS');
+    const n=abId==='susanoo'?5:4;
+    if(!ns||ns.length!==n)fail(abId+' expected '+n+' tiers, got '+(ns?ns.length:0));
+    if(ns.some((node,i)=>node.msTier!==i+1))fail(abId+' bad msTier sequence');
+    if(ns.some((node,i)=>i&&node.requires[0]!==ns[i-1].id))fail(abId+' broken prereq chain');
+    if(!(ns[n-1].requirements.kekkei_genkai||[]).includes('kg_eternal_mangekyo_sharingan'))fail(abId+' final tier does not require EMS');
   }
 }
-console.log('2. All 16 MS ability trees (15 unique + Susanoo) have 4 chained tiers + EMS Tier 4: OK');
+console.log('2. All MS ability trees have chained tiers and require EMS for the final tier: OK');
 
 // 3. Dynamic visibility & gating across all 5 eye configurations
 {
@@ -122,7 +124,7 @@ console.log('2. All 16 MS ability trees (15 unique + Susanoo) have 4 chained tie
   // Can learn all 4 tiers including Tier 4 EMS mastery on owned + inherited trees
   for(const abId of ['jikan_record','jikan_rewind','severance_gaze']){
     for(let t=1;t<=4;t++){
-      if(!G.learn('st_ms_'+abId+'_'+t))fail('EMS player failed to learn st_ms_'+abId+'_'+t);
+      if(!(t===1&&SE.learned['st_ms_'+abId+'_1'])&&!G.learn('st_ms_'+abId+'_'+t))fail('EMS player failed to learn st_ms_'+abId+'_'+t);
     }
   }
   if(X.treeIconHTML('jikan_record').indexOf('mangekyo/madara-ems.png')<0)fail('Madara EMS tree icon did not use madara-ems.png');
@@ -148,9 +150,9 @@ console.log('4. Direct learn(nodeId) for unowned MS abilities rejected & spends 
   const S=mkUchiha(true);
   ctx.SL_FORCE_MKU='izuna';G.awaken('kg_mangekyo_sharingan','test');ctx.SL_FORCE_MKU=null;
   const stats=[];
-  for(let tier=0;tier<=4;tier++){
+  for(let tier=1;tier<=4;tier++){
     if(tier===4)S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};
-    if(tier>=1){if(!G.learn('st_ms_severance_gaze_'+tier))fail('could not learn severance_gaze T'+tier);}
+    if(tier>1){if(!G.learn('st_ms_severance_gaze_'+tier))fail('could not learn severance_gaze T'+tier);}
     const b=X.treeBonus('severance_gaze');
     if(b.tier!==tier)fail('expected tier '+tier+', got '+b.tier);
     const c=CB.newCombat({kind:'duel',rank:'A',title:'ms-tier-'+tier,enemy:CB.genEnemy('A'),lethal:false});
@@ -159,11 +161,11 @@ console.log('4. Direct learn(nodeId) for unowned MS abilities rejected & spends 
     CB.step(c,'eye:L');
     const spentCh=ch0-c.p.ch,dmg=hp0-c.e.hp,cd=c.p.cds['eye:L']||0,strain=c.p.strain;
     if(Number.isNaN(spentCh)||Number.isNaN(dmg)||Number.isNaN(cd)||Number.isNaN(strain))fail('NaN at tier '+tier);
-    stats.push({tier,dmg,spentCh,cd,strain,b});
+    stats[tier]={tier,dmg,spentCh,cd,strain,b};
   }
-  if(!(stats[2].spentCh<stats[0].spentCh))fail('T2 chakra cost did not drop: '+stats[0].spentCh+' -> '+stats[2].spentCh);
-  if(!(stats[2].strain<stats[0].strain))fail('T2 strain did not drop: '+stats[0].strain+' -> '+stats[2].strain);
-  if(!(stats[2].cd<stats[0].cd))fail('T2 cooldown did not drop: '+stats[0].cd+' -> '+stats[2].cd);
+  if(!(stats[2].spentCh<stats[1].spentCh))fail('T2 chakra cost did not drop: '+stats[1].spentCh+' -> '+stats[2].spentCh);
+  if(!(stats[2].strain<stats[1].strain))fail('T2 strain did not drop: '+stats[1].strain+' -> '+stats[2].strain);
+  if(!(stats[2].cd<stats[1].cd))fail('T2 cooldown did not drop: '+stats[1].cd+' -> '+stats[2].cd);
   if(!(stats[4].spentCh<stats[2].spentCh))fail('T4 chakra cost did not drop further');
   if(!(stats[4].cd<=stats[2].cd&&stats[4].strain===0))fail('T4 CD/strain wrong');
   if(!(stats[3].b.dmg>stats[1].b.dmg&&stats[4].b.dmg>stats[3].b.dmg))fail('damage multiplier not scaling across tiers');

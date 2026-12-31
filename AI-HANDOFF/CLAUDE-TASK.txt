@@ -1,0 +1,746 @@
+SHINDAI | The Living Shinobi World
+Status: Release 1 and the four pairs’ combat animations are on main and live.
+codex/release-1-friendships is merged; start from main.
+Repository: tikupingi-png/Shinobi, latest main
+
+When asked to continue this handoff, implement the first unchecked item and
+work forward. Next is Release 2 mentorship.
+Read AGENTS.md, docs/living-shinobi-world.md, docs/quest-standard.md and the
+relevant system notes. Check 00-START-HERE, recent commits and active claims
+before editing. Verify older roadmap entries against source and the built game.
+Coordinate around Grok's active work. Never duplicate a shared event.
+
+Use this checklist across sessions. An empty box means the full acceptance
+case still needs verification, even if some features already exist. For each
+completed item record the test, outcome and changed files under Progress.
+If interrupted, leave a concrete next step. Preserve other contributors' edits.
+
+RELEASE 1 | World consistency and relationships
+
+1. Alternate history
+[x] Reproduce the Yahiko branch first. Compare src/story.js and src/bijuu.js
+    with src/crisis-rain.js and src/crisis-pain.js. Test the saved and original
+    timelines. Fix inconsistent recruitment, partner lists, hunts and extraction
+    where reproduced. Preserve the existing peaceful Rain and treaty outcomes.
+[x] Inventory every major rescue and follow each survivor forward. Include
+    Izuna at the valley, Jiraiya after Pain, Shisui and the surviving Uchiha.
+    Give survivors distinct goals and decisions that affect later encounters.
+[x] Update alliances, offices, relationships and subsequent crises from actual
+    outcomes. Check deaths, explicit resurrections, reloads and heir succession.
+
+2. Relationships and brotherhood
+[x] Extend existing letters, visits, team bonds and careers across villages.
+    Give recurring people independent friendships, ambitions and loyalties.
+[x] Build personal missions, disagreements, betrayal and paths to reconciliation.
+    Remember rescues, abandonment, broken promises and shared battles. Let
+    someone refuse help and give a specific way to earn their trust back.
+[x] Write different exchanges for siblings, twins, parents and partners. Test
+    both Uchiha twins, their oldest sibling and the surviving Senju brothers.
+    Check that absent or dead relatives cannot initiate live encounters.
+
+RELEASE 2 | Teachers, Akatsuki and clans
+
+3. Legendary mentorship
+[x] Extend real teacher eligibility and training. Build multi-year paths with
+    a distinct trial, signature technique and original variation per mentor.
+[x] Let apprentices surpass or succeed a master. Handle death or separation.
+    Let players take students who develop independently and teach in turn.
+
+4. Akatsuki
+[x] Connect recruitment to persistent membership, partner choice, meetings
+    and missions. Respect current loyalties, injuries, deaths and departures.
+[x] Play hunts from both sides. Resolve capture, rescue and extraction once
+    against real hosts, partners and beast ownership. Carry results forward.
+[x] Write conspiracies, betrayal, reform, leadership challenges and dissolution.
+    Give peaceful Akatsuki its own recruitment, mediation, protection missions,
+    succession and endings. Test the two paths through the same years.
+
+5. Clan politics
+[x] Extend existing elders, main family, branch family and younger members
+    with independent agendas, alliances, grievances and succession disputes.
+[x] Make access to inherited techniques and marriage alliances affect votes.
+    Allow negotiated settlements, civil war and lasting clan divisions.
+    Verify heirs inherit the resulting leadership, loyalties and grudges.
+
+RELEASE 3 | Generations and connected books
+
+6. Generations and family legacy
+[x] Give children distinct personalities, ambitions, decisions and careers.
+    Preserve the same world when continuing as a living heir.
+[x] Let family inventions evolve over generations with traceable teachers
+    and variants. Avoid duplicate unlocks and preserve existing techniques.
+[x] Remember former players as historical figures. Give descendants playable
+    consequences of promises, offices, alliances and conflicts. Test three
+    generations, including retirement, death, save and reload.
+
+7. Character stories
+[x] Orochimaru — ten handwritten main chapters. Connect his former teammates,
+    experiments and defection to the choices available to his students.
+[x] Might Guy — ten handwritten main chapters. Connect training and the cost
+    of the Gates to Lee, Kakashi and Guy's actual condition.
+[x] Neji — ten handwritten main chapters. Connect branch obligations and his
+    family to the existing rescue route and an alternate adult future.
+[x] Gaara — ten handwritten main chapters. Connect Shukaku, trust in Suna,
+    leadership and the existing extraction and rescue outcomes.
+[x] Review adjacent books, especially Obito, Nagato and Konan. Extend gaps
+    without replacing completed chapters. Tie choices to alternate endings
+    and shared frozen-time finales. Check journal access and old progress.
+
+RELEASE CHECKS | Repeat for each release
+
+Follow 03-TEST-AND-PUBLISH.txt. Edit source and rebuild with python3 -B
+tools/bundle.py. Run relevant existing tests and add regression cases.
+Check the built game and fetched story packs at 390px and 834px. Exercise
+original and altered history, real deaths, save/reload and inherited worlds.
+Record failures and untested cases. Keep release approval separate from
+implementation. Never trigger a paid workflow for this assignment.
+
+[x] Release 1 verified on codex/release-1-friendships and handoff updated.
+[ ] Release 2 verified and handoff updated.
+[ ] Release 3 verified and handoff updated.
+
+PROGRESS
+
+Release 1, item 1, Yahiko (Claude). Base db192c6.
+Reproduced. A rescue left three different notes (S.arc.f.yahiko, the ledger's
+canon_death_yahiko, and world.akatsuki_remained_peaceful in older saves from
+the retired VQ-AME-06). Only the Rain and Pain checks read the first one. After
+the ame_war rescue Yahiko still counted as dead from Year 62. The recruiter,
+the village hunt, the hunt on a player host and the Year 78 extraction ignored
+all three.
+Fixed in src/akatsuki.js (AKA). It is the one place that answers red, peace or
+ended. Changed files: src/akatsuki.js, bijuu.js, beast.js, story.js,
+anbumiss.js, tools/bundle.py, tools/smoke-akatsuki.js.
+Playable: save Yahiko in the Rain civil war (Years 55-61), then from Year 62
+A man on a barrel, One well, Nineteen and a goat, The back room. A host gets
+Nobody's hunting you in 77-79.
+Tests: smoke-akatsuki (240 plays; both timelines, reload, later death, treaty)
+passes. smoke-crisis-rain, -pain, -clay, -sannin, letters, summit, npcsim,
+world-ledger, heirs, erajump and check-rain-books pass. smoke-story, -bijuu,
+-beast, -rogue, -quest-bridge, -canonchild, -anbu3 and check-events-once
+failed before this change and still fail.
+The player's decision: with Yahiko alive the Fourth War stays, but as a
+smaller and different one.
+
+29 December, base 63e855b: The War for the Rain
+src/crisis-rainwar.js replaces the Year 79 campaign when AKA.path() is peace.
+A dyn crisis with 12 moments, for every village. It writes rainwar.played,
+eyes, mask (home, fell, fled, none), yahiko, dam, hosts and safe to the ledger.
+src/war-fourth.js asks RAINWAR.mark() before it starts and is otherwise
+unchanged. src/wars.js no longer deletes S.wars.ww4 on the next birthday.
+In peace, Neji, Shikaku, Inoichi, Ao and Mabui live past 79 (AKA.GREATWAR).
+Playable: save Yahiko (Years 55-61), be 12 or older in Year 79. A follow-up
+scene comes in Years 80-84.
+Tests: smoke-crisis-rainwar (500 nights, every choice taken, reloads, real
+year changes in three villages for both timelines) passes. smoke-akatsuki,
+war-phase1 to 4, war-phase5b, warfront, warroad, warstory, warplay,
+crisis-pain, -rain, -clay, -sannin, -kannabi, summit, npcsim, world-ledger,
+heirs, erajump and letters pass. tilewar, war-phase5a, story, bijuu and
+crisis-front failed before this change and still fail.
+
+30 December, base 5653546: The ones who lived
+Inventory: 28 rescues followed from the canon death to 60 years later. All of
+them stay alive to old age and no headline contradicts it. Already with later
+scenes: Shisui 70-74, Minato and Kushina 62-70, Obito 61-66, Nagato 80-84,
+Yugito 79-86, Hiruzen 75-78, Tobirama and the Second Raikage 33-38, Yahiko
+62-96. After that everybody fell silent. Izuna, Jiraiya, Fugaku, Mikoto,
+Itachi and Izumi never decided anything again.
+src/survivors.js gives six of them a wish and a later scene. Izumi appears in
+two of these. Decisions are ledger flags sv.*, inherited by heirs. Help in the
+crises decoy, pain and rainwar.
+Playable: for example save Fugaku (Year 70), then There isn't a rule in 71-76
+and The big key in 80-87.
+Tests: smoke-survivors (1216 plays: every choice, both outcomes, dead, missing,
+exiled, other village, reload, heir) passes. akatsuki, crisis-pain, -decoy,
+-rainwar, -massacre, -cliff, -kawarama, letters, summit, npcsim, heirs,
+world-ledger, erajump, dedup, loyal-crow, uchiha-tree and warplay pass.
+smoke-romance2 failed before. smoke-crisis-itama fails by chance, about one
+run in four, before and after.
+Without their own later story yet: Haku, Rasa, Sakumo, Mito, Kawarama, Itama,
+Rin, Deidara, and Minato, Kushina and Obito as older people.
+Next step: update alliances, offices and crises from actual outcomes.
+
+For every release record base revision, completed items, playable examples,
+test commands and results, remaining work and next step. Update the design
+notes and 02-REMAINING-WORK.txt. Record shipped changes separately in
+01-SHIPPED.txt only after publication. Send the actual release link.
+
+Original regression case: compare two test lives through Years 77–79 with and without
+Yahiko's rescue. Force eligible encounters in the test harness so a missed
+random roll cannot appear to prove that a hunt was prevented.
+
+Release 1, item 1, offices, headlines and alliances (Claude). Base fb75c05.
+Reproduced by playing changed histories year by year. A rescued Minato was
+Hokage at home but replaced by Hiruzen when seen from another village. A
+rescued Tobirama, Hashirama or Hiruzen kept the hat until death, although his
+own story says he handed it on. Gaara, Tsunade and Orochimaru still acted in
+the Year 72 and 76 headlines after their deaths.
+Fixed: kageTerms in src/game.js is the one place for terms (KAGE_REIGN lists
+rescued Kage who stay on; numbers move up). src/politics.js hands over from it
+and older saves catch up. src/survivors.js checks every sentence of a headline
+against the ledger and kageOf. src/crisis-pain.js includes a living Minato.
+src/crisis-crush.js changes the relation between Konoha and Suna.
+Playable: save Minato in Year 62 and play to 79 and 95, or save Rasa in 75.
+Test: tools/smoke-outcomes.js (both views, reload, heir, 125 people removed
+one at a time). Headlines of an unchanged history are identical to before.
+Not covered: rescued Kage of Kiri and Iwa have no rescue story yet.
+
+30 December, base f336d50: Release 1, item 2, friends and family (Claude)
+Second and third box done. First box stays open: letters from friends in other
+villages, and NPC friendships that change an event, are missing.
+src/bonds.js: Kagami, Pakura, Darui, Temari, Chojuro and Kurotsuchi each have a
+plan, a promise, a quarrel, a way back and an ending. Whoever is hurt refuses
+to teach and to fight in a pair; the character card names what would mend it.
+They help in the decoy, Pain and War for the Rain events.
+src/kin-scenes.js: 13 conversations for parents, siblings, twins and partners,
+and one evening each for Fugaku's eldest, Itachi's twin and Sasuke's twin.
+Dead, missing, captive or injured relatives start nothing.
+Tests: smoke-bonds (4500 friendships, every choice reached), smoke-kin-scenes,
+check-households (both Uchiha twins, oldest, Senju brothers) pass, and 22
+neighbouring tests. Checked at 390 and 834 px.
+Playable: be a friend of Temari in Years 78-97 and break your promise.
+
+30 December, base 72c25d1: Mangekyo awakening, asked for by the user (Claude)
+Not a box of this file. Plan and what is still open: docs/mangekyo-awakening-plan.md
+src/owneyes.js: four new pairs (Hollow Echo, Floating World, Love's Last Wound,
+Ancestors' Gaze) and the awakening as a scene; the player's wish picks the eyes.
+Data in src/mkuniq.js and src/msys.js, pictures in mangekyo/.
+src/eyefx.js, src/kg-awakenings.js: eye animations wait for a running scene
+(MOMENTS.busy) and open as a dialog, so nothing covers them.
+Tests: smoke-owneyes (new), 16 neighbouring tests, browser at 390 and 834 px.
+At 1b8eb3e only the eyes were shown. See the later animation entry below.
+
+30 December, Release 1, remaining friendship work (Codex)
+src/letters.js, src/menus.js and src/bonds.js. Six personal letters and a
+crossing letter for other trusted friends. Try Temari's signal in 78 and
+watch Shikamaru in 79. Independent pairs also act in decoy and rainwar.
+tools/smoke-friend-letters.js checked 24 histories. check-friend-letters.js
+tested defer, reply, save and reload at 390 and 834 px with 24 fetched packs.
+Letters, bonds, kin-scenes, loyal-crow, field, households, reports, outcomes,
+survivors, akatsuki and all three touched crisis suites passed. Previously
+recorded unrelated failures above have not been retested or marked fixed.
+Resume with the Release 2 mentorship checklist. This is not a release record.
+
+30 December, eight Mangekyō powers (Codex, based on 1b8eb3e)
+On codex/release-1-friendships, see docs/four-wishes-preview.mp4 and
+docs/animation-rules.md. Combat still owns each outcome. src/mkuniq.js and
+src/cinema.js pass the paid socket’s result to src/cine-wishes.js via
+src/cine-camera.js. src/cine-sound.js supplies the cues. tools/bundle.py
+includes the scenes and the cine export tools accept SET=wishes.
+Try both sockets, then a repeat. Shikizuki leaves a long-lived opponent's
+mask intact. Kuyō no Hi uses the fight's actual family loss count.
+check-wish-effects, smoke-owneyes, smoke-eyefx, smoke-ms-trees, check-cinema
+and check-cinema-iii passed. The preview uses the Canvas fallback.
+
+30 December, release of codex/release-1-friendships (Claude)
+The user saw the preview and approved it. Also: a Sharingan now awakens with
+one tomoe (firstTomoe in src/game.js); older lives catch up when they load.
+Test: tools/smoke-first-tomoe.js. smoke-eyes fails about every second run on
+both versions (chance in "eye hunters"); check-cinema, smoke-integrated and
+smoke-newkg fail or time out as before.
+
+30 December, Kagutsuchi tree, asked for by the user (Claude)
+src/enton.js: five steps for whoever has Amaterasu; three powers (eye:e2 to
+eye:e4), the fire going out, and Susanoo in black fire. The powers can be looked
+up in MKU_AB but aren't listed there, so no eye can be rolled or inherited with
+one. They reuse the existing Kagutsuchi eye animation. Test: smoke-enton.
+
+30 December, the Gunbai, asked for by the user (Claude)
+src/gunbai.js: fan techniques need a Gunbai (S.wn.gb1 = the free one was given),
+Madara's makes them 25% stronger, three new techniques, and Reflection gives the
+next jutsu back. Stances live on the fighter (gbBack, gbWait). Test: smoke-gunbai.
+
+30 December, the flash, asked for by the user (Claude)
+src/flash.js: S.flash = {y, age, set, kin, told}. Wraps die() outside Izanagi,
+so Izanagi asks first. The later awakening uses S.flash.set. Test: smoke-flash.
+
+30 December, the Uchiha across the river, asked for by the user (Claude)
+src/uchiha-verdict.js: year 71 event "verdict" after massacre.refuge. New flags:
+massacre.refuge, massacre.verdict (accepted, blame, watched), and uchiha.itachi
+can now be 'held' (home again from 74). Test: smoke-uchiha-verdict.
+
+30 December, Release 2 item 3, legendary mentorship (Claude)
+src/apprentice.js (engine kinds mentor and apart, state S.ap), scenes in
+src/apprentice-scenes.js (eight masters, seven scenes each) and
+src/students-scenes.js (your own students). A player's version of a master's
+art is an INVENT entry with ap set. How to add a master: docs/engine.md,
+"mentor and apart". Test: smoke-apprentice. Next: item 4, Akatsuki.
+
+30 December, Release 2 item 4, Akatsuki (Claude)
+src/cloak.js (engine kind cloak, state S.ck), scenes in src/cloak-scenes.js:
+red, blue, statue, peace. The hunt can be played in 76 and 77; in 78 the
+calendar takes whoever is left. Ledger flags: cloak.reformed, cloak.early
+(stopped before 78, AKA.path() is peace). Test: smoke-cloak. Next: item 5,
+clan politics.
+
+30 December, Release 2 item 5, clan politics (Claude)
+src/house.js (engine kind house, state S.hs), scenes in src/house-scenes.js.
+New try in the engine: vote:MATTER counts hands (HOUSE.tally). Heirs get S.hs
+through HOUSE.carry. No clan hall for clanless, Warring States, rogues, very
+small clans and the Uchiha after the massacre. Test: smoke-house.
+Release 2 is complete. Next: Release 3.
+
+30 December, Release 3 item 6, generations (Claude)
+src/lineage.js (engine kind lineage, state S.ln), scenes in
+src/lineage-scenes.js. New try will:50, a child decides by trust. Versions of
+a family jutsu: INVENT.vary, q.of, INVENT.trace. Forebears in S.ln.an, marks
+of the family in S.ln.m. Three generations with a death, a retirement and
+reloads: smoke-lineage. Next: item 7, the four books, Orochimaru first.
+
+Release 3, item 7, Orochimaru (Claude), 30 December. Base f286bd0.
+"Good Question": quests/story-orochimaru.json, ten chapters, Years 33 to 90.
+Chapter 7 is a new event, src/crisis-leaving.js (Year 63), with four endings.
+Team: chapters 2, 3, 4 and 10. Experiments: 4 and 6. Defection: 7. Students:
+Anko (5, 7), Tenzo (6 to 8), Kabuto and Kimimaro (8), a boy called Sen (9).
+Altered history: if he is held (ledger flag oro.held), he can be visited
+(rules.heldFlag), chapters 8 and 9 have their own scenes, the invasion of
+Year 75 doesn't come and Hiruzen lives. In chapter 8 a letter can save
+Kimimaro (new choice field "save"). The last table depends on who is alive.
+Checks: check-orochimaru-story (143 choices, 679 ways, real deaths, late
+starts, both histories), smoke-crisis-leaving (163 random nights),
+check-friction, smoke-crisis-crush, check-fugaku-story; browser with fetched
+pack at 390 and 834 px, with save and reload. Older failures, same on main:
+check-quest-roster, check-actor-arcs (canon-jiraiya stranger).
+Inherited world: a child who takes over in Year 72 keeps the held history,
+finds him in his cell, and gets no invasion.
+Not tested: a whole life played by hand from Year 33 to 90.
+Next: Might Guy, then Neji, Gaara, and the gaps in Obito, Nagato and Konan.
+
+Release 3, item 7, Might Guy: done.
+quests/story-might_guy.json (canon-might_guy, ten chapters), the event
+src/crisis-crater.js (Year 79; it is also meant for Neji's book) and three
+consequence stories. war-fourth.js calls CRATER.begin() after its third part;
+the night takes the place of the fourth part (w4After). Facts: crt.played,
+crt.neji, crt.leg, crt.walks, crt.burned. crisis.js has a new kind of choice,
+talk:1 (a question; no time, the scene stays open).
+tools/story-walk.cjs is the shared walker for new book checks.
+Passed: check-guy-story, smoke-crisis-crater, check-friction, smoke-crisis,
+-pain, -rainwar, -leaving, -crush, smoke-war-phase5b, smoke-outcomes,
+check-kakashi-story, check-orochimaru-story; browser at 390 and 834 px with
+the fetched pack, save and reload; an heir keeps the outcome.
+Not tested: a whole life by hand.
+Next: Neji, Gaara, and the gaps in Obito, Nagato and Konan.
+
+30 December, Kagutsuchi and Gunbai cinematics (Codex)
+Branch codex/four-wishes, approved by the player and merged on 30 December.
+See docs/blaze-and-gunbai-preview.mp4 and docs/eternal-patterns.png. The eight earlier wish attacks are already on main.
+The four wishes gain Eternal patterns and free Bloodline replays. In combat
+src/cine-arms.js draws Wall, Blade, Spear, Around Susanoo, Clear the Air,
+Uchiha Return, Uchiha Reflection and The Great Fan. src/enton.js passes
+the fire available at the hit. Leave damage and costs with combat.
+See docs/animation-rules.md for the playable checks. Rebuild index.html
+after merging with other work. No new fields in the saved life.
+Passed check-four-wishes (390 and 834 px, reloads and all 24 packs),
+check-arms (eight casts, repeats, interrupted turns, donor, all five
+stages and squads), check-wish-effects, check-cinema-iii and check-cinema.
+The tablet skip check timed out during video encoding and passed on rerun.
+Passed smoke-owneyes, -enton, -gunbai, -first-tomoe, -ms-trees, -ms-rework
+and -eyefx. The Ukiyo test now sets level 90 after normal opponent caps.
+
+Release 3, item 7, Neji (Claude). Base 16caf27.
+quests/story-neji_hyuga.json ("One Degree"): nine written chapters and two
+events, Years 64 to 80 and later. src/crisis-envoy.js is the new event of Year
+65 (Hinata's birthday, three endings, three consequence stories). Facts in the
+ledger: env.dad, env.hidden, env.given, env.farewell, env.held, env.toldneji,
+env.cousins. The old pop-up kumo_kidnap stays for lives that never play the
+event, and its old rescue of Hizashi is read as env.dad. The Year 79 rescue is
+the crater event (crt.neji). Chapter 11 has one version for a living Neji and
+one for a dead one.
+quests.js: a book can hold several events (events:{step:id} in the pack), and an
+epilogue also looks at who has to be there (written.with).
+crisis-crater.js: if the Fourth War never comes, everybody in AKA.GREATWAR who
+is still alive in Year 79 is saved. Before, a prevented war still killed them.
+Tests: tools/check-neji-story.cjs, tools/smoke-crisis-envoy.js, and new cases in
+smoke-crisis-crater, smoke-outcomes and check-friction. smoke-outcomes: the
+headline of Year 65 is told by the event while it is due, so the test counts it
+there and checks that the news has it afterwards. crisis-walk leaves out actors
+without a character record when it sends people missing.
+Browser: 390 and 834 px, fetched pack, save and reload, the event's first scene.
+An heir in Year 75 keeps the outcome of the birthday. Not tested: a whole life
+played by hand from Year 64 to 80.
+Next: Gaara, and the gaps in Obito, Nagato and Konan.
+
+Release 3, item 7, Gaara (Claude). Base 69e6ad7.
+quests/story-gaara_kazekage.json ("Good Night"): nine written chapters and two
+events (crush_suna in Year 75, threedays in Year 78), Years 67 to 80 and later.
+src/crisis-threedays.js is the new event of Year 78 (Suna, twelve moments, five
+endings and a prevented version, three consequence stories). Facts in the
+ledger: tdy.played, tdy.home (Shukaku still in him), tdy.stands, tdy.early,
+tdy.gran (Chiyo lives), tdy.shared, tdy.grave, tdy.kan, tdy.watch,
+tdy.prevented. If tdy.home is set, the canon extraction leaves Shukaku with him.
+crisis.js: the fight of an action may be a function. saveable-deaths.json:
+Chiyo's quest starts in Year 78, the year whose day it tells.
+"Ten Steps from Gaara" stays a side story next to the book.
+Tests: tools/check-gaara-story.cjs, tools/smoke-crisis-threedays.js, Gaara in
+check-friction. Browser: 390 and 834 px, fetched pack, save and reload, the
+event's first scene. An heir in Year 81 keeps the outcome of Year 78.
+Not tested: a whole life played by hand. check-character-journal and
+check-story-combat fail exactly as they did in 16caf27, before this work.
+Next: the gaps in Obito, Nagato and Konan.
+
+Release 3, item 7, Nagato and Konan (Claude). Base 7cf44c2.
+Both packs keep every old scene, label, text and memory. The old last choices
+now lead on into new scenes (two or three per chapter), so a chapter that is
+half read in an old save goes on. New chapter 11 in both books (Year 80 to 95,
+eventStep 10), with one version for the living and one for the dead.
+quests.js: tag yahikoLives for the rain books (AKA.rescued).
+crisis-pain.js: four new choices that read the books (fourknocks, eggatgate,
+loosestair, rubbish9). The old hooks (tower, trust, refuge, parley, truce) work
+as before.
+Tests: tools/check-rain-depth.cjs (every way through both books, in Rain and
+from outside, with and without Yahiko, the living and the dead, half-read old
+saves), new cases in smoke-crisis-pain, check-rain-books counts eleven.
+story-walk.cjs has a plain option for older books without friction.
+
+Release 3, item 7, Obito (Claude). Base 9661356.
+His ten chapters were already full; what was missing was everything after Year
+67. New chapters 11 (Year 72 to 78) and 12 (Year 80 to 95), each with a version
+for the Obito who came home, for the one believed dead (the masked man, tag
+masked), and for one who really died. quests.js: a book may have twelve
+chapters; Obito's book also loads in the Naruto era; tags masked and warcame.
+crisis-crater.js: guest() lets the masked man help on the last night if the
+book's chapter 11 gave him a reason.
+Tests: check-obito-story (five new lives for the two chapters), a new case in
+smoke-crisis-crater. That completes the character stories of item 7.
+
+After the assignment (Claude): Sasuke's book rewritten. Base 925cd2d.
+quests/story-sasuke_uchiha.json, ten chapters, 2,000 words before, 19,700 now
+with all variants. Scenes for the empty street (!whole), for the one who left
+(gone), for the one who stayed, and for the living clan (whole). The world
+flags it writes are the old ones (uchiha.sasuke, uchiha.support, uchiha.truth,
+returnYear), so the succession tournament and the family scenes go on working.
+Old saves keep their finished chapters. Tests: check-sasuke-story (new),
+check-sasuke (family places), check-friction (16 books). Not done: an event of
+its own for the night in Year 76; the old one-screen "retrieval" still stands
+for lives that never opened the book.
+Next: Naruto, Jiraiya (both still skeletons of about 2,000 words).
+
+After the assignment (Claude): Naruto's book rewritten. Base b67ce25.
+quests/story-naruto_uzumaki.json, eleven chapters, 1,700 words before, 15,800
+now with all variants. New facts in src/quests.js: carries, youcarry (who has
+the fox), kin, crushed, wartime11, sasukeLeft for this book too; parents is
+combined in the book itself. The three memories that Year 79 asks for (signal,
+rescue, pursuit) are still there. Chapter 11 is new and comes after Year 79.
+Missed chapters no longer block. Tests: check-naruto-story (new),
+check-rain-books (the last answer that doesn't hurt), check-friction (17).
+Next: Jiraiya, then a playable night in Year 76 for Sasuke.
+
+After the assignment (Claude): Jiraiya's book rewritten. Base 12af3b6.
+quests/story-jiraiya.json, eleven chapters, 2,000 words before, 13,400 now.
+The six memories that the night in Year 78 asks for (pupil, receiver, tunnel,
+code, linked, decoy) are still learned in chapters 4, 5, 8 and 9; the test reads
+them out of src/crisis-rain.js. Four knocks and the fifth are taught in chapter
+4. Chapter 11 is new: he's at the door, or he's dead and the others come. Missed
+chapters no longer block. Tests: check-jiraiya-story (new), check-friction (18).
+Next: a playable night in Year 76 for Sasuke, then the founders' thin books.
+
+After the assignment (Claude): Year 76, "The other bank". Base 312d70f.
+src/crisis-farbank.js (new): the day they run after Sasuke, on the event engine,
+year 76, dyn. Starts from quests.js when chapter 6 of Sasuke's book ends with
+"revenge" (FARBANK.after), or by the calendar when his book was never opened.
+Replaces the one-screen event `retrieval` in story.js. Home and caught write
+uchiha.sasuke = stay, so his book goes on with the version in which he is here.
+Kimimaro's last year is now 76 (was 75). Neji's chapter 8 uses its medicine
+version after this day, and Neji stays out of the day if his book is open.
+Four follow-ups AFT-FAR-*. Test: tools/smoke-crisis-farbank.js (new).
+Next: the founders' thin books, Madara and Izuna first.
+
+Madara's book rewritten (Claude): "The Middle of the River". Base be784dd.
+quests/story-madara_uchiha.json: 11 chapters, 84 choices, about 13,000 words.
+Chapter 10 is the valley event, chapter 11 comes after it (at home, or an empty
+grave). The memory key `bridge` is still there (chapter 9). crisis-valley.js has
+three new answers that read the book: behind, stone, waves. His book is open now
+(missed chapters can be skipped). Founders' books check `rules.with`, and have
+the tags `senju` and `clansman`. Tests: tools/check-madara-story.cjs (new),
+check-founder-books.js plays all scenes of a chapter now.
+Next: Izuna.
+
+Izuna's book rewritten (Claude): "I Say You're Wrong". Base a5b67d3.
+quests/story-izuna_uchiha.json: 11 chapters, 87 choices, about 13,000 words.
+Chapter 10 is the ford event, chapter 11 comes after it (he pays, or he's paid).
+The memory key `bridge` is still there (chapter 9). crisis-ford.js has three new
+answers that read the book: clapper, aoi, wager. Both founders' books are open
+and have the tags `darkened` and `eyesKept` (who got Izuna's eyes). Tests:
+tools/check-izuna-story.cjs (new), check-madara-story.cjs extended.
+Next: Naori, Kawarama, Itama and Hashirama, Mito, then Kushina.
+
+Naori's book rewritten (Claude): "Again". Base 044ca0c.
+quests/story-naori_uchiha.json: 11 chapters, 80 choices, about 13,500 words.
+Chapter 7 is the civil war event (Year -10), chapters 8 to 11 come after it.
+Memory keys `witness` and `mark` are still there (chapter 4). crisis-civilwar.js
+has three new answers: armsout (child route), wave3_cup, threewords. In quests.js
+she goes with the other open books now, no clan limit. TL in game.js: Naori from
+-29 (was -22), Naka from -30 (was -23), so that they're grown up at the shrine.
+Tests: tools/check-naori-story.cjs (new); check-naori.js keeps only the Senju
+casts. check-naori-mobile.py was adapted but not run (no Python playwright here);
+the same view was checked with node at 390 and 834.
+Next: Kawarama, Itama and Hashirama, Mito, then Kushina.
+
+Kawarama's book rewritten (Claude): "Ready or Not". Base 3b4af9b.
+quests/story-kawarama_senju.json: 11 chapters, 96 choices, about 17,000 words.
+Chapter 4 is the event of Year -18. Chapters 5, 8, 10 and 11 have a version for
+a life in which he died; 6, 7 and 9 need him. In quests.js a list `retold`
+holds the family books that work like this (epilogue, lock, settling); Itama,
+Hashirama and Mito still follow the old plan. Key `two` (chapter 9) is still
+read by Hashirama's and Mito's books. crisis-kawarama.js: new answers drain,
+knock, countfifty and the flag kawarama.ringMine. founding-links.js knows the
+new memory keys. The Volcano Release animation no longer plays inside this book
+(it still does in fights). Tests: tools/check-kawarama-story.cjs (new),
+check-founding.js and check-friction.cjs adapted; check-founding-mobile.py
+leaves him out and was not run (no Python playwright here).
+Next: Itama, Hashirama, Mito, then Kushina.
+
+Itama's book written anew ("The Bigger Half")
+quests/story-itama_senju.json: 11 chapters, 89 choices, about 16,000 words.
+Chapter 5 is the event of Year -15. Chapters 6, 9, 10 and 11 have a version for
+a life in which he died; 7 and 8 need him. Same rules as Kawarama's book
+(`retold` in quests.js). Key `empty` (chapter 8 now) is still read by
+Hashirama's and Mito's books. crisis-itama.js: new answers fish, wadehalf,
+takehalf and the flag itama.huntMine. founding-links.js knows the new memory
+keys. Tests: tools/check-itama-story.cjs (new), check-founding.js and
+check-friction.cjs adapted; the old four-book play there covers Hashirama and
+Mito only now. check-founding-mobile.py leaves him out and was not run.
+Next: Hashirama, Mito, then Kushina.
+
+Hashirama's book written anew ("No Helping")
+quests/story-hashirama_senju.json: 11 chapters, 105 choices, about 19,000 words.
+Chapter 4 is the riverbank event of Year -14. Chapters 5 to 9 need him, 10 and
+11 have a version without him. His and Mito's child no longer has year windows
+of their own for this book: they can play the two last chapters, with their
+own lines. Key `rowers` (chapter 6) is still read by Mito's book.
+crisis-riverbank.js: new answers mindthepot, fortyone, sayittoo, tellmadara.
+Repaired: the founding era books listed only ws and found as their eras, so
+chapters with windows up to Year 20 or 34 were shut from Year 16. They now list
+ww1 (Madara, Izuna) or ww1 and ww2 (Naori and the four family books).
+tools/story-walk.cjs checks that for every book from now on.
+Tests: tools/check-hashirama-story.cjs (new), check-founding.js and
+check-friction.cjs adapted. check-founding-mobile.py covers Mito only now and
+was not run (no Python playwright here).
+Next: Mito, then Kushina.
+
+Mito's book written anew ("Later")
+quests/story-mito_uzumaki.json: 11 chapters, 91 choices, about 17,000 words.
+Chapter 6 is the pact event of Year -2. Chapters 7 to 10 need her, 11 has a
+version without her. Chapter 5 has an opening of its own for her partner.
+Key `defense` (chapter 5) is still read by the pact event.
+New tags for the family books: fox (Mito or, later, Kushina carries the
+Nine-Tails), foxmine (the player does), uzumaki.
+crisis-pact.js: new answers threetugs, inthebarrels, nobut, sixwhocome.
+Tests: tools/check-mito-story.cjs (new), check-founding.js and
+check-friction.cjs adapted. check-founding-mobile.py was adapted too but not
+run (no Python playwright here). smoke-crisis-pact.js fails about one run in
+25, before this change as well.
+Next: Kushina's first book.
+
+Kushina's first book ("Tomato")
+quests/story-kushina_uzumaki.json (new): 11 chapters, 99 choices, about 18,000
+words. Chapter 10 is the night of the Nine-Tails (Year 62); chapter 11 is about
+Naruto, with his mother or without her. Closed for the child of Minato and
+Kushina, like Minato's book, because that life has a story of its own.
+Tags: fox and foxmine are shared with the family books now; uzufallen follows
+uzFallen(), so an island that was saved has a version of its own.
+crisis-kyuubi.js: new answers names (chamber), sailor (evac), knock and noise
+(forest), shortone and ifheknocks (rite), read from her book with K('...').
+No tall artwork yet: the bar uses her normal portrait.
+Tests: tools/check-kushina-story.cjs (new), check-friction.cjs adapted.
+Next: batch 3 of docs/character-quests-plan.md (Sakumo, Chiyo and Sasori, Rock
+Lee, Hinata). No Sakura.
+
+Sakumo's first book ("Only Borrowed") and the event of Year 55
+quests/story-sakumo_hatake.json (new): 11 chapters, 77 choices, about 15,300
+words. Chapter 9 is the event src/crisis-whitefang.js ("The beans are up").
+Ends: both, many, stay, door (he lives), late (he doesn't). How he dies is
+never described, the test checks that. Facts: fang.played, fang.saved, ...
+Removed: era event w3_sakumo (one click, same year). SCD-W2-03 can't be started
+any more; quests of old saves that are already running go on.
+story-kakashi_hatake.json: cast.dad, nine texts have a version with his father
+alive.
+Tests: tools/check-sakumo-story.cjs, tools/smoke-crisis-whitefang.js (both new).
+Next: Chiyo and Sasori, Rock Lee, Hinata. No Sakura.
+
+Sasori's first book ("Who Lets Go First", with Chiyo) and the event of Year 57
+quests/story-sasori.json (new): 11 chapters, 90 choices, about 17,500 words.
+Chapter 9 is the event src/crisis-redsand.js ("The sandal"). Ends: home (he
+stays), saved (the Third lives), told (he knows about the key), late.
+Facts: redsand.home, redsand.told, redsand.third. cloakOff(id) in akatsuki.js is
+the one question for "never left home" now, for Deidara and for Sasori; beast,
+bijuu, cloak, npcsim, story, threedays and the bounty board ask it.
+SCD-W2-04 can't be started any more; VQ-SUNA-03 only from Year 58 and only if he
+left; era event w3_sasori doesn't come when the night has been played.
+Tests: tools/check-sasori-story.cjs, tools/smoke-crisis-redsand.js (both new).
+Next: Rock Lee, Hinata. No Sakura.
+
+Rock Lee's first book ("The Right Way Up") and the event of Year 75
+quests/story-rock_lee.json (new): 11 chapters, 84 choices. Chapter 6 is the
+event src/crisis-forest.js ("The squirrel", the third night in the Forest of
+Death). Ends: alone (as it was), stood, home (the three from Oto go home).
+Facts: forest.stood, forest.calm, forest.home.
+Engine: two events can share a year now. The one marked `first:1` comes first
+and starts the other one itself in after(). CRISIS.plan(id) and CRISIS.start(id)
+look at that one event only. Year 75 is forest, then crush.
+Tests: tools/check-lee-story.cjs, tools/smoke-crisis-forest.js (both new).
+Next: Hinata, then Shikamaru with Asuma. No Sakura.
+
+Hinata's first book ("Snail Post")
+quests/story-hinata_hyuga.json (new): 11 chapters, 69 choices. Chapter 8 is the
+existing event src/crisis-pain.js (Year 79). Two new answers there in "Stand
+beside Hinata", each only for somebody who remembers it from her book: `present`
+(itsapresent) and `count` (sixtyfour). Chapter 9 depends on whether Neji's alive,
+chapter 11 on whether she is.
+Test: tools/check-hinata-story.cjs (new).
+Next: Shikamaru with Asuma, then A, Mei, Onoki with Deidara, Kisame. No Sakura.
+
+Shikamaru's first book with Asuma ("Thirty-Nine Pieces") and the event of Year 78
+quests/story-shikamaru_nara.json (new): 11 chapters, 67 choices. Chapter 8 is the
+event src/crisis-bounty.js ("Out of order"). Ends: fell (Asuma dies, as it was),
+stood, closed (Kakuzu calls it off). Facts: bounty.played, bounty.asuma,
+bounty.closed, bounty.mop. `first:1`: it comes first in Year 78 and starts the
+rain event itself. It doesn't come without AKA.hunts(), or if SCD-NR-03 has saved
+him already. SCD-NR-03 can't be started in Konoha any more.
+Chapter 9 needs bounty.played and goes two ways (Asuma dead or in hospital).
+Tests: tools/check-shikamaru-story.cjs, tools/smoke-crisis-bounty.js (both new).
+Next: A, Mei, Onoki with Deidara, Kisame. No Sakura.
+
+A's book ("Please Use the Door") and the event of Year 59
+quests/story-a_yotsuki.json (new): 11 chapters, 100 choices, Kumo, Years 52-94.
+Chapter 3 is the event src/crisis-keyhole.js ("The last one through").
+Ends: fell (the Third Raikage dies, as it was), tapped, changed, truce.
+Facts: keyhole.played, keyhole.third, keyhole.you, keyhole.son.
+If he lives, A still gets the hat in Year 60; chapter 6 of Killer B's book (the
+roof after his death) can't be played in that life.
+Chapters 4, 5, 6, 10 and 11 need A as the Raikage, so not for a player Raikage.
+Tests: tools/check-a-story.cjs, tools/smoke-crisis-keyhole.js (both new).
+Next: Mei, Onoki with Deidara, Kisame. No Sakura.
+
+Mei's book ("Who's the Coldest One Here?") and the event of Year 76
+quests/story-mei_terumi.json (new): 11 chapters, 89 choices, Kiri, Years 54-94.
+Chapter 8 is the event src/crisis-kettle.js ("A cup of tea for the Mizukage").
+Ends: swords (Yagura dies, as it was), sea (himself for a moment), woken (lives).
+Facts: kettle.played, kettle.yagura, kettle.awake, kettle.roof.
+If Obito was saved (arc.f.obitoSaved) there is nobody behind Yagura's eyes: the
+event only leaves a note, and chapters 4, 5, 7, 9 and 10 can't be played.
+Tests: tools/check-mei-story.cjs, tools/smoke-crisis-kettle.js (both new).
+Next: Onoki with Deidara, Kisame. No Sakura.
+
+The book of Onoki and Deidara ("What Does It Weigh?") and the event of Year 78
+quests/story-onoki_tsuchikage.json (new): 11 chapters, 79 choices, Iwa, 62-95.
+Chapter 8 is the event src/crisis-loud.js ("Look, hm").
+Ends: late (as it was), looked (he dies, but Onoki saw it), up (he lives).
+Facts: loud.played, loud.seen, loud.boy (cloakOff() asks for it from then on).
+If clay.home is set (Deidara stayed in Year 72), or without the Akatsuki, the event
+only leaves a note; chapters 6 and 7 can't be played then.
+Chapter 9 is the first scene in the game at the Five Kage Summit of Year 79. It is
+only the table: Sasuke's attack isn't told, so that can still become an event.
+Tests: tools/check-onoki-story.cjs, tools/smoke-crisis-loud.js (both new).
+Next: Kisame, then batch 5 (Rin, Temari and Kankuro, Kabuto, Yugito). No Sakura.
+
+Kisame's book ("Three Sentences, One Lie") and the event of Year 79
+quests/story-kisame_hoshigaki.json (new): 11 chapters, 78 choices, Kiri, 54-93.
+Chapter 9 is the event src/crisis-fourth.js ("The Fourth Sentence").
+Ends: late (as it was), heard (somebody sat with him), home (he lives, on the pier).
+Facts: fourth.played, fourth.heard, fourth.home (cloakOff() asks for it), fourth.letter.
+Without the Akatsuki, or with Obito saved, he never leaves Kiri: the event only leaves
+a note, and chapters 6 to 8 can't be played then.
+Tests: tools/check-kisame-story.cjs, tools/smoke-crisis-fourth.js (both new).
+Next: batch 5 (Rin, Temari and Kankuro, Kabuto, Yugito). No Sakura.
+
+Rin's book ("And You?") and the event of Year 60
+quests/story-rin_nohara.json (new): 11 chapters, 78 choices, Konoha, 54-95.
+Chapter 7 is the event src/crisis-quiet.js ("The Quiet Ones"): no villain, an order of
+patients with hidden time. Its stages use when: for the second try.
+Ends: alone (Rin does it by herself), asked, all (all nineteen, and somebody asked her).
+Facts: quiet.played, quiet.asked, quiet.all, quiet.stone.
+The winter of Year 61 stays where it is (AFT-KAN-RIN, AFT-KAN-SEA). Chapters 9 and 11
+have two versions, for kannabi.rin_saved / Obito at home and for her death.
+Tests: tools/check-rin-story.cjs, tools/smoke-crisis-quiet.js (both new).
+Next: Temari and Kankuro, then Kabuto and Yugito. No Sakura.
+
+Temari and Kankuro's book ("That's Everybody") and the event of Year 76
+quests/story-temari_kazekage.json (new): 11 chapters, 82 choices, Suna, 66-97.
+Chapter 7 is the event src/crisis-vigil.js ("The Night Before the Hat").
+Ends: slept (a hole in the wall, he's given the hat all the same), kept, all.
+Facts: vigil.played, vigil.kept, vigil.said, vigil.all.
+It doesn't come if Rasa lives, if somebody else carries Shukaku, or if one of the three is gone.
+Chapter 9 has two versions (Gaara there / gone); 10 and 11 know who of the two is missing.
+Tests: tools/check-temari-story.cjs, tools/smoke-crisis-vigil.js (both new).
+Next: Kabuto, then Yugito. No Sakura.
+
+Kabuto's book ("The White Card") and the event of Year 68
+quests/story-kabuto_yakushi.json (new): 11 chapters, Konoha, 61-97.
+Chapter 7 is the event src/crisis-blank.js ("One Minute to Nine"), an inn at the border.
+Ends: who (she asks him who he is), known (she recognised him), home (she lives, keeps bees).
+Facts: blank.played, blank.known, blank.nono.
+He joins Orochimaru in every version; with blank.nono it is the price for nobody looking for her.
+Chapter 10 has the clearing with Itachi's jutsu (war, Itachi dead) or without anybody's.
+Tests: tools/check-kabuto-story.cjs, tools/smoke-crisis-blank.js (both new).
+Next: Yugito, then the "After that" list. No Sakura.
+
+Yugito's book ("Ten Minutes") and the event of Year 78 in Kumo
+quests/story-yugito_nii.json (new): 11 chapters, Kumo, 55-99.
+Chapter 8 is the event src/crisis-twodoors.js ("Two Doors"), a mine under a school.
+Ends: taken (as written, she dies), out (through the loose stone), guest (they leave by the door),
+prevented (no hunt, or Hidan or Kakuzu gone). With harbour.yugito she gets out by herself.
+Hidan and Kakuzu always walk away: Konoha needs them later that year.
+Facts: twodoors.played, twodoors.alive, twodoors.school, twodoors.calm.
+Whoever carries the Two-Tails themselves can't read the book.
+Tests: tools/check-yugito-story.cjs, tools/smoke-crisis-twodoors.js (both new).
+Next: the "After that" list, starting with Iruka. No Sakura.
+
+Note: who may take part in a personal event (the owner's request, 31 Dec).
+src/crisis-reasons.js holds a table per event: who belongs there (clan, family, bond of 35, a book that leads to it, office), and which reasons anybody else can have.
+src/crisis.js asks before the event starts (A.ask, survives a reload). Without a reason, or at home, it runs unseen: past[id].out is 1, no reward, no bonds, no trauma, and only the official version is told.
+First event with it: massacre (src/crisis-massacre-ways.js: eyes, root, rota; facts massacre.thief, massacre.rootgate). An event without an entry in the table is open to everybody, as before.
+Tests that drive scenes directly set SL_ANYONE; who gets in is tested in tools/smoke-crisis-reasons.js.
+Second release: fifteen more events in src/crisis-ways.js (whitefang, quiet, leaving, envoy, blank, cliff, forest, farbank, bounty, rain, redsand, vigil, kettle, twodoors, fourth).
+Each has a stranger's own route (own:1); the choice is kept as the fact <event>.own. Remember: RANK_IDX genin is 2, chūnin 3, jōnin 5.
+Open to everybody on purpose: kyuubi, crush, pain, crater, harbour, threedays, clay, loud, sannin, kannabi, keyhole, decoy and everything before Year 32.
+A new event about particular people needs an entry there.
+
+31 December, fifteen more Mangekyō cinematics (Codex, player review)
+Branch codex/other-eyes from 23c12a4. Keep release approval separate.
+View docs/fifteen-eyes.jpg, docs/inherited-eyes-preview.mp4 and
+docs/time-and-fate-preview.mp4 on that branch. No change to the story queue.
+The earlier Kagutsuchi and Gunbai batch was already merged in f286bd0.
+src/cine-legacy.js and src/cine-time.js finish cinematic coverage of all
+left and right powers. Clan → Bloodline replays owned and inherited powers.
+See docs/animation-rules.md for the two groups and outcome details.
+After merging rebuild index.html. No new fields in the saved life.
+Passed check-legacy-eyes, check-four-wishes (390 and 834 px, 42 fetched
+packs), check-wish-effects, check-arms, check-cinema and check-cinema-iii.
+Also passed smoke-msnew, smoke-ms-rework, smoke-owneyes, smoke-ms-trees,
+smoke-enton and smoke-eyefx. The videos use the Canvas fallback.
+
+Iruka's book ("Please Excuse Iruka") and the event of Year 73 in Konoha
+quests/story-iruka_umino.json (new): 11 chapters, Konoha, 57-99.
+Chapter 7 is the event src/crisis-mill.js ("The Mill"): a dam, a boat that holds nine.
+Ends: night (left alone: Iruka goes back in, found at midnight, reprimand), all (home before dark),
+counted (somebody told him they're all there), prevented (no Iruka). Nobody dies.
+The boy with the orange crayon is Naruto only if both parents are gone and he isn't the
+player's own brother, otherwise Kaito (line "ownboy", MILL.own()).
+Facts: mill.played, mill.boy, mill.dry, mill.counted, mill.reprimand, mill.mizuki.
+Reasons to be there: src/crisis-ways.js (escort, sack, oak).
+The scroll night (Years 74-75, charquests1.js) isn't touched.
+Tests: tools/check-iruka-story.cjs, tools/smoke-crisis-mill.js (both new).
+Next: Hiruzen and Danzo. No Sakura.
+
+The book of Hiruzen and Danzo ("I Was Just About To") and the event of Year 64 in Konoha
+quests/story-hiruzen_sarutobi.json (new): 11 chapters, Konoha, 14-99, one book for both.
+Chapter 8 is the event src/crisis-shortway.js ("The Short Way"), an ambush on the way to the temple.
+Ends: known (as told: it fails, Hiruzen knows and says nothing), off (Danzo calls it off),
+said (they say it to each other), prevented (Hiruzen isn't Hokage that year, or Danzo's gone).
+Nobody dies. Facts: shortway.played, shortway.said, shortway.off, shortway.calm, shortway.hurt.
+Chapters 3-7 and 9 need Hiruzen under the hat, 10 needs Danzo, 11 is for everybody.
+Reasons to be there: src/crisis-ways.js (dead, guard, twelve).
+Tests: tools/check-hiruzen-story.cjs, tools/smoke-crisis-shortway.js (both new).
+Next: Kurenai. No Sakura.
+
+Kurenai's book ("One Thing Wrong") and the event of Year 77 in Konoha
+quests/story-kurenai_yuhi.json (new): 11 chapters, Konoha, 53-90.
+Chapter 9 is the event src/crisis-wetpaint.js ("Wet Paint"): Yakumo Kurama paints the village.
+Ends: own (as told: she beats the one with the horns herself), door (Kurenai's told her the truth
+and Yakumo takes her anger back), sealed (somebody seals her a second time), prevented (one of them's gone).
+Nobody dies. Facts: wetpaint.played, wetpaint.door, wetpaint.sealed, wetpaint.calm, wetpaint.sold.
+Chapter 10 has two beginnings: Asuma dead (the balcony) or alive (the cradle).
+Fixed: Hiruzen's chapter 6 opens in Year 61 no matter which of the two has the hat.
+Tests: tools/check-kurenai-story.cjs, tools/smoke-crisis-wetpaint.js (both new).
+Next: Kimimaro. No Sakura.

@@ -2,6 +2,11 @@
 function ampSage154(f){return (typeof sgActive154==='function'?sgActive154(f):f.mode&&f.mode.k==='sage'&&!f.mode.gather&&f.mode.t>0)?1.5:1;}
 function ampPassive154(f,scale){return scale==='taijutsu'&&f.impact154?1.30:1;}
 function ampRate154(c){return c.channel154===2||c.channel154===4?c.channel154:1;}
+// A selected boost is optional. Fall back to base cost if it cannot be paid.
+function ampPaidRate154(c,f,m){
+  var rate=ampRate154(c);
+  return ampEligible154(m)&&f.ch>=m.cost*rate?rate:1;
+}
 function ampScale154(f,rate){
   var efficient=clamp(Number(f.st.chakra_control)||0,0,100)/100;
   return 1+(rate===4?2:rate===2?1:0)*(.5+.3*efficient);
@@ -11,7 +16,7 @@ function ampEligible154(m){
 }
 // Only direct damage scales with extra chakra. All other effects keep their original values.
 function ampDescription154(c,m){
-  var f=c.p,rate=ampEligible154(m)?ampRate154(c):1,i=0;
+  var f=c.p,rate=ampPaidRate154(c,f,m),i=0;
   var hits=(m.fx||[]).filter(function(e){return e.k==='d';});
   return catDesc(m).replace(/dmg [0-9]+/g,function(original){
     var e=hits[i++];if(!e)return original;
@@ -34,8 +39,8 @@ catItems=function(c){
   if(rate>1)Object.keys(groups).forEach(function(k){groups[k].forEach(function(it){
     var m=it.x.move;
     if(!ampEligible154(m))return;
-    it.x.cost=m.cost*rate;
-    if(it.ok&&it.x.cost>c.p.ch){it.ok=false;it.why='lower chakra spend';}
+    it.x.cost=m.cost*ampPaidRate154(c,c.p,m);
+    it.baseSpend=it.ok&&it.x.cost===m.cost;
   });});
   return groups;
 };
@@ -44,9 +49,10 @@ doAction=function(c,f,o,act){
   if(!f.isP||ampRate154(c)===1||typeof act!=='string'||act.indexOf('t:')!==0||hasSts(f,'seal'))return ampDo154.apply(this,arguments);
   var m=f.moves.find(function(x){return x.id===act;});
   if(!ampEligible154(m))return ampDo154.apply(this,arguments);
-  var cost=m.cost,rate=ampRate154(c);
-  if(f.ch<cost*rate){c.log.push('Insufficient chakra. Lower the spend.');return;}
+  var cost=m.cost,rate=ampPaidRate154(c,f,m);
+  if(f.ch<cost){c.log.push('Insufficient chakra.');return;}
   c.channel154=1;
+  if(rate===1)return ampDo154.apply(this,arguments);
   try{
     m.cost=cost*rate;
     f.amp154=ampScale154(f,rate);

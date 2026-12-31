@@ -224,12 +224,12 @@ var ENGINE=(function(){
 
   /* effects of the scene script (episode.js), and which words they need */
   var OLD=[[/^bond:(@?\w+)[+-]\d+$/,'who'],[/^happy[+-]\d+$/],[/^(trauma|heal)\+\d+$/],[/^hp[+-]\d+$/],[/^xp\+\d+$/],[/^ryo[+-]\d+$/],[/^rep[+-]\d+$/],[/^stat:(\w+)\+\d+$/,'stat'],[/^keep:([\w ]+)$/],
-    [/^q:\w+=(.+)$/,'text'],[/^mem:(@?\w+)=(.+)$/,'who','text'],[/^item:([^=]+)=(.+)$/,'text','text'],[/^drop:.+$/],[/^log:(.+)$/,'text'],[/^end:\w+$/],[/^do:(\w+)$/,'hook'],[/^fight:([^|]+)(?:\|(?:spar)?)?(?:\|[DCBAS])?$/],[/^test:(\w+)\|\d+$/,'stat']];
-  var OLDN=['bond','happy','trauma','heal','hp','xp','ryo','rep','stat','keep','q','mem','item','drop','log','end','do','fight','test'];
+    [/^q:\w+=(.+)$/,'text'],[/^mem:(@?\w+)=(.+)$/,'who','text'],[/^item:([^=]+)=(.+)$/,'text','text'],[/^drop:.+$/],[/^log:(.+)$/,'text'],[/^end:\w+$/],[/^do:(\w+)$/,'hook'],[/^fight:([^|]+)(?:\|(?:spar)?)?(?:\|[DCBAS])?$/],[/^test:(\w+)\|\d+$/,'stat'],[/^vote:\w+$/],[/^will:\d+$/]];
+  var OLDN=['bond','happy','trauma','heal','hp','xp','ryo','rep','stat','keep','q','mem','item','drop','log','end','do','fight','test','vote','will'];
   function fxp(x){var m=/^([a-z]+)(?::([\s\S]*)|([+-]\d+))?$/.exec(x);return m?{n:m[1],a:m[3]!=null?m[3]:m[2]!=null?m[2]:''}:null;}
   function effect(x,env,bad){
     if(typeof x!=='string')return bad('an effect must be a text');if(env.open&&x.indexOf('$')>=0)return;
-    var q=/^\?([^ ?]+)\? ([\s\S]+)$/.exec(x);if(q){if(!/^0?\.\d+$/.test(q[1])){cond(q[1],env,bad);env=Object.assign({},env,{fxsure:Object.assign({},env.fxsure,surely(q[1],{}))});}if(/^(fight|test):/.test(q[2]))return bad('effect "'+x+'": a try can’t have a condition, the choice can');return effect(q[2],env,bad);}var p=fxp(x),i,m;
+    var q=/^\?([^ ?]+)\? ([\s\S]+)$/.exec(x);if(q){if(!/^0?\.\d+$/.test(q[1])){cond(q[1],env,bad);env=Object.assign({},env,{fxsure:Object.assign({},env.fxsure,surely(q[1],{}))});}if(/^(fight|test|vote|will):/.test(q[2]))return bad('effect "'+x+'": a try can’t have a condition, the choice can');return effect(q[2],env,bad);}var p=fxp(x),i,m;
     if(p&&FXS[p.n]){m=FXS[p.n].check?FXS[p.n].check(p.a,env,bad):args2(FXS[p.n].args||'',p.a,env,bad);if(m)bad('effect "'+x+'": '+m);return;}
     if(env.fx&&env.fx(x))return;
     for(i=0;i<OLD.length;i++)if((m=OLD[i][0].exec(x))){
@@ -259,7 +259,7 @@ var ENGINE=(function(){
         var at=function(m){bad('#'+n+' line '+k.ln,m);},sure=k.if?surely(k.if,{}):{};if(k.if)cond(k.if,env,at);
         words(k.t,env,sure,at);if(k.r)words(k.r,env,sure,at);
         [k.to,k.lose].filter(Boolean).forEach(function(t){if(/[\[{]/.test(t)){t.replace(/\w+/g,function(w){if(s.s[w])out[n].push(w);return '';});return;}if(t!=='end'&&!s.s[t])at('leads to "'+t+'", and there is no such scene');else out[n].push(t);});
-        var dice=k.fx.filter(function(x){return /^(fight|test):/.test(x);}).length;if(k.lose&&dice!==1)at('has two ways on, but no fight: or test: that decides');if(!k.lose&&dice)at('has a fight: or test:, but only one way on');
+        var dice=k.fx.filter(function(x){return /^(fight|test|vote|will):/.test(x);}).length;if(k.lose&&dice!==1)at('has two ways on, but no fight:, test:, vote: or will: that decides');if(!k.lose&&dice)at('has a fight:, test:, vote: or will:, but only one way on');
         var e2=Object.assign({},env,{fxsure:sure});k.fx.forEach(function(x){effect(x,e2,at);});});});
     var seen={},q=[s.start];if(d.starts)q=q.concat(d.starts);while(q.length){var n=q.pop();if(seen[n]||n==='end')continue;seen[n]=1;q=q.concat(out[n]||[]);}
     s.order.forEach(function(n){if(!seen[n])bad('#'+n+' line '+s.s[n].ln,'can never be reached');});
@@ -275,8 +275,9 @@ var ENGINE=(function(){
   EP.EXT.fx=function(x,C,c){var q=/^\?([^ ?]+)\? ([\s\S]+)$/.exec(x);if(q)return (/^0?\.\d+$/.test(q[1])?roll('maybe|'+curYear()+C.th.id+C.scene+x)<+q[1]:EP.has(q[1],C))?EP.apply([q[2]],C,c||{}).join(' · '):'';
     var p=fxp(x),f=p&&FXS[p.n];return f?f.fn(p.a,C,c)||'':null;};
   EP.EXT.tok=function(k,C){var m=/^(\w+):?(.*)$/.exec(k),w=m&&WORDS[m[1]];return w?w.fn(m[2],C):null;};
-  EP.EXT.test=function(k,C){var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return null;var p=odds(x);return roll('test|'+curYear()+'|'+C.th.id+'|'+C.i+'|'+C.scene+'|'+k.t)<p?'win':'lose';};
-  EP.EXT.hint=function(k){var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return '';var p=odds(x);return ' ('+(p>=.8?'very likely':p>=.6?'likely':p>=.4?'even odds':p>=.2?'risky':'desperate')+')';};
+  function voted(k){var x=k.fx.filter(function(f){return /^vote:/.test(f);})[0];if(x)return ENGINE.vote(x.slice(5));x=k.fx.filter(function(f){return /^will:/.test(f);})[0];return x?ENGINE.will(+x.slice(5)):null;} // hands are counted, not rolled (house.js); a child decides by its trust in you (lineage.js)
+  EP.EXT.test=function(k,C){var z=voted(k);if(z)return z.win?'win':'lose';var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return null;var p=odds(x);return roll('test|'+curYear()+'|'+C.th.id+'|'+C.i+'|'+C.scene+'|'+k.t)<p?'win':'lose';};
+  EP.EXT.hint=function(k){var z=voted(k);if(z)return z.say||' ('+z.yes+' hands for it, '+z.no+' against)';var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return '';var p=odds(x);return ' ('+(p>=.8?'very likely':p>=.6?'likely':p>=.4?'even odds':p>=.2?'risky':'desperate')+')';};
   function odds(x){var m=/^test:(\w+)\|(\d+)$/.exec(x);return clamp(.5+((S.stats[m[1]]||0)*.75+(S.level||1)*.25-m[2]-(ENGINE.hard?ENGINE.hard():0))/60,.05,.95);}
   /* a context without a scene: for conditions and texts of the yearly machinery */
   function plain(id,w){var P=null,C={th:{id:id||'engine'},E:st(),i:0,scene:'',tag:tagOf};Object.defineProperty(C,'P',{get:function(){return P||(P=folk(w));},enumerable:true});return C;}
@@ -409,7 +410,7 @@ var ENGINE=(function(){
     if(k.lose&&!res){if((t=EP.EXT.test(k,C)))res=t;else return {ok:true,fight:k.fx.filter(function(x){return /^fight:/.test(x);})[0].slice(6).split('|'),i:i};}
     if(k.once)(c.o=c.o||[]).push(c.n+'.'+i);
     var r=EP.text(k.r,C),chips=EP.apply(k.fx,C,c),to=S.alive?EP.text(k.lose&&res!=='win'?k.lose:k.to,C):'end';
-    if(k.lose&&/^test:/.test(k.fx.join('|').match(/(fight|test):/)[0]))chips.unshift(res==='win'?'It works':'It goes wrong');
+    if(k.lose&&/^test:/.test(k.fx.join('|').match(/(fight|test|vote|will):/)[0]))chips.unshift(res==='win'?'It works':'It goes wrong');else if(k.lose&&/^will:/m.test(k.fx.join('\n')))chips.unshift(res==='win'?'💭 You’re believed':'💭 The answer’s no');else if(k.lose&&/^vote:/m.test(k.fx.join('\n')))chips.unshift(res==='win'?'✋ The hands are enough':'✋ Too few hands');
     if(to==='end'){
       if(S.alive&&S.age>=6)chips=chips.concat(EP.apply([big(m)?'xp+40':'xp+20'],C,c));var tt=EP.text(m.d.t,ctx(m,c.w,c.n));close(e,c,m,false,tt);save();return {ok:true,end:true,x:r,c:chips,t:tt,dead:!S.alive};}
     if(!s[to])throw Error('no scene '+to+' in '+c.k);c.n=to;c.r=r;c.c=chips;c.vn=e.vn=(e.vn||0)+1;saw(e,m);save();return {ok:true};}
@@ -431,7 +432,7 @@ var ENGINE=(function(){
     var r=choose(i,res);if(!r.ok)return;if(r.fight)return battle(r);if(!r.end)return show();if(r.dead)return;
     put({title:'🎬 '+r.t,html:'<div class="ep">'+EP.paras([r.x||'And that was that.'])+EP.chips(r.c)+'</div>',choices:[{text:'Back to my year'}],bind:function(){$('mbox').scrollTop=0;}});});
   function battle(r){
-    var f=r.fight,spar=f[1]==='spar',at=st().cur.n,own=S,rk=f[2]||(S.age<13?'D':(RANK_IDX[S.rank]||0)>=5?'A':(RANK_IDX[S.rank]||0)>=3?'B':'C'),en=CHAR[full('person',f[0])]?stEnemy(CHAR[full('person',f[0])].name,full('person',f[0]),rk):genEnemy(rk,{generic:1});
+    var f=r.fight.slice(),sl=st().cur.w[f[0]],sp=sl&&EP.person(sl);if(sp)f[0]=sp.cid?sp.cid.replace(/^char_/,''):sp.name;var spar=f[1]==='spar',at=st().cur.n,own=S,rk=f[2]||(S.age<13?'D':'C'),en=CHAR[full('person',f[0])]?stEnemy(CHAR[full('person',f[0])].name,full('person',f[0]),rk):genEnemy(rk,{generic:1});
     if(!en.cid)en.name=f[0];if(S.age<13)en.lv=Math.max(1,Math.min(en.lv,S.level));
     fight({kind:spar?'spar':'mission',title:en.name,enemy:en,rank:rk,spar:spar,lethal:false,noKS:true,onEnd:function(res){if(S!==own||!S.alive||!st().cur||st().cur.n!==at)return;act(r.i,res==='win'?'win':'lose');}});}
   function open(k){if(!manual()||modalOn)return false;if(!start(k))return false;return show();}

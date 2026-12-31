@@ -1,15 +1,15 @@
 // v0.5.53 weapons: arsenal, grades, weapon/tool moves in fights, loot. ~1 min.
 const fs=require('fs'),path=require('path'),vm=require('vm');const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
-const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
+const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{addEventListener(){},createElement:mkEl,getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WN=ctx.WN;const fail=m=>{console.error('SMOKE-WEAPONS FAIL: '+m);process.exit(1);};
 if(!WN)fail('no WN api');
 // 1. graduation gives a starter kit
 G.newLife({name:'A',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});let S=G.state();
-for(let i=0;i<14&&S.alive;i++){G.ageUp();S.health=100;}
-let w=WN.ensure();if(S.rank==='child'||S.rank==='student'){S.rank='genin';w=WN.ensure();}
+// Inspect the starter kit before automated missions can spend its tools.
+S.age=12;S.rank='genin';let w=WN.ensure();
 if(!w.own.length||!WN.eq())fail('no starter weapon');if(!(w.tl.shuriken>0))fail('no shuriken');
 console.log('starter: '+WN.eq().n+' +'+WN.eq().atk+'% · tools '+JSON.stringify(w.tl)+' carried '+w.ts);
 // 2. fighter gets weapon move + tool moves + perks

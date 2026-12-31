@@ -242,7 +242,7 @@ var EPISODE=(function(){
       if((m=/^log:(.+)$/.exec(x))){c.lg=text(m[1],C);return;}
       if((m=/^end:(\w+)$/.exec(x))){e.end=e.end||{};e.end[C.th.id]=m[1];e.f[C.th.id+'.end_'+m[1]]=curYear();WLEDGER.setFlag('ep.'+C.th.id+'.end',m[1]);return;}
       if((m=/^do:(\w+)$/.exec(x))){if(!HOOKS[m[1]])throw Error('unknown hook '+m[1]);var h=HOOKS[m[1]](C,e);if(h)chips.push(h);return;}
-      if(/^(fight|test):/.test(x))return;
+      if(/^(fight|test|vote|will):/.test(x))return;
       if(EXT.fx&&(m=EXT.fx(x,C,c))!=null){if(m)chips.push(m);return;}
       throw Error('unknown effect "'+x+'" in '+C.th.id);});
     return chips;}
@@ -284,7 +284,7 @@ var EPISODE=(function(){
     var m={title:'🎬 '+(r.t||'It ends here'),html:'<div class="ep">'+paras([r.x||'And that was that.'])+chipsHTML(r.c)+'</div>',choices:[{text:'Back to my year'}],bind:function(){$('mbox').scrollTop=0;}};
     if(modalOn)modalQ.unshift(m);else queueModal(m);}
   function battle(r){
-    var nm=r.fight[0],spar=r.fight[1]==='spar',c=st().cur,at=c.n,own=S,rk=S.age<13?'D':r.fight[2]||(RANK_IDX[S.rank]>=3?'B':'C'),en=genEnemy(rk,{generic:1});
+    var nm=r.fight[0],spar=r.fight[1]==='spar',c=st().cur,at=c.n,own=S,rk=S.age<13?'D':r.fight[2]||'C',en=genEnemy(rk,{generic:1});
     en.name=nm;if(S.age<13)en.lv=Math.max(1,Math.min(en.lv,S.level));
     fight({kind:spar?'spar':'mission',title:nm,enemy:en,rank:rk,spar:spar,lethal:false,noKS:true,onEnd:function(res){
       if(S!==own||!S.alive||!st().cur||st().cur.n!==at)return;act(r.i,res==='win'?'win':'lose');}});}

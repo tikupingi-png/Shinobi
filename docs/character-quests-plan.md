@@ -11,41 +11,59 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 |---|---|
 | Minato, Kakashi, Obito, Shisui, Fugaku, Itachi, Tobirama, Hanzō, Kitsuchi, Killer B, Tsunade | `quests/story-*.json`, each with an event |
 | Naruto: The Boy Who Counts Lanterns (Konoha, 67–75) | `src/charquests1.js` |
-| Gaara: Ten Steps from Gaara (Suna, 69–79) | `src/charquests1.js` |
+| Gaara: Good Night (Suna, 67–80 and later), with Ten Steps from Gaara as a side story | `quests/story-gaara_kazekage.json`, `src/charquests1.js` |
 | Haku, with Zabuza: The Boy Who Wanted to Be Useful (Kiri, 67–75) | `src/charquests2.js` |
+| Madara: The Middle of the River (−12 to 2), Izuna: I Say You’re Wrong (−12 to −2), Naori: Again (−15 to 34), Kawarama: Ready or Not (−21 to 34), Itama: The Bigger Half (−19 to 34), Hashirama: No Helping (−19 to 34), Mito: Later (−19 to 40) | `quests/story-*.json` |
+| Kushina: Tomato (Konoha, 45–71) | `quests/story-kushina_uzumaki.json` |
+| Sakumo: Only Borrowed (Konoha, 36–75, event Year 55) | `quests/story-sakumo_hatake.json`, `src/crisis-whitefang.js` |
+| Sasori, with Chiyo: Who Lets Go First (Suna, 48–90, event Year 57) | `quests/story-sasori.json`, `src/crisis-redsand.js` |
+| Rock Lee: The Right Way Up (Konoha, 68–95, event Year 75) | `quests/story-rock_lee.json`, `src/crisis-forest.js` |
+| Hinata: Snail Post (Konoha, 67–95, event Year 79) | `quests/story-hinata_hyuga.json`, `src/crisis-pain.js` |
+| Shikamaru, with Asuma: Thirty-Nine Pieces (Konoha, 67–95, event Year 78) | `quests/story-shikamaru_nara.json`, `src/crisis-bounty.js` |
+| A (Fourth Raikage): Please Use the Door (Kumo, 52–94, event Year 59) | `quests/story-a_yotsuki.json`, `src/crisis-keyhole.js` |
+| Mei Terumī: Who’s the Coldest One Here? (Kiri, 54–94, event Year 76), with Ao and Chōjūrō | `quests/story-mei_terumi.json`, `src/crisis-kettle.js` |
+| Ōnoki, with Deidara: What Does It Weigh? (Iwa, 62–95, event Year 78) | `quests/story-onoki_tsuchikage.json`, `src/crisis-loud.js` |
+| Kisame: Three Sentences, One Lie (Kiri, 54–93, event Year 79) | `quests/story-kisame_hoshigaki.json`, `src/crisis-fourth.js` |
+| Rin: And You? (Konoha, 54–95, event Year 60) | `quests/story-rin_nohara.json`, `src/crisis-quiet.js` |
+| Temari & Kankurō: That’s Everybody (Suna, 66–97, event Year 76) | `quests/story-temari_kazekage.json`, `src/crisis-vigil.js` |
+| Kabuto: The White Card (Konoha, 61–97, event Year 68) | `quests/story-kabuto_yakushi.json`, `src/crisis-blank.js` |
+| Yugito: Ten Minutes (Kumo, 55–99, event Year 78) | `quests/story-yugito_nii.json`, `src/crisis-twodoors.js` |
+| Iruka: Please Excuse Iruka (Konoha, 57–99, event Year 73) | `quests/story-iruka_umino.json`, `src/crisis-mill.js` |
+| Hiruzen and Danzō: I Was Just About To (Konoha, 14–99, event Year 64) | `quests/story-hiruzen_sarutobi.json`, `src/crisis-shortway.js` |
+| Kurenai: One Thing Wrong (Konoha, 53–90, event Year 77) | `quests/story-kurenai_yuhi.json`, `src/crisis-wetpaint.js` |
 | Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
 | Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |
 
 ## Next, in this order
 
-1. **Batch 2:** Sasuke, Orochimaru, Itama and Hashirama (one story, two brothers), Kushina, Nagato and Konan (from the time after Yahiko; not his death)
-2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee and Neji (with Guy), Hinata
-3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
-4. **Batch 5:** Izuna, Rin, Temari and Kankurō, Kabuto, Yugito
-5. **After that:** Iruka, Hiruzen and Danzō, Kurenai, Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Mito, Yamato, Anko, and the rest of the lists below
+1. **Batch 2** is done, Kushina (“Tomato”) was the last one. So are the founders' books, Mito was the last of those.
+2. **Batch 3:** Sakumo (“Only Borrowed”), Sasori with Chiyo (“Who Lets Go First”), Rock Lee (“The Right Way Up”), Hinata (“Snail Post”) and Neji (“One Degree”) are done.
+3. **Batch 4 (done):** Shikamaru with Asuma (“Thirty-Nine Pieces”), A (“Please Use the Door”), Mei (“Who’s the Coldest One Here?”), Ōnoki with Deidara (“What Does It Weigh?”) and Kisame (“Three Sentences, One Lie”)
+4. **Batch 5 (next):** Rin (“And You?”) and Temari & Kankurō (“That’s Everybody”), Kabuto (“The White Card”), Yugito (“Ten Minutes”), Iruka (“Please Excuse Iruka”), Hiruzen and Danzō (“I Was Just About To”) and Kurenai (“One Thing Wrong”) are done. Next: Kimimaro
+5. **After that:** Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Yamato, Anko, and the rest of the lists below
 
 Sakura: on hold, by the owner's wish. Don't build it until they ask.
 
-## Thin (39)
+## Thin (33)
 
-- **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Neji, Asuma, Shikaku and Inoichi, Orochimaru, Kabuto
-- **Warring States:** Izuna, Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
-- **Suna:** Chiyo, Sasori, Third Kazekage, Rasa, Pakura
-- **Kiri:** Gengetsu, Mangetsu, Mei, Kisame, Kimimaro
-- **Iwa, Kumo, Ame:** Mū, Ōnoki, Deidara, A (Fourth Raikage), Third Raikage, Nagato, Konan
+- **Konoha:** Kagami, Nawaki, Dan, Hizashi, Hayate, Asuma, Shikaku and Inoichi (Orochimaru is done: “Good Question”)
+- **Warring States:** Butsuma, Tajima, Ashina
+- **Suna:** Rasa, Pakura (Chiyo and the Third Kazekage have big parts in Sasori's book)
+- **Kiri:** Gengetsu, Mangetsu, Kimimaro
+- **Iwa, Kumo, Ame:** Mū, Third Raikage (Nagato and Konan are done)
 
 (Yahiko has an old quest as well. By the user's wish his death gets no event.)
 
-## Missing (54)
+## Missing (43)
 
-- **Konoha:** Sasuke, Sakura, Hinata, Rock Lee, Might Guy, Shikamaru, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
-- **Suna:** Temari, Kankurō, Baki, Maki, Yashamaru
+- **Konoha:** Sakura, Chōji, Ino, Kiba, Shino, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
+- **Suna:** Baki, Maki, Yashamaru
 - **Kiri:** Suigetsu, Yagura, Utakata, Ao, Chōjūrō
 - **Iwa:** Kurotsuchi, Akatsuchi, Rōshi, Han, Gari
-- **Kumo:** Yugito, Darui, Samui, Omoi, Karui, C, Mabui
+- **Kumo:** Darui, Samui, Omoi, Karui, C, Mabui
 - **Without a village:** Karin, Hidan, Kakuzu, Jūzō
 
-(Might Guy is in the S-rank story of the Eight Gates; a story of his own should wait until that one is in.)
+(Might Guy has his ten chapters. The S-rank story of the Eight Gates has to fit to them when it comes.)
 
 ## Rules for the next ones
 

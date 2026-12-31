@@ -12,7 +12,7 @@ const ctx={console,Math:math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,
  localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;
 vm.createContext(ctx);vm.runInContext(scripts[0],ctx,{timeout:10000});
-const exposed=scripts[1].replace(/boot\(\);(\s*\}\)\(\);\s*)$/,'window.__ev=function(x){return eval(x)};boot();$1');
+const exposed=scripts[1].replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');
 assert.notEqual(exposed,scripts[1],'boot hook not found');
 vm.runInContext(exposed,ctx,{timeout:15000});
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=ctx.GW_API,T=ctx.TW,VF=ctx.VF,ev=ctx.__ev;
@@ -58,3 +58,18 @@ for(const [kg,mode] of [[{kg_sharingan:{stage:3,mastery:80}},'already_owned_bonu
   assert(api.choose(id,scene.choices[0].id,s).ok);
 }
 console.log('Shisui awakening checks passed for eligible Uzumaki, non-eligible Uzumaki, and Uchiha.');
+for(const [clan,blood,dest,expected] of [
+ ['clan_nara',{clan_uchiha:25},null,'kg_sharingan'],
+ ['clan_nara',{clan_uchiha:10},null,null],
+ ['clan_hyuga',{},null,'kg_byakugan'],
+ ['clan_senju',{},'kg_volcano_release','kg_volcano_release'],
+ ['clan_senju',{},'kg_typhoon_release','kg_typhoon_release']
+]){
+ const s=life(clan,64,7,24);
+ Object.assign(s,{rank:'genin',village:'village_konoha',team:null,family:[],kg:{},blood:{[clan]:75,...blood},eligible:{clan_uchiha:false},
+ npc:{char_shisui_uchiha:{met:true,rel:60}},destiny:dest?{[dest]:{guaranteed:1}}:{}});
+ before(s);const opened=api.accept(id,s);assert(opened.ok,opened.reason);
+ const out=strike(s);assert.ok(out.ok);assert.deepEqual(Object.keys(s.kg),expected?[expected]:[]);
+ assert.equal(/small animals/.test(out.narrative),expected==='kg_sharingan');
+}
+console.log('Mixed blood, dormant Sharingan, Byakugan and both new Senju releases passed');

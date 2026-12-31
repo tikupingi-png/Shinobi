@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${OUT:?set OUT to a working folder}"
+for n do
+ ./shot "$n" video | ffmpeg -threads 1 -v error -y -f image2pipe -framerate 30 -vcodec mjpeg -i pipe:0 -vf 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p' -threads 2 -c:v libx264 -preset veryfast -crf 15 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart "$OUT/$n.raw.mp4"
+done

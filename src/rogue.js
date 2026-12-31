@@ -300,9 +300,9 @@ function rgRegionOwner(rid){
 
 function rgMakeEnemy(name, tier, opts){
   opts = opts || {};
-  var tierLv = { D: 4, C: 10, B: 18, A: 28, S: 42 };
+  var tierLv = TIER_LV;
   var tierBase = { D: 28, C: 42, B: 56, A: 70, S: 76 };
-  var lv = opts.lv || Math.max(2, Math.round(((tierLv[tier] || 15) + (S ? S.level : 10)) * 0.52) + ri(-2, 2));
+  var lv = opts.lv || Math.max(2, (tierLv[tier] || 15) + ri(-2, 2));
   var base = opts.base || clamp(Math.round((tierBase[tier] || 50) + (opts.powerAdj || 0)), 20, 96);
   var en = {
     name: name,
@@ -510,6 +510,7 @@ function rgRefreshBoard(force, manual){
 
   // Pick up to 3 canon targets (era-aware via canonAlive, strictly excluding Shared World Ledger deaths)
   var canonPool = RG_CANON_TARGETS.filter(function(t){
+    if(!uchihaEnemy(t.id,y))return false;
     if(S && S.canonId && t.id === S.canonId) return false;
     if(window.WLEDGER && window.WLEDGER.isDead(t.id)) return false;
     if(S && S.killed && S.killed[t.id] != null) return false;
@@ -518,6 +519,7 @@ function rgRefreshBoard(force, manual){
     if(r.pendingTurnIn && r.pendingTurnIn.charId === t.id) return false;
     if(r.completedBounties.some(function(cb){ return cb && (cb.charId === t.id || cb.name === t.name); })) return false;
     if(typeof canonAlive === 'function' && !canonAlive(t.id, y)) return false;
+    if(cloakOff(t.id) || t.id === 'char_sasori' && y < 58) return false; // nobody pays for somebody who's at home
     return true;
   });
   // Merge era-filtered targets from lazy-loaded rogue-content.json (49 canon portraits + pack targets)
@@ -529,6 +531,7 @@ function rgRefreshBoard(force, manual){
       if(window.WLEDGER && window.WLEDGER.isDead(cid || pt.name)) return false;
       if(cid && S && S.killed && S.killed[cid] != null) return false;
       if(cid && S && S.npc && S.npc[cid] && S.npc[cid].dead) return false;
+      if(cid&&!uchihaEnemy(cid,y))return false;
       if(r.activeBounty && (r.activeBounty.packId === pt.id || (cid && r.activeBounty.charId === cid))) return false;
       if(r.pendingTurnIn && (r.pendingTurnIn.packId === pt.id || (cid && r.pendingTurnIn.charId === cid))) return false;
       if(r.completedBounties.some(function(cb){ return cb && (cb.packId === pt.id || (cid && cb.charId === cid) || cb.name === pt.name); })) return false;
@@ -865,7 +868,7 @@ function rgWarMercenary(warId, hireSide){
   if(!war){ toast('Warfront is no longer active'); return false; }
   var foe = (hireSide === 'A') ? war.sideB : war.sideA;
   var ally = (hireSide === 'A') ? war.sideA : war.sideB;
-  var rk = S.level >= 25 ? 'A' : S.level >= 14 ? 'B' : 'C';
+  var rk = 'A';
   var pay = { C: 32000, B: 62000, A: 110000, S: 160000 }[rk] || 50000;
   var en = rgMakeEnemy(vname(foe) + ' Vanguard Captain', rk, { tough: rk === 'A' });
   r.warActsUsed++;
@@ -906,7 +909,7 @@ function rgWarSabotage(warId){
   var war = rgListActiveWars().filter(function(x){ return x.id === warId; })[0];
   if(!war){ toast('Warfront is no longer active'); return false; }
   var targetVil = R() < 0.5 ? war.sideA : war.sideB;
-  var rk = S.level >= 22 ? 'A' : 'B';
+  var rk = 'B';
   var loot = ri(38000, 82000);
   var en = rgMakeEnemy(vname(targetVil) + ' Supply Commander', rk);
   r.warActsUsed++;
@@ -946,8 +949,8 @@ function rgWarKillEveryone(warId){
   var war = rgListActiveWars().filter(function(x){ return x.id === warId; })[0];
   if(!war){ toast('Warfront is no longer active'); return false; }
   r.warActsUsed++;
-  var baseTier = S.level >= 26 ? 'A' : S.level >= 14 ? 'B' : 'C';
-  var bossTier = S.level >= 28 ? 'S' : baseTier === 'A' ? 'A' : 'B';
+  var baseTier = 'B';
+  var bossTier = 'S';
 
   function finishMassacre(wavesCleared){
     var rr = ensureRogue();
@@ -1130,7 +1133,7 @@ function rgClaimTerritory(regionId, mode){
   }
 
   // Combat takeover
-  var tier = isIndep ? (S.level >= 15 ? 'B' : 'C') : (S.level >= 24 ? 'A' : 'B');
+  var tier = isIndep ? 'C' : 'B';
   var foeName = isIndep ? (reg[1] + ' Bandit Warlord') : (vname(owner) + ' Garrison Captain (' + reg[1] + ')');
   rgStartFight({
     kind: 'mission',

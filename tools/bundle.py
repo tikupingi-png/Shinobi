@@ -167,11 +167,47 @@ def write_index(js, meta):
     for _m in ['faces', 'qol', 'mastery', 'combat2', 'social', 'progress', 'worldmap', 'srank', 'uzu', 'clanhead', 'story', 'warplay', 'romance', 'dmgrank', 'mkboost', 'rasengan', 'modes', 'cleanup', 'newkg', 'trees', 'libplus', 'swords', 'eras', 'seals', 'warfront', 'teamwar', 'allout', 'dialog', 'council', 'romance2', 'history', 'heirs', 'menus', 'msys', 'warstory', 'weapons', 'fame', 'bingo', 'teach', 'clanlife', 'eyes', 'dedup', 'senju', 'allycard', 'squad', 'sengoku', 'gmap', 'kin', 'bijuu', 'ownclan', 'clandip', 'founding', 'tilewar', 'wslife', 'legacy', 'dynasty', 'rumour', 'combo', 'duo', 'board', 'episode', 'episode-arcs', 'episode-people', 'episode-trips', 'beast', 'beast-kurama', 'beast-world', 'canonchild', 'canonchild-minato', 'canonchild-minato2', 'intent', 'frontline', 'erajump']:
         _f = os.path.join(src, _m + '.js')
         if os.path.exists(_f): game = game.replace('/*__' + _m.upper() + '__*/', js_src(_m + '.js'))
-    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline","vista","clanmemory","chronicle","academy154mod","sage154mod","combat154mod","story154154mod","relationships154mod","councilvote154mod","brush","navart","skillart","portraits","rogue","world-ledger","friction","quests","quest-bridge","crisis","crisis-kyuubi","crisis-kannabi","crisis-massacre","crisis-crush","crisis-pain","crisis-decoy","crisis-clay","crisis-harbour","crisis-kinkaku","crisis-sannin","crisis-cliff","crisis-front","engine","engine-world","engine-kinds","engine-inspect","quarrel","quarrel-scenes","summit","summit-kage","summit-scenes","charquests1","charquests2","msnew","msnew-scenes","fightread","hardfoe","paths","learnways","learnways-scenes","paths-data","alllevels","invent","invent-scenes","training","training-scenes","eyefx","warroad","npcsim","clanfolk","upgrades","travel"]:
+    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline","vista","clanmemory","chronicle","academy154mod","sage154mod","combat154mod","story154154mod","relationships154mod","councilvote154mod","brush","navart","skillart","portraits","rogue","world-ledger","friction","quests","quest-bridge","crisis","crisis-kyuubi","crisis-kannabi","crisis-reasons","crisis-massacre","crisis-massacre-ways","crisis-crush","crisis-pain","crisis-rain","crisis-decoy","crisis-clay","crisis-harbour","crisis-leaving","crisis-farbank","crisis-envoy","crisis-threedays","crisis-whitefang","crisis-redsand","crisis-forest","crisis-bounty","crisis-keyhole","crisis-kettle","crisis-loud","crisis-fourth","crisis-quiet","crisis-vigil","crisis-blank","crisis-twodoors","crisis-mill","crisis-shortway","crisis-wetpaint","crisis-ways","crisis-kinkaku","crisis-sannin","crisis-cliff","crisis-front","engine","engine-world","engine-kinds","engine-inspect","quarrel","quarrel-scenes","summit","summit-kage","summit-scenes","charquests1","charquests2","msnew","msnew-scenes","fightread","hardfoe","paths","learnways","learnways-scenes","paths-data","alllevels","invent","invent-scenes","training","training-scenes","eyefx","warroad","npcsim","clanfolk","upgrades","travel"]:
         _f = os.path.join(src, _m + '.js')
         game = game.replace('/*__' + _m.upper() + '__*/', js_src(_m + '.js'))
+    # Late extensions wrap existing gameplay and must run before registration closes.
+    for name in (
+        'beast-east', 'beast-west', 'nine-paths', 'legacy-notes', 'legendfamilies',
+        'continuity', 'madara', 'battlecraft', 'campaign', 'frontiers',
+        'livinghistory', 'powerlegacy', 'cabinet', 'outcasts', 'historyguard', 'moments', 'fordeyes', 'crisis-ford', 'ford-history', 'crisis-kawarama', 'crisis-itama', 'crisis-riverbank', 'crisis-civilwar', 'crisis-pact', 'warring-history', 'fate-events', 'uchiha-legacy', 'uchiha-hearing', 'uchiha-cup', 'crisis-valley', 'growth', 'growth-career', 'nine-defense', 'nine-combat', 'senju-vfx', 'tobirama-rumor', 'kg-awakenings', 'founding-fx', 'founding-links', 'family-scenes', 'family-life', 'family-repair', 'war-year', 'war-fronts', 'war-roles', 'war-fourth',
+    ):
+        marker = '/*__' + name.upper() + '__*/'
+        if game.count(marker) != 1 or game.index(marker) >= game.index('ENGINE.seal();'):
+            raise ValueError(f'Expected exactly one {marker} before ENGINE.seal()')
+        game = game.replace(marker, js_src(name + '.js'))
+    # War rework Phase 4: named commanders, rivals and famous clashes (self-contained, runs before registration closes).
+    if os.path.exists(os.path.join(src, 'war-commanders.js')):
+        if game.count('ENGINE.seal();') != 1:
+            raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('war-commanders.js') + '\nENGINE.seal();', 1)
+    # War rework Phase 5A: peace talks, prisoners, aftermath and rogues (self-contained, after every other module).
+    if os.path.exists(os.path.join(src, 'war-peace.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('war-peace.js') + '\nENGINE.seal();', 1)
+    # Real Village Leadership Phase 1A: unified leadership hub, village roster & duplicate canon Kage fix.
+    if os.path.exists(os.path.join(src, 'village-roster.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('village-roster.js') + '\nENGINE.seal();', 1)
+    # Real Village Leadership Phase 2: ANBU recruitment & noble clan prodigy negotiations (self-contained, before ENGINE.seal()).
+    if os.path.exists(os.path.join(src, 'anbu-recruit.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('anbu-recruit.js') + '\nENGINE.seal();', 1)
+    # Real Village Leadership Phase 3: Kage & Jonin Commander executive decisions (self-contained, before ENGINE.seal).
+    if os.path.exists(os.path.join(src, 'village-exec.js')):
+        if game.count('ENGINE.seal();') != 1: raise ValueError('Expected exactly one ENGINE.seal();')
+        game = game.replace('ENGINE.seal();', js_src('village-exec.js') + '\nENGINE.seal();', 1)
+    game = game.replace("ENGINE.seal();", js_src("village-vote.js") + "\nENGINE.seal();", 1)
+    for module in ('akatsuki.js', 'crisis-rainwar.js', 'crisis-crater.js', 'survivors.js', 'uchiha-verdict.js', 'bonds.js', 'kin-scenes.js', 'scars.js', 'pathfx.js', 'blood-paths.js', 'shock.js', 'field-intel.js', 'letters.js', 'loyal-crow.js', 'field.js', 'owneyes.js', 'enton.js', 'gunbai.js', 'flash.js', 'apprentice.js', 'apprentice-scenes.js', 'students-scenes.js', 'cloak.js', 'cloak-scenes.js', 'house.js', 'house-scenes.js', 'lineage.js', 'lineage-scenes.js',
+                   'cine-iii.js', 'cine-camera.js', 'cine-guardian.js', 'cine-earth.js', 'cine-legend.js', 'cine-ocular.js', 'cine-wishes.js', 'cine-arms.js', 'cine-life.js', 'cine-strike.js', 'cine-sound.js', 'cinema.js'):
+        game = game.replace('ENGINE.seal();', js_src(module) + '\nENGINE.seal();', 1)
     html = html.replace('/*__CSS__*/', css)
-    html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
+    from designs import design_css
+    html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read() + '\n' + design_css(src))
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')
     html = html.replace('<!--__DATA__-->', '<script>' + js + '</script>')
     html = html.replace('<!--__GAME__-->', '<script>\n' + game + '\n</script>')

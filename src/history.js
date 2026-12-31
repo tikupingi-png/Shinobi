@@ -34,7 +34,7 @@ function hxTextOK(title,txt,ch){var all=String(title||'')+' '+String(txt||'');tr
 if(typeof erNewsYear==='function'){var _hxNews=erNewsYear;erNewsYear=function(y){var n=_hxNews.apply(this,arguments);if(n&&!hxTextOK('',n))return null;return n;};}
 if(typeof stModal==='function'){var _hxStM=stModal;stModal=function(title,text,ch){if(S&&!hxTextOK(title,text,ch)){if(window.SL_DEBUG)console.log('history: skipped '+title);return;}return _hxStM.apply(this,arguments);};}
 /* era chapters: rank caps (no Genin/front chapters for the Kage) */
-var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w3_sakumo:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
+var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
 if(typeof erOK==='function'){var _hxErOK=erOK;erOK=function(c,y){if(!_hxErOK.apply(this,arguments))return false;var mx=HX_ER_MAX[c.id];if(mx!=null&&erRank()>mx)return false;return hxTextOK(c.t,c.x);};}
 /* story events: village events with child/Genin themes get an age and rank cap; the Jōnin sensei event is for Jōnin, not the Kage */
 var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_water:[99,5],m_grad:[15,1],i_stone:[15,2],i_onoki:[25,3],u_storm:[99,99],a_orphans:[99,99],
@@ -46,7 +46,7 @@ if(typeof erOK==='function'){var _hxErOK2=erOK;erOK=function(c,y){if(c&&c.id==='
 /* story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets a dangerous
    Zabuza at about level +12, not level 46); canon characters keep their own strength */
 var HX_RT={child:'D',student:'D',genin:'C',chunin:'B',spjonin:'A',jonin:'A',anbu:'A',kage:'S'};
-if(typeof stEnemy==='function'){var _hxSE2=stEnemy;stEnemy=function(name,cid,tier,lvAdj){var e=_hxSE2.apply(this,arguments);try{if(!cid&&e&&S){var me='DCBAS'.indexOf(HX_RT[S.rank]||'C'),it='DCBAS'.indexOf(tier||e.tier||'A'),d=it-me;
+if(typeof stEnemy==='function'){var _hxSE2=stEnemy;stEnemy=function(name,cid,tier,lvAdj){var e=_hxSE2.apply(this,arguments);try{if(!cid&&e&&S&&S.age<13){var me='DCBAS'.indexOf(HX_RT[S.rank]||'C'),it='DCBAS'.indexOf(tier||e.tier||'A'),d=it-me;
     var cap=S.level+(d>0?Math.min(10,Math.max(4,d*4)):2)+(lvAdj||0);if(e.lv>cap)e.lv=Math.max(1,cap);}}catch(x){}return e;};}
 /* ----- clans belong to villages ----- */
 function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}
@@ -79,8 +79,9 @@ if(typeof srkIsEnemy==='function'){var _hxSE=srkIsEnemy;srkIsEnemy=function(c){i
   var five=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];if(curYear()>=79&&five.indexOf(c.village)>=0&&five.indexOf(S.village)>=0&&!(typeof wdAtWar==='function'&&wdAtWar(c.village))){var k=null;try{k=kageOf(c.village,curYear());}catch(e){}if(k&&k.c&&k.c.id===c.id)return false;}
   if(c.clan==='clan_uzumaki'&&!hxUzuFoeOK())return false;return true;};}
 /* canon roles name titles people only get later (e.g. "Fifth Mizukage" while they are 17): describe them as they are this year */
-function hxRole(c,y){var r=String((c&&(c.bio||c.role))||'');y=y==null?curYear():y;var m=r.match(/(First|Second|Third|Fourth|Fifth|Sixth) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)( of \w+)?/);if(!m)return r;
-  var k=null;try{k=kageOf(c.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return r;var T=kageTerms(c.village)||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
+function hxRole(c,y){var r=String((c&&(c.bio||c.role))||'');y=y==null?curYear():y;var m=r.match(/(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)( of \w+)?/);if(!m)return r;
+  if(c&&c.id&&window.VLEAD&&VLEAD.isDisplacedCanonKage(c.id,c.village,y))return r.replace(m[0],'senior shinobi'+(m[3]||''));
+  var k=null;try{k=kageOf(c.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return k.title?r.replace(m[0],k.title+(m[3]||'')):r;var T=kageTerms(c.village)||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
   return r.replace(m[0],past?'former '+m[0]:'shinobi'+(m[3]||''));}
 if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxSV.apply(this,arguments);try{V.bio=hxRole(c);}catch(e){}return V;};}
 /* arranged matches come from your own village's clans */

@@ -1,7 +1,7 @@
 /* ---------- Batch D: "Switch to child" while alive (child.js) ----------
    Inlined into game.js by the bundler (CHILD placeholder), so it shares S, log, queueModal, continueAs, kidClans, syncTree, ...
    Plays on as one of your living children while YOU stay alive as an NPC relative (still ageing, can die via the normal NPC logic).
-   Reuses continueAs() for the inheritance (half ryo, quarter rep, half bonds, bloodline, traits, siblings, tree, generation+1).
+   Reuses continueAs() for the inheritance (half ryo, quarter rep, half clan and village standing, bloodline, traits, siblings, tree, generation+1).
    State it owns (optional; ensure() migrates old saves): S.past = [{name,gen,clan,village,age,year,rank,level,kg,mk,missions,rep,kids,node,living}], S.switches = count.
    Eligibility (CH_MIN_AGE): you are alive; the child is in S.kids (so you are the parent), is alive, and is age 6+ (Academy age). */
 var CH_MIN_AGE=6;
@@ -17,7 +17,7 @@ function chClans(k){return kidClans(k);}
 function chSpec(id,only){ // the confirm modal spec: {title,text,choices}
   var c=chCan(id);if(!c.ok)return null;var k=chKid(id),cl=chClans(k),kage=S.rank==='kage';
   var txt='You will play on as '+k.name+' (age '+k.age+'). You, '+S.name+' (age '+S.age+', '+rankTitle()+'), stay in the family as a living relative: you keep ageing and can still die later.\n\n'+
-    'Carried over: half your ryō ('+fmt(Math.floor(S.ryo/2))+'), a quarter of your reputation, half your bonds, the bloodline and traits, and the memory of your life.\n'+
+    'Carried over: half your ryō ('+fmt(Math.floor(S.ryo/2))+'), a quarter of your reputation, half your clan and village standing, the bloodline and traits, and the memory of your life.\n'+
     'Left behind: your rank, level, jutsu and posts.'+(kage?'\nYou step down as '+VILLAGES[S.village].kage+' first; the council votes the next one.':'')+'\n\nThis cannot be undone.';
   var ch=cl.map(function(cid){return {text:'Switch to '+k.name+(cl.length>1?' ('+cname(cid)+')':''),fn:function(){chSwitch(id,cid);}};});
   ch.push({text:'Stay as '+S.name});

@@ -1,8 +1,8 @@
 // v0.5.5 War tab smoke: canon + world-map wars, your front, attacks and territory, 8 key shinobi and forced victory, 50 random lives.
 const fs=require('fs'),path=require('path'),vm=require('vm');const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
-const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},remove(){},appendChild(){},getAttribute(){return null;},insertAdjacentHTML(){}};}
+const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{addEventListener(){},removeEventListener(){},createElement(){return mkEl();},body:mkEl(),getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WT=ctx.WT;const fail=m=>{console.error('SMOKE-WARFRONT FAIL: '+m);process.exit(1);};
 if(!WT)fail('no WT api');
@@ -67,7 +67,7 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
    const t=S.wt;if(t&&t.ao&&Object.keys(t.ao).length)n++;if(S.ryo>r0)ry++;if(JSON.stringify(S.inv.gear.weapon)!==w0)wp++;if(S.log.some(l=>/all-out battle/.test(l.t)&&/✨/.test(l.t)))aw++;}
  console.log('all-out battles: '+n+'/'+lives+' lives fought one in 2 war years, '+aw+' awakenings, '+wp+' new weapons, '+ry+' got ryō');
  if(n<lives*0.7)fail('too few all-out battles');if(!aw)fail('no awakenings');
- G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=20;S.rank='jonin';S.level=45;S.kg.kg_sharingan={stage:1,mastery:30};
+ G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=20;S.rank='jonin';S.level=45;S.kg.kg_sharingan={stage:1,mastery:30};S.destiny={}; // a birth-rolled latent bloodline (e.g. Crystal Release, 20%) would rightly awaken first; clear it so this checks the Sharingan step
  const a=AO.awaken({fallen:[]});if(!/tomoe/.test(a||''))fail('sharingan awakening: '+a);}
 // 9. v0.5.11: Uzushio in the First War has no Konoha front; Ōnoki is not a child in year 16
 {G.newLife({name:'U',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=36;
@@ -96,7 +96,7 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
 // 13. v0.5.19: a village that loses all its land is conquered and leaves the war; capital falls last; unclaimed land can be claimed
 {G.newLife({name:'C',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=20;S.rank='kage';S.level=60;S.ryo=1e6;
  const wd=G.world.ensure();let w=WT.wars().find(q=>q.kind==='c');if(!w.fronts.includes('village_suna'))fail('no Suna front');
- G.world.regions('village_suna').forEach(r=>{if(r[0]!=='suna')wd.own[r[0]]='village_konoha';});S.wmap.s.village_suna=100;WT.decideMine(w.w);
+ G.world.regions('village_suna').forEach(r=>{if(r[0]!=='suna')wd.own[r[0]]='village_konoha';});S.wmap.s.village_suna=100;{const mr=Math.random;Math.random=()=>0;try{WT.decideMine(w.w);}finally{Math.random=mr;}} // Kage surrender talks: headless auto picks a peace term at random; 0 picks the first term (Annex), so the conquest path is always the one checked
  if(wd.own.suna!=='village_konoha')fail('capital not taken when it was the last land: '+wd.own.suna);if(!WT.conq().village_suna)fail('Suna not conquered');
  w=WT.wars().find(q=>q.kind==='c');if(w.fronts.includes('village_suna'))fail('conquered Suna still a front');if(WT.other(w.w).some(x=>x.a==='village_suna'||x.b==='village_suna'))fail('conquered Suna in other fronts');
  WT.conqFate('village_suna','vassal');const r0=S.ryo;WT.conqYear;const un=WT.unclaimed();if(!un.length)fail('no unclaimed land');wd.ap=3;WT.claim(un[0][0]);if(wd.own[un[0][0]]!=='village_konoha')fail('claim failed');

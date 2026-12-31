@@ -1,0 +1,23 @@
+Run from a clean checkout of current main, at repository root.
+
+bash tools/build.sh
+node tools/check-founder-books.js
+node tools/check-valley.js
+node tools/check-sasuke.js
+node tools/check-hearing.js
+node tools/check-cup.js
+node tools/smoke-crisis-cliff.js
+node tools/smoke-crisis-massacre.js
+node tools/check-ford-family.cjs
+node tools/smoke-ford.js
+node tools/smoke-fordeyes.js
+node tools/check-rain-books.cjs
+python3 tools/check-threads.py
+
+The last test needs Python Playwright and Chromium. For browser play use a local HTTP server from the repository root, for example python3 -m http.server 8080 --bind 127.0.0.1. Open a fresh test profile. Keep the player's storage untouched. Check 390px mobile and tablet widths. Test without mocks for final journal and combat navigation.
+
+Edit source first. A new module needs a matching marker in src/game.js and registration in tools/bundle.py. Verify the output includes it. Story JSON is fetched separately. Check the URL registration in src/quests.js, network response, chapter count and ability to play rather than just load it. Keep compatibility with existing quest IDs, unresolved choices, older peace records and prior deaths.
+
+Use world ledger facts for shared state, quest memories for personal decisions, crisis history for the shared result. Once means once even after a save, reload, or heir transition. Test a new life afterward for leaked state.
+
+Publish only requested work. Commit source, tests, docs, changed packs and rebuilt index.html together. Check the remote head again and never force-push over new changes. Do not upload secrets, player saves, private chat logs or unrelated local files. Once GitHub Pages updates, compare the live HTML and each changed pack to the tested files. Repeat the relevant checks against those downloads. Give the player https://tikupingi-png.github.io/Shinobi/?v= followed by the short release SHA. Disclose incomplete checks and remaining bugs.

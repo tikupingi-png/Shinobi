@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
 function game(){
   const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
-  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;vm.createContext(ctx);
+  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;vm.createContext(ctx);
   for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
@@ -23,7 +23,7 @@ function finish(id){until(99);assert(past(id),'the day is recorded');}
 const route=r=>C.routes().find(x=>x.id===r),dead=id=>W.actorStatus(id).state==='dead',flag=k=>S.ledger.flags['crush.'+k],text=id=>past(id).text.join(' ');
 
 // 1. In Konoha it interrupts the year, once, and only one side of it is ever played.
-life();S.age--;ev('ageUp()');assert.equal(A()?.id,'crush');assert(C.html().includes('The finals'));{const a=S.age;ev('ageUp()');assert.equal(S.age,a);}
+life();S.age--;ev('ageUp()');assert.equal(A()?.id,'forest','the forest comes first in Year 75');while(A()?.id==='forest')assert(C.wait());assert(past('forest'));assert.equal(A()?.id,'crush','and the finals come straight after it');assert(C.html().includes('The finals'));{const a=S.age;ev('ageUp()');assert.equal(S.age,a);}
 finish();assert.equal(past().end,'last_seal');assert(!C.start('crush')&&!C.start('crush_suna'));
 // 2. Left alone: the Third seals Orochimaru's arms and dies; the real Kazekage has been dead for weeks. Neither is the player's doing.
 for(const x of [TH,RA]){assert(dead(x),x);assert.equal(W.getDeath(x).killer,ORO);}assert(flag('arms_sealed')&&!flag('third_alive'));assert(!dead(GA)&&!dead(NA));

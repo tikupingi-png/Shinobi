@@ -25,6 +25,7 @@ var TC_T={
  tq_tc_weighted_boulder:{n:'Earth Release: Weighted Boulder',r:'A',t:'ninjutsu',na:'earth',c:130,cd:3,e:[{k:'d',p:520,s:'ninjutsu'},{k:'t',s:'slowed',c:0.9,t:3}],p:520,d:'One touch makes the target many times heavier. 520 power, slows hard.',cl:'canon',g:'deb'},
  tq_tc_rock_fist:{n:'Earth Release: Iron Rock Fist',r:'B',t:'taijutsu',na:'earth',c:60,cd:2,e:[{k:'d',p:310,s:'taijutsu'}],p:310,d:'A fist hardened into stone. 310 power.',cl:'canon',g:'off'}};
 var TC_KNOW={
+ char_izuna_uchiha:['tq_uchiha_great_fireball','tq_uchiha_dragon_fire','tq_uchiha_flame_armament'],
  char_tobirama_senju:['tq_senju_shadow_clone','tq_tr_senju_water_release_water_formation_wall'],
  char_minato_namikaze:['tq_namikaze_flying_thunder_step','tq_tr_namikaze_guiding_thunder','tq_uzumaki_reaper_death_seal','tq_uzumaki_eight_trigrams_seal','tq_senju_shadow_clone'],
  char_kushina_uzumaki:['tq_uzumaki_uzumaki_sealing_method','tq_tr_uzumaki_barrier_canopy_method_formation'],
@@ -461,7 +462,7 @@ function tcStYear(){if(!S||!S.alive)return;var L=tcStS(),tc=tcS(),y=curYear();
   for(var i=L.length-1;i>=0;i--){var st=L[i];st.age++;st.lv+=ri(1,2)+(st.bond>=60?1:0);
     if(st.cid&&!canonAlive(st.cid)){L.splice(i,1);log('🕯️ Your student '+st.name+' died.','bad');S.happiness=clamp(S.happiness-8,0,100);continue;}
     if(!st.cid&&S.wy&&S.wy.a&&Object.keys(S.wy.a).length&&R()<0.03){L.splice(i,1);log('🕯️ Your student '+st.name+' was killed on duty.','bad');S.happiness=clamp(S.happiness-10,0,100);continue;}
-    if(st.lv>=40||st.age>=24){L.splice(i,1);tc.grad.push({name:st.name,y:y,lv:st.lv,cid:st.cid||null});S.rep=(S.rep||0)+5;S.happiness=clamp(S.happiness+6,0,100);
+    if(st.lv>=40||st.age>=24){L.splice(i,1);tc.grad.push({name:st.name,y:y,lv:st.lv,cid:st.cid||null,age:st.age,sex:st.sex,bond:st.bond,own:st.own,js:st.js.length});S.rep=(S.rep||0)+5;S.happiness=clamp(S.happiness+6,0,100);
       log('🎓 '+st.name+' graduated from your teaching (level '+st.lv+', '+st.js.length+' jutsu from you).','good');
       if(tc.grad.length>=3){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf('Great Sensei')<0){S.titles.push('Great Sensei');log('🎓 Three students have graduated under you. People call you a great sensei.','good');}}}}
   tcStOffer();}

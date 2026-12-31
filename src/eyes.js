@@ -73,7 +73,9 @@ var _eyTE3=takeEyes;takeEyes=function(kg,from){
   S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
 /* 5. eye jars: keep taken eyes, transplant later, give them to your clan, or plant Sharingan in your arm like Danzō (no black market yet: Tiku, later) */
 var EY_ARM_MAX=10;
-function eyJarAdd(kg,from,d){var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)?d.kgs.slice():[kg],cid:(d&&d.cid)||null,y:curYear()};if(d&&d.mkSet)j.mkSet=d.mkSet;if(d&&d.mkAb)j.mkAb=d.mkAb.slice();if(d&&d.kin)j.kin=true;if(d&&d.stage!=null)j.stage=d.stage;if(d&&d.fromVault)j.fromVault=true;
+function eyJarAdd(kg,from,d){
+  if(d?.cid==='char_izuna_uchiha'&&FordEyes?.owner()&&!d.fromVault)return false;
+  var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)?d.kgs.slice():[kg],cid:(d&&d.cid)||null,y:curYear()};if(d&&d.mkSet)j.mkSet=d.mkSet;if(d&&d.mkAb)j.mkAb=d.mkAb.slice();if(d&&d.kin)j.kin=true;if(d&&d.stage!=null)j.stage=d.stage;if(d&&d.fromVault)j.fromVault=true;
   if(d&&d.ent){j.ent=d.ent;j.taken=d.taken;j.mast=d.mast;if(d.ms)j.ms=d.ms;if(d.ems)j.ems=d.ems;if(d.mk)j.mk=d.mk;}
   e.jar.push(j);log('🫙 You sealed '+from+'’s '+eyNm(kg)+' in a jar (Clan → Bloodline tab).','kg');}
 function eyArmRisk(){return (S.ey&&S.ey.cells)||S.clan==='clan_senju'?0.05:0.30;}
@@ -101,7 +103,20 @@ if(typeof treeAction==='function'){var _eyTA=treeAction;treeAction=function(a,g)
 /* 4. two eye sockets: you choose which eye goes left and which right (e.g. one Sharingan + one Byakugan). An eye pushed out of both sockets goes to a jar;
    putting it back is surgery (jar → Transplant). Old saves fill the sockets from the eyes they have; extra old eyes stay. */
 var EY_SOCK=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_ketsuryugan'];
-function eySock(){var e=eyS();if(!e.sock){var o=EY_SOCK.filter(function(k){return hasKG(k);});e.sock={L:o[0]||null,R:o[1]||o[0]||null};}return e.sock;}
+function eySock(){
+  var e=eyS();
+  if(!e.sock){
+    var o=EY_SOCK.filter(function(k){return hasKG(k);});
+    e.sock={L:o[0]||null,R:o[1]||o[0]||null};
+  }
+  // The bloodline screen can create an empty pair before the first awakening.
+  // Never refill a single spent eye or displace another bloodline.
+  if(!e.sock.L&&!e.sock.R&&!S.blind&&hasKG('kg_sharingan')&&
+     !(e.stolen&&e.stolen.kg==='kg_sharingan')){
+    e.sock.L=e.sock.R='kg_sharingan';
+  }
+  return e.sock;
+}
 function eyNm(kg){if(!kg)return 'empty';if(kg==='kg_ketsuryugan')return (D.kgs[kg]&&D.kgs[kg].name)||'Ketsuryūgan';return (D.kgs[kg]||{}).name||kg;}
 function eySockPlace(kg,from){if(EY_SOCK.indexOf(kg)<0)return;var sk=eySock();if(sk.L===kg&&sk.R===kg)return;
   if(sk.L===kg){if(!sk.R)sk.R=kg;return;}if(sk.R===kg){if(!sk.L)sk.L=kg;return;}
@@ -113,7 +128,7 @@ function eySwap(side,kg){var sk=eySock(),old=sk[side],other=sk[side==='L'?'R':'L
 function eyRemove(kg){if(!hasKG(kg))return;var e=eyS(),j={kg:kg,from:S.eyeTaken&&S.eyeTaken[kg]?'Transplanted':'Your own',lv:S.level,kgs:[kg],cid:null,y:curYear(),ent:S.kg[kg],taken:!!(S.eyeTaken&&S.eyeTaken[kg]),mast:S.mast&&S.mast['eye:'+kg]};
   if(kg==='kg_sharingan'){j.ms=S.kg.kg_mangekyo_sharingan||null;j.ems=S.kg.kg_eternal_mangekyo_sharingan||null;j.mk=S.mk||null;delete S.kg.kg_mangekyo_sharingan;delete S.kg.kg_eternal_mangekyo_sharingan;S.mk=null;}
   delete S.kg[kg];if(S.eyeTaken)delete S.eyeTaken[kg];EYE_CACHE={};e.jar.push(j);log('🫙 Your '+eyNm(kg)+' went into a jar. You can put it back with surgery (Bloodline tab).','kg');}
-function eyRestore(kg,j){S.kg[kg]=j.ent;if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){}}}
+function eyRestore(kg,j){S.kg[kg]=j.ent;firstTomoe(S);if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){}}}
   if(kg==='kg_sharingan'){if(j.ms)S.kg.kg_mangekyo_sharingan=j.ms;if(j.ems)S.kg.kg_eternal_mangekyo_sharingan=j.ems;if(j.mk)S.mk=j.mk;}
   EYE_CACHE={};log('👁️ Surgery done: your '+eyNm(kg)+' is back.','kg');}
 function eySockSideHTML(side,kg){var ms=typeof mkuHasSocket==='function'&&mkuHasSocket(side)&&S.mk&&S.mk[side],ems=typeof mkuEMS==='function'&&mkuEMS();if(ms){var ab=MKU_AB[ms.ab],ico=mkuEyeIconHTML(ms.set,'ms-eye-sock',ems,ab?ab.n:'Mangekyō');return '<span class="ms-sock-chip">'+ico+'<span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(ab?ab.n:eyNm(kg))+'</span></span>';}return '<span class="ms-sock-chip"><span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(eyNm(kg))+'</span></span>';}
@@ -273,6 +288,7 @@ function izPay(why){var e=eyS();if(e.arm>0){e.arm--;e.dark=(e.dark||0)+1;log('�
 /* death stops and asks: spend an eye, or let it end. The question survives a reload (S.ey.izAsk). */
 function izUse(cause){var e=eyS(),how=izPay('Izanagi');e.izAsk=null;if(!how)return false;
   S.health=40;e.iz=(e.iz||0)+1;S.injuries=[];if(typeof tlAdd==='function')tlAdd('🌀 Izanagi undid your death ('+cause+').','kg');
+  if(!HEADLESS&&!window.SL_AUTO)Cinematic.izanagi();
   log('🌀 Izanagi! You were dead ('+cause+'), and then you were not. Health 40.','good');
   queueModal({title:'🌀 Izanagi',text:(how==='arm'?'A Sharingan in your arm':'Your Sharingan')+' turned what happened into a dream. You stand up unhurt (health 40). '+(how==='arm'?'That arm eye is closed for good.':'That eye is dark for good.')+'\n\nIzanagi uses left: '+izUses()+'.',choices:[{text:'Continue'}]});return true;}
 function izDecline(cause){var e=eyS();e.izAsk=null;e.izNo=1;try{die(cause);}finally{e.izNo=0;}}
@@ -331,7 +347,7 @@ function eyCanVault(){return !!(S&&S.alive&&typeof khIsHead==='function'&&khIsHe
 function eyPickDistinctMSSets(count){
   var own=(S&&S.mk&&S.mk.set)||null;
   var pool=(typeof MKU_SET_IDS!=='undefined'?MKU_SET_IDS:['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima']).filter(function(x){return x!==own;});
-  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito','fugaku','kagami','tajima'].filter(function(x){return pool.indexOf(x)>=0;});
+  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito','fugaku','kagami','tajima','hollow','floating','lastlove','ancestors'].filter(function(x){return pool.indexOf(x)>=0;});
   return pref.slice(0,count||2);
 }
 
@@ -391,19 +407,17 @@ function eyAwakenEMS(d){
   S.kg[MS_EMS_ID]={stage:0,mastery:0};
   S.strain=0;S.blind=false;
   if(S.mk&&S.mk.borrowed)S.mk.borrowed.own=true;
-  var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
   var cand=[];
   if(d&&d.mkSet&&typeof MKU_SETS!=='undefined'&&MKU_SETS[d.mkSet]){
     var st=MKU_SETS[d.mkSet];cand=[st.L,st.R];
   }else if(d&&d.cid&&typeof MKU_OWNERS!=='undefined'&&MKU_OWNERS[d.cid]){
     cand=MKU_OWNERS[d.cid].slice();
   }
-  var pick=cand.filter(function(i){return i&&i!=='susanoo'&&typeof MKU_AB!=='undefined'&&MKU_AB[i]&&owned.indexOf(i)<0;});
-  if(pick.length&&S.mk)S.mk.u2=pick[0];
+  msInherit(cand,d&&(d.mkSet||MKU_OWNER_SET[d.cid]));
   var sk=eySock();if(!sk.L)sk.L='kg_sharingan';if(!sk.R)sk.R='kg_sharingan';
   var got=typeof msSusSync==='function'?msSusSync(true):[];
   var why=(d&&d.fromVault?'as Clan Head, you transplanted the preserved kin Mangekyō of '+d.n+' from the clan vault':'you transplanted the kin Mangekyō of '+(d&&d.n||'your kinsman'));
-  var inh=S.mk&&S.mk.u2&&typeof MKU_AB!=='undefined'&&MKU_AB[S.mk.u2]?MKU_AB[S.mk.u2].n:null;
+  var inh=msDonorNames();
   log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(inh?' You inherit '+inh+'.':''),'kg');
   if(typeof tlAdd==='function')tlAdd('♾️ Awakened Eternal Mangekyō Sharingan ('+(d&&d.n||'kin eyes')+').','kg');
   queueModal({
@@ -500,6 +514,7 @@ function eyDetectEnemyDojutsu(en,sp,fighter){
   if(!en&&!fighter)return null;
   en=en||{};sp=sp||{};
   var cid=en.cid||en.charId||sp.cid||null;
+  if(cid==='char_izuna_uchiha'&&FordEyes?.owner())return null;
   var ch=cid&&CHAR[cid]?CHAR[cid]:null;
   var raw=[];
   function addList(x){
@@ -515,6 +530,7 @@ function eyDetectEnemyDojutsu(en,sp,fighter){
   if(lv>=60&&raw.indexOf('kg_rinnegan')>=0&&raw.some(function(k){return /sharingan/.test(k);})&&raw.indexOf('kg_rinne_sharingan')<0){
     raw.push('kg_rinne_sharingan');
   }
+  if(cid==='char_madara_uchiha'&&FordEyes&&!FordEyes.madaraEMS())raw=raw.filter(k=>k!=='kg_eternal_mangekyo_sharingan');
   if(!raw.length)return null;
   var baseEyes=typeof eyesOf==='function'?eyesOf(raw):raw.filter(function(k){return k!=='kg_mangekyo_sharingan'&&k!=='kg_eternal_mangekyo_sharingan';});
   if(!baseEyes.length)return null;

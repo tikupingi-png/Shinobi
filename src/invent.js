@@ -2,6 +2,7 @@
    Nobody buys an invention. You choose what it's made of, what it looks like, what it's for and how far it should go; then it takes years.
    Every year you may work on it once, and that is a small scene (engine kind `invention`, stages idea, trial, flaw, proof): it moves on (work:2), or it goes wrong (slip:1).
    In the end it gets a name, becomes a jutsu like any other (levels like the steps of a path, a place in the tree, a use in a fight), and can be taught (stage teach).
+   A family's jutsu can change: `vary` starts a version of one that you can do (one thing about it is different, it takes less time, it doesn't use one of the three places). q.of is what it came from, q.to who learned it from whom.
    S.iv = {now: the thing you're working on, made: everything your family has invented, ty: last year you taught it}. Heirs inherit both. */
 var INVENT=(function(){
   var E=ENGINE,EP=EPISODE,RK='DCBAS',PRE='st_iv_',TPRE='tq_iv_',BR='iv_own';
@@ -61,7 +62,7 @@ var INVENT=(function(){
   function tech(q){
     var N=NATURE[q.na],L=levels(q);
     return {n:q.name,r:q.r,t:N.tai?'taijutsu':N.gen?'genjutsu':'ninjutsu',na:N.tai||N.gen||q.na==='chakra'?null:q.na,c:L[0].cost,cd:L[0].wait,e:L[0].fx,p:L[0].fx.reduce(function(a,e){return a+(e.k==='d'?e.p:0);},0),
-      d:cap(whole(q))+'. '+(q.me===(S.gen||1)?'You invented it':q.by+' invented it')+' in year '+q.y+', after '+years(q.n)+(q.f?' and '+(q.f>1?q.f+' accidents':'one accident'):'')+'.',cl:'your own',g:AIM[q.aim].g,use:L[0].use};}
+      d:cap(whole(q))+'. '+(q.of&&item(q.of)?(q.me===(S.gen||1)?'You made it':q.by+' made it')+' out of '+item(q.of).by+'’s '+item(q.of).name:q.ap?(q.me===(S.gen||1)?'You made it':q.by+' made it')+' out of what '+q.ap+' taught':q.me===(S.gen||1)?'You invented it':q.by+' invented it')+' in year '+q.y+', after '+years(q.n)+(q.f?' and '+(q.f>1?q.f+' accidents':'one accident'):'')+'.',cl:'your own',g:AIM[q.aim].g,use:L[0].use};}
   function years(n){return n>1?n+' years':'a year';}
   /* they belong to one family: known as long as this life is open, and never part of anybody else's list */
   var ON=null,IDS=[],NODES={},LIST=[];
@@ -88,11 +89,33 @@ var INVENT=(function(){
   function lock(r,na){
     var i=RK.indexOf(r);if(S.age<AGE[i])return 'From age '+AGE[i];if(S.level<LV[i])return 'From level '+LV[i]+' (you’re at '+S.level+')';
     if(r==='S'&&mine().some(function(q){return q.r==='S';}))return 'One like that is enough for a life';return '';}
-  function full(){return mine().length>=MAX?'Three inventions are a lot for one life. Now teach them.':'';}
+  function free(){return mine().filter(function(q){return !q.ap&&!q.of;});} // what you made out of a master’s art or a jutsu of your family doesn’t take one of the three places
+  function full(){return free().length>=MAX?'Three inventions are a lot for one life. Now teach them.':'';}
   function begin(p){
     if(!S||!S.alive||now()||full()||!NATURE[p.na]||!SHAPE[p.sh]||!AIM[p.aim]||RK.indexOf(p.r)<0||natures().indexOf(p.na)<0||lock(p.r,p.na))return false;
     iv().now={na:p.na,sh:p.sh,aim:p.aim,r:p.r,w:0,t:0,f:0,y0:curYear(),y:null};return true;}
-  function need(p){return NEEDW[RK.indexOf(p.r)];}
+  function taken(p){return made().filter(function(q){return q.na===p.na&&q.sh===p.sh&&q.aim===p.aim;})[0]||null;} // the same thing twice isn't a version
+  function versions(q){ // what you could change about it: one thing at a time
+    var L=[];function add(k,v){var p={na:q.na,sh:q.sh,aim:q.aim,r:q.r};p[k]=v;if(q[k]!==v&&!taken(p)&&!lock(p.r,p.na))L.push([k,v,k==='na'?NATURE[v].i+' '+cap(NATURE[v].n):k==='sh'?SHAPE[v].i+' '+cap(SHAPE[v].n.replace(/^an? /,'')):AIM[v].i+' '+AIM[v].s]);}
+    natures().forEach(function(v){add('na',v);});Object.keys(SHAPE).forEach(function(v){add('sh',v);});Object.keys(AIM).forEach(function(v){add('aim',v);});return L;}
+  function mayVary(q){return !!q&&has(q)&&q.me!==(S.gen||1)&&!now()&&!mine().some(function(x){return x.of===q.id;});}
+  function vary(id,k,v){
+    var q=item(id);if(!S||!S.alive||!mayVary(q)||!versions(q).some(function(x){return x[0]===k&&x[1]===v;}))return false;
+    var p={na:q.na,sh:q.sh,aim:q.aim,r:q.r,w:0,t:0,f:0,y0:curYear(),y:null,of:q.id};p[k]=v;iv().now=p;return true;}
+  function past(q){var L=[q],g=0;while(q.of&&(q=item(q.of))&&g++<12)L.unshift(q);return L;}
+  function trace(q){ // who had it from whom
+    var L=past(q),T=(q.to||[]).filter(function(t){return t.from||t.me;});return (L.length>1?L.map(function(x){return x.name+' ('+x.by.split(' ')[0]+', year '+x.y+')';}).join(' → '):'')+(T.length?(L.length>1?'. ':'')+T.map(function(t){return (t.from?t.from.split(' ')[0]+' taught ':'')+t.n.split(' ')[0]+(t.from?'':' learned it from the notes')+' (year '+t.y+')';}).join(', '):'');}
+  function sync(){made().forEach(function(q){if(q.me===(S.gen||1)||!has(q)||(q.to||[]).some(function(t){return t.n===S.name;}))return;(q.to=q.to||[]).push({ref:'me',me:1,cid:null,n:S.name,y:curYear()});});}
+  /* a child of yours who works on what the family has (lineage.js) */
+  function childMakes(k,key){
+    var y=curYear(),B=made().filter(function(q){return !made().some(function(x){return x.of===q.id&&x.me==='k:'+key;});}).reverse(),r=HR_RORD||{},max=r[HR_RANK_MAX[k.rank]||'B']||2,out=null;
+    B.some(function(q){if((r[q.r]||9)>max+1)return false;var K=[['sh',Object.keys(SHAPE)],['aim',Object.keys(AIM)],['na',['chakra','body',k.nature||'chakra']]],i=Math.floor(E.roll('lnv'+key+y)*3);
+      [0,1,2].some(function(j){var c=K[(i+j)%3],o=Math.floor(E.roll('lnw'+key+y+j)*c[1].length);return c[1].some(function(_,n){var v=c[1][(o+n)%c[1].length],p={na:q.na,sh:q.sh,aim:q.aim,r:q.r,y0:y-3};p[c[0]]=v;if(!NATURE[p.na]||taken(p))return false;out={p:p,q:q};return true;});});return !!out;});
+    if(!out)return null;var p=out.p,s=ideas(p)[0];if(!s)return null;
+    var q={id:String(S.lineage||'L').replace(/\W/g,'')+'_'+(S.gen||1)+'_'+made().length,name:s,na:p.na,sh:p.sh,aim:p.aim,r:p.r,y:y,n:3,f:1,by:k.name,me:'k:'+key,to:[],of:out.q.id};
+    var v=iv();v.made=v.made.concat(q);reg();if(k.jutsu)k.jutsu.push(PRE+q.id);return q;}
+  function gift(q){if(!q||has(q))return false;reg();S.learned[PRE+q.id]=1;(q.to=q.to||[]).push({ref:'me',me:1,cid:null,n:S.name,y:curYear(),from:q.by});return true;}
+  function need(p){var n=NEEDW[RK.indexOf(p.r)];return p.of?Math.ceil(n*.6):n;}
   function stage(p){return !p.t?'idea':p.w>=need(p)?'proof':p.bad||p.t>1&&!p.fl&&p.w>=need(p)/2?'flaw':'trial';}
   function wait(p){return p.y===curYear()?'You’ve worked on it this year. It has to rest, and so do you':lock(p.r,p.na)||(S.actions<=0?'No time left this year':'');}
   function drop(){var p=now();if(!p)return false;log('📓 You put '+idea(p)+' away. The notes stay in the drawer.','info');S.iv.now=null;return true;}
@@ -137,6 +160,12 @@ var INVENT=(function(){
     if(!useAction())return false;p.st=stage(p);p.t++;p.y=curYear();if(!play({st:p.st}))quietStep(p);save();return true;}
   E.hard=function(){var c=cur(),p=c&&c.st!=='teach'&&now();return p?HARD[RK.indexOf(p.r)]:0;}; // the bolder the idea, the harder the tries
 
+  /* your own version of a master’s art (apprentice.js): finished at once, because the years are already behind you */
+  function grow(o){
+    var v=iv(),n=o.name,i=2;while(made().some(function(q){return q.name===n;}))n=o.name+' '+(i++);
+    var q={id:String(S.lineage||'L').replace(/\W/g,'')+'_'+(S.gen||1)+'_'+made().length,name:n,na:o.na,sh:o.sh,aim:o.aim,r:o.r,y:curYear(),n:o.n,f:0,by:S.name,me:S.gen||1,to:[],ap:o.ap};
+    v.made=v.made.concat(q);reg();S.learned[PRE+q.id]=1;mtAdd(track(q.na),o.r==='A'?80:50);return q;}
+
   /* ---- the name ---- */
   function okName(s){
     s=String(s||'').trim().replace(/\s+/g,' ');if(!s||s.length>32||/[<>&"\x00-\x1f]/.test(s))return '';var l=s.toLowerCase();
@@ -147,7 +176,7 @@ var INVENT=(function(){
     if(o.length<3)[S.name.split(' ')[0]+'’s '+b[0],S.name.split(' ')[0]+'’s '+b[1],'The '+cap(RK)+' '+(made().length+1)].forEach(function(s){s=okName(s);if(s&&o.length<3)o.push(s);});return o;}
   function name(s){ // and now it's a jutsu
     var p=now();s=okName(s);if(!p||!p.ok||!s)return false;var v=iv(),q={id:String(S.lineage||'L').replace(/\W/g,'')+'_'+(S.gen||1)+'_'+made().length,name:s,na:p.na,sh:p.sh,aim:p.aim,r:p.r,y:curYear(),n:Math.max(1,curYear()-p.y0),f:p.f,by:S.name,me:S.gen||1,to:[]},i=RK.indexOf(q.r);
-    if(p.from)q.from=p.from;v.made=v.made.concat(q);v.now=null;reg();S.learned[PRE+q.id]=1;mtAdd(track(q.na),[20,30,50,80,120][i]);S.rep+=[1,2,5,10,20][i];gainXP([20,40,80,150,260][i],'your own jutsu');
+    if(p.from)q.from=p.from;if(p.of&&item(p.of))q.of=p.of;v.made=v.made.concat(q);v.now=null;reg();S.learned[PRE+q.id]=1;mtAdd(track(q.na),[20,30,50,80,120][i]);S.rep+=[1,2,5,10,20][i];gainXP([20,40,80,150,260][i],'your own jutsu');
     log('💡 You invented '+s+' ('+q.r+'-rank): '+whole(q)+'. It took '+years(q.n)+'.','good');E.run(['line:invent=“'+s+'” is by '+S.name+'. It took '+years(q.n)+', and it was worth it.']);save();return true;}
   function naming(){
     var p=now();if(!p||!p.ok)return;var L=ideas(p);
@@ -156,24 +185,28 @@ var INVENT=(function(){
       bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-n]'),function(b){b.onclick=function(){$('iv-name').value=b.getAttribute('data-n');};});}});}
 
   /* ---- handing it on ---- */
-  function knows(q,P){if(P.ref.indexOf('kid:')===0){var k=S.kids.filter(function(x){return 'kid:'+x.id===P.ref;})[0];return !!k&&(k.jutsu||[]).indexOf(PRE+q.id)>=0;}return (q.to||[]).some(function(t){return t.ref===P.ref||P.cid&&t.cid===P.cid;});}
+  function knows(q,P){if(q.by===P.name)return true;if(P.ref.indexOf('kid:')===0){var k=S.kids.filter(function(x){return 'kid:'+x.id===P.ref;})[0];return !!k&&(k.jutsu||[]).indexOf(PRE+q.id)>=0;}return (q.to||[]).some(function(t){return t.ref===P.ref||P.cid&&t.cid===P.cid;});}
   function pupils(q){
     var seen={},L=[];if(!has(q))return L;['kid','partner','sib','mate','friend'].forEach(function(k){EP.cands(k).forEach(function(P){if(seen[P.ref]||seen[P.name]||P.age<TEACH[RK.indexOf(q.r)]||knows(q,P)||!P.alive)return;if((P.bond||0)<40&&k!=='kid')return;seen[P.ref]=seen[P.name]=1;L.push(P);});});return L.slice(0,8);}
   function hand(id,ref){
     var q=item(id),P=ref?EP.person(ref):null;if(!q||!P||knows(q,P))return false;
     if(ref.indexOf('kid:')===0){var k=S.kids.filter(function(x){return 'kid:'+x.id===ref;})[0];if(!k)return false;k.jutsu=k.jutsu||[];k.jutsu.push(PRE+q.id);k.rel=clamp((k.rel||0)+4,0,100);}
-    (q.to=q.to||[]).push({ref:ref,cid:P.cid||null,n:P.name,y:curYear()});log('🥋 You taught '+P.name+' your '+q.name+'.','good');return true;}
+    (q.to=q.to||[]).push({ref:ref,cid:P.cid||null,n:P.name,y:curYear(),from:S.name});log('🥋 You taught '+P.name+' your '+q.name+'.','good');return true;}
   function teach(id,ref){
     var q=item(id),v=iv();if(!q||!has(q)||!pupils(q).some(function(P){return P.ref===ref;}))return false;if(v.ty===curYear()){toast('You’ve given your lesson this year.');return false;}if(cur()||S.en&&(S.en.ls||S.en.trs)){toast('You’re in the middle of something.');return false;}
     if(!useTrain())return false;v.ty=curYear();if(!play({st:'teach',it:id,ref:ref})&&hand(id,ref))toast('You taught '+q.to[q.to.length-1].n+' '+q.name+'.');save();return true;}
   /* where an heir can get it */
   function ways(n,used){
     var q=n.iv,a=TEACH[RK.indexOf(q.r)],L=[];
-    (q.to||[]).forEach(function(t){if(!t.cid||L.length>2)return;var P=EP.person('npc:'+t.cid);if(!P||!P.ok)return;L.push({k:'pupil',x:'Ask '+P.name+', who learned it from '+q.by,why:S.age<a?'Not before you’re '+a:used('pupil')?'You’ve been there this year':'',ref:P.ref});});
+    (q.to||[]).forEach(function(t){if(!t.cid||L.length>2)return;var P=EP.person('npc:'+t.cid);if(!P||!P.ok)return;L.push({k:'pupil',x:'Ask '+P.name+', who learned it from '+(t.from||q.by),why:S.age<a?'Not before you’re '+a:used('pupil')?'You’ve been there this year':'',ref:P.ref});});
+    EP.cands('kid').concat(EP.cands('sib'),EP.cands('parent')).some(function(P){if(L.length||!P.ok||!(P.name===q.by||(q.to||[]).some(function(t){return t.n===P.name;})))return false;return L.push({k:'pupil',x:'Ask '+P.name+(P.name===q.by?', who made it':''),why:S.age<a?'Not before you’re '+a:used('pupil')?'You’ve been there this year':'',ref:P.ref});});
     L.push({k:'notes',x:'Read what '+q.by+' wrote down',why:S.age<a?'Not before you’re '+a:used('notes')?'You’ve sat over it this year':'',ref:null});L.forEach(function(w){w.ok=!w.why;});return L;}
   /* what the next generation finds: the jutsu, who can do it, and what nobody finished */
   function carry(o,n){
     if(!o.iv)return;var a=o.iv,p=a.now?JSON.parse(JSON.stringify(a.now)):null;n.iv={now:null,made:JSON.parse(JSON.stringify(a.made||[]))};
+    var kid=(o.kids||[]).filter(function(k){return k.name===n.name;})[0],key=kid&&Growth.key(kid); // the people stay the same, only what you call them changes
+    n.iv.made.forEach(function(q){if(key&&q.me==='k:'+key)q.me=n.gen;(q.to||[]).forEach(function(t){if(kid&&t.ref==='kid:'+kid.id){t.ref='me';t.me=1;}else if(/^kid:/.test(t.ref))t.ref='fam:f_'+t.ref.slice(4);});});
+    if(p&&p.of&&!(a.made||[]).some(function(q){return q.id===p.of;}))delete p.of;
     if(p&&p.t&&!p.ok){p.w=Math.max(1,Math.floor(p.w/2));p.from=p.from||o.name;p.y0=curYear(n);p.y=null;p.f=0;p.bad=0;p.fl=0;n.iv.now=p;}}
 
   /* ---- lives nobody plays: now and then somebody has an idea ---- */
@@ -181,7 +214,7 @@ var INVENT=(function(){
     var x=E.roll('ivs'+curYear()+S.name);if(x<.78)step(x<.3?3:2);else{step(-1);if(x>.93){injure(NATURE[p.na].tai?'a pulled shoulder':'singed fingers',1,6);}}}
   function auto(){
     var p=now(),y=curYear(),i,r,L;if(!p){
-      if(S.age<13||S.age>55||mine().length>1||E.roll('iv'+y+S.name)>=.006)return;
+      if(S.age<13||S.age>55||free().length>1||E.roll('iv'+y+S.name)>=.006)return;
       for(i=4;i>=0&&lock(RK[i]);i--);if(i<0)return;if(i&&E.roll('ivr'+y)<.45)i--;r=RK[i];L=natures().filter(function(k){return !lock(r,k);});if(!L.length)return;
       begin({na:L[Math.floor(E.roll('ivn'+y)*L.length)],sh:Object.keys(SHAPE)[Math.floor(E.roll('ivf'+y)*7)],aim:['hit','hit','hold','guard','mend','spur'][Math.floor(E.roll('iva'+y)*6)],r:r});p=now();if(p)log('💡 You can’t get '+idea(p)+' out of your head.','info');}
     if(!p||p.y===y||lock(p.r,p.na))return;p.st=stage(p);p.t++;p.y=y;quietStep(p);if(p.ok)name(ideas(p)[0]);
@@ -189,7 +222,7 @@ var INVENT=(function(){
   function quietTeach(){if(iv().ty===curYear())return;mine().some(function(q){var P=pupils(q)[0];if(!P||E.roll('ivt'+curYear()+q.id)>.25)return false;S.iv.ty=curYear();return hand(q.id,P.ref);});}
   var _ag=ageUp;ageUp=function(){
     try{settle();}catch(x){if(window.SL_DEBUG)throw x;}var a=S&&S.age,r=_ag.apply(this,arguments);
-    if(S&&S.alive&&S.age!==a){var p=now();if(p&&p.ok&&p.y<curYear()-1){var s=ideas(p)[0];if(name(s))log('📓 You never got round to a name, so people call it '+s+'.','info');}if(!E.manual()){auto();if(made().length)quietTeach();}}return r;};
+    if(S&&S.alive&&S.age!==a){sync();var p=now();if(p&&p.ok&&p.y<curYear()-1){var s=ideas(p)[0];if(name(s))log('📓 You never got round to a name, so people call it '+s+'.','info');}if(!E.manual()){auto();if(made().length)quietTeach();}}return r;};
 
   /* ==== the screen ==== */
   var UI={};
@@ -201,7 +234,9 @@ var INVENT=(function(){
     return !made().length?'':'<div class="sh-sub">'+(made().some(function(q){return q.me!==(S.gen||1);})?'What your family has invented':'What you’ve invented')+'</div>'+made().slice().reverse().map(function(q){
       var k=has(q),P=k?pupils(q):[];return '<div class="pa-card"><b>'+esc(q.name)+'</b><small>'+q.r+'-rank · '+esc(whole(q))+' · '+esc(q.me===(S.gen||1)?'yours':'by '+q.by)+', year '+q.y+'</small>'+
         (k?'<small>Level '+Math.min(3,PATHS.level(PATHS.step(findNode(PRE+q.id))))+' of 3</small>':'<small>You can’t do it yet. You’ll find it in the tree.</small>')+
-        ((q.to||[]).length?'<small>Can do it, too: '+esc(q.to.map(function(t){return t.n;}).join(', '))+'</small>':'')+
+        (trace(q)?'<small>🧵 '+esc(trace(q))+'</small>':'')+(k&&mayVary(q)&&versions(q).length?'<button type="button" class="lw-j" data-vq="'+esc(q.id)+'">🧬 Make your own version</button>':'')+
+        (UI.vq===q.id&&mayVary(q)?'<small>What’s different in yours? One thing. It takes about half as long as something new.</small><div class="iv-r">'+versions(q).map(function(x){return '<button type="button" class="lw-j" data-vv="'+esc(q.id+'|'+x[0]+'|'+x[1])+'">'+esc(x[2])+'</button>';}).join('')+'</div>':'')+
+        ((q.to||[]).some(function(t){return !t.me;})?'<small>Can do it, too: '+esc(q.to.filter(function(t){return !t.me;}).map(function(t){return t.n;}).join(', '))+'</small>':'')+
         (P.length?iv().ty===curYear()?'<small>You’ve given your lesson this year.</small>':'<div class="iv-r">'+P.map(function(x){return '<button type="button" class="lw-j" data-t="'+esc(q.id+'|'+x.ref)+'">🥋 Teach '+esc(x.n||x.name)+'</button>';}).join('')+'</div>':'')+'</div>';}).join('');}
   function draw(){
     var p=now(),h='',f=full(),w,c,old=madeHTML();if(!p)h+=old;
@@ -226,6 +261,8 @@ var INVENT=(function(){
     all('[data-i]',function(x){var a=x.getAttribute('data-i');
       if(a==='begin'){if(begin(pick()))leave(work);else again();}else if(a==='work')leave(work);else if(a==='on')leave(function(){E.show();});else if(a==='name')leave(naming);
       else if(a==='drop'){if(x.getAttribute('data-s')){drop();save();again();}else{x.setAttribute('data-s','1');x.textContent='Really? Everything you’ve worked out so far is gone';}}});
+    all('[data-vq]',function(x){var i=x.getAttribute('data-vq');UI.vq=UI.vq===i?null:i;again();});
+    all('[data-vv]',function(x){var a=x.getAttribute('data-vv').split('|');UI.vq=null;if(vary(a[0],a[1],a[2]))leave(work);else again();});
     all('[data-t]',function(x){var t=x.getAttribute('data-t'),i=t.indexOf('|');leave(function(){teach(t.slice(0,i),t.slice(i+1));});});}
   function button(){var p=now(),w=p&&(p.ok||!wait(p));return '<button id="invent" type="button">'+(p?(w?'● ':'')+'💡 '+esc(cap(idea(p))):'Invent a jutsu')+'</button>';}
   if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target&&e.target.id==='invent')open();});
@@ -237,6 +274,6 @@ var INVENT=(function(){
   function sample(st,L,t){
     function of(o,i){var K=Object.keys(o),h=L.filter(function(x){return o[x];})[0];return h||K[(t+i)%K.length];}var r=L.filter(function(x){return RK.indexOf(x)>=0;})[0]||RK[1+t%3],p={na:of(NATURE,0),sh:of(SHAPE,t>>1),aim:of(AIM,t>>2),r:r,w:3,t:3,f:1,y0:curYear()-3,y:curYear(),st:st};
     if(L.indexOf('left')>=0)p.from='Riku Tanuma';iv().now=p;E.state().iv={st:st,b:{}};return p;}
-  return {NATURE:NATURE,SHAPE:SHAPE,AIM:AIM,NEEDW:NEEDW,levels:levels,tech:tech,idea:idea,whole:whole,natures:natures,lock:lock,begin:begin,work:work,stage:stage,need:need,wait:wait,drop:drop,name:name,okName:okName,ideas:ideas,naming:naming,now:now,made:made,mine:mine,has:has,item:item,cur:cur,choice:choice,settle:settle,pupils:pupils,teach:teach,hand:hand,ways:ways,carry:carry,auto:auto,sample:sample,open:open,draw:draw,button:button,PRE:PRE,TPRE:TPRE,BR:BR,reg:reg,state:iv};
+  return {vary:vary,versions:versions,mayVary:mayVary,past:past,trace:trace,sync:sync,childMakes:childMakes,gift:gift,grow:grow,NATURE:NATURE,SHAPE:SHAPE,AIM:AIM,NEEDW:NEEDW,levels:levels,tech:tech,idea:idea,whole:whole,natures:natures,lock:lock,begin:begin,work:work,stage:stage,need:need,wait:wait,drop:drop,name:name,okName:okName,ideas:ideas,naming:naming,now:now,made:made,mine:mine,has:has,item:item,cur:cur,choice:choice,settle:settle,pupils:pupils,teach:teach,hand:hand,ways:ways,carry:carry,auto:auto,sample:sample,open:open,draw:draw,button:button,PRE:PRE,TPRE:TPRE,BR:BR,reg:reg,need:need,state:iv};
 })();
 window.INVENT=INVENT;

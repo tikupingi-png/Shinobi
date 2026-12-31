@@ -42,7 +42,7 @@ function assert(cond, msg) {
   const { srv, port } = await startServer();
   const url = 'http://127.0.0.1:' + port + '/index.html';
   const browser = await chromium.launch({
-    executablePath: '/usr/bin/google-chrome',
+    executablePath: process.env.CHROMIUM || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : '/usr/bin/google-chrome'),
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

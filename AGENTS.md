@@ -1,0 +1,39 @@
+# Working on SHINDAI
+
+Read [Quest and frozen-time design](docs/quest-standard.md) before changing stories, events, or character history. The file records player decisions and release checks. Keep the approved design separate from the record of what has shipped.
+
+When a system decision affects future work, update its short design note under docs/ and link it here in the same change. Record what the player should experience, which state owns it, the exceptions and a playable acceptance case. Label proposals clearly. Never treat a planning request as permission to ship a change.
+
+Edit source, rebuild the published game, and test the resulting page and fetched story packs. Preserve saved lives and prior choices.
+
+For legendary parents, birth dates and family-specific crisis routes, read [Legendary families and frozen time](docs/legendary-families.md).
+
+For Kagutsuchi and Gunbai effects, the four wish pairs, Eternal eye patterns, Bloodline previews, animation mappings, adaptive playback and Cinematics III squad and promotion triggers, read [Threads of Fate](docs/animation-rules.md).
+
+For the connected books, sibling dialogue and succession rules, read [The Uchiha Legacy](docs/uchiha-legacy.md).
+
+For the founding books and Year 1 valley, see the last section of [Legendary families and frozen time](docs/legendary-families.md).
+
+For world-wide NPC progression, training and abilities and the Year 62 battle, read [Living Shinobi Progression and the Nine-Tails attack](docs/progression-and-nine-tails.md).
+
+For the two Senju ambushes, Naori’s character book and the brothers’ techniques, see [The Second Knot](docs/naori.md).
+
+For the four connected books, childhood clues, Mito’s routes and family playthrough, read [Four lives at the founding](docs/brothers-of-the-founding.md).
+
+For visits, family encounters, promises, career identity and old saves, read [Living families and world consistency](docs/living-families.md).
+
+For the Leadership hub, real vacancies and weighted ballots, read [Village Leadership](docs/village-leadership-plan.md). For player Senju releases see [The Second Knot](docs/naori.md). See the [quest standard](docs/quest-standard.md) for the inn and Mangekyō triggers.
+
+For inherited combat paths, emotional awakenings and injury recovery, read [Bloodlines & Scars](docs/bloodlines-and-scars.md).
+
+For squad battles, village intelligence, private advice, The Loyal Crow and joint candidacies, read [The Living World](docs/living-world.md).
+
+For appearance preferences, the squad technique picker and visual review, read [Switchable designs](docs/designs.md).
+
+For the Life report groups and rules for interrupting play, read [Interruptions and This Year](docs/notifications.md).
+
+For the GitHub handoff to Claude Code and optional paid tasks, read [Claude tasks](docs/claude-tasks.md).
+
+For the approved three-release expansion and Claude’s implementation checklist, read [The Living Shinobi World](docs/living-shinobi-world.md).
+
+For friendships across villages, private letters and NPC pairs in crises, see [The Living Shinobi World](docs/living-shinobi-world.md#friends-across-borders).

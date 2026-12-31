@@ -188,7 +188,7 @@ var WS_FAM={clan_senju:{fa:'char_butsuma_senju',sib:['char_hashirama_senju','cha
  clan_sarutobi:{fa:'char_sasuke_sarutobi',sib:['char_hiruzen_sarutobi'],kin:[]},
  clan_namikaze:{fa:'char_ws_kazehaya_namikaze',sib:['char_ws_riku_namikaze'],kin:[]},
  clan_hyuga:{fa:'char_ws_sogen_hyuga',sib:[],kin:['char_ws_hakuen_hyuga']}};
-function wsFamily(){var cl=S.clan,F=WS_FAM[cl];if(!F){var e=WS_CL[cl];if(e&&e[4][0])F={fa:e[4][0][0],sib:[],kin:[]};}if(!F)return;var by=S.by,me=S.tree[S.myNode];
+function wsFamily(){if(S.cc)return;var cl=S.clan,F=WS_FAM[cl];if(!F){var e=WS_CL[cl];if(e&&e[4][0])F={fa:e[4][0][0],sib:[],kin:[]};}if(!F)return;var by=S.by,me=S.tree[S.myNode];
   if(TL[F.fa]&&by-TL[F.fa][0]<18)return;
   function meet(id,how,rel){var n=npc(id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,rel||55);n.mt={how:how,y:by};}
   var fa=socFam('f_father');if(fa&&CHAR[F.fa]&&canonAlive(F.fa,by)){var c=CHAR[F.fa];fa.charId=c.id;fa.name=c.name;fa.sex='m';fa.age=charAgeIn(c,by);fa.canon=1;if(fa.node&&S.tree[fa.node]){S.tree[fa.node].name=c.name;S.tree[fa.node].age=fa.age;}meet(c.id,'family',65);}
@@ -215,7 +215,7 @@ function wsInherit(f){if(!f||f.id!=='f_father'||!f.charId||S.clan==='clanless'||
   if(e&&e.id==='me'){p4ensure(S);S.posts=S.posts||[];p4givePost('clan_head');khEnsure();S.clanStanding=clamp((S.clanStanding||40)+10,0,100);log('👑 By birthright, as '+f.name+'\'s eldest '+(S.sex==='f'?'daughter':'son')+', you are now head of the '+cname(S.clan)+'.','good');}
   else if(e)log('👑 By birthright, your '+(e.role||'sibling').toLowerCase()+' '+e.name+' becomes head of the '+cname(S.clan)+'.','info');}
 var WS_LOGFIX=[[/\bat the Academy\b/g,'in the training camp'],[/\bthe Academy\b/g,'the training camp'],[/\bthe Raikage cliffs\b/g,'the Cloud cliffs'],[/died on a mission\./,'fell on the battlefield.'],[/passed the Ch[uū]nin Exam\b/g,'rose to War Captain'],[/\bCh[uū]nin Exam\b/g,'battlefield trial'],[/\bSpecial J[oō]nin\b/g,'War Captain'],[/\bGenin\b/g,'Clan Warrior'],[/\bCh[uū]nin\b/g,'War Captain'],[/\bJ[oō]nin\b/g,'Clan Heir'],[/\bANBU\b/g,'clan shadows'],[/\bVillage talk\b/g,'Clan talk'],[/\bVillage life in\b/g,'Clan life in'],[/\bVillage researchers\b/g,'Clan scholars'],[/\bthe village's\b/g,"the clans'"],[/\bthe village\b/g,'the clan'],[/\bvillagers\b/g,'clansfolk']];
-var _wsLog=log;log=function(t,c){if(typeof t==='string'&&wsOn())WS_LOGFIX.forEach(function(r){t=t.replace(r[0],r[1]);});return _wsLog.call(this,t,c);};
+var _wsLog=log;log=function(t,c){if(typeof t==='string'&&wsOn())WS_LOGFIX.forEach(function(r){t=t.replace(r[0],r[1]);});return _wsLog.call(this,t,c,arguments[2]);};
 /* ----- idea 6: sibling grief (any era) ----- */
 var _wsFD=famDeath;famDeath=function(f){var was=f&&f.alive;var r=_wsFD.apply(this,arguments);if(was&&S&&S.alive)try{wsInherit(f);}catch(e){if(window.SL_DEBUG)throw e;}if(was&&f.sib&&S&&S.alive)try{wsGrief(f);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 function wsGrief(f){var w=wsS(),cl=wsOn()?wsRival():null,nm=f.name;

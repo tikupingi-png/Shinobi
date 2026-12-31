@@ -128,3 +128,45 @@ mnClanHTML=function(){
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
   if(!modalOn&&S&&e.target.closest&&e.target.closest('[data-sage154]'))pathOpen154();
 });
+
+// Jiraiya's introduction uses the same lifelong contract and trials as the Clan panel.
+function mountainVisit(){
+  if(!S.alive||!S.quests?.stories?.['canon-jiraiya']?.pupil||S.crisis?.active)return;
+  var owner=S,a=pathState154(),m=S.mountain||(S.mountain={});
+  function page(title,text,choices){
+    queueModal({title:title,tag:'Mount Myōboku',text:text,choices:choices.concat([{text:'Leave the mountain'}])});
+  }
+  function earn(){
+    if(S!==owner||m.trusted)return;
+    m.trusted=true;save();mountainVisit();
+  }
+  if(a.key&&a.key!=='toad')return page('An old promise','The elder reads the mark on your palm. “You already gave your word to the '+Paths154[a.key][1]+'. Keep it.” Your contract and training stay with you.',[{text:'Resume your path',fn:pathOpen154}]);
+  if(!m.trusted&&!a.key)return page('The empty sling','A little toad limps up the stairs carrying an empty sling. Far below, an egg rocks on the lip of a waterfall. “Don’t tell the elder. I said I could carry them all.”',[
+    {text:'Tie the sling to your belt and climb down together',fn:earn},
+    {text:'Call for the elder',fn:function(){
+      page('Two pairs of hands','The elder catches the egg in his tongue. The little toad won’t look up. “And who’ll walk him home?”',[
+        {text:'Sit beside him until he’s ready',fn:earn},
+        {text:'Go on alone',fn:function(){log('The mountain path loops back to the empty sling.','info');}}
+      ]);
+    }}
+  ]);
+  if(!a.key)return page('A print beside your name','The little toad presses a muddy foot beside your name. “If you call, I’ll come.” Signing the toad contract closes the other summoning schools for this life.',[
+    {text:'Sign the toad contract',fn:function(){if(S===owner&&pathSign154('toad'))mountainVisit();}}
+  ]);
+  if(a.stage<3)return pathOpen154();
+  if(m.won)return page('Two muddy prints','Your partner keeps the sling over the door. Beside your first print there’s a much larger one now. “Next time you fall, I’ll be there.”',[]);
+  page('The bell under the water','Your old partner vanishes under the pool. A bell rings in the reeds behind you. Win the spar after activating Sage Mode under Buff. You can try again if you miss the bell.',[
+    {text:'Step onto the pool',fn:function(){
+      if(S!==owner||m.won||S.crisis?.active)return;
+      fight({kind:'spar',spar:true,noKS:true,lethal:false,rank:'A',enemy:stEnemy('The keeper of the bell',null,'A'),title:'Mount Myōboku · The bell under the water',
+        onEnd:function(result,c){
+          if(S!==owner||m.won)return;
+          if(result==='win'&&c.p.modeUsed?.sage){
+            m.won=true;WLEDGER.setFlag('mountain.bell',true);gainXP(250,'Mount Myōboku');
+            log('You catch the bell before it sounds. Your partner lifts you out of the pond. · +250 XP','good');
+          }else log('“You’re listening for the bell. Feel the water move first.” Return to the mountain to try again.','info');
+          save();
+        }});
+    }}
+  ]);
+}

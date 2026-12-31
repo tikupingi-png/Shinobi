@@ -134,7 +134,7 @@ function trEdgeState(e,lay){
 }
 function trTag(n){
   var r=n.requirements||{},b=n.branch||'';
-  if(b.indexOf('mangekyo_ab_')===0)return n.msTier===4?'EMS':'MK';
+  if(b.indexOf('mangekyo_ab_')===0)return n.msTier===(n.msAb==='susanoo'?5:4)?'EMS':'MK';
   if(b.indexOf('mangekyo_u_')===0)return 'MK'; // p2e
   if((r.kekkei_genkai||[]).length||r.kg)return 'KG'; if((r.events||[]).length)return 'EV'; return '';
 }

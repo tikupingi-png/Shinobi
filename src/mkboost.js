@@ -182,7 +182,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     // Shared Dual-MS Susanoo — colossal damage + massive armor shield
     var susMult=(pl&&typeof hasKG==='function'&&hasKG('kg_eternal_mangekyo_sharingan'))?1.2:1;
     hit(susMult,'ninjutsu',false);
-    var shBase=b.emsPeak?0.55:b.sig?0.42:0.30;
+    var shBase=b.emsPeak?0.55:b.sig?0.42:b.tier===3?0.36:b.tier===1?0.24:0.30;
     var bs=Math.round(f.maxhp*(shBase+(stg||0)*0.04));
     var sTurns=b.emsPeak?4:3;
     f.shield=(f.shield||0)+bs;f.shT=Math.max(f.shT||0,sTurns);f.guard=Math.max(f.guard>1?0.6:f.guard,0.5);
@@ -232,5 +232,5 @@ var _mkbDo=doAction;doAction=function(c,f,o,act){var k=MKB_SENJU_ACT[act],cd0=k?
   if(k&&((f.cds[act]||0)>cd0||f.ch<ch0)&&!c.over){if(k==='bind'&&o.hp>0){o.skip=Math.max(o.skip,2);c.log.push('🌳 Wooden roots lock '+(o.isP?'you':o.name)+' in place for 2 turns.');}
     if(k==='heart'){addMod(f,'def',30,5);var sv=Math.round(f.maxhp*0.1);f.shield+=sv;f.shT=Math.max(f.shT,5);c.log.push('🌳 Heartwood Body: about 40% of incoming damage is blocked for 5 turns.');}}
   return r;};
-var _mkbPF=playerFighter;playerFighter=function(){var f=_mkbPF.apply(this,arguments);try{if(S&&S.clan==='clan_senju'&&f&&!f.senjuHP){f.senjuHP=1;var fr=f.hp/f.maxhp;f.maxhp=Math.round(f.maxhp*1.25);f.hp=Math.round(f.maxhp*fr);}}catch(e){}return f;};
+// Constitution is applied once in cbVitality.
 try{combatAPI.playerFighter=playerFighter;}catch(e){}

@@ -1,0 +1,75 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');const APP=path.join(__dirname,'..');
+const html=fs.readFileSync(process.argv.slice(2).find(a=>!a.startsWith('--'))||path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
+function game(){
+  const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
+  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;vm.createContext(ctx);
+  for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
+  return ctx;}
+const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
+G.newLife({name:'Rei',by:40,clan:'clan_senju',village:'village_konoha',sex:'f'});
+const s=G.state(),I=g.FieldIntel,v='village_iwa';
+Object.assign(s,{age:30,rank:'jonin',level:50});W.ensure(s);
+const boss={cid:'char_onoki_tsuchikage',n:'Ōnoki',v,tier:'S',pl:100};
+const scout=()=>({n:'Scout',v,tier:'B',pl:40});
+const cast=(m,id='t:flame')=>[{id,name:'Flame',witnesses:[m]}];
+const o={them:[boss],foe:boss};
+I.brief(o);
+I.report(o,{win:false,survivingEnemies:[boss]},cast(boss));
+s.fieldIntel=JSON.parse(JSON.stringify(s.fieldIntel));
+const file=s.fieldIntel.villages[v];
+assert(I.knows({}, {...boss},'t:flame'));
+assert(!I.knows({},scout(),'t:flame'));
+assert.equal(file.dispatch.length,1);
+I.brief({them:[{...scout(),v:'village_suna'}]});
+assert.equal(file.dispatch.length,1);
+const team={them:[scout(),scout()]};
+I.brief(team);
+assert(I.knows(team,team.them[1],'t:flame'));
+assert(!I.knows(team,team.them[1],'t:water'));
+assert(!I.knows(team,scout(),'t:flame'));
+assert.equal(file.dispatch.length,0);
+const patrol={them:[scout()]};I.brief(patrol);
+assert(!I.knows(patrol,patrol.them[0],'t:flame'));
+I.report({them:[boss]},{win:false,fallen:[boss],survivingEnemies:[boss]},cast(boss,'t:wind'));
+assert(!I.knows({},boss,'t:wind'));assert.equal(file.dispatch.length,0);
+const kageFight={them:[boss]};
+I.brief(kageFight);
+I.report(kageFight,{win:true,survivingEnemies:[]},cast(boss));
+I.report(kageFight,{win:true,survivingEnemies:[]},[]);
+assert.equal(file.dispatch.length,0);
+assert.equal(file.score,8);assert(file.orders);assert(I.panel().includes('Flee on sight'));
+assert.equal(ev("bbStand('village_iwa')"),'Flee on sight');
+const sun=()=>({...scout(),v:'village_suna',tier:'A'});
+for(let i=0;i<2;i++)I.report({them:[sun(),sun()]},{win:true},[]);
+assert.equal(s.fieldIntel.villages.village_suna.score,8);
+let done=0,start=0;
+function play(which,more={}){
+  g.SL_SCOUT_CHOICE=which;
+  const p={them:[scout(),scout()],us:[],onDone:r=>{assert(r.win&&r.unopposed);done++;},...more};
+  I.before(p,()=>start++);
+  return p;
+}
+play('pass');assert.equal(done,1);assert.equal(start,0);assert(file.alert);
+const guard=play('pass',{protected:true});
+assert(guard.warned);assert(!file.alert);assert.equal(start,1);
+const mixed=play('pass',{them:[scout(),boss]});
+assert.equal(start,2);assert.equal(mixed.them.length,1);assert.equal(mixed.foe,boss);
+assert(mixed.opening&&!mixed.warned&&file.alert);
+play('pass',{isWar:true});assert(!file.alert);
+ev('R=()=>0');s.chakra=100;
+play('me');assert.equal(s.chakra,92);assert(!file.alert);
+const help=play('ally',{us:[{n:'Friend',pl:111}]});
+assert.equal(help.us.length,0);assert(!file.alert);
+ev('R=()=>.999');play('me');assert(file.alert);assert.equal(file.warnings,3);
+assert.equal(done,4);
+console.log('PASS field intelligence, village feats, dispatch and pursuit');
+const duel=ev("newCombat({kind:'mission',title:'Witness duel',lethal:true,enemy:stEnemy('Ōnoki','char_onoki_tsuchikage','S')})");
+g.testDuel=duel;
+duel.p.moves.push({id:'t:flame',name:'Flame',cost:2,cd:0,fx:[{k:'d',p:5,s:'ninjutsu'}]});
+ev("doAction(testDuel,testDuel.p,testDuel.e,'t:flame')");
+assert(duel.log.some(x=>x.includes('remembers Flame')));
+assert.equal(duel.e.guard||0,0);
+ev("finish(testDuel,'flee')");
+assert.equal(file.dispatch[0].id,'t:flame');
+console.log('PASS solo mission eyewitness counter');

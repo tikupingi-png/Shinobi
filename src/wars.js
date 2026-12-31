@@ -31,7 +31,7 @@ function wOv(id,s){s=s||S;var o=s&&s.wars&&typeof s.wars==='object'?s.wars[id]:n
 function wBase(id){var r=null;WW_LIST.forEach(function(w){if(w.id===id)r=w;});return r;}
 function wCap(w){var n=null;WW_LIST.forEach(function(x){if(x.s>w.s&&(!n||x.s<n.s))n=x;});var c=w.ce+2;if(n)c=Math.min(c,n.s-1);return c;}
 function wEff(w){var o=wOv(w.id);if(!o)return w;var e=Math.round(o.e);e=Math.max(w.s,Math.min(e,wCap(w)));return {id:w.id,n:w.n,s:w.s,e:e,ce:w.ce,out:o.out||'canon'};}
-function wWarAt(y){if(y>=0&&wsDiverged())return null;var r=null;WW_LIST.forEach(function(w){var x=wEff(w);if(y>=x.s&&y<=x.e)r=x;});return r;}
+function wWarAt(y){if(y>=0&&wsDiverged())return null;var r=null;WW_LIST.forEach(function(w){var x=wEff(w);if(x.out==='peace'&&y>=x.e)return;if(y>=x.s&&y<=x.e)r=x;});return r;}
 if(typeof eraName==='function'&&!eraName.ww){var wEra0=eraName;eraName=function(y){var w=wWarAt(y);if(w)return w.n;var b=wEra0(y);return /Shinobi World War/.test(b)?'Interwar peace':b;};eraName.ww=1;} // year header label
 var wSpy=null; // smoke hook: SLWars.spy(fn) sees every modal / fight the wars code queues
 function wQ(m){if(wSpy)wSpy(m);queueModal(m);}
@@ -39,13 +39,14 @@ function wFight(sp){if(wSpy)wSpy({combatSpec:sp});fight(sp);}
 function wClamp(n){n=Number(n);return isFinite(n)?Math.max(0,Math.min(100,n)):0;}
 /* old saves: the pre-founding era is gone; a life that would still be before year 0 moves to year 0 (Founding era). Wrapped round fixTimeline so every load/age-up passes here. */
 function wMapEra(s){if(!s||typeof s!=='object')return s;var by=Number(s.by),age=Number(s.age);if(!isFinite(age))age=0;
-  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-30)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
+  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-60)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
   return s;}
 if(typeof fixTimeline==='function'&&!fixTimeline.ww){var wFix0=fixTimeline;fixTimeline=function(s){wMapEra(s);return wFix0(s);};fixTimeline.ww=1;}
 function wEnsure(s){s=s||S;if(!s)return s;
   if(!s.war||typeof s.war!=='object')s.war={on:null,squad:[],ev:-1,early:0,cas:0};
   var w=s.war;if(!Array.isArray(w.squad))w.squad=[];if(typeof w.cas!=='number'||!isFinite(w.cas))w.cas=0;if(w.on&&!WW_LIST.some(function(x){return x.n===w.on;}))w.on=null;
   if(s.wars&&typeof s.wars==='object'&&!Array.isArray(s.wars)){Object.keys(s.wars).forEach(function(k){var b=wBase(k),o=s.wars[k];
+    if(k==='ww4'&&o&&typeof o==='object'&&isFinite(o.e))return; // the Fourth War has no row in WARS; its record belongs to war-fourth.js and crisis-rainwar.js
     if(!b||!o||typeof o!=='object'||!isFinite(o.e)){delete s.wars[k];return;}o.e=Math.max(b.s,Math.min(Math.round(o.e),wCap(b)));if(!Array.isArray(o.d))o.d=[];if(!o.lines||typeof o.lines!=='object')o.lines={};if(typeof o.out!=='string')o.out='canon';});}
   else if(s.wars!=null)delete s.wars;
   s.trauma=wClamp(s.trauma);return s;}
@@ -94,9 +95,13 @@ function wPickEvent(w,y){var v=S.village,fs=wFoes(w,y,v),al=wAllies(w,y,v);
   var named=fs.length&&R()<0.6?pickA(fs):null;
   if(named)return {e:{t:'Facing '+named.name,x:wFoeText(named,y),a:'Meet them head-on',b:'Guard the supply line'},foe:named,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};
   var e2=pickA(W_EV);return {e:e2,foe:null,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};}
+function wCurrentOrder(w,y){
+  return S?.alive&&curYear()===y&&wWarAt(y)?.id===w.id&&
+    S.village!=='village_none'&&!(typeof wpPrevented==='function'&&wpPrevented(w.id));
+}
 function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war events give merit
   var pk=wPickEvent(w,y),e=pk.e,who=pk.who||'';if(ps&&ps.length&&!pk.who&&w.id!=='ww1')who=' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.';
-  wQ({title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
+  wQ({stillValid:()=>wCurrentOrder(w,y)&&wtCanAct()&&(!pk.foe?.id||!TL[pk.foe.id]||WLEDGER.actorStatus(pk.foe.id,S,y).available),title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
     {text:e.a+' (war mission)',fn:function(){wMission(w,pk.foe);}},
     {text:e.b,fn:function(){S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+e.t+': you did your part away from the fighting.','info');}}]});}
 function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*mu; // Hokage choices scale this year's losses
@@ -115,7 +120,7 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
 }
 function wGraduate(w){if(S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return false;if(typeof graduatePlayer==='function')return graduatePlayer({reason:'war',warEarly:true,why:'With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.'});S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
-function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
+function wEarlyOffer(w,y){S.war.offer=y;wQ({stillValid:()=>wCurrentOrder(w,y)&&S.rank==='student'&&!isGraduated(S)&&S.age>=6&&S.age<RANK_RULES.genin.age,title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
   choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
 /* ---- Kage decisions: any player holding their village's Kage seat; saved in S.wars[id] ---- */
 function wKageTitle(v){v=v||(S&&S.village);return (VILLAGES[v]&&VILLAGES[v].kage)||'Kage';}
@@ -145,7 +150,7 @@ function wDecide(id,kind,y){var b=wBase(id);if(!b||!S||!S.alive)return null;y=y=
   if(rec.e===b.ce&&rec.out!=='peace')rec.out='canon';
   return rec;}
 function wOfferDecision(w,y){var left=w.e-y,rec=wRec(w),kt=wKageTitle(),vn=wVShort();rec.dy=y;
-  wQ({title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
+  wQ({stillValid:()=>wCurrentOrder(w,y)&&wIsHokage()&&kt===wKageTitle(),title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
     {text:'Negotiate peace',fn:function(){wDecide(w.id,'peace',y);}},
     {text:'Push an offensive',fn:function(){wDecide(w.id,'offensive',y);}},
     {text:'Send a strike team',fn:function(){wDecide(w.id,'strike',y);}},

@@ -1,9 +1,9 @@
-// Smoke test: squad unit in war team battles + the clutch carry rule (team missions, war attacks, all-out battles). ~5 s.
+// Smoke test: squad unit in war team battles + shared last stands (team missions, war attacks, all-out battles). ~5 s.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');
 const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-sc[1]=sc[1].replace(/boot\(\);(\s*\}\)\(\);)/,'window.__ev=function(x){return eval(x)};boot();$1');
+sc[1]=sc[1].replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');
 function mkEl(){return {innerHTML:'',textContent:'',value:'',clientWidth:390,clientHeight:640,scrollHeight:1200,scrollTop:0,scrollLeft:0,style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
 const els={},store={};
 const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,innerWidth:390,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
@@ -15,86 +15,31 @@ ok(typeof ctx.__ev==='function','eval hook not injected');
 const G=ctx.ShinobiLife,SQ=ctx.SQUAD,TM=ctx.TM;
 ok(SQ&&TM,'SQUAD/TM api missing');
 
-// Stub fights: every fight ends at once with ctx.__RES (per-call queue), counts calls.
-ctx.__fights=[];ctx.__RES=[];
-ctx.__ev("fight=function(sp){window.__fights.push(sp.title);var r=window.__RES.length?window.__RES.shift():'win';sp.onEnd(r,{p:{hp:80,maxhp:200,ch:40,maxch:100}});}");
-
 G.newLife({name:'Riku',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:50});
 const S=G.state();S.age=20;S.level=40;S.rank='jonin';
-const weak=n=>({n:n,pl:1});
-const strong=n=>({n:n,pl:5000});
-function reset(res){ctx.__fights.length=0;ctx.__RES=res.slice();}
 
-// 1. Team mission: teammates lose, you win your duel → carry beats every survivor in sequence
-{
-  reset(['win','win','win']);ctx.SL_SQUAD_CHOICE='carry';let out=null;
-  const foe={n:'Lead Foe',pl:50};
-  SQ.battle({title:'Test op',rank:'B',us:[weak('Ally A'),weak('Ally B')],them:[foe,strong('E1'),strong('E2')],foe,onDone:r=>{out=r;}});
-  ok(out,'team mission: no result');
-  ok(ctx.__fights.length===3,'team mission carry: expected 3 fights (duel + 2), got '+ctx.__fights.length);
-  ok(out.win&&out.carried&&out.soloed.length===2,'team mission carry: not a carried win');
-}
-// 2. Team mission: retreat instead → no extra fights, not a win, nobody fallen
-{
-  reset(['win']);ctx.SL_SQUAD_CHOICE='retreat';let out=null;
-  const foe={n:'Lead Foe',pl:50};
-  SQ.battle({title:'Test op',rank:'B',us:[weak('Ally A')],them:[foe,strong('E1')],foe,onDone:r=>{out=r;}});
-  ok(out&&out.retreated&&!out.win&&ctx.__fights.length===1&&out.fallen.length===0,'team mission retreat wrong');
-}
-// 3. Losing your own duel never offers the clutch
-{
-  reset(['lose']);ctx.SL_SQUAD_CHOICE='carry';let out=null;
-  const foe={n:'Lead Foe',pl:50};
-  SQ.battle({title:'Test op',rank:'B',us:[weak('Ally A')],them:[foe,strong('E1')],foe,onDone:r=>{out=r;}});
-  ok(out&&!out.win&&!out.carried&&ctx.__fights.length===1,'lost duel should not trigger clutch');
-}
-// 4. Carry fails midway → battle lost, chain stops
-{
-  reset(['win','win','lose']);ctx.SL_SQUAD_CHOICE='carry';let out=null;
-  const foe={n:'Lead Foe',pl:50};
-  SQ.battle({title:'Test op',rank:'B',us:[weak('A'),weak('B'),weak('C')],them:[foe,strong('E1'),strong('E2'),strong('E3')],foe,onDone:r=>{out=r;}});
-  ok(out&&!out.win&&out.soloed.length===1&&ctx.__fights.length===3,'failed carry wrong: fights '+ctx.__fights.length);
-}
-// 5. War team battle: only enemies your squad did NOT beat are left to solo
-{
-  let tot=0;
-  for(let k=0;k<60;k++){
-    reset(['win','win','win','win']);ctx.SL_SQUAD_CHOICE='carry';let out=null;
-    const lead={n:'Garrison commander',pl:60};
-    // allies roughly even with the enemies: some win, some lose. Whoever was beaten must not be in the clutch.
-    const us=[{n:'Ally 1',pl:60},{n:'Ally 2',pl:60},{n:'Ally 3',pl:60}];
-    const them=[lead,{n:'E1',pl:70},{n:'E2',pl:65},{n:'E3',pl:60}];
-    TM.battle({title:'War attack',v:'village_iwa',us,them,foe:lead,rank:'A',onDone:r=>{out=r;}});
-    ok(out,'war: no result');
-    if(!out.carried)continue;
-    ok(out.win,'war carry should win');
-    out.soloed.forEach(e=>ok(!out.lines.some(l=>l.indexOf(' beat '+e.n+' (')>=0),'war carry made you fight '+e.n+' whom your squad already beat'));
-    ok(ctx.__fights.length===1+out.soloed.length,'fight count off');
-    tot+=ctx.__fights.length;
-  }
-  ok(tot>0,'war carry never started');
-}
-// 6. War: duel won and every enemy beaten → win even if the score says otherwise
-{
-  reset(['win']);ctx.SL_SQUAD_CHOICE='carry';let out=null;
-  const lead={n:'Garrison commander',pl:1};
-  TM.battle({title:'War attack',v:'village_iwa',us:[{n:'Big',pl:1e6}],them:[lead,{n:'E',pl:1}],foe:lead,rank:'A',onDone:r=>{out=r;}});
-  ok(out&&out.win&&ctx.__fights.length===1,'all enemies beaten should be a win');
-}
-// 7. War retreat → lost attack, no deaths
-{
-  reset(['win']);ctx.SL_SQUAD_CHOICE='retreat';let out=null;
-  const lead={n:'Garrison commander',pl:60};
-  TM.battle({title:'War attack',v:'village_iwa',us:[weak('S1'),weak('S2')],them:[lead,strong('E2'),strong('E3')],foe:lead,rank:'A',onDone:r=>{out=r;}});
-  ok(out&&out.retreated&&!out.win&&out.fallen.length===0,'war retreat wrong');
-}
-// 8. All-out battle size (8 enemies): at most 3 clutch bouts
-{
-  reset(Array(10).fill('win'));ctx.SL_SQUAD_CHOICE='carry';let out=null;
-  const lead={n:'Enemy champion',pl:60};
-  const them=[lead];for(let i=0;i<7;i++)them.push(strong('Soldier '+i));
-  TM.battle({title:'All-out',v:'village_iwa',us:[weak('S1')],them,foe:lead,rank:'S',noReport:true,onDone:r=>{out=r;}});
-  ok(out&&out.win&&ctx.__fights.length===4,'all-out clutch should be 3 bouts, fights '+ctx.__fights.length);
+// Former clutch duels are continuous last stands. Use real actors and both public entry points.
+for(const api of [SQ,TM]){
+  const F=ctx.Field,original=F.run;
+  let done=0;
+  F.run=o=>{
+    const b=F.create(o),e=F.standing(b,1);
+    ok(e.length===6,'six enemies on first wave');
+    F.standing(b,0).filter(u=>!u.hero).forEach(u=>u.f.hp=0);
+    e[0].f.hp=0;
+    b.c.p.hp=b.c.p.maxhp;b.c.p.shield=5000;b.c.p.shT=3;
+    F.round(b,{id:'guard',label:'Guard'});
+    ok(!b.end&&F.standing(b,1).length===6,'reserves join and last fighter keeps playing');
+    ok(!F.standing(b,1).includes(e[0]),'fallen fighter returned');
+    F.round(b,{id:'flee'});
+    const r=F.settle(b);F.settle(b);
+    ok(r.retreated&&!r.win&&!r.fallen.length,'withdrawal');
+    ctx.__ev('nextModal()');
+  };
+  const them=Array.from({length:8},(_,i)=>({gen:1,n:'Guard '+i,tier:'D',pl:25}));
+  api.battle({title:'Last stand',v:'village_iwa',rank:'C',us:[{gen:1,n:'Scout',tier:'C',pl:30}],them,foe:them[0],onDone:()=>done++});
+  F.run=original;
+  ok(done===1,'last stand settled once');
 }
 // 9. Your real squad deploys in war team battles, with gifted eye bonus
 {

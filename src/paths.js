@@ -20,8 +20,18 @@ var PATHS=(function(){
   function short(s){var n=node(s)||{name:s.name};return n.name.replace(/^[A-Z][a-z]+ Release: /,'').replace(/ Technique$/,'').replace(/^(Eight Gates|Gate of Wonder|Sharingan): /,'');}
 
   /* ---- setting up ---- */
+  /* The Uchiha skill tree stays the normal clan tree, like Senju, Hyūga and the others: its three paths are not laid out,
+     none of its older jutsu or passives are folded away, and its prerequisites stay as they were. The two jutsu the paths
+     brought (Sharingan: Already Seen, Uchiha Reflection) stay in the tree as ordinary nodes of their own branch. */
+  function plainUchiha(){
+    var C=CLAN.clan_uchiha;if(!C||C._uchihaPlain)return;C._uchihaPlain=1;
+    var put={'st_already_seen':['sharingan','st_uchiha_sharingan_overdrive',{min_level:75,min_stats:{perception:80},kekkei_genkai:['kg_sharingan']}],
+             'st_uchiha_return':['blade_and_fan','st_uchiha_gunbai_flourish',{min_level:75,min_stats:{taijutsu:80,strength:72}}]};
+    C.nodes.forEach(function(n){var q=put[n.id];if(!q)return;n.branch=q[0];n.requires=C.nodes.some(function(m){return m.id===q[1];})?[q[1]]:[];n.requirements=q[2];n.sp_cost=12;delete n.en;});
+    if(C.branches&&C.branches.en&&!C.nodes.some(function(n){return n.branch==='en';}))delete C.branches.en;}
   function add(en){
     var d=en.data,cl=E.full('clan',d.clan),C=CLAN[cl],p={id:en.id,clan:cl,title:d.title,icon:d.icon||'',text:d.text,rule:d.rule||null,steps:[]},prev=null,ren={};
+    if(cl==='clan_uchiha'){plainUchiha();return;}
     d.steps.forEach(function(s,i){
       var t=E.tech(s.art);s.learn=[t];var nd=C.nodes.filter(function(n){return (n.technique_ids||[])[0]===t;})[0]||OPEN_NODES.filter(function(n){return (n.technique_ids||[])[0]===t&&!n.tc;})[0],q={path:p,i:i,t:t,node:nd.id,name:nd.name,rank:nd.rank,head:s.t,x:s.x,need:s.need||null,open:!!nd.open,levels:[],folds:[],gift:null};
       if(nd.en)delete nd.en;

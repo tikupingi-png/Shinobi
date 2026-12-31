@@ -54,24 +54,29 @@ function newFighter(o){
 }
 function playerFighter(){
   var ids=Object.keys(S.kg), b=kgBonus(ids,{}); if(hasKG('kg_mangekyo_sharingan'))b.atk=(b.atk||0)+0.08; if(hasKG('kg_eternal_mangekyo_sharingan'))b.atk=(b.atk||0)+0.07;
-  var seen={},moves=[],hpMult=1;
-  Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
-    (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
+  var seen={},moves=[];
+  Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n||n.msAb)return;
+
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
+  for(const key of ['kg_volcano_release','kg_typhoon_release']){
+    if(hasKG(key))moves.push(Growth.senjuMove(key,kgStage(key)));
+  }
   var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
-  var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
+  var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
+  var life=cbVitality();
+  f.hp=f.start=life.hp;f.maxhp=life.max;f.rankDamageScale=life.attack/Math.max(1,hpFor(f.lv,f.st.stamina));
   f.impact154=!!(seen.tq_sg_strength||S.learned.sg_heal_str);if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
   var iv=inv(),gw=iv.gear||{};
-  if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.armor){var ah=Math.round(f.maxhp*gw.armor.v/100);f.maxhp+=ah;f.hp+=ah;} if(gw.charm)f.dodge+=gw.charm.v;
+  if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.charm)f.dodge+=gw.charm.v;
   (iv.buffs||[]).forEach(function(b){if(b.f>0)f.mods.push({k:b.k,v:b.v,t:99,n:b.n,fight:1});});
   f.nat=playerNat();
   return f;
 }
 function avgStat(){var t=0;STATS.forEach(function(k){t+=S.stats[k];});return t/STATS.length;}
 function genEnemy(rk,opts){
-  // v0.2.4: enemies scale from YOU so C/B stay winnable. v0.2.9: A/S are closer in level and hit harder.
-  var off={D:-3,C:-2,B:-2,A:0,S:-2}[rk], lv=Math.max(1,S.level+off+ri(-2,2)), base=Math.min(TIER_STAT[rk]-6,Math.round(S.stats?avgStat()-4:TIER_STAT[rk]-6)+ri(-3,3));
+  // Encounter tier sets the starting level and stats, even for a Kage player.
+  var lv=Math.max(1,TIER_LV[rk]+ri(-2,2)),base=TIER_STAT[rk]-6+ri(-3,3);
   var tough=R()<0.1; if(tough){lv+=ri(3,6);base+=4;}
   var dmgB={D:-0.3,C:-0.3,B:-0.35,A:-0.10,S:-0.43}[rk];
   opts=opts||{};
@@ -112,7 +117,7 @@ function genEnemy(rk,opts){
         mku:(window.MKU&&MKU.canon)?MKU.canon(c.id):[],dmgBonus:dmgB};
     }
   }
-  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:dmgB};
+  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),clan:opts.clan,age:opts.age,tough:tough,lv:rk==='S'?Math.min(64,lv-19):lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:dmgB};
 }
 function canonEnemy(rk,opts,fallbackName){
   var e=genEnemy(rk,opts||{});
@@ -121,22 +126,44 @@ function canonEnemy(rk,opts,fallbackName){
   return e;
 }
 window.canonEnemy=canonEnemy;
+// A title or a generated name alone does not grant legendary status.
+function worldOpponent(en,rank){
+  if(!en||en.beast)return en;
+  var person=CHAR[en.cid||en.id],tier=en.tier||rank||rankOfLevel(en.lv);
+  var leader=person&&cbIsKage(en);
+  if(leader||person&&person.tier==='S'&&tier==='S'){
+    if(leader&&!en.boss&&!en.__ca)en.lv=Math.max(en.lv||1,80);
+    return en;
+  }
+  var limit=({D:14,C:29,B:48,A:60,S:64})[tier]||60;
+  en.lv=clamp(en.lv||TIER_LV[tier]||20,1,limit);
+  if(!person){
+    en.base=Math.min(en.base||40,70);
+    en.dmgBonus=Math.min(en.dmgBonus||0,.15);
+  }
+  return en;
+}
 function enemyFighter(en){
+  var pupil=en.cid||en.id||en.pid;
+  if(pupil&&window.Growth)en=Growth.prepare(pupil,en);
+  worldOpponent(en);
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
   if(en.stats)STATS.forEach(function(k){if(en.stats[k]!=null)st[k]=en.stats[k];});
-  var rk=rankOfLevel(en.lv); if(en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier; var ids=(en.techs||[]).filter(function(t){return D.techs[t];});
+  if(!en.beast&&!CHAR[en.cid||en.id])STATS.forEach(function(k){st[k]=Math.min(st[k],78);});
+  var rk=rankOfLevel(en.lv); if(en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier; var ids=(en.techs||[]).filter(function(t){return D.techs[t]&&(en.beast||CHAR[en.cid||en.id]||D.techs[t].r!=='S');});
   if(!ids.length){var lo=techPool('DCBAS'.charAt(Math.max(0,'DCBAS'.indexOf(rk)-1))),hi=techPool(rk);if(hi.length)ids.push(pickA(hi));for(var i=0;i<2&&lo.length;i++)ids.push(pickA(lo));}
   if(!(en.techs||[]).length){var sp=supPool(rk);if(sp.length&&R()<0.7)ids.push(pickA(sp));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
   f.impact154=!!seen.tq_sg_strength||en.cid==='char_tsunade_senju';dbvEnemy(f,en,rk);
+  if(pupil&&window.Growth)Growth.equip(pupil,f);
   if(en.mku&&en.mku.length)f.mku=en.mku.slice(); // p2e: canon Mangekyō owners fight with their canon powers
   return f;
 }
 function newCombat(spec){
-  var p=playerFighter(), e=enemyFighter(spec.enemy);
+  var p=playerFighter(), e=enemyFighter(worldOpponent(spec.enemy,spec.rank));
   var c={p:p,e:e,turn:0,over:false,res:null,log:['⚔️ '+spec.title],spec:spec,lethal:!!spec.lethal,spar:!!spec.spar,maxTurns:60,notes:[]};
-  dbvStart(c);
+  Scars.start(c);dbvStart(c);
   return c;
 }
 /* v0.2.x dbv: debuffs stack by source (same source refreshes) and the total of all debuffs of one kind is floored */
@@ -197,9 +224,12 @@ function doActionBody(c,f,o,act){
   if(act==='eye:u'){MKU.usePlayer(c,f,o);return;}
   if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0]; f.ch-=m.cost; f.cds[m.id]=m.cd;
+    if(f.isP&&m.pathKey)Paths.used(c,f,o,act);
+    else if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')Cinematic.cast(c,act.slice(2),m.rank);
     var txt=[]; 
     m.fx.forEach(function(e){
-      if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?(r.phased?'phased through':'dodged'):r.dmg+(r.crit?' crit':''));}
+      if(e.k==='d'){var blast=act==='t:tq_bijuu_bomb'||act==='t:tq_jin_ten';
+        var r=dealDamage(c,f,o,e.p,e.s,blast);txt.push(r.dodged?(r.phased?'phased through':'dodged'):r.dmg+(r.crit?' crit':''));}
       else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}
       else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
       else if(e.k==='b'){var kind=/speed|perception/.test(e.st)?'dodge':/stamina|willpower/.test(e.st)?'def':'atk',bt=m.cat==='buf'?Math.max(e.t||3,3):(e.t||2);if(kind==='dodge'){f.dodge+=Math.min(15,e.v/3);f.mods.push({k:'dodgeTmp',v:Math.min(15,e.v/3),t:bt,n:m.name});}else addMod(f,kind,Math.min(50,e.v),bt,m.name);txt.push('buff '+e.st+' ('+bt+'t)');}
@@ -276,18 +306,19 @@ function finish(c,res){
   S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind&&!c._msBlindRolled){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
   var lost=Math.max(0,p.start-p.hp)/p.maxhp, hl=Math.round(lost*40);
   var out=[],xp=0;
-  if(res==='win'){S.combats.w++;xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar){S.kills++;}}
+  if(res==='win'){S.combats.w++;xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar&&(!c.fieldBattle||!sp.noKS)){S.kills++;}}
   else if(res==='flee'){S.combats.f++;S.rep=Math.max(0,S.rep-1);out.push('You escaped.');}
   else if(res==='draw'){out.push('The fight ends in a stalemate.');}
   else{S.combats.l++;out.push('You were defeated.');hl=Math.max(hl,10);}
   S.health=clamp(S.health-hl,res==='lose'?1:1,100);
-  if(hl>=22||res==='lose'){injure(pickA(['deep cut','bruised ribs','broken arm','chakra burns','concussion']),ri(1,2),0);out.push('You were injured.');}
+  if(hl>=22||res==='lose'){injure(pickA(['deep cut','bruised ribs','broken arm','chakra burns','concussion','torn knee ligament']),ri(1,2),0);out.push('You were injured.');}
   if(hl>0)out.push('Health -'+hl+'.');
   tickBuffs(); c.rewards=[]; if(res==='win'){c.rewards.push({i:'⭐',t:'+'+xp+' XP'});try{rollRewards(c);}catch(err){}}
   c.summary=out.join(' ');
   log('⚔️ '+sp.title+': '+out.join(' '),res==='win'?'good':res==='lose'?'bad':'info');
   if(res==='lose'&&c.lethal&&!c.spar&&R()<(sp.deathChance||0)){c.died=true;die(sp.deathCause||('Killed in battle: '+sp.title));}
   MPAY=0;try{if(sp.onEnd)sp.onEnd(res,c);}catch(err){}
+  Scars.after(c);
   if(res==='win'&&window.KS){try{KS.after(c);}catch(err){}}
   if(res==='win'&&MPAY>0)c.rewards.splice(1,0,{i:'💰',t:'Mission pay +'+fmt(MPAY)+' ryō'});
   if(!c.died&&S.health<=0&&S.alive)die('Died of wounds after '+sp.title);
@@ -315,11 +346,25 @@ function effChips(f){
 }
 function sideHTML(f){return '<div class="cb-side'+(f.flash?' flash':'')+'"><b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
   (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.impact154?'<span class="chip ok">Passive · +30% taijutsu</span>':'')+(f.isP?'':foeChips(f))+'</div>';}
+function combatLockReason(f,m){
+  if(hasSts(f,'seal'))return 'sealed';
+  var mode=MD_ACT[m.id],gate=RG_TGATE[m.tid]||'';
+  if(mode&&f.modeUsed&&f.modeUsed[mode])return 'already used this fight';
+  if(mode&&f.mode)return 'another mode is active';
+  if(f.cds[m.id]>0)return 'cooldown '+f.cds[m.id];
+  if(f.ch<m.cost)return 'need '+Math.ceil(m.cost-f.ch)+' more chakra';
+  if(gate.includes('sg')&&!rgSageOn(f))return 'activate Sage Mode';
+  if(gate.includes('jn')&&!rgJin()||m.tid==='tq_bijuu_bomb'&&!S.jin)return 'requires a tailed beast';
+  if(SW_T[m.tid])return 'equip the required sword';
+  if(m.tid&&m.tid.startsWith('tq_wntl_'))return 'out of tools';
+  if(m.tid==='tq_nz_ancestor_gate')return 'ancestor gate unavailable';
+  return 'unavailable this turn';
+}
 function catItems(c){ // everything the player has, grouped by category (empty categories are hidden)
   var L=legal(c,c.p),ready={};L.forEach(function(x){ready[x.id]=x;});
   var g={off:[],buf:[],def:[],deb:[],hea:[],eye:[]};
   [{id:'basic',cat:'off'},{id:'guard',cat:'def'},{id:'charge',cat:'buf'}].forEach(function(b){var x=ready[b.id];if(x)g[b.cat].push({x:x,ok:true,base:true});});
-  c.p.moves.forEach(function(m){var x=ready[m.id];g[m.cat||'off'].push({x:x||{id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat},ok:!!x,why:hasSts(c.p,'seal')?'sealed':c.p.cds[m.id]>0?'cooldown '+c.p.cds[m.id]:'no chakra'});});
+  c.p.moves.forEach(function(m){var x=ready[m.id];g[m.cat||'off'].push({x:x||{id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat},ok:!!x,why:x?'':combatLockReason(c.p,m)});});
   if(ready.fore)g.buf.push({x:ready.fore,ok:true});
   c.p.eyes.forEach(function(ey){var x=ready[ey.id];if(x)g.eye.push({x:x,ok:true});else{var st=eyeStage(ey),sg=ey.eye&&ey.eye.stages[st];if(sg)g.eye.push({x:{id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'},ok:false,why:S.blind?'blind':c.p.cds[ey.id]>0?'cooldown '+c.p.cds[ey.id]:(c.p.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan'))?'max strain':'no chakra'});}});
   return g;
@@ -331,10 +376,12 @@ function showCombat(c){
     '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(c.over?-8:-6).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
   if(c.over){h+='<div class="card"><b>'+(c.res==='win'?'🏆 Victory':c.res==='lose'?'💀 Defeat':c.res==='flee'?'🏃 Escaped':'🤝 Stalemate')+'</b><div class="muted">'+esc(c.summary||'')+'</div></div>'+rewardsHTML(c)+'<button class="btn pri" id="cb-done">Continue</button>';}
   else{
+    h+=window.Letters?.notice()||"";
     h+=frBody(c); // fightread.js: everything you know, sorted by what it is for
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');
-  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){step(c,b.getAttribute('data-cb'));showCombat(c);};});
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){var action=b.getAttribute('data-cb');c.manualCast=action;
+    try{step(c,action);}finally{delete c.manualCast;}showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ct]'),function(b){b.onclick=function(){c.ui.fr=b.getAttribute('data-ct');showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-spend154]'),function(b){b.onclick=function(){c.channel154=Number(b.getAttribute('data-spend154'));showCombat(c);};});
   frBind(c);var au=$('cb-auto');if(au)au.onclick=function(){c.channel154=1;autoResolve(c);showCombat(c);};
@@ -351,16 +398,16 @@ function foeName(en,spec){if(!en||en.canon||en.cid||en.npc||!foeNameless(en.name
   do n=pickA(f?FOE_F:FOE_M)+' '+pickA(FOE_L);while(++i<9&&D.chars.some(function(c){return c.name===n;}));
   var role=old.replace(/^Tough /,'').replace(/^(An?|The) /i,'');role=/^(Genin|Ch[uū]nin|J[oō]nin|Missing|Hunter-nin|Mercenary|Assassin|Rogue|Rebel|Elite|Veteran|Cult|Bandit|Stray|Legendary|Hunted|Traitor|Defector)/.test(role)?role.charAt(0).toLowerCase()+role.slice(1):role;
   en.name=n+' ('+role+')';en.role0=old;if(spec&&spec.title)spec.title=String(spec.title).split(old).join(n);}
-function fight(spec){if(spec)foeName(spec.enemy,spec);queueModal({combatSpec:spec});}
+function fight(spec){if(spec)foeName(worldOpponent(spec.enemy,spec.rank),spec);queueModal({combatSpec:spec});}
 function feudFight(rid){
   var rv=cname(rid),sn=rv.replace(/^The /i,'').replace(/ (clan|family)$/i,''),nm,i=0; // always the clan's own name, never what a caller passes along
   do nm=pickA(R()<0.5?FOE_F:FOE_M)+' '+sn;while(++i<9&&D.chars.some(function(c){return c.name===nm;}));
-  var rc=CLAN[rid], rk=rankOfLevel(S.level), ids=[];
+  var rc=CLAN[rid], rk=S.age<16?'D':pickA(['C','B','B','A']), ids=[];
   var order='DCBAS';(rc.nodes||[]).forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
   var techs=[];for(var i=0;i<3&&ids.length;i++)techs.push(pickA(ids));
-  var avg=0;STATS.forEach(function(k){avg+=S.stats[k];});avg/=STATS.length;
+  var avg=S.age<16?avgStat():TIER_STAT[rk];
   var kid=S.age<16;
-  var en={name:nm+' ('+sn+' shinobi)',lv:Math.max(1,S.level+ri(-4,6)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
+  var en={name:nm+' ('+sn+' shinobi)',tier:rk,lv:Math.max(1,(kid?S.level:TIER_LV[rk])+ri(-3,4)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
   fight({kind:'feud',rank:rankOfLevel(en.lv),title:'Clan feud: '+nm,enemy:en,lethal:!kid,spar:kid,deathChance:0.03,deathCause:'Killed in the '+rv+' feud',
     onEnd:function(res){
       S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(res==='win'?10:res==='flee'?-6:4),-100,100);
@@ -370,8 +417,8 @@ function feudFight(rid){
     }});
 }
 function charFight(c,n){
-  var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C']*0.8+S.level*0.2)), tech=(c.techs||[]).filter(function(t){return D.techs[t];});
-  var en={name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:tech,kg:c.kg||[],mku:MKU.canon(c.id)};
+  var lv=Math.max(1,TIER_LV[c.tier||'C']), tech=(c.techs||[]).filter(function(t){return D.techs[t];});
+  var en={name:c.name,tier:c.tier||'C',lv:lv,base:TIER_STAT[c.tier||'C'],techs:tech,kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id};
   var h=c.hooks||{};
   fight({kind:'duel',rank:c.tier||'C',title:'Spar with '+c.name,enemy:en,spar:true,
     onEnd:function(res){
@@ -545,7 +592,8 @@ dealDamage=function(c,att,def,power,scale,noDodge){
 var _p2fDo=doAction;
 doAction=function(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
-    if(m&&TENS_IDS[m.tid]){var A=f.isP?'You':f.name; f.ch-=m.cost; f.cds[m.id]=m.cd; var txt=[];
+    if(m&&TENS_IDS[m.tid]){var A=f.isP?'You':f.name; f.ch-=m.cost; f.cds[m.id]=m.cd;
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')Cinematic.cast(c,act.slice(2),m.rank); var txt=[];
       m.fx.forEach(function(e){
         if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
         else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
@@ -619,7 +667,8 @@ var _p2fDo2=doAction;
 doAction=function(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
     if(m&&!TENS_IDS[m.tid]&&(m.fx||[]).some(function(e){return e.k==='b'||e.k==='s';})){
-      f.ch-=m.cost; f.cds[m.id]=m.cd; var A=f.isP?'You':f.name, txt=[];
+      f.ch-=m.cost; f.cds[m.id]=m.cd;
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')Cinematic.cast(c,act.slice(2),m.rank); var A=f.isP?'You':f.name, txt=[];
       m.fx.forEach(function(e){
         if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
         else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}

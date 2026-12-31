@@ -56,6 +56,8 @@ The grass is softer than it looks. Not by much.
 | `> ?cond\| label …` | a choice that is only there when the condition holds. One choice must always be there |
 | `>* label …` | a choice that is gone once you have taken it |
 | `-> won / lost ; test:speed\|30` | a try. Stat 30 is an even chance. The button says how likely it is |
+| `-> yes / no ; will:50` | your child decides: yes if it trusts you at least that much. The button says so. Only in a `lineage` (section 8) |
+| `-> won / lost ; vote:open` | hands are counted. Only in a `house` (section 8) |
 | `-> won / lost ; fight:Name` | a real fight. `fight:Name\|spar` for a friendly one, `fight:Name\|\|B` for a rank |
 | `; ?cond? effect` `; ?0.3? effect` | an effect with a condition, or with a chance |
 | `+ part M` | a reusable part stands here (section 9) |
@@ -496,8 +498,83 @@ On the last page {whose} has written: “Not on the roof.”
 > Let go, too => It flies without you. That’s how it should be. -> end ; work:1 ; bond:T+6`}]});
 ```
 
+### mentor and apart
+
+A master takes you on (`src/apprentice.js`): at least five years, one visit a year, always because the player goes there. `nm` is how people speak of the master, `who` the person, `from` the first year in which they take anybody, `stat` what every year with them trains, `nature` what you need for it (may be left out), `tech` their technique. `a` and `b` are the two versions the player can make of it in the end: `{t: name, na, sh, aim}` with the words of `invention`. Seven scenes, one per `stage`: `ask`, `one`, `two`, `trial` (again next year if it goes wrong), `own`, `peer` (four years later or more), and `alone` for when the master has died in between. In all but `alone` the master is `w: {M: 'mentor'}`. `apart` is the scene for a war between the two of you, for all masters.
+
+| Effect | What |
+|---|---|
+| `taken` | in `ask`: they take you |
+| `way:a` `way:b` | which direction you lean in |
+| `mastered` `failed` | the trial: you have the technique, or again next year |
+| `own:a` `own:b` | your own version. It becomes a jutsu with three levels, and heirs find it |
+| `peer:beat` `peer:heir` `peer:even` | you surpassed them, you carry the art on, or neither |
+| `hidden` `pause` `leave` | in `apart`: you meet in secret, you wait, or you give up your master |
+
+Conditions: `leans.a` (you went that way more often), `tried.1` (the trial has gone wrong before), `passed.x` (you have the technique already). Words: `{master}`, `{art}` (their technique), `{mine}` (your version).
+
+**Your own students** can be cast in every scene: `student`, `changed` (knows something from you), `restless` (two years or more with you), `graduate`, `grown` (finished three years ago), `teaching` (old enough for a student), `oldstudent` (learned from the player's parent). `tie:P+5` moves the bond with them. `pupil:P own` (they made something new of it), `pupil:P left`, `pupil:P won` `pupil:P lost` (they fought you), `pupil:P line` (they teach somebody now), `pupil:P show` (they show an heir the parent's jutsu, `gives.x` asks whether they can). Words: `{theirs}` (what they made), `{small}` (whom they teach), `{parentart}` (what they can show).
+
+### cloak
+
+Years in Akatsuki (`src/cloak.js`), one visit a year. Four entries: `red` (the hunters), `blue` (you stand beside the host they come for), `statue` (you are the host), `peace` (Yahiko's side, and what becomes of `red` when somebody stops the hunt). `if` is the condition that makes a scene the next one, and `keep:` in the script marks it as told. A scene with a `host` belongs to one of the four hosts whose hunt can be played. Slots: `cellmate` is the partner, `quarry` the host, also when they're captured.
+
+| Effect | What |
+|---|---|
+| `mate:kisame` `mates:+5` | who you walk with; the bond with them |
+| `esteem:-5` | what the leader thinks of you, 0 to 100. A lie at 5 or less gets you thrown out |
+| `catch` `nabbed` `missed` | the host is captured by you, is taken from you, or got away this time |
+| `warned` `shield` `loose` | the host lives for good: you gave a warning, you stood in the way, or you cut the chain |
+| `drain` | the host dies and the beast is in the statue. A capture nobody settles ends like this at New Year |
+| `lead` `heads:konan` `reform` | you lead, somebody else does, nobody hunts any more |
+| `crew:Sen` `crewtie:+5` `crewgone` | somebody you took in, the bond, they leave |
+| `out:left` | you're out: `left`, `thrown` or `end` |
+| `kept` `torn` | in `statue`: you still have your beast, or you don't |
+
+Conditions: `open.kisame` (available for this), `mate.kisame`, `matehere`, `mateback`, `nomate`, `caught`, `nabbedone`, `hunting`, `guarding`, `crewed`, `gone.1` (years since you left), `never`. Word: `{crew}`.
+
+### house
+
+Evenings in the clan hall (`src/house.js`), at most every second year, or the year after for a scene with `hot: true`. Two entries: `table` (one life) and `later` (what an heir finds). `if` is the condition that makes a scene the next one, and `keep:` marks it as told. Slots: `seat_el` `seat_main` `seat_br` `seat_yt` are the four who speak for the elders, the main family, the branch and the young ones; `seat_rebel` would leave, `seat_stays` would not.
+
+`-> yes / no ; vote:open` decides by counting hands, never by dice. The button shows the count beforehand, and `HOUSE.tally(matter)` explains it. Matters: `open` (the scrolls) `match` (the marriage) `me` `eldest` `cousin` `blood` (who follows) `terms` (a settlement) `home` (bringing the others back). What counts: trust, promises, grudges, friends, who may read the scrolls, and every house you married into.
+
+| Effect | What |
+|---|---|
+| `voice:br+6` `voice:all+3` | somebody trusts you more or less (`el` `main` `br` `yt` `rebel` `stays` `all`) |
+| `wrong:br-main\|the scroll` `wrong:br-you\|…` | a grudge, with its reason. Heirs inherit it |
+| `amends:br` `amends:old` | their grudges end; `old`: those against your parent |
+| `friends:br+yt` | the two pull each other along in every vote |
+| `vow:br` `vowkept:br` `vowbroken:br` | a promise. `old`: one of your parent's |
+| `calls` | one of the two visits before a vote is used |
+| `scrolls:open` `scrolls:shut` `hand` | who may read (one shelf more or less in the library), a second hand for the branch |
+| `married` `jilted` | the clan that asked gets a cushion, or goes home offended |
+| `follows:you` `follows:br` `heirsit` | who comes after; `heirsit`: your own child |
+| `uprising` `truce` `falls:rebel` | war in the clan, its end, a death in it. A war nobody goes to ends in a division |
+| `divide` `reunite` | two clans, one clan |
+
+Conditions: `law.open` `sore.br` (a grudge against you) `likes.main` `rebel.br` `evening` (time for a visit) `bitter` (two grudges) `clanwar` `parted.2` (divided for so many years) `carries.blame` `carries.promise` `carries.split` (left by a parent) `oldhead` `mayrun` `wedin` `heirless`. Words: `{headname}` `{house}` (who asks for the marriage) `{split}` `{wish:el}` `{childname}` `{oldwrong}` `{parentname}`.
+
+### lineage
+
+Your family across the generations (`src/lineage.js`), one evening a year. Entries about one child: `wish` (7 to 12), `turn` (13 to 17), `work` (18 to 24), `door` (grown up; slot `child`). Every child has one of seven wishes: `healer` `maker` `quiet` `road` `blade` `seat` `mask`. What you miss is decided without you. Entries for heirs, once a life, at most every second year: `kept` (what the last one left) and `third` (what is left of it one generation later). `if` makes a scene the next one, `hot: true` puts it first. Slots: `child` `creditor` (your parent promised them something) `oldfriend` `avenger` `elderone` (your retired parent).
+
+| Effect | What |
+|---|---|
+| `calling:wish` `calling:road` `wishes:road` | the child begins its life's work (its own wish, or something else); it wants something else now |
+| `stands:with` `stands:alone` `stands:against` | how it was decided. `against` and little trust: the child doesn't come home |
+| `notes:cup` | remembered about this child, `noted.cup` asks for it |
+| `mark:peace` `unmark:open` | the family carries it on, with the name of who did it |
+| `wordkept:yes` `treaties:+20` `foetrust:+20` | your parent's promise, the village that knew your parent, the avenger |
+| `says:…` | what people will say about your parent, `{saying}` |
+| `learnnew` | you learn what the child made |
+
+Conditions: `wants.road` `calling.road` `stood.against` `noted.cup` `doors.1` `hasnew` for the child; `dreamt.any` (your own wish as a child) `forewas.kage` (`head` `dead` `living`) `owes` `avenged` `handshake` for heirs; `marked.peace` `markedby.peace` (a parent did it) `markedlong.peace` (a grandparent). Words: `{ancestor}` `{grandancestor}` `{promise}` `{treaty}` `{fallen}` `{dream}` `{saying}` `{callname}` `{marker:peace}` `{newjutsu}` `{oldjutsu}`.
+
+A jutsu of the family can change once per life: `INVENT.vary(id, 'na'|'sh'|'aim', value)`. `q.of` is what it came from, `q.to` who learned it from whom, and `INVENT.trace(q)` tells it as a sentence.
+
 ### training
-A few months away, a journey of one to three years with a master of the series, or the moment when something clicks (`src/training.js`). The training itself is no scene: it’s the plan of the year, with a result in the summary of the year. These scenes never come by themselves. `stage` (needed) says when: `trip` (a short trip; say what it’s for with `when: focus.X`), `leave` (the first morning with the master), `road` (one a year on the road), `back` (coming home), `spark` (something clicks). In `leave`, `road` and `back` the slot `{T: 'guide'}` is the master; `when: guided.NAME` makes it a scene with exactly this one, and then it comes first.
+A few months away, a journey of one to three years with a master of the series, or the moment when something clicks (`src/training.js`). The training itself is no scene: it’s the plan of the year, with a result in the year’s reports on Life. These scenes never come by themselves. `stage` (needed) says when: `trip` (a short trip; say what it’s for with `when: focus.X`), `leave` (the first morning with the master), `road` (one a year on the road), `back` (coming home), `spark` (something clicks). In `leave`, `road` and `back` the slot `{T: 'guide'}` is the master; `when: guided.NAME` makes it a scene with exactly this one, and then it comes first.
 
 Every scene of a `trip`, a `road` or a `spark` needs a choice with `grow:1` to `grow:3`. What grows is what the trip was for, or what this master is good at. A choice with `turnback` ends the journey, and with `letterhome` the people at home forgive you more easily.
 

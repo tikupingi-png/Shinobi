@@ -288,7 +288,7 @@
     if(cid&&CHAR[cid]&&Array.isArray(CHAR[cid].kg))kgs=kgs.concat(CHAR[cid].kg);
     if(obj&&Array.isArray(obj.kg))kgs=kgs.concat(obj.kg);
     var yr=curYear(),ag=cid&&CHAR[cid]?charAgeIn(CHAR[cid],yr):null;
-    var hasNatEMS=kgs.indexOf('kg_eternal_mangekyo_sharingan')>=0||cid==='char_madara_uchiha';
+    var hasNatEMS=cid==='char_madara_uchiha'?FordEyes?.madaraEMS():kgs.indexOf('kg_eternal_mangekyo_sharingan')>=0;
     var hasNatMS=kgs.indexOf('kg_mangekyo_sharingan')>=0||!!(obj&&obj.mk);
     if(cid&&typeof MKU_OWNER_SET!=='undefined'&&MKU_OWNER_SET[cid]&&(ag==null||ag>=17)){
       hasNatMS=true;
@@ -399,10 +399,10 @@
       role=(r154Role(o))+(o.pers?' · '+o.pers:'');
     }else if(kind==='k'){
       var kavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):30;
-      var krk=age<6?'student':age<12?'student':age<16?'genin':age<22?'chunin':'jonin';
+      var krk=o.rank||(age<12?'student':age<16?'genin':age<22?'chunin':'jonin');
       tier=age<12?'D':kavg>=65?'A':kavg>=48?'B':'C';
       rank=acRk(krk,acRk('student'));
-      level=age<6?1:Math.max(1,1+Math.floor((age-5)*1.8));
+      level=o.lv||(age<6?1:Math.max(1,1+Math.floor((age-5)*1.8)));
       sta=(o.stats&&o.stats.stamina)||kavg;res=(o.stats&&o.stats.chakra_reserve)||kavg;
       basePower=age<6?6:acBasePL({rank:krk==='student'?'genin':krk});
       if(age<12)basePower=Math.max(6,Math.round(basePower*0.5));
@@ -412,7 +412,7 @@
       var frk=o.rank||(age<12?'student':age<17?'genin':age<26?'chunin':'jonin');
       tier=frk==='kage'?'S':frk==='jonin'||frk==='anbu'?'A':frk==='spjonin'?'B':frk==='chunin'?'C':'D';
       rank=acRk(frk,acRk('chunin'));
-      level=age<6?1:Math.max(4,Math.min(72,Math.round((age-4)*1.35)));
+      level=age<6?1:Math.max(o.lv||0,4,Math.min(72,Math.round((age-4)*1.35)));
       sta=TIER_STAT[tier]||35;res=sta;
       basePower=age<12?10:acBasePL({rank:frk==='student'?'genin':frk});
       bond=typeof o.rel==='number'?o.rel:45;
@@ -421,7 +421,11 @@
 
     // rank and level of a named person come from the one record of their career (npcsim.js); strength keeps its own sums above
     var sim=(kind==='c'||kind==='m'||kind==='s'||(c&&kind!=='p'))&&window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(cid||id):null;
-    if(sim){rank=sim.rankName;if(kind==='c')level=sim.lv;}
+    var person=cid||id;
+    if(sim){rank=sim.rankName;level=sim.lv;}
+    else level=cid?level+Growth.read(person).levels:Math.min(44,level+Growth.read(person).levels);
+    if(Growth.title && Growth.title(person))role=Growth.title(person);
+    basePower=Growth.power(person,basePower);
 
     var baseHP=typeof hpFor==='function'?hpFor(level,sta):Math.round(120+level*24);
     var baseCh=typeof chFor==='function'?chFor(level,res):Math.round(80+level*16);
@@ -694,6 +698,8 @@
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
+      FamilyLife.profile(prof.cid||prof.id)+
+      (prof.alive?'<div class="muted" style="font-size:12px;margin:6px 0">'+Growth.summary(prof.cid||prof.id)+Growth.details(prof.cid||prof.id)+'</div>':'')+
       '<div class="ac-stats">'+
         '<div class="ac-stat"><span class="ac-slbl">Power</span><b class="ac-sval">⚡ '+prof.power+(prof.eyePowerBonus?' <small class="ac-bonus">+'+prof.eyePowerBonus+'</small>':'')+'</b></div>'+
         '<div class="ac-stat"><span class="ac-slbl">HP</span><b class="ac-sval">❤️ '+fmt(prof.hp)+'</b></div>'+
@@ -913,6 +919,7 @@
   if(typeof tmPL==='function'&&!tmPL._ac){
     var _tmPLWrap=function(x){
       var base=_origTmPL(x);
+      if(x&&!x.pl&&(x.cid||x.mateId))base=Growth.power(x.cid||x.mateId,base);
       try{
         if(!S||!S.giftedEyes||!x)return base;
         var bonus=0;
@@ -989,7 +996,7 @@
     var _origCharFight=charFight;
     charFight=function(c,n){
       if(!c||!S||!S.giftedEyes||!acGiftedFor('c:'+c.id))return _origCharFight.apply(this,arguments);
-      var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C']*0.8+S.level*0.2)),tech=(c.techs||[]).filter(function(t){return D.techs[t];});
+      var lv=Math.max(1,TIER_LV[c.tier||'C']),tech=(c.techs||[]).filter(function(t){return D.techs[t];});
       var en=acApplyEyeToEnemy({name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:tech,kg:(c.kg||[]).slice(),mku:MKU.canon(c.id),cid:c.id},c.id);
       var h=c.hooks||{};
       fight({kind:'duel',rank:c.tier||'C',title:'Spar with '+c.name,enemy:en,spar:true,

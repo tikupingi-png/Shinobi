@@ -1,4 +1,4 @@
-// Senju Clan Rework smoke test: equal 1/3 guaranteed KGs (360 lives), Wood Release buff & suppression, 3 signature paths, all story events, Nawaki & Mito Uzumaki, zero dangling IDs.
+// Senju Clan Rework smoke test: equal 1/5 guaranteed KGs (360 lives), Wood Release buff & suppression, 3 signature paths, all story events, Nawaki & Mito Uzumaki, zero dangling IDs.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const APP=process.env.APPDIR||path.join(__dirname,'..');
 const fail=m=>{console.error('SMOKE-SENJU FAIL: '+m);process.exit(1);};
@@ -16,8 +16,8 @@ if(!SJ)fail('ShinobiLife.senju missing');
 
 // 1. Multi-life Senju KG roll test (360 fresh Senju lives aged to 15)
 const N=360;
-const counts={kg_mokuton:0,kg_tsunami_release:0,kg_vitality_release:0};
-let zeroAwakened=0,zeroDestiny=0,reached12=0;const destCounts={kg_mokuton:0,kg_tsunami_release:0,kg_vitality_release:0};
+const counts={kg_mokuton:0,kg_tsunami_release:0,kg_vitality_release:0,kg_volcano_release:0,kg_typhoon_release:0};
+let zeroAwakened=0,zeroDestiny=0,reached12=0;const destCounts={kg_mokuton:0,kg_tsunami_release:0,kg_vitality_release:0,kg_volcano_release:0,kg_typhoon_release:0};
 for(let i=0;i<N;i++){
   G.newLife({name:'S'+i,clan:'clan_senju',village:'village_konoha',sex:i%2?'f':'m',by:40});
   const S=G.state();
@@ -36,7 +36,7 @@ if(zeroDestiny>0)fail(zeroDestiny+'/'+N+' Senju lives had 0 Senju KG in destiny'
 if(zeroAwakened>0)fail(zeroAwakened+'/'+reached12+' Senju lives reaching age 12 awakened 0 Senju KGs');
 for(const k of SJ.KGS){
   const dpct=destCounts[k]/N*100;
-  if(dpct<23||dpct>43)fail(k+' destiny distribution skewed: '+destCounts[k]+'/'+N+' ('+dpct.toFixed(1)+'%)');
+  if(dpct<11||dpct>29)fail(k+' destiny distribution skewed: '+destCounts[k]+'/'+N+' ('+dpct.toFixed(1)+'%)');
 }
 console.log('1. 360-life Senju KG roll: 100% destiny ('+SJ.KGS.map(k=>k+':'+destCounts[k]+' ('+(destCounts[k]/N*100).toFixed(1)+'%)').join(', ')+') & 100% ('+reached12+'/'+reached12+') awakened by age 12: OK');
 

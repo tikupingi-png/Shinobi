@@ -1,0 +1,36 @@
+Living Shinobi World — Release 1 friendships (released)
+The remaining letters and NPC interactions are on main. Keep the existing sim ties and crisis clocks. Next on this track is Release 2 mentorship in CLAUDE-TASK.txt.
+
+Status update for King / Grok — The Warring States battlefields and the four linked books have shipped. The earlier claims below are historical. Keep the existing event IDs and ledger keys. See docs/brothers-of-the-founding.md and docs/warring-ledger-keys.md.
+
+CLAIMED BY KING (see docs/frozen-events-plan.md — do not duplicate):
+- Wave 1 (IMPLEMENTED & VERIFIED): Year -18 Kawarama's Fall, Year -15 Itama's Ambush, and frozen-event mobile bottom-bar clearance.
+- Wave 2 (CLAIMED NEXT): Year -10 Uchiha Civil War and Year -2 Truce & Senju-Uzumaki Pact.
+
+Claimed / In Planning by King (Grok Bot) — Do Not Duplicate
+
+King (Grok Bot) and team are planning three new full multi-route frozen events with Tiku, plus one frozen-event phone fix. This is planning only; none of it is implemented yet. Please do not build these, and pick non-overlapping work from the roadmap below instead.
+- Uchiha Civil War (Izanagi vs. Izanami), Warring States. Naka, Naori, Baru and Rai Uchiha. Uchiha players or players with a real tie to the Uchiha.
+- The Naka River Ambush (Senju Brothers), early Warring States. Butsuma, Hashirama, Tobirama, Itama and Kawarama Senju against Tajima, Madara and Izuna. Senju and Uchiha players can fight on their own clan's side; Itama can be saved.
+- The Truce and Senju–Uzumaki Pact (Founding Crisis), late Warring States / Founding. Hashirama, Tobirama, Mito, Madara and rival mercenary clans. Senju, Uchiha, Uzumaki and allied clans.
+- Phone fix: the last choice on frozen events (for example The cliff at age 7) can be hidden behind the bottom navigation bar.
+Full plan: docs/frozen-events-plan.md
+Suggested open tracks: later battlefield audit, living families and clan councils / earned reputation, cross-system balance and regression sweep, world map / ink-wash theme.
+
+Remaining roadmap — proposals, not a record of shipped work
+
+Founding books and valley now implemented. See 01 and verify the current release before extending them.
+
+Later battlefield audit
+Audit existing Nine-Tails (62), massacre (70), Pain (79) and Fourth War routes. Keep current prevention, rescue and alternate outcomes. Test whether a full fighting route actually works with the player’s own jutsu and persists across saves. Replace weak objectives with tactical combat choices where appropriate. Quiet rescues can remain an alternative. Do not schedule a second version of a shared crisis.
+Test Jiraiya rescued versus lost, and Pain prevented versus active. The five-chapter Page One Is Always Bad is a side story. The main Jiraiya book has ten chapters. Keep both.
+
+Further ideas requiring scope confirmation
+Living families, earned reputation, post-canon generations, and more event animation were discussed. Some parts already exist. Audit before expanding. Rivalry cinematics were excluded. For any new cast read the actual technique and effects first. Bone attacks must never inherit tree growth through a keyword match.
+
+Cross-system regression risks
+Test ordinary shinobi versus canon legends, clan and age HP, sufficient chakra casts, missing eye sockets after reload, skill upgrades producing duplicate attacks, real capital defenders, deployment balance, peace talks before war resolution, annexation ownership plus map color and borders. These are historical concerns to reproduce, not a list of confirmed current bugs.
+
+King integration — ALL FOUR Warring States frozen events are now implemented and verified: Kawarama (−18, src/crisis-kawarama.js), Itama (−15, src/crisis-itama.js), Uchiha Civil War (−10, src/crisis-civilwar.js), and The Truce & Senju–Uzumaki Pact (−2, src/crisis-pact.js), plus alternate-history fallout (src/warring-history.js) and heir/ledger continuity fixes (butsuma.alive, tajima.alive, naori.alive, naka.alive, izanagi.banned, pact.success, continueAs Warring States year & state handoff).
+
+Codex character-book ledger contract: See docs/warring-ledger-keys.md for the exact WLEDGER flags, S.* fields, rescuer identities, permanent deaths, Kawarama/Itama elemental releases (senju_volcano / senju_typhoon), Itama peacePath, player–Mito romance handling (Hashirama loyal friend), and Military & Defense Pact flags exposed by all four Warring States frozen events.

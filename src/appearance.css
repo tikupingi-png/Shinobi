@@ -407,3 +407,75 @@
 :root[data-shindai-theme="raijin"] #main.tree .skill-moon{background:#ffdf42;box-shadow:0 0 28px #ffcf3270}
 :root[data-shindai-theme="raijin"] #main .desk-job{border-left:3px solid #efbf29}
 .shindai-theme-option[data-theme-choice="raijin"]{grid-column:1/-1}
+
+:root[data-shindai-theme="scroll"]{
+ color-scheme:light;--bg:#f4f1e8;--surface:#ebe8dd;--card:#fcfaf3;--text:#292a28;--muted:#5e625d;--border:#c9c5b8;--accent:#a13e36;--accent2:#366c85;--gold:#825e25;--gold2:#827968;--good:#3e7952;--bad:#a13e36;
+ --primary:#353632;--primary-end:#20221f;--on-primary:#fffdf5;--raised:#e8e4d8;--track:#d5d0c3;--pattern:rgba(40,40,36,.05);--shadow:#2d2b2218;--section-font:Georgia,"Times New Roman",serif;--ink:none;--crest-bg:#f3eee1;
+}
+
+:root[data-shindai-theme="fate"]{
+ color-scheme:dark;--bg:#141013;--surface:#20181d;--card:#282027;--text:#f7ede5;--muted:#bca9ac;--border:#53363d;--accent:#ed6b71;--accent2:#76bbe5;--gold:#e1b96d;--gold2:#a67a4c;--good:#69d4a0;--bad:#fa8c8d;
+ --primary:#9c2536;--primary-end:#61182a;--on-primary:#fff;--raised:#35242d;--track:#39282f;--pattern:rgba(236,168,113,.055);--shadow:#0a040890;--section-font:Georgia,"Times New Roman",serif;--ink:none;--crest-bg:#4a2532;
+}
+
+:root[data-shindai-theme="manga"]{
+ color-scheme:light;--bg:#f4f1e8;--surface:#ebe8dd;--card:#fcfaf3;--text:#292a28;--muted:#5e625d;--border:#c9c5b8;--accent:#a13e36;--accent2:#366c85;--gold:#825e25;--gold2:#827968;--good:#3e7952;--bad:#a13e36;
+ --primary:#353632;--primary-end:#20221f;--on-primary:#fffdf5;--raised:#e8e4d8;--track:#d5d0c3;--pattern:rgba(40,40,36,.05);--shadow:#2d2b2218;--section-font:Georgia,"Times New Roman",serif;--ink:none;--crest-bg:#f3eee1;
+}
+:root[data-shindai-theme=scroll]{
+ --bg:#f5e8ce;--card:#fff9ea;--surface:#edddbc;--border:#c5ab7c;--accent:#a53021;--metal:#792719;--cut:2px;--primary:#a53021;--primary-end:#65190f;
+ --art:var(--landscape);
+}
+:root[data-shindai-theme=fate]{
+ --bg:#0d0e16;--card:#1d1b26;--surface:#15141f;--border:#655235;--accent:#ffdb84;--metal:#ffdc94;--cut:9px;--text:#fff3dd;--muted:#cbbda9;
+ --art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 140'%3E%3Cg fill='none' stroke='%23f8c46a'%3E%3Cpath d='M0 123Q235 153 369 70T640 47M0 127Q225 135 375 68T640 31M60 140Q238 90 340 78T600 0M120 144Q290 31 405 78T600 53'/%3E%3Ccircle cx='413' cy='67' r='57'/%3E%3Ccircle cx='413' cy='67' r='53'/%3E%3C/g%3E%3Cpath fill='%23ffedbf' d='M413 33L417 62L434 67L417 71L413 101L409 71L392 67L409 62Z'/%3E%3C/svg%3E");
+}
+:root[data-shindai-theme=manga]{
+ --bg:#eee;--card:white;--surface:white;--text:#101010;--border:#161616;--accent:#bc1123;--metal:#111;--muted:#444;--primary:#191919;--primary-end:#080808;--cut:0px;--title:Impact,'Arial Black',sans-serif;
+ --art:repeating-conic-gradient(from 6deg at 69% 65%,#111 0 .45deg,transparent .6deg 4deg);
+ --grain:radial-gradient(#0002 .8px,transparent 1px);--paper:white;
+}
+:root[data-shindai-theme=manga] body{background-size:5px 5px}
+:root[data-shindai-theme=manga] :is(#main .card,#main .btn,#mbox .q-tab,#mbox .tech-list>div){border:2px solid #111;box-shadow:3px 3px #111;border-radius:0}
+:root[data-shindai-theme=manga] :is(.hname,.q-title,#main h3){text-transform:uppercase;font-style:italic;letter-spacing:-.5px}
+:root[data-shindai-theme=fate] :is(.hname,.q-title,#main h3){text-shadow:0 0 18px #ffa72b66;letter-spacing:1px}
+:root:is([data-shindai-theme=fate],[data-shindai-theme=scroll],[data-shindai-theme=manga]) {
+ & #mbox .q-hdr, & #mbox .sf header{
+   background:linear-gradient(95deg,var(--bg) 5%,color-mix(in srgb,var(--bg) 88%,transparent) 45%,color-mix(in srgb,var(--bg) 57%,transparent) 84%,var(--bg)),var(--art) center/cover,var(--bg);
+   border-bottom:2px solid var(--metal);color:var(--text);padding-block:15px;
+ }
+ & header .crest{border-radius:50%;border:2px solid var(--metal);background:var(--card)}
+ & #mbox .q-wrap{background:var(--grain),var(--bg);color:var(--text)}
+ & #mbox .q-tab:not(.on){color:var(--text);background:var(--card)}
+ & #mbox .q-tab.on{background:var(--seal);color:var(--on-primary)}
+ & #mbox .q-top :is(.q-title,.q-meta,.muted){color:var(--metal)}
+ & #mbox .q-stars{display:none}
+ & #mbox .sf{background:var(--bg);color:var(--text)}
+ & #mbox .sf :is(center,p){color:var(--metal)}
+ & #mbox .sf-row button:not([data-go]){background:var(--card);color:var(--text);border-color:var(--border)}
+ & #mbox .sf [data-go]{background:var(--seal);color:var(--on-primary)}
+}
+#mbox .sf header{display:block;margin:0;padding:10px;font:16px var(--title);color:var(--text)}
+#mbox .tech-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}
+#mbox .tech-tabs button{flex:auto}
+#mbox .tech-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:7px;max-height:32dvh;overflow:auto;padding:2px 5px 6px 0}
+#mbox .tech-list>div{display:flex;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:var(--cut)}
+#mbox .sf .tech-list button,#mbox .sf .tech-tabs button{color:var(--text);background:var(--card);border-radius:var(--cut);border-color:var(--border)}
+#mbox .sf .tech-list button{border:0;min-width:0}
+#mbox .sf [data-tech]{flex:1;text-align:left;padding:9px 10px;line-height:1.4}
+#mbox .sf [data-tech] :is(strong,small,span,b){display:block}
+#mbox .sf [data-tech] strong{font-size:14px}
+#mbox .sf [data-tech] small{font-size:12px;color:var(--muted)}
+#mbox .sf [data-tech] span,#mbox .sf [data-star]{color:var(--accent)}
+#mbox .sf [data-star]{width:44px;font-size:22px}
+#mbox .sf :is([data-tech],[data-group])[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+#mbox .sf [data-tech]:disabled{opacity:.76;cursor:default}
+#mbox .sf [data-tech] b{color:var(--bad)}
+@media(prefers-reduced-motion:no-preference){
+ .tech-list,.q-wrap{animation:unfold .18s ease-out}
+ @keyframes unfold{from{opacity:.6;transform:translateY(4px)}}
+}
+:root[data-shindai-theme=manga] #mbox .q-wrap.q-sky .q-hdr h3{font:italic 1000 24px var(--title);color:#111;letter-spacing:-1px}
+:root[data-shindai-theme=manga] #mbox .q-tabs .q-tab{transform:none;font:bold 12px system-ui;border:2px solid #111}
+:root[data-shindai-theme=manga] #mbox .q-tabs .q-tab.on{background:#bc1123}
+#mbox .sf .tech-list>div:has([data-tech][aria-pressed=true]){order:-1}

@@ -95,7 +95,7 @@ var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
 var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[44,'Second Shinobi World War'],[51,'Interwar peace'],[52,'Third Shinobi World War'],[62,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:24},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];window.ERA_PICK=ERA_PICK;
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
-var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-22,35],char_naka_uchiha:[-23,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
+var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-29,35],char_naka_uchiha:[-30,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
  char_third_kazekage:[10,58],char_rasa_kazekage:[35,75],char_gaara_kazekage:[63,999],char_temari_kazekage:[59,999],char_kankuro_kazekage:[59,999],
  char_hiruzen_sarutobi:[6,75],char_asuma_sarutobi:[47,78],char_konohamaru_sarutobi:[66,999],char_sakumo_hatake:[20,55],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[38,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[43,79],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[6,79],
@@ -105,7 +105,7 @@ var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:
  char_kisame_hoshigaki:[46,79],char_neji_hyuga:[61,79],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[33,999],
  char_a_yotsuki:[32,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,79],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
  char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,79],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[39,999],char_hana_inuzuka:[57,999],
- char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[60,75],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[60,75],
+ char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[60,76],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[60,75],
  char_mei_terumi:[48,999],char_kurenai_yuhi:[47,999],
  char_araumi_funato:[62,999],char_kiyoi_yotsuki:[49,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999],
  char_ebizo:[6,90],char_kurobachi_kamizuru:[20,90],char_arashi_fuma:[15,85],char_en_oyashiro:[40,95],char_isari_funato:[40,95],char_first_raikage:[-46,17],char_second_raikage:[-26,32],char_darui:[53,999],char_kinkaku:[-2,32],char_ginkaku:[-2,32],char_killer_b:[43,999],char_dodai:[25,999],char_yugito_nii:[49,78],char_mabui:[50,79],char_c_kumo:[51,999],char_samui:[50,999],char_omoi:[62,999],char_karui:[62,999],char_toroi:[24,62],char_byakuren_mizukage:[-48,20],char_gengetsu_hozuki:[-26,32],char_third_mizukage:[2,62],char_yagura_karatachi:[42,77],char_chojuro:[59,999],char_jinin_akebino:[30,72],char_fuguki_suikazan:[28,70],char_kushimaru_kuriarare:[38,76],char_jinpachi_munashi:[28,64],char_ameyuri_ringo:[41,78],char_ao:[32,79],char_zabuza_momochi:[48,75],char_juzo_biwa:[34,68],char_utakata:[52,78],char_reto_kazekage:[-46,14],char_shamon_kazekage:[-28,28],char_chiyo:[4,78],char_sasori:[42,78],char_pakura:[14,56],char_baki:[45,999],char_maki_suna:[52,999],char_yashamaru:[42,68],char_deidara:[59,78],char_roshi:[26,78],char_han_iwa:[32,78],char_akatsuchi:[59,999],char_gari:[30,68],char_naruto_uzumaki:[62,999],char_butsuma_senju:[-56,6],char_tajima_uchiha:[-56,6],char_kagami_uchiha:[6,36],char_homura_mitokado:[6,98],char_koharu_utatane:[6,98],char_might_guy:[48,999],char_sakura_haruno:[62,999],char_rock_lee:[61,999],char_yamato:[52,999],char_anko_mitarashi:[50,999],char_ibiki_morino:[47,999],char_iruka_umino:[51,999],char_izumi_uchiha:[57,70],char_dan_kato:[21,48],char_yahiko:[44,61],char_konan:[44,79],char_kabuto_yakushi:[55,999],char_kakuzu:[-13,78],char_hidan:[56,78],char_ashina_uzumaki:[-54,42]};
@@ -196,7 +196,7 @@ function saveFailed(e){
   else toast('⚠️ Not saved');
 }
 function toast(t){if(HEADLESS)return;var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display='none';},2200);}
-function log(text,cls){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(S.log.length>400)S.log.splice(0,S.log.length-400);}
+function log(text,cls,group){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(group)S.log[S.log.length-1].group=group;if(S.log.length>400)S.log.splice(0,S.log.length-400);}
 
 /* ---------- character creation ---------- */
 function baseState(name,clan,village){
@@ -254,7 +254,7 @@ var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_
 var KG_RARE_YEAR=0.35;
 var KG_EVENT={kg_magnet_release:0.12,kg_rinnegan:0.0006,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006,kg_tenseigan:0.0006}; // v0.2.27: pre-v0.2.27 KG_LIFE values
 var KG_RARE={kg_mokuton:1,kg_tsunami_release:1,kg_vitality_release:1,kg_magnet_release:1,kg_gold_dust:1,kg_rinnegan:1,kg_tenseigan:1};
-var MK_TRIGGER=0.35; // the chance when somebody close to a 3-tomoe Uchiha dies
+var MK_TRIGGER=0.55; // the chance when somebody close to a 3-tomoe Uchiha dies
 /* Only losing somebody close opens the Mangekyō (or a scene that is about it), never a lost mission or a dead beast.
    S.mkC: the people close to you who were alive last time. */
 function mkClose(){var o={},fam=(S.family||[]).concat(S.kids||[],S.partner?[S.partner]:[]);
@@ -271,7 +271,7 @@ function rollDestinyFor(blood,eligible){
     var pur=blood[cid]; if(pur<20||!CLAN[cid])return;
     if(eligible&&eligible[cid]===false)return;
     if(cid==='clan_senju'){
-      var sjPool=['kg_mokuton','kg_tsunami_release','kg_vitality_release'].filter(function(k){return !!D.kgs[k];});
+      var sjPool=SJ_KGS.filter(function(k){return !!D.kgs[k];});
       if(sjPool.length){
         var sjPick=sjPool[Math.floor(R()*sjPool.length)];
         var sjAw=(CLAN[cid].awakening||[]).filter(function(a){return a.kg_id===sjPick;})[0]||{};
@@ -294,16 +294,338 @@ function rollDestinyFor(blood,eligible){
 
 /* ---------- KG helpers ---------- */
 function hasKG(id){return !!S.kg[id];}
+/* A Sharingan always opens with its first tomoe. The data's stage 0 (red, but empty) only survives in older lives, which catch up here. */
+function firstTomoe(s){var k=s&&s.kg&&s.kg.kg_sharingan,t=D.kgs.kg_sharingan.stages[1].th;if(k&&!(k.stage>=1)){k.stage=1;k.mastery=Math.max(k.mastery||0,t);}}
 function kgStage(id){return S.kg[id]?S.kg[id].stage:-1;}
+// Procedural versions of the awakening previews. No media downloads or game RNG.
+var kgAwakenHTML = (function () {
+  'use strict';
+  const colors = {
+    ice_release:'5ad5ff', mokuton:'62e289', lava_release:'ff5e19', storm_release:'a772ff',
+    adamantine_chains:'ff7836', heal_bite:'49ffa6', tsunami_release:'50baff', vitality_release:'a7ff54',
+    sand_release:'ecaa65', gold_dust:'ffcf38', magnet_release:'ff496a', smoke:'adb4cd',
+    kurama_vision:'fb559b', shikotsumyaku:'ffdebc', hydrification:'24eaff', boil_release:'afffea',
+    explosion_release:'ff5525', dust_release:'ffdfdf', swift_release:'8cfcff', scorch_release:'ff9c22',
+    crystal_release:'ef50e0', exp_shirogane:'adfbff', exp_hoshikawa:'b499ff', exp_amakiri:'97cfef',
+    exp_asagiri:'5afdc6', exp_tsukishiro:'ffe9ac', exp_aokawa:'37bbff', exp_tsuchimori:'c88966',
+    exp_kisaragi:'e385ff', exp_kurogane:'ff7240', exp_misora:'46ffbf'
+  };
+  const tag = 'shindai-awakening';
+  if (typeof window==='undefined' || !window.customElements) return function(){return '';};
+  const {sin,cos,abs,min,max,PI} = Math, tau=2*PI;
+  const polar = (r,a)=>[r*cos(a),r*sin(a)];
+  const clamp = x=>max(0,min(1,x));
+  const points = (n,f)=>Array.from({length:n},(_,i)=>f(i));
+  const path = (f,n=60)=>points(n+1,i=>f(i/n));
+  const has = key=>Object.prototype.hasOwnProperty.call(colors,key);
+
+  function draw(ctx,key,rgb,t) {
+    const u=min(t/1.1,1), g=min(1,u*1.6), angle=(1-u)**2*4+t*.16;
+    const flash=Math.exp(-(((t-.64)/.2)**2));
+    let seed=45;
+    function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+    function tint(k){return 'rgb('+rgb.map(c=>min(255,Math.round(c*k+max(0,k-1)*180))).join(',')+')';}
+    function trace(list) {
+      ctx.beginPath();ctx.moveTo(...list[0]);
+      for(let i=1;i<list.length;i++) ctx.lineTo(...list[i]);
+    }
+    function line(list,k=1,w=2){trace(list);ctx.lineWidth=w;ctx.strokeStyle=tint(k);ctx.stroke();}
+    function poly(list,k){trace(list);ctx.fillStyle=tint(k);ctx.fill();}
+    function circle(x,y,r,k,w=2) {
+      ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.strokeStyle=tint(k);ctx.lineWidth=w;ctx.stroke();
+    }
+    function ring(r,k,w=1){circle(0,0,r,k,w);}
+    ctx.clearRect(-180,-150,360,300);
+    ctx.lineJoin='round';
+    ring(107,.54);ring(102,.28);
+    if(u<1)ring(76+70*u,1-u);
+    for(let n=0;n<48;n++){
+      const b=n*PI/24+angle;
+      line([polar(103,b),polar(n%6===0?111:106,b)],1.2,1);
+    }
+    ctx.save();
+    if(key!=='adamantine_chains' && key!=='mokuton')ctx.scale(g,g);
+    switch(key){
+      case 'ice_release':
+        for(let n=0;n<6;n++){
+          const b=n*PI/3-angle;
+          const ice=(x,y)=>polar(Math.hypot(x,y),b+Math.atan2(y,x));
+          for(const s of [-1,1]){
+            poly([[0,0],ice(39,14*s),ice(94,0)],s===1?1.16:.43);
+            for(const x of [36,56])line([ice(x,0),ice(x+16,20*s)],1.5,3);
+          }
+          line([[0,0],ice(94,0)],1.7);
+        }
+        ring(20,1.7,3);break;
+      case 'mokuton':{
+        function branch(x,y,b,l,n,start){
+          const [dx,dy]=polar(l*clamp((t-start)*6),b);
+          line([[x,y],[x+dx,y+dy]],1.3-n*.13,1+Math.floor(n*n/3));
+          if(n){
+            for(const s of [-1,1])branch(x+dx,y+dy,b+s*(.32+.53*random()),l*.74,n-1,start+.12);
+          }else{
+            const a=b+.14*sin(t*4+x), len=15*clamp((t-.61)*4);
+            const leaf=(k,h)=>[x+len*k*cos(a+h),y+len*k*sin(a+h)];
+            for(const s of [-1,1])poly([[x,y],leaf(.55,.53*s),leaf(1,0)],s===1?1.35:.76);
+          }
+        }
+        branch(0,54,-PI/2,43,5,0);
+        for(const s of [-1,1])for(let k=0;k<3;k++)line([[0,38],[s*(9+k*4),56],[s*(42-k*14)*g,67+k*10]],1,3);
+        break;
+      }
+      case 'lava_release':
+        for(let n=0;n<17;n++){
+          const b=n*tau/17+angle*.22;
+          line([polar(24,b),polar(65+random()*34,b+.19)],.8,3);
+        }
+        for(let k=0;k<9;k++){
+          const flame=(r,h)=>polar(r,k*tau/9+angle+h+.09*sin(t*5+k+r*.05));
+          poly([flame(15,0),flame(63,.02),flame(93,.78),flame(62,.4),flame(32,.65)],.94);
+          poly([flame(18,0),flame(55,.15),flame(80,.56),flame(44,.43)],1.5);
+        }
+        for(let n=38;n;n--)ring(n,.77+(38-n)/35,2);
+        break;
+      case 'storm_release':
+        seed=Math.floor(t*10);
+        for(let n=0;n<5;n++){
+          const b=angle+n*PI*.4, arc=points(12,k=>polar(k*9,b+.05*k+random()*.34-.17));
+          line(arc,.85,5);line(arc,1.85,2);
+          line([arc[5],polar(61,b-.1),polar(79,b-.08)],1.55,1);
+        }
+        ring(24,1.5,3);
+        poly([[-4,-18],[13,-18],[3,-3],[12,-3],[-10,20],[-3,4],[-13,4]],1.85);
+        break;
+      case 'adamantine_chains':
+        for(const s of [-1,1])for(let h=-21;h<=21;h++){
+          const X=21*h+s*((1-g)*185+12*sin(5*t));
+          if(abs(X)>390)continue;
+          const link=path(v=>{
+            const x=X+14*cos(v*tau), y=(h%2?4:10)*sin(tau*v)+11*sin(X*.04+t*3)*(1-.8*g);
+            return [.707*(x-y),s*.707*(x+y)];
+          },28);
+          line(link,.75,6);line(link,1.65,2);
+        }
+        break;
+      case 'heal_bite':
+        for(const b of [angle,angle+PI/2])poly([-.29,.29,PI-.29,PI+.29].map(v=>polar(52,b+v)),1.3);
+        for(const s of [-1,1])for(let h=0;h<6;h++)circle(s*62*cos(h*.33-.82),74*sin(h*.33-.82),3+h%2,1.35,4);
+        break;
+      case 'vitality_release':
+        for(let h=0;h<7;h++)line(path(v=>polar(84*sin(PI*v),angle+h*tau/7+.45*sin(v*tau))),1.25,3);
+        ring(22,1.6,4);break;
+      case 'tsunami_release':
+      case 'smoke':{
+        const arms=key==='smoke'?3:5;
+        for(let h=0;h<arms;h++)for(let l=0;l<5;l++)
+          line(path(v=>polar(9+v*80,angle+h*tau/arms+v*(arms===5?2:4)+l*.057+.1*sin(t*4+v*6))),1.45-l*.21,3);
+        break;
+      }
+      case 'sand_release':
+      case 'gold_dust':
+        for(let h=0;h<490;h++){
+          const b=random()*tau,r=Math.sqrt(random())*90;
+          let [x,y]=polar(r,b+.4*t);
+          if(key==='sand_release')y=y*.47+19*sin(x*.05+t*3+y*.015)+20;
+          else [x,y]=polar(r*(.73+.27*cos(5*b)),b+angle);
+          circle(x,y,.5+random()*1.9,.42+random()*1.13,2);
+        }
+        if(key==='sand_release'){
+          for(let l=0;l<3;l++)line(path(v=>[v*166-83,l*8-36+14*sin(v*5+t*3)]),1.1,2);
+        }else ring(32,1.25);
+        break;
+      case 'magnet_release':
+        for(const s of [-1,1]){
+          line(path(v=>polar(58,s*(v*PI/2)+angle)),1,10);
+          line([polar(58,angle+s*PI/2),polar(83,angle+s*2.35)],1.5,10);
+        }
+        for(let l=0;l<3;l++)line(path(v=>polar(21+l*10,angle-2.6+5.2*v)),.85,2);
+        break;
+      case 'kurama_vision':
+        for(let l=0;l<7;l++)line(path(v=>polar(33+55*abs(sin(v*PI*3))**4,angle+v*tau+l*.11)),1.3-l*.12);
+        ring(20,1.6,4);break;
+      case 'shikotsumyaku':
+        for(let h=0;h<10;h++){
+          const b=h*PI/5+angle;
+          for(const s of [-1,1])poly([polar(12,b),polar(37,b+s*.24),polar(h%2?92:64,b)],s<0?.65:1.36);
+        }
+        ring(24,1.2,5);break;
+      case 'hydrification':
+      case 'exp_asagiri':{
+        const single=key==='hydrification';
+        for(let h=0;h<(single?1:5);h++)line(path(v=>{
+          const x=sin(v*tau)*(1-cos(v*tau))*.53,y=-cos(v*tau);
+          return single?[64*x,74*y]:polar(49+26*y,angle+h*PI*.4+x*.5);
+        }),1.4,4);
+        if(single)line(path(v=>polar(32,v*1.6+.5+angle+sin(t)*.5)),1.4,5);
+        else ring(13,1.6,3);
+        break;
+      }
+      case 'boil_release':
+        for(let h=0;h<18;h++){
+          const f=(random()+t*.53)%1;
+          circle(random()*110-55+sin(t*3+h)*9,72-f*140,4+12*f,1.6-f);
+        }
+        for(let h=0;h<3;h++)line(path(v=>[(h-1)*34+sin(v*7+t*4)*10,60-134*v]),1.1,3);
+        break;
+      case 'explosion_release':
+        for(let h=0;h<16;h++){
+          const b=angle+tau*h/16;
+          poly([polar(15,b-.5),polar(55+random()*39,b),polar(15,b+.5)],.65+random()*.65);
+        }
+        ring(28,1.4,3);break;
+      case 'scorch_release':
+        for(let h=0;h<3;h++){
+          const [x,y]=polar(48,angle+tau*h/3);
+          for(let r=26;r;r--)circle(x,y,r,1.65-r/27);
+        }
+        ring(83,1.4,3);break;
+      case 'dust_release':
+      case 'exp_amakiri':{
+        const n=key==='dust_release'?6:3;
+        for(let l=0;l<3;l++){
+          const p=points(n,h=>polar(88-l*17,angle+h*tau/n));
+          line([...p,p[0]],1.4-.3*l,3);
+          if(n===6)for(let h=0;h<n;h+=2)line([[0,0],p[h]],1.2);
+          else line([[-86,12],[0,0],[83,l*19-33]],1.5-l*.28,3);
+        }
+        break;
+      }
+      case 'swift_release':
+        for(let h=0;h<5;h++){
+          const x=56-abs(h-2)*16+13*sin(t*6-h),y=(h-2)*24;
+          poly([[-68,y+6],[x,y-8],[x+18,y],[x,y+8]],1.4-h*.13);
+        }
+        break;
+      case 'crystal_release':
+      case 'exp_shirogane':{
+        const crystal=key==='crystal_release';
+        for(let h=0;h<(crystal?5:10);h++){
+          const b=crystal?(h-2)*.49-PI/2:angle+h*PI/5,L=crystal?94-abs(h-2)*12:54+random()*40;
+          for(const s of [-1,1])poly([polar(12,b),polar(L*.74,b+s*.21),polar(L,b)],s===1?1.24:.49);
+          line([polar(12,b),polar(L,b)],1.5,1);
+        }
+        break;
+      }
+      case 'exp_hoshikawa':{
+        const p=points(7,h=>polar(83,angle+h*6*PI/7));
+        line([...p,p[0]],1.1);
+        p.forEach(([x,y],h)=>circle(x,y,5+2*sin(h+t*6),1.6,8));
+        break;
+      }
+      case 'exp_tsukishiro':
+        circle(0,-11,67,1.25,12);
+        ctx.globalCompositeOperation='destination-out';
+        ctx.beginPath();ctx.arc(27.5,-32.5,57.5,0,tau);ctx.fill();
+        ctx.globalCompositeOperation='source-over';
+        for(let h=0;h<5;h++)line(path(v=>[(v-.5)*(125-16*h),47+h*8+3*sin(v*10+t*4)]),1.4-h*.17);
+        break;
+      case 'exp_aokawa':
+        for(let h=0;h<6;h++){
+          const f=(t*.35+h/6)%1;
+          line(path(v=>[90*f*cos(v*tau),54*f*sin(v*tau)+15]),1.65*(1-f),3);
+        }
+        break;
+      case 'exp_tsuchimori':
+      case 'exp_kurogane':
+        for(let h=0;h<7;h++){
+          const [x,y]=h?polar(53,h*PI/3+angle):[0,0];
+          const r=key==='exp_kurogane'?26:24*(.65+.35*sin(t*4+h));
+          const p=points(6,b=>[x+r*cos(b*PI/3+angle),y+r*sin(b*PI/3+angle)]);
+          if(key==='exp_tsuchimori')poly(p,.6+h*.09);
+          line([...p,p[0]],1.25);
+        }
+        break;
+      case 'exp_kisaragi':
+        for(let h=-10;h<=10;h++){
+          const y=8+56*(1-abs(h)/11)*abs(sin(h*.51+t*4));
+          line([[8*h,-y],[8*h,y]],1.3,4);
+        }
+        break;
+      case 'exp_misora':
+        for(let h=0;h<44;h++){
+          const x=3.6*h-77,y=24*sin(h*.15+t*3);
+          line([[x,y-40-14*sin(h*.4+t)],[x,y+34]],.45+.56*cos(h*.16+t)**2);
+        }
+        line(path(v=>[155*v-77,34+24*sin(v*6.45+t*3)]),1.6,3);
+        break;
+    }
+    ctx.restore();
+    seed=35;
+    for(let n=0;n<58;n++){
+      const b=random()*tau+t*.18,f=(random()+t*.39)%1,r=112+f*72;
+      line([polar(r,b),polar(r+2+flash*10,b)],(1-f)*(.52+flash),1+n%2);
+    }
+  }
+
+  if(!window.customElements.get(tag))window.customElements.define(tag,class extends HTMLElement {
+    connectedCallback(){
+      const key=this.getAttribute('data-art');
+      if(!has(key))return;
+      const replay=!!this.closest('[data-stage]');
+      const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!replay&&(reduced||typeof EYEFX!=='undefined'&&EYEFX&&!EYEFX.on()))return;
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      const box=document.createElement('dialog'), title=document.createElement('div'),btn=document.createElement('button');
+      this.overlay=box;
+      box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-height:none;max-width:none;overflow:hidden;background:#05050a;color:white';
+      canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+      const label=(D.kgs['kg_'+key]||D.kgs[this.dataset.kg]||{}).name||key.replaceAll('_',' ');
+      box.setAttribute('aria-label',label);
+      title.style.cssText='position:absolute;left:4%;right:4%;bottom:10%;font:bold clamp(18px,5vw,36px) Georgia;letter-spacing:1px;color:#ffe7b3;text-align:center;text-shadow:0 2px 6px black;pointer-events:none';
+      title.textContent=label;
+      btn.textContent='Skip  ›';btn.style.cssText='position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));padding:14px 18px;font:15px system-ui;color:#eee;background:#1119;border:1px solid #fff4;border-radius:26px';
+      box.append(canvas,title,btn);document.body.appendChild(box);
+      const stop=()=>{cancelAnimationFrame(this.raf);clearTimeout(this.timer);box.remove();};
+      box.onclick=stop;box.oncancel=stop;box.showModal();
+      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const start=performance.now();let last=-100;
+      const frame=now=>{
+        const elapsed=max(0,now-start);
+        if(elapsed-last>=32||!last){
+          last=elapsed;
+          const dpr=min(window.devicePixelRatio||1,2),w=Math.ceil(box.clientWidth*dpr),h=Math.ceil(box.clientHeight*dpr);
+          if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+          const t=reduced?1.6:min(elapsed,3400)/1000,s=min(w/310,h/322);
+          ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+          ctx.setTransform(s,0,0,s,w/2,h*.46);ctx.save();
+          draw(ctx,key,rgb,t);
+          ctx.restore();
+          ctx.globalCompositeOperation='lighter';
+          const radius=Math.hypot(w,h)/s;
+          for(let j=0;j<125;j++){
+            const angle=j*2.39996+.06*t,f=(j*.618+t*.29)%1,r=105+f*radius*.54;
+            ctx.beginPath();ctx.moveTo(r*cos(angle),r*sin(angle));ctx.lineTo((r+2+j%13)*cos(angle),(r+2+j%13)*sin(angle));
+            ctx.lineWidth=.4+j%3*.45;ctx.strokeStyle='rgba('+rgb.join(',')+','+(.55*sin(f*PI))+')';ctx.stroke();
+          }
+          ctx.globalCompositeOperation='source-over';
+          canvas.style.opacity=String(min(1,(3500-elapsed)/340));
+        }
+        if(!reduced&&elapsed<3450)this.raf=requestAnimationFrame(frame);
+      };
+      frame(start);this.timer=setTimeout(stop,reduced?1800:3500);
+    }
+    disconnectedCallback(){cancelAnimationFrame(this.raf);clearTimeout(this.timer);if(this.overlay)this.overlay.remove();}
+  });
+  return function(id){
+    if(typeof id!=='string'||!id.startsWith('kg_'))return '';
+    const key=id==='kg_wood_release'?'mokuton':id.slice(3);
+    if(!has(key))return '';
+    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" data-kg="'+id+'" style="display:none"></shindai-awakening>';
+  };
+})();
+
 function awaken(id,why){
   if(hasKG(id)||!D.kgs[id])return false;
-  S.kg[id]={stage:0,mastery:0};
+  S.kg[id]={stage:0,mastery:0};firstTomoe(S);
   var k=D.kgs[id];
   log('✨ '+(why?why+' ':'')+'You awakened the '+k.name+(k.jp?' ('+k.jp+')':'')+'!','kg');
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
   if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.39: every awakening says how it happened
-  if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);return true;}
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
+  if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);window.Shock?.committed();return true;}
+  window.Shock?.committed();
+  if(window.Shock?.fighting())return true; // the existing skippable cast overlay plays on the battlefield
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.slice(id==='kg_sharingan'?1:0).map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
 function addMastery(id,n){if(usesClanMastery(id))return;
@@ -333,10 +655,9 @@ function yearlyAwakening(){
     if(KG_RARE[id]){if(S.age>=10&&R()<KG_RARE_YEAR)awaken(id,'After years of training, your bloodline stirs:');return;} // v0.2.27
     if(S.age>=10&&condOK(d.cond)&&R()<Math.max(d.per*8,0.15))awaken(id,'After years of training,');
   });
-  var lost=S.destiny.kg_sharingan||hasKG('kg_sharingan')?mkGrief():null,sure=S.mkWhy&&S.mkWhy.sure&&S.age-S.mkWhy.age<=1;
-  if((lost||sure)&&hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&R()<(sure?0.6:MK_TRIGGER))
-    awaken('kg_mangekyo_sharingan',sure?'This broke something open behind your eyes: "'+msWhyText()+'"':'You lost '+lost+'. The grief tears something open behind your eyes.');
+  var lost=mkGrief(),sure=S.mkWhy&&S.mkWhy.sure&&S.age-S.mkWhy.age<=1;
   if(sure)S.mkWhy.sure=0;
+  if(lost||sure)Shock.attempt(sure?'story':'loss',lost||msWhyText()||'someone close',{});
   S.trauma=Math.max(0,S.trauma-30);
 }
 function assignMangekyo(why){
@@ -347,17 +668,16 @@ function emsOffer(donor){
   // donor: family member with a Mangekyō Sharingan
   if(!S.mk||hasKG('kg_eternal_mangekyo_sharingan'))return;
   MKU.famTag(donor);
-  var dp=donor.mku&&MKU.ab[donor.mku]?MKU.ab[donor.mku]:null;
-  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.n+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
+  var dp=MKU_SETS[donor.mku];
+  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.name+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
     {text:'Accept the transplant',fn:function(){
       if(R()<0.5){
         S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};
         S.strain=0; S.blind=false;
-        var inh=(dp&&(!S.mk.u||S.mk.u.id!==dp.id))?dp.id:null;
-        if(inh)S.mk.u2=inh;
+        msInherit([],donor.mku);var inh=msDonorNames();
         if(typeof msSusSync==='function')msSusSync(true);
-        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+MKU.ab[inh].n+'.':'')+' Eye strain and blindness are gone for good.','kg');
-        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+MKU.ab[inh].n+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
+        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+inh+'.':'')+' Eye strain and blindness are gone for good.','kg');
+        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+inh+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
       } else {S.health=clamp(S.health-15,0,100);log('The transplant failed. Your body rejected the eyes.','bad');}
     }},
     {text:'Refuse — let them rest',fn:function(){S.happiness=clamp(S.happiness+4,0,100);log('You refused '+esc(donor.name)+"'s eyes.",'info');}}
@@ -423,7 +743,7 @@ function power(){var s=S.stats;var base=(s.ninjutsu+s.taijutsu+s.genjutsu+s.spee
 /* ---------- progression config (v0.2.2): one place for levels, skill points, training points and rank gates ---------- */
 var PROG={
   startSP:2,                 // skill points at birth
-  trainPts:2,                // extra sessions a year, for lessons, students and children (separate from the 4 energy); the training itself is a plan (training.js)
+  trainPts:3,                // extra sessions a year, for lessons, students and children (separate from the 4 energy); the training itself is a plan (training.js)
   spPerLevel:2,              // fixed: +2 skill points every level
   spBonusEvery:5, spBonus:1, // ...and +1 extra (so +3) on every 5th level
   maxLevel:100,
@@ -513,14 +833,19 @@ function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return R
 /* ---------- yearly loop ---------- */
 function ageUp(){
   if(!S||!S.alive||modalOn)return;
-  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); yearEvents();
+  if(S.vlead?.succ?.open&&S.vlead.succ.ballot){Vote.open();return;}
+  YS=ysSnap(); S.age++; addMerit(1); S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); Growth.year(); Letters.year(); yearEvents();
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
-      if(f.charId&&TL[f.charId])p=canonAlive(f.charId,curYear()+1)?0:1; // v0.3.0: canon family follow the canon timeline
+      if(f.charId&&TL[f.charId]){
+        // A scheduled death this year may still be prevented in the frozen event.
+        const st=WLEDGER.actorStatus(f.charId,S,curYear());
+        p=st.state==='dead'?1:0;
+      } // v0.3.0: canon family follow the canon timeline
       if(!(f.charId&&TL[f.charId])&&window.ENGINE)p=ENGINE.fate.risk(p);
       if(R()<p)famDeath(f);}
-    if(f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
+    if(f.alive&&f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
   });
   // health & ageing
   var hd=0; if(S.age>45)hd+=ri(0,2); if(S.age>60)hd+=ri(1,4); if(S.age>75)hd+=ri(2,6);
@@ -552,7 +877,7 @@ function ageUp(){
   if(window.ksYear){try{ksYear();}catch(e){}}
   // death check
   deathCheck();
-  if(S.alive&&!HEADLESS)queueModal({build:buildAgeSummary});
+  // Life shows the year's reports without a blocking recap.
   save(); render();
 }
 /* ---------- age-up summary (ph1): what happened this year ---------- */
@@ -568,13 +893,6 @@ function ageSummary(){
   if(S.kids.length>YS.kids)lines.push('👶 New child'+(S.kids.length-YS.kids>1?'ren':''));
   lines.push('💰 '+(S.ryo>=YS.ryo?'+':'')+fmt(S.ryo-YS.ryo)+' ryō · ❤️ '+(S.health-YS.hp>=0?'+':'')+(S.health-YS.hp)+' · 😊 '+(S.happiness-YS.hap>=0?'+':'')+(S.happiness-YS.hap)+(S.rep!==YS.rep?' · ⭐ '+(S.rep>YS.rep?'+':'')+(S.rep-YS.rep):''));
   return {year:curYear(),age:S.age,lines:lines,world:worldLines(curYear()).filter(function(w){return !ev.some(function(e){return e.t.indexOf(w.replace(/^\S+ /,''))>=0;});}),events:ev.map(function(e){return {t:e.t,c:e.c};})};
-}
-function buildAgeSummary(){
-  var a=ageSummary(); if(!a)return null;
-  var h='<div class="muted" style="margin-bottom:6px">Year '+a.year+' · '+esc(eraName(a.year))+'</div>'+a.lines.map(function(x){return '<div class="card" style="margin:4px 0;padding:7px 10px">'+esc(x)+'</div>';}).join('')+
-    '<h3 style="margin-top:10px">🌍 World this year</h3>'+a.world.map(function(x){return '<div class="muted" style="margin:3px 0">'+esc(x)+'</div>';}).join('')+
-    '<h3 style="margin-top:10px">What happened</h3>'+(a.events.length?a.events.slice(-8).map(function(e){return '<div class="ev '+e.c+'" style="margin:4px 0"><p style="margin:0">'+logHTML(e.t)+'</p></div>';}).join(''):'<div class="muted">A quiet year.</div>');
-  return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
 function graduation(){
   if(!S||!S.alive||S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return;
@@ -678,13 +996,13 @@ var LIFE_EV=[
   function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;
     var sx=S.sex==='f'?'m':'f',famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var pool=typeof pickCanon==='function'?pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,allowKage:false,excludeIds:famIds,count:12}):[];
-    var c=pool.filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
+    var c=pool.filter(x=>isMet(x)).filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
     if(!c)return 0;
-    queueModal({title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
+    queueModal({stillValid:()=>S.alive&&S.age>=16&&!S.flags.partner&&!hasPartner()&&WLEDGER.actorStatus(c.id,S).available&&courtable(c),title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
   function(){return 0;}
 ];
 function randomLife(){for(var t=0;t<4;t++){if(pickA(LIFE_EV)()){addMerit(1);return;}}}
-function injure(n,years,dmg){S.injuries.push({n:n,y:years});S.health=clamp(S.health-dmg,0,100);if(S.health<15)S.flags.nearDeath=1;}
+function injure(n,years,dmg){var wound={n:n,y:years};Scars.classify(wound);S.injuries.push(wound);S.health=clamp(S.health-dmg,0,100);if(S.health<15)S.flags.nearDeath=1;}
 function deathCheck(){
   var p=0; if(S.age>60)p=(S.age-60)*0.006; if(S.age>80)p+=(S.age-80)*0.03; if(S.health<20)p+=0.08;
   if(S.health<=0){die(S.injuries.length?'Died from injuries':'Died of illness');return;}
@@ -706,7 +1024,7 @@ function showSummary(){
   ch.push({text:'📜 Read my story',fn:function(){queueModal({title:'The story of '+S.name,html:storyHTML(),choices:[{text:'Back',fn:function(){showSummary();}}]});}});
   ch.push({text:'🌳 Family tree',fn:function(){queueModal({title:'Family tree',html:treeHTML(),choices:[{text:'Back',fn:function(){showSummary();}}]});}});
   ch.push({text:'🔁 New Life (fresh family)',fn:function(){openCreate();}});
-  queueModal({title:'⚰️ '+s.name+' ('+s.age+')',text:s.cause+'.\n\nGeneration '+s.gen+' · '+s.clan+' · '+s.village+'\nFinal rank: '+s.rank+' · Level '+s.level+'\nKekkei Genkai: '+(s.kg.length?s.kg.join(', '):'none')+(s.mk?'\nMangekyō: '+s.mk+(s.ems?' (Eternal'+(s.inh?', inherited '+s.inh:'')+')':''):'')+'\nTechniques learned: '+s.tech+'\nMissions: D'+m.D+' C'+m.C+' B'+m.B+' A'+m.A+' S'+m.S+'\nReputation: '+s.rep+' · Ryō: '+fmt(s.ryo)+'\nChildren: '+s.kids+(ch.length>3?'\n\nYour line can go on. Choose who carries the family forward.':''),choices:ch});
+  queueModal({lifeSummary:true,title:'⚰️ '+s.name+' ('+s.age+')',text:s.cause+'.\n\nGeneration '+s.gen+' · '+s.clan+' · '+s.village+'\nFinal rank: '+s.rank+' · Level '+s.level+'\nKekkei Genkai: '+(s.kg.length?s.kg.join(', '):'none')+(s.mk?'\nMangekyō: '+s.mk+(s.ems?' (Eternal'+(s.inh?', inherited '+s.inh:'')+')':''):'')+'\nTechniques learned: '+s.tech+'\nMissions: D'+m.D+' C'+m.C+' B'+m.B+' A'+m.A+' S'+m.S+'\nReputation: '+s.rep+' · Ryō: '+fmt(s.ryo)+'\nChildren: '+s.kids+(ch.length>3?'\n\nYour line can go on. Choose who carries the family forward.':''),choices:ch});
 }
 function storyHTML(){
   if(!S||!S.log.length)return '<div class="muted">Nothing was written down.</div>';
@@ -732,13 +1050,17 @@ function trainKG(id){
 function missionSuccess(rk){meetOnMission(rk);var M=MISSIONS[rk];var ry=ri(M.ryo[0],M.ryo[1]);S.ryo+=ry;MPAY=ry;S.rep+=M.rep;S.missions[rk]++;gainXP(M.xp,rk+'-rank mission');checkPromotions();log('✅ '+rk+'-rank mission complete. +'+fmt(ry)+' ryō.','good');
   if(rk==='D'&&S.rank==='genin'&&!(window.WS&&WS.active())&&S.missions.D+S.missions.C>=12&&!S.flags.chuEligible){S.flags.chuEligible=1;log('Your sensei says you are ready for the Chūnin Exam.','info');}
   if(hasKG('kg_sharingan'))addMastery('kg_sharingan',ri(1,4));}
-function mission(rk,pre){ // pre: the briefing the player accepted (fight + enemy decided up front)
+function mission(rk,pre){
+  if(Scars.blocked()){toast('Treat your deep wound before deploying.');return;} // pre: the briefing the player accepted (fight + enemy decided up front)
   if(S.rogue&&S.rogue.active){toast('Missing-Nin cannot take village missions — use the Rogue Hub');return;} var M=MISSIONS[rk]; if(RANK_IDX[S.rank]<M.minR){toast('Rank too low');return;} if(M.minLv&&S.level<M.minLv){toast('Needs level '+M.minLv);return;} if(!useAction())return; addMerit(1); // p2d
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(pre?pre.fight:R()<cc){ // combat mission
     var en=pre&&pre.en?pre.en:genEnemy(rk);
-    fight({kind:'mission',title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
+    var deployed=duUnit(),settled=false;
+    fight({kind:'mission',allies:deployed,title:rk+'-rank mission — '+(pre&&pre.name?pre.name+': ':'')+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
       onEnd:function(res){
+        if(settled)return;settled=true;
+        if(S&&S.alive)Growth.mission(deployed,rk,res==='win');
         if(res==='win'){missionSuccess(rk);}
         else if(res==='flee'||res==='draw'){S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission abandoned.','bad');}
         else{S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission failed — you were beaten.','bad');}
@@ -746,7 +1068,11 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
     save();render();return;
   }
   var p=power(), chance=clamp(0.5+(p-M.diff)/40,0.08,0.97);
-  if(R()<chance){missionSuccess(rk);var rw=[{i:'💰',t:'Mission pay +'+fmt(MPAY)+' ryō'}].concat(dropRewards({kind:'mission',rank:rk,combat:false})),ln=[];rw.forEach(function(x){if(x.learn)ln.push('📜 You learned '+x.learn+'!');});queueModal({title:'🎁 '+rk+'-rank mission rewards',text:ln.concat(rw.map(function(x){return x.i+' '+x.t;})).join('\n'),choices:[{text:'Nice'}]});}
+  if(R()<chance){
+    missionSuccess(rk);
+    const drops=dropRewards({kind:'mission',rank:rk,combat:false});
+    if(drops.length)log(drops.map(x=>x.learn?'📜 You learned '+x.learn:x.i+' '+x.t).join(' · '),'good','progress');
+  }
   else {
     S.rep=Math.max(0,S.rep-1);
     var bad=R()<M.risk;
@@ -786,7 +1112,7 @@ function pickCanon(opts){
   if(Array.isArray(opts.excludeIds))opts.excludeIds.forEach(function(id){if(id)ex[id]=1;});
   if(S&&S.canonId)ex[S.canonId]=1;
   var kageIds={};
-  if(!allowKage){Object.keys(KAGE_TERMS).forEach(function(v){try{var k=kageOf(v,y);if(k&&k.c&&k.c.id)kageIds[k.c.id]=1;}catch(e){}});}
+  if(!allowKage){Object.keys(KAGE_TERMS).forEach(function(v){try{var k=kageOf(v,y);if(k&&k.c&&k.c.id)kageIds[k.c.id]=1;}catch(e){}try{if(window.VLEAD&&VLEAD.getDisplacedCanonKage){VLEAD.getDisplacedCanonKage(v,y).ids.forEach(function(id){kageIds[id]=1;});}}catch(e){}});}
   var minT=opts.minTier!=null?PC_TIER_ORD[opts.minTier]:null;
   var maxT=opts.maxTier!=null?PC_TIER_ORD[opts.maxTier]:null;
   var roleRx=opts.role?(opts.role instanceof RegExp?opts.role:new RegExp(String(opts.role),'i')):null;
@@ -840,10 +1166,18 @@ var KAGE_TERMS={
   village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,32,'char_second_raikage'],['Third Raikage',33,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
-/* The Second Raikage dies in 32. If he outlives the night of the signing (crisis-decoy.js, crisis-kinkaku.js) he keeps his chair to 40 or until he dies, and the Third follows him. */
-function kageTerms(v){var T=KAGE_TERMS[v],id='char_second_raikage',end=32;if(v!=='village_kumo'||!S)return T;
-  if(S.saved&&S.saved[id]!=null)end=40;else{var d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id];if(d&&d.year>32)end=Math.min(40,d.year);}
-  return end===32?T:T.map(function(k){return k[3]===id?[k[0],k[1],end,k[3]]:k[3]==='char_third_raikage'?[k[0],end+1,k[2],k[3]]:k;});}
+/* A Kage who outlives the death that ended his term keeps his chair until the year below, or until he dies. The next one follows him.
+   Hashirama, Tobirama and Hiruzen are not in the list: they hand the hat on in the year history says, alive (crisis-decoy.js, crisis-crush.js).
+   A term that falls away leaves its number to the next holder. Everybody who asks who rules a village comes through here. */
+var KAGE_REIGN={char_second_raikage:40,char_minato_namikaze:94,char_rasa_kazekage:82},KAGE_ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth'];
+function kageTerms(v){
+  var T=KAGE_TERMS[v],k0=T&&S&&T.filter(function(k){return KAGE_REIGN[k[3]];})[0];if(!k0)return T;
+  var id=k0[3],end=k0[2],d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id],dy=d?d.year:S.killed&&S.killed[id]!=null?S.killed[id]:null,saved=S.saved&&S.saved[id]!=null;
+  if(saved)end=Math.max(end,dy!=null?Math.min(KAGE_REIGN[id],dy):KAGE_REIGN[id]);else if(dy!=null&&dy>end)end=Math.min(KAGE_REIGN[id],dy);
+  if(end===k0[2])return T;
+  var ids=[];
+  return T.map(function(k){return k===k0?[k[0],k[1],end,k[3]]:k[1]>k0[1]&&k[1]<=end?(k[2]>end?[k[0],end+1,k[2],k[3]]:null):k;}).filter(Boolean).map(function(k){
+    if(ids.indexOf(k[3])<0)ids.push(k[3]);var n=ids.indexOf(k[3]);return [KAGE_ORD[n]+' '+k[0].split(' ')[1],k[1],k[2],k[3]];});}
 var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:61},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged
@@ -861,8 +1195,8 @@ function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.
   if(war&&y!==war.s&&y!==war.e)L.push('⚔️ '+war.n+': ongoing.'); if(!war)L.push('☮️ No great war is being fought.');return L;}
 function worldLines(y){
   var L=[];
-  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
-  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
+  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&k.c&&WLEDGER.actorStatus(k.c.id,S,y).state!=='dead'&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
+  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999||WLEDGER.actorStatus(x.id,S,y).state!=='dead')return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
   warLines(y).forEach(function(t){L.push(t);}); // tl3: wars.js replaces warLines (Hokage-changed outcomes, canon cast)
   CANON_EV.forEach(function(e){if(e.y===y&&!/ War (begins|breaks)|War begins/.test(e.t)&&!/begins\./.test(e.t)&&whCanonEvOK(e))L.push('📰 '+e.t);});
   return L;
@@ -883,7 +1217,7 @@ function fixTimeline(s){
       if(oldMet&&canonAlive(id,y))n.mt={how:'before the timeline update',y:y};
       if(!canonAlive(id,y)){var _drec=window.WLEDGER?window.WLEDGER.getDeath(id,s):null;if((n.mt||oldMet)&&((TL[id]&&y>TL[id][1])||_drec))s.passed[id]=s.passed[id]||{name:c.name,how:n.mt?n.mt.how:'before the timeline update',y:_drec?_drec.year:(n.mt?n.mt.y:y),rel:n.rel,cause:_drec?_drec.cause:''};delete s.npc[id];return;}
       if(!n.mt){delete s.npc[id];}});
-    var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
+    var p=s.partner; if(p&&p.charId&&WLEDGER.actorStatus(p.charId,s,y).state==='dead'&&p.alive){p.alive=false;p.status='widowed';}
     if(s.tlv!==1)s.tlv=1;
     if(typeof repairAcademyState==='function')repairAcademyState(s);
     if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);
@@ -927,24 +1261,43 @@ function charAct(id,act){
   if(act==='befriend'){if(n.rel>=30||R()<0.15+n.rel/150){n.st='friend';n.rel=clamp(n.rel+12,-100,100);line=dlgLine(n,'friend_ok',h.praise);log('🤝 You and '+c.name+' are now friends.','good');}else{n.rel=clamp(n.rel-3,-100,100);line=dlgLine(n,'friend_no',h.warning);log(c.name+' is not ready to call you a friend.','bad');}}
   if(act==='rival'){n.st='rival';n.rel=clamp(n.rel-15,-100,100);line=dlgLine(n,'rival',h.conflict);S.stats.willpower=clamp(S.stats.willpower+2,0,100);log('🔥 You declared '+c.name+' your rival.','info');}
   save(); render();
-  if(line)queueModal({title:c.name,text:'“'+line+'”',choices:[{text:'OK'}]});
+  if(line)toast(c.name+' · “'+line+'”');
 }
 
 /* ---------- modal ---------- */
 function queueModal(m){modalQ.push(m);if(!modalOn)nextModal();}
 function nextModal(){
-  var m=modalQ.shift(); if(m&&m.build)m=m.build(); if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
+  var m;
+  while(modalQ.length){
+    m=modalQ.shift();
+    if(!m||m.stillValid&&!m.stillValid()){m=null;continue;}
+    if(m.build){
+      m=m.build();
+      if(!m||m.stillValid&&!m.stillValid()){m=null;continue;}
+    }
+    // Only opt-in, passive reports. A single button can still advance a story.
+    if(m.reportGroup&&m.text&&!m.html&&!m.bind&&!m.combatSpec&&!m.fieldSpec&&
+       m.choices?.length===1&&!m.choices[0].fn){
+      const detail=m.details??m.text;
+      if(detail)log((m.title?m.title+' · ':'')+detail,'info',m.reportGroup);
+      m=null;continue;
+    }
+    break;
+  }
+  if(!m){modalOn=false;if(!HEADLESS){$('modal').classList.remove('on');render();}return;}
   modalOn=true;
+  if(m.fieldSpec)return Field.run(m.fieldSpec);
   if(m.combatSpec)return runCombat(m.combatSpec);
   if(HEADLESS||window.SL_AUTO){var ch=pickA(m.choices||[{}]);if(ch&&ch.fn&&!(window.SL_NO_NEWLIFE&&/New Life/.test(ch.text)))ch.fn();afterModalChoice();return nextModal();}
   var h='';
   if(m.tag)h+='<div class="chip">'+esc(m.tag)+'</div>';
-  h+='<h3>'+esc(m.title)+'</h3>';
+  h+=(m.lifeSummary?'<h3 class="life-summary">':'<h3>')+esc(m.title)+'</h3>';
   if(m.html)h+=m.html;
   if(m.text)h+='<div class="mt">'+esc(m.text)+'</div>';
   (m.choices||[]).forEach(function(c,i){h+='<button class="btn" data-i="'+i+'">'+esc(c.text)+'</button>';});
   $('mbox').innerHTML=h; $('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var c=m.choices[+b.getAttribute('data-i')];if(c.fn)c.fn();afterModalChoice();save();nextModal();};});
+  if(typeof m.bind==='function')m.bind();
 }
 function afterModalChoice(){
   if(S&&S.alive&&S.health<=0)die(S.injuries.length?'Died from injuries':'Died of wounds');
@@ -1064,17 +1417,41 @@ function afterModalChoice(){
 /*__QUESTS__*/
 /*__QUEST-BRIDGE__*/
 /*__CRISIS__*/
+/*__NINE-DEFENSE__*/
 /*__CRISIS-KYUUBI__*/
 /*__CRISIS-KANNABI__*/
+/*__CRISIS-REASONS__*/
 /*__CRISIS-MASSACRE__*/
+/*__CRISIS-MASSACRE-WAYS__*/
 /*__CRISIS-CRUSH__*/
 /*__CRISIS-PAIN__*/
+/*__CRISIS-RAIN__*/
 /*__CRISIS-DECOY__*/
 /*__CRISIS-CLAY__*/
 /*__CRISIS-KINKAKU__*/
 /*__CRISIS-SANNIN__*/
 /*__CRISIS-CLIFF__*/
 /*__CRISIS-HARBOUR__*/
+/*__CRISIS-LEAVING__*/
+/*__CRISIS-FARBANK__*/
+/*__CRISIS-ENVOY__*/
+/*__CRISIS-THREEDAYS__*/
+/*__CRISIS-WHITEFANG__*/
+/*__CRISIS-REDSAND__*/
+/*__CRISIS-FOREST__*/
+/*__CRISIS-BOUNTY__*/
+/*__CRISIS-KEYHOLE__*/
+/*__CRISIS-KETTLE__*/
+/*__CRISIS-LOUD__*/
+/*__CRISIS-FOURTH__*/
+/*__CRISIS-QUIET__*/
+/*__CRISIS-VIGIL__*/
+/*__CRISIS-BLANK__*/
+/*__CRISIS-TWODOORS__*/
+/*__CRISIS-MILL__*/
+/*__CRISIS-SHORTWAY__*/
+/*__CRISIS-WETPAINT__*/
+/*__CRISIS-WAYS__*/
 /*__CRISIS-FRONT__*/
 /*__ENGINE__*/
 /*__ENGINE-WORLD__*/
@@ -1120,8 +1497,8 @@ function render(){
   $('bars').innerHTML=bar('❤️ Health',S.health,'var(--good)')+bar('😊 Happiness',S.happiness,'var(--gold)')+bar('🔵 Chakra',S.stats.chakra_reserve,'var(--accent2)')+bar('⭐ Reputation',clamp(S.rep,0,100),'var(--accent)');
   $('bars').innerHTML+=xpBarHTML(); var _sp=$('xp-sp'); if(_sp)_sp.onclick=function(){mtModal();};
   $('age-btn').innerHTML=S.alive?'AGE<br>+1':(S.kids.some(function(k){return k.alive;})?'NEXT<br>GEN':'NEW<br>LIFE');
-  var h=''; var mn=$('main'); mn.className=(tab==='skills')?'tree':'';
-  if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';});mn.innerHTML=h;mn.scrollTop=mn.scrollHeight;return;}
+  var h=''; var mn=$('main'); if(mn.dataset)mn.dataset.view=tab; mn.className=(tab==='skills')?'tree':'';
+  if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';});mn.innerHTML=h+Scars.self()+Letters.notice();mn.scrollTop=mn.scrollHeight;return;}
   if(tab==='ninja')h=ninjaTab(); if(tab==='skills')h=skillsTab(); if(tab==='blood')h=bloodTab(); if(tab==='people')h=peopleTab();
   mn.innerHTML=h; bindMain();
 }
@@ -1138,6 +1515,7 @@ function ninjaTab(){
   var _rgTitle=_isRg?(typeof rgRankInfo==='function'?rgRankInfo(S.rogue.rank).label:'Missing-Nin'):rankTitle();
   var h='<h2>'+(_isRg?'🩸 ':'🥷 ')+esc(_rgTitle)+' · Level '+S.level+'</h2>'+(window.anbuPanel?anbuPanel():'')+'<div class="card"><div class="muted">Jutsu mastery: <b>'+mtSum()+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
+  h+=cbVitalityCard()+FieldIntel.panel();
   if(window.politicsCard)h+=politicsCard();
   if(window.childCard)h+=childCard();
   if(window.earlyCard)h+=earlyCard();
@@ -1152,17 +1530,37 @@ function ninjaTab(){
   h+='<h3>Training</h3>'+act('trplan','','🏋 '+esc(TRAIN.names()),'Grows by itself all year. Extra sessions for lessons and children: '+trainLeft())+act('gotree','','🌀 Skill tree','Your jutsu, and what comes next');
   h+=satchelHTML();
   h+='<h3>Health</h3>'+act('rest','','😌 Rest','+health, +happiness')+act('hospital','','🏥 Hospital','Costs ryō; treats injuries');
-  if(S.injuries.length)h+='<div class="muted">Injuries: '+S.injuries.map(function(j){return j.n;}).join(', ')+'</div>';
+  h+=Scars.self();
   h+='<h3>Stats</h3><div class="card">'+SHOWN_STATS.map(function(k){return '<div class="stat"><span>'+STAT_LABEL[k]+'</span><b>'+S.stats[k]+'</b></div>';}).join('')+'<div class="stat"><span>Fights W/L/fled</span><b>'+[S.combats.w,S.combats.l,S.combats.f].join('/')+'</b></div>'+(S.traits.length?'<div class="stat"><span>Traits</span><b style="font-size:11px;text-align:right">'+esc(S.traits.map(traitName).join(', '))+'</b></div>':'')+'<div class="stat"><span>Missions D/C/B/A/S</span><b>'+[S.missions.D,S.missions.C,S.missions.B,S.missions.A,S.missions.S].join('/')+'</b></div></div>';
   return h;
 }
+function bloodShowcase(id){
+  if(EYEFX.mine(id))return '<button class="btn" data-eyefx="'+id+'">▶ Show your eyes</button>';
+  return (kgAwakenHTML(id)||window.SL_SRANK_VFX?.awakenKey(id))?'<button class="btn" data-kg-show="'+esc(id)+'">▶ Showcase '+esc(D.kgs[id].name)+'</button>':'';
+}
+if(!HEADLESS)document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-kg-show]');
+  if(!b||!S)return;
+  var id=b.getAttribute('data-kg-show'),html=kgAwakenHTML(id);
+  if(!hasKG(id)||!D.kgs[id])return;
+  if(window.SL_SRANK_VFX?.awakenKey(id)){SL_SRANK_VFX.playAwakening(id);return;}
+  if(!html)return;
+  var box=document.createElement('dialog');
+  box.style.cssText='margin:auto;width:min(90vw,340px);box-sizing:border-box;padding:18px;border:1px solid #b79960;border-radius:18px;background:#090a11;color:#ffe5af;text-align:center';
+  box.innerHTML='<h3 style="color:inherit;margin:4px">'+esc(D.kgs[id].name)+'</h3><div data-stage>'+html+'</div><button class="btn" data-replay>▶ Replay</button><button class="btn" data-close>Close</button>';
+  box.setAttribute('aria-label',D.kgs[id].name+' showcase');
+  box.querySelector('[data-replay]').onclick=function(){box.querySelector('[data-stage]').innerHTML=html;};
+  box.querySelector('[data-close]').onclick=function(){box.close();};
+  box.onclose=function(){box.remove();b.focus({preventScroll:true});};
+  document.body.appendChild(box);box.showModal();
+});
 function bloodTab(){
   var c=CLAN[S.clan], h='<h2>👁️ Bloodline</h2>';
   var ids=Object.keys(S.kg);
   if(!ids.length)h+='<div class="card muted">No Kekkei Genkai awakened'+(c.kg.length?' yet. Your clan can carry: '+c.kg.map(function(k){return D.kgs[k]?D.kgs[k].name:k;}).join(', ')+'. Awakening odds come from the clan database; some are extremely rare.':'. Your path relies on hard work and the generic arts.')+'</div>';
   ids.forEach(function(id){var k=D.kgs[id],s=S.kg[id];if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan')return;
-    if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>';return;}
-    var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(EYEFX.mine(id)?'<button class="btn" data-eyefx="'+id+'">▶ Show your eyes</button>':'')+(S.alive?act('gotree','','🌀 '+k.name+' in the skill tree','It grows when you train your path'):'');});
+    if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>'+bloodShowcase(id);return;}
+    var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+bloodShowcase(id)+(S.alive?act('gotree','','🌀 '+k.name+' in the skill tree','It grows when you train your path'):'');});
   if(S.mk){
     h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+MKU.eyeHTML()+
       '<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div><button class="btn" data-eyefx="'+(hasKG('kg_eternal_mangekyo_sharingan')?'kg_eternal_mangekyo_sharingan':'kg_mangekyo_sharingan')+'">▶ Show your eyes</button>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
@@ -1170,14 +1568,14 @@ function bloodTab(){
   return h;
 }
 function relBarPos(v){return '<div class="bar"><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:var(--gold)"></div></div></div>';}
-function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);}),c=CLAN[S.clan];
+function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);}).map(function(x){if(window.VLEAD&&VLEAD.isDisplacedCanonKage(x.id,x.village,yr)){var cp=Object.assign({},x);cp.role=VLEAD.neutralRole(x,x.village,yr);return cp;}return x;}),c=CLAN[S.clan];
   var list=alive.filter(function(x){return x.village===S.village||x.clan===S.clan||(c.rival&&x.clan===c.rival.clan);});
   if(list.length<6)list=list.concat(alive.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
   return {alive:alive,list:list,known:alive.filter(function(x){return isMet(x);}),unknown:alive.filter(function(x){return !isMet(x);})};}
 function metLine(x){var n=S.npc[x.id];return n&&n.mt?'Met: '+n.mt.how+', Year '+n.mt.y:(isVillageKage(x)?'Your village’s '+kageOf(S.village,curYear()).title:'');}
 function peopleTab(){
-  var c=CLAN[S.clan], h='<h2>👥 People</h2>'+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
-  S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+(S.alive&&f.alive&&S.age>=4?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
+  var c=CLAN[S.clan], h='<h2>👥 People</h2>'+Letters.panel()+Crow.panel()+Scars.roster(false)+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
+  S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+FamilyLife.card(f)+(S.alive&&f.alive&&S.age>=4&&FamilyLife.available(f)?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
   h+=famPeopleHTML();
   var contacts=window._QUESTS_API?.contactCards?.(S);
   if(contacts)h+='<h3>Story contacts</h3>'+contacts;
@@ -1191,7 +1589,7 @@ function peopleTab(){
   known.forEach(function(x){if(window.WLEDGER&&window.WLEDGER.isDead(x.id))return;var n=S.npc[x.id]||{rel:0,st:''};
     var _wlV=S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[x.id]&&S.ledger.vendettas[x.id].active?S.ledger.vendettas[x.id]:null;
     var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(x.id):[];var _wlLast=_wlRx.length?_wlRx[_wlRx.length-1]:null;
-    var xc=socCardFace('c',{cid:x.id,rel:n.rel,emo:n.emo});h+='<div class="card pcard">'+xc.face+'<div class="grow"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(_wlV?'<span class="chip no">🩸 Vendetta</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+(_wlLast?'<div class="muted" style="font-size:11.5px;color:var(--bad)">📜 '+esc(_wlLast.line)+'</div>':'')+MKU.charLine(x.id)+'<div>'+xc.chip+(n.crush?'<span class="chip">💘 crush</span>':'')+'</div>'+relBar(n.rel)+
+    var xc=socCardFace('c',{cid:x.id,rel:n.rel,emo:n.emo});h+='<div class="card pcard">'+xc.face+'<div class="grow"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(_wlV?'<span class="chip no">🩸 Vendetta</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(window.VLEAD?VLEAD.neutralRole(x,x.village,yr):x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+(_wlLast?'<div class="muted" style="font-size:11.5px;color:var(--bad)">📜 '+esc(_wlLast.line)+'</div>':'')+MKU.charLine(x.id)+'<div>'+xc.chip+(n.crush?'<span class="chip">💘 crush</span>':'')+'</div>'+relBar(n.rel)+
       (S.alive&&S.age>=5?'<button class="chip actchip" data-a="soc" data-g="c|'+x.id+'">💬 Interact</button>':'')+'</div></div>';});
   var pa=Object.keys(S.passed||{});var wlDead=(S.ledger&&S.ledger.deaths)?Object.keys(S.ledger.deaths).filter(function(k){return k.indexOf('char_')===0&&!S.passed[k]&&S.npc&&S.npc[k]&&S.npc[k].mt;}):[];
   if(pa.length||wlDead.length)h+='<div class="card muted">🕯️ Deceased &amp; Remembered: '+pa.map(function(i){var q=S.passed[i];return esc(q.name)+' ('+(q.cause?esc(q.cause)+', ':'')+'Year '+q.y+')';}).concat(wlDead.map(function(i){var d=S.ledger.deaths[i];return esc(d.name)+' ('+esc(d.cause||'Deceased')+', Year '+d.year+')';})).join(' · ')+'</div>';
@@ -1340,6 +1738,7 @@ function localShinobi(v){
   });
 }
 function fieldAvailable(id){
+  if(!WLEDGER.actorStatus(id).available)return false;
   var history=hxS();
   return !(history&&history.dead[id]!=null)&&!hxAway(id,curYear())&&!(S.killed&&S.killed[id]!=null)&&!(S.passed&&S.passed[id]!=null&&S.passed[id]<=curYear())&&
     !(S.captives||[]).some(function(p){return !p.gone&&(p.id===id||p.cid===id);});
@@ -1363,7 +1762,7 @@ function fieldRoster(v){
   D.chars.forEach(function(c){
     if((wsOn()?c.clan===S.clan:c.village===v)&&['A','S'].includes(c.tier)&&charMeetable(c,curYear())&&
       !(S.family||[]).some(function(f){return f.charId===c.id&&!f.alive;}))
-      add(c.id,c.name,charAgeIn(c,curYear()),c.tier,'Shinobi');
+      add(c.id,c.name,charAgeIn(c,curYear()),c.tier,(window.VLEAD&&VLEAD.isDisplacedCanonKage(c.id,v,curYear()))?'Senior Jōnin':'Shinobi');
   });
   localShinobi(v).forEach(function(p){
     if(p.alive&&(!wsOn()||p.clan===S.clan))add(p.id,p.name,p.age,p.tier,'Local shinobi');
@@ -1427,6 +1826,239 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 });
 
 if(typeof a3Last==='function')a3Last();
+/*__BEAST-EAST__*/
+/*__BEAST-WEST__*/
+/*__NINE-PATHS__*/
+/*__LEGACY-NOTES__*/
+/*__LEGENDFAMILIES__*/
+/*__CONTINUITY__*/
+/*__MADARA__*/
+/*__BATTLECRAFT__*/
+/*__CAMPAIGN__*/
+/*__FRONTIERS__*/
+/*__LIVINGHISTORY__*/
+/*__POWERLEGACY__*/
+/*__CABINET__*/
+/*__OUTCASTS__*/
+/*__HISTORYGUARD__*/
+/*__MOMENTS__*/
+/*__FORDEYES__*/
+/*__CRISIS-FORD__*/
+/*__FORD-HISTORY__*/
+/*__CRISIS-KAWARAMA__*/
+/*__CRISIS-ITAMA__*/
+/*__CRISIS-RIVERBANK__*/
+/*__CRISIS-CIVILWAR__*/
+/*__CRISIS-PACT__*/
+/*__WARRING-HISTORY__*/
+/*__FATE-EVENTS__*/
+/*__UCHIHA-LEGACY__*/
+/*__UCHIHA-HEARING__*/
+/*__UCHIHA-CUP__*/
+/*__CRISIS-VALLEY__*/
+/*__GROWTH__*/
+/*__GROWTH-CAREER__*/
+/*__NINE-COMBAT__*/
+/*__SENJU-VFX__*/
+/*__TOBIRAMA-RUMOR__*/
+/*__KG-AWAKENINGS__*/
+/*__FOUNDING-FX__*/
+/*__FOUNDING-LINKS__*/
+/*__WAR-YEAR__*/
+/*__WAR-FRONTS__*/
+/*__WAR-ROLES__*/
+/*__WAR-FOURTH__*/
+/*__FAMILY-SCENES__*/
+/*__FAMILY-LIFE__*/
+/*__FAMILY-REPAIR__*/
 ENGINE.seal(); // all content is registered: check it together
+// SHINDAI • opening sequence. Independent of game RNG and the event queue.
+function installShindaiOpening(){
+  if(HEADLESS||window.SL_AUTO)return;
+  var stop=null,ctx,key='shindai.intro';
+  function pref(k){try{return localStorage.getItem(key+k)!=='off';}catch(e){return true;}}
+  function set(k,on){try{localStorage.setItem(key+k,on?'on':'off');}catch(e){}}
+  function audio(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!ctx)ctx=new AC();
+      if(ctx.state==='suspended')ctx.resume().catch(function(){});
+    }catch(e){}
+  }
+  function show(life){
+    if(stop)stop();
+    if(!pref('')||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var box=document.createElement('dialog'),cv=document.createElement('canvas'),c=cv.getContext('2d');
+    if(!c||!box.showModal)return;
+    var w,h,start=0,frame,timer,closed=false,sources=[],last=-1;
+    box.id='shindai-opening';
+    box.setAttribute('aria-label','SHINDAI — Threads of Fate opening');
+    box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#030303;color:#fff4dc;touch-action:manipulation';
+    cv.style.cssText='display:block;width:100%;height:100%';
+    box.append(cv);
+    function control(text,side,fn){
+      var b=document.createElement('button');b.type='button';b.textContent=text;
+      b.style.cssText='position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));'+side+':5%;background:transparent;color:#baa47a;border:0;border-radius:22px;padding:12px 19px;font:600 12px sans-serif;letter-spacing:1px;cursor:pointer;min-height:44px';
+      b.onclick=fn;box.append(b);return b;
+    }
+    function close(){
+      if(closed)return;closed=true;cancelAnimationFrame(frame);clearTimeout(timer);
+      sources.forEach(function(s){try{s.stop();}catch(e){}});
+      if(ctx)ctx.onstatechange=null;
+      box.close();box.remove();stop=null;
+    }
+    function ready(){return pref('.sound')&&ctx&&ctx.state==='running';}
+    function label(){sound.textContent=ready()?'Sound on':'Sound off';}
+    function hit(type){
+      if(!ready())return;
+      try{
+        var now=ctx.currentTime,g=ctx.createGain(),s,len=type===0?.19:type===1?.82:1.15;
+        if(!type){
+          var buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*len),ctx.sampleRate),a=buf.getChannelData(0);
+          for(var j=1;j<a.length;j++)a[j]=.66*a[j-1]+.34*(Math.random()*2-1);
+          s=ctx.createBufferSource();s.buffer=buf;
+        }else{
+          s=ctx.createOscillator();s.frequency.value=type===1?960:154;
+          s.frequency.exponentialRampToValueAtTime(type===1?930:48,now+(type===1?.38:.12));
+        }
+        g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime([.16,.025,.18][type],now+(type===0?.065:.008));
+        g.gain.exponentialRampToValueAtTime(.0001,now+len);s.connect(g);g.connect(ctx.destination);s.start();s.stop(now+len);sources.push(s);
+      }catch(e){}
+    }
+    var skip=control('Skip  ›','right',close),sound=control('Sound off','left',function(){
+      if(ready()){set('.sound',false);sources.forEach(s=>{try{s.stop();}catch(e){}});}
+      else{set('.sound',true);audio();if(ctx){ctx.onstatechange=label;ctx.resume().then(()=>{if(!closed)hit(2);}).catch(()=>{});}}
+      label();
+    });
+    box.oncancel=close;cv.onclick=close;stop=close;document.body.append(box);box.showModal();skip.focus({preventScroll:true});
+    if(pref('.sound'))audio();if(ctx)ctx.onstatechange=label;label();
+    timer=setTimeout(close,5800);
+    // Gold trails and letters share one brush. Width follows the pressure of each stroke.
+    const strokes=[],cl=x=>Math.min(1,Math.max(0,x)),tau=2*Math.PI;
+    function trace(path,at,duration,width,trail){
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d',path);
+      const length=p.getTotalLength(),n=Math.ceil(length/2),pts=[];
+      for(let j=0;j<=n;j++)pts.push(p.getPointAtLength(j*length/n));
+      strokes.push({pts,at,duration,width,trail});
+    }
+    trace('M-850 135 C-290 400 654 -102 330 -152 C80 -202 -545 -55 -362 100 Q-292 152 -266 49',0,1.34,8,true);
+    trace('M-287 51 C-175 168 515 90 354 -46 Q280 -114 172 -97',1.22,1.28,5,true);
+    trace('M279 -50 C535 12 197 221 -247 128 Q-412 94 -403 16',2.45,.85,4,true);
+    function glyph(i,x,parts){
+      parts.forEach(([path,width],j)=>{
+        trace(path,.76+i*.244+j*.073,.31,width,false);
+        for(const pt of strokes[strokes.length-1].pts)pt.x+=x;
+      });
+    }
+    glyph(0,-293,[['M31 -32 C25 -65 -35 -57 -28 -23 C-24 0 36 -1 29 30 C23 60 -27 55 -34 26',12]]);
+    glyph(1,-190,[['M-32 -54 L-32 54',12],['M-33 2 L34 -3',5],['M32 -54 L32 54',12]]);
+    glyph(2,-110,[['M0 -54 L0 54',12]]);
+    glyph(3,-27,[['M-34 54 L-34 -51',5],['M-38 -52 L34 53',12],['M33 53 L33 -54',5]]);
+    glyph(4,86,[['M-32 -52 L-32 53',12],['M-41 -48 C64 -66 63 65 -40 48',9]]);
+    glyph(5,195,[['M-44 53 L0 -53',5],['M-2 -54 L42 53',12],['M-31 16 L28 14',5]]);
+    glyph(6,283,[['M0 -54 L0 54',12]]);
+    function draw(now){
+      if(closed)return;
+      if(!start)start=now;
+      const t=(now-start)/1000;
+      if(t>=4.15)return close();
+      if(w!==box.clientWidth||h!==box.clientHeight){
+        w=box.clientWidth;h=box.clientHeight;
+        let d=Math.min(2,window.devicePixelRatio||1,1920/Math.max(w,h));
+        cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);
+      }
+      const beat=t<.74?0:t<1.6?1:t<2.5?2:3;
+      if(beat!==last){last=beat;hit([0,2,0,1][beat]);}
+      const scale=Math.min(w/810,h/490);
+      c.fillStyle='#030303';c.fillRect(0,0,w,h);
+      c.save();c.translate(w/2,h/2);c.scale(scale,scale);
+      let haze=c.createRadialGradient(0,0,0,0,0,490);
+      haze.addColorStop(0,'#1a1209');haze.addColorStop(1,'#030303');
+      c.fillStyle=haze;c.fillRect(-500,-500,1000,1000);
+      for(let k=1;k<135;k++){
+        let a=k*2.4+t*.085,r=106+365*(k*.618%1);
+        c.globalAlpha=.12+.34*Math.sin(k+t)**2;c.fillStyle='#ffce78';
+        c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r*.76-t*9,.55+k%4*.32,0,tau);c.fill();
+      }
+      const gold=c.createLinearGradient(-18,-57,8,56);
+      ['#b77826','#fff4ba','#edbf62','#ac6823','#ffdf8a','#fff3bf'].forEach((col,i)=>gold.addColorStop(i/5,col));
+      for(const s of strokes){
+        const {pts,width,trail}=s,n=pts.length-1,u=(t-s.at)/s.duration;
+        if(u<=0||trail&&u>=1.68)continue;
+        let end=Math.floor(n*cl(u)),from=trail?Math.floor(n*cl(u-.68)):0;
+        if(end<=from)continue;
+        let edges=[[],[]];
+        for(let j=from;j<=end;j++){
+          let p=pts[j],q=pts[j===n?n-1:j+1],a=Math.atan2(q.y-p.y,q.x-p.x)+(j===n?Math.PI:0);
+          let pressure=trail?Math.sin(Math.PI*(u-j/n)/.68)**2*(.63+.36*Math.cos(j*.031)):Math.pow(Math.sin(Math.PI*j/n),.29)*(.94+.065*Math.sin(j*1.76));
+          let r=width*pressure*.55;
+          for(let k=0;k<2;k++){
+            let b=k?r:-r;edges[k].push([p.x+Math.sin(a)*b,p.y-Math.cos(a)*b]);
+          }
+        }
+        c.globalAlpha=trail?.88:1;c.fillStyle=gold;c.beginPath();
+        for(const pt of edges[0].concat(edges[1].reverse()))c.lineTo(...pt);
+        c.closePath();c.fill();
+        if(trail){
+          for(let k=1;k<=5;k++){
+            c.strokeStyle=k%2?'#f6c974':'#fff5b4';c.globalAlpha=.52*cl((1.68-u)*2);
+            c.lineWidth=k===1?1.6:.65;c.beginPath();
+            for(let j=from;j<=end;j+=3){
+              let p=pts[j],b=(u-j/n)/.68;
+              c.lineTo(p.x+Math.sin(j*.017+k)*b*18,p.y+Math.sin(j*.013+k)*Math.sin(b*Math.PI)*k*4);
+            }
+            c.stroke();
+          }
+        }
+        if(u<1){
+          let p=pts[end],r=trail?20:13,glow=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+          glow.addColorStop(0,'#fffae0');glow.addColorStop(.24,'#ffbb41af');glow.addColorStop(1,'#ff911000');
+          c.globalAlpha=1;c.fillStyle=glow;c.fillRect(p.x-r,p.y-r,2*r,2*r);
+          for(let k=1;k<18;k++){
+            let b=(t*2+k*.618)%1,pt=pts[Math.max(0,end-Math.floor(b*34))];
+            c.globalAlpha=1-b;c.fillStyle='#ffd97d';
+            c.fillRect(pt.x+Math.sin(k*7)*b*29,pt.y+Math.cos(k*7)*b*32,2,2);
+          }
+        }
+      }
+      if(t>2.05){
+        const p=cl((t-2.05)/.96),reach=344*(1-(1-p)**3);
+        c.globalAlpha=cl(p*4);c.lineWidth=1.45;
+        for(let side of [-1,1])for(let i=0;i<3;i++){
+          c.beginPath();c.strokeStyle=['#a76626','#fff0ad','#efb453'][i];
+          for(let x=0;x<=reach;x+=2){
+            const u=x/344;
+            c.lineTo(side*(344-x),89+Math.sin(15*u+2.094*i-3*t)*Math.sin(Math.PI*u)*(6+15*(1-p)));
+          }
+          c.stroke();
+        }
+        c.globalAlpha=cl((t-2.41)/.66);c.fillStyle=gold;c.textAlign='center';
+        c.font='27px Georgia, serif';c.letterSpacing='8px';
+        c.fillText('THREADS OF FATE',4,139+10*(1-c.globalAlpha),610);
+        c.translate(0,89);c.rotate(Math.PI/4);c.fillRect(-5,-5,10,10);
+      }
+      c.restore();box.style.opacity=cl((4.15-t)/.52);
+      frame=requestAnimationFrame(draw);
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  var createLife=newLife;
+  newLife=function(){var old=S,r=createLife.apply(this,arguments);if(S&&old!==S)show(S);return r;};
+  window.ShinobiLife.newLife=newLife;
+  var oldMenu=menu;
+  menu=function(){oldMenu.apply(this,arguments);var exit=$('m-close');if(!exit)return;
+    var b=document.createElement('button');b.className='btn';b.id='opening-switch';
+    function label(){b.textContent='Opening animation · '+(pref('')?'On':'Off');}
+    label();b.onclick=function(){set('',!pref(''));label();};exit.before(b);
+  };
+  $('menu-btn').onclick=menu;
+  show(null);
+}
+
+// The opening belongs to the start. Keep boot() as the last call: the tests find the game by it.
+var startGame=boot;
+boot=function(){startGame.apply(this,arguments);installShindaiOpening();};
 boot();
 })();
