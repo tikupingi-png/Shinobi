@@ -7,7 +7,8 @@
   function snapshot(s){
     const flags=s.ledger?.flags||{},a=s.crisis?.active;
     return {
-      crisis:a?.id,
+      // At the road a stranger can still wave to the cat and go home.
+      crisis:a?.id==='procession'&&a.ask?null:a?.id,
       alive:s.alive,rank:s.rank,kage:s.rank==='kage',rogue:!!s.rogue?.active,
       massacre:!!flags['massacre.occurred'],
       flat:!!flags['pain.flat']||(a?.id==='pain'&&a.f?.white!=null),
@@ -35,7 +36,7 @@
     if(n.massacre&&!b.massacre)return show(4,'Uchiha district');
     if(n.flat&&!b.flat)return show(6,vname('village_konoha'));
     if(n.crisis&&n.crisis!==b.crisis&&CRISIS.defs[n.crisis])
-      return show(11,CRISIS.defs[n.crisis].title);
+      return show(11,CRISIS.defs[n.crisis].title,n.crisis);
     if(n.rogue&&!b.rogue)return show(8,vname(s.rogue.originVillage)||s.name);
     if(n.kage&&!b.kage)return show(3,VILLAGES[s.village]?.kage||s.name);
     if(n.rank==='jonin'&&RANK_IDX[b.rank]<RANK_IDX.jonin)

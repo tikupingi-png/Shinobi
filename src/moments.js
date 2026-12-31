@@ -104,6 +104,7 @@ function resume(){
  }
 }
 function startScene(host,kind,subtitle,extra){
+ if(kind==='still'&&extra==='procession')kind='procession';
  const village=S.village,marks=typeof GW_VG==='object'?GW_VG:{};
  const meta={subtitle,mark:marks[village]==='spiral'?'渦':marks[village]};
  if(kind==='crown')meta.mark=({village_konoha:'火',village_suna:'風',village_kumo:'雷',village_kiri:'水',village_iwa:'土'})[village]||meta.mark||'忍';

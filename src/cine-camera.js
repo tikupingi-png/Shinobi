@@ -8,6 +8,7 @@ var CineCamera=(function(){
     tear:'hollow',husk:'hollow',endflame:'floating',lifetime:'floating',
     deathday:'lastlove',lovehate:'lastlove',thousandeyes:'ancestors',memorial:'ancestors'};
   const events={
+    procession:['The Bend with the Oak','時が止まる',37],
     last:['A Life Remembered','終幕',209],
     crown:['Inauguration','就任',39],
     banners:['War Declared','開戦',19],
@@ -108,7 +109,7 @@ var CineCamera=(function(){
     const intro=openings[kind]&&!repeat?.8:0;
     const title=event||titles[kind]||[effect[2],effect[3],kind==='Rescue'?153:25],hue=params.hue??title[2];
     return {kind,stage,hue,eye:params.eye||openings[kind]||'sasuke',variant:params.variant,eyePair:params.eyePair,repeat,intro,
-      event:!!event,meta:params.meta||{},length:repeat?1.35:effect?effect[0]:event?(kind==='last'?5.2:4.2):5.2+intro,title:title[0]};
+      event:!!event,meta:params.meta||{},length:repeat?1.35:effect?effect[0]:event?(kind==='procession'?3:kind==='last'?5.2:4.2):5.2+intro,title:title[0]};
   }
   function load(o){
     if(CineAwakening.duration[o.kind])return CineAwakening.load(o);
@@ -224,14 +225,15 @@ var CineCamera=(function(){
       return [0,0];
     }
     const t=o.repeat?3.12+elapsed*1.36:elapsed-o.intro;
-    const d=t-3.55,pulse=o.event?0:Math.exp(-d*d*13),light=smooth(t/1.7);
+    const worldTime=kind==='procession'?Math.min(t,1.04):t;
+    const d=t-3.55,pulse=o.event?0:Math.exp(-d*d*13),light=smooth(worldTime/1.7);
     const size=Math.min(w/800,h/1160);
     const shake=o.event||d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
     const dolly=o.event?0:(clans[kind]?.[4]??legacy[kind]?.[4]??({firewall:-.13,fireblade:.17,firespear:.21,clad:-.07,gust:-.16,counterfan:.13,reflectfan:.12,greatfan:-.23,tear:.15,husk:-.09,endflame:.22,lifetime:-.16,deathday:.18,lovehate:.09,thousandeyes:-.23,memorial:.15,pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind])*(smooth(t/3.6)-.5);
     c.save();c.translate(w/2+size*shake*Math.sin(d*127),h/2+size*shake*Math.cos(d*94));
     c.scale(size,size);
     const bg=castImage('ravine'),width=w/size,height=h/size;
-    const ground=332+Math.sin((kind==='still'?Math.min(t,1.42):t)*.84)*8;
+    const ground=332+Math.sin((kind==='still'?Math.min(t,1.42):worldTime)*.84)*8;
     if(bg){
       const bh=Math.max(1.84*width,(height*.5-ground)*4.12,(height*.5+ground)*1.42,1570)*(1.02+dolly*.36);
       const bw=bh*bg.naturalWidth/bg.naturalHeight;
@@ -258,7 +260,7 @@ var CineCamera=(function(){
     c.scale(zoom,zoom);
     c.save();CineScenes[kind](c,t,{width:width/zoom,height:height/zoom,variant:o.variant,meta:o.meta,quality,stage,hue,rand,image:castImage});c.restore();
     c.restore();
-    caption(c,w,h,o,t);
+    if(kind!=='procession')caption(c,w,h,o,t);
     const fade=Math.min(smooth((elapsed-o.intro)/(o.repeat?.06:.17)),smooth((o.length-elapsed)/(o.repeat?.19:.45)));
     if(fade<1){c.fillStyle='rgba(0,0,0,'+(1-fade)+')';c.fillRect(0,0,w,h);}
     return [o.event?0:clip(d/.72),kind==='gravity'?Math.sin(clip(t/4.7)*Math.PI):0];

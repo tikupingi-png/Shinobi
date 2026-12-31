@@ -775,3 +775,8 @@ docs/tomoe.jpg and docs/tomoe.mp4.
 codex/animations-4 · 18 S-rank arts awaiting review. src/cine-clans.js,
 cine-elements.js and camera, audio, combat mapping in cinema.js. check-clan-arts
 and check-cinema passed. See docs/clan-arts and docs/elements (.jpg and .mp4).
+
+codex/animations-4 · The bend with the oak awaiting review. src/cine-procession.js
+replaces suspended rain only after joining procession via fate-events and moments.
+check-oak, smoke-crisis-procession, check-itachi-story and check-four-wishes passed
+(45 story packs). docs/procession.jpg and docs/procession.mp4. Rebuild on merge.

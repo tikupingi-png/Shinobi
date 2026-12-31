@@ -3,6 +3,7 @@
 const withPage=require('./cine-render'),fs=require('fs'),path=require('path'),os=require('os');
 const {spawn,execFileSync}=require('node:child_process'),{once}=require('node:events');
 const profiles={
+  procession:[['procession',.38,'The road'],['procession',1.17,'The bend'],['procession',2.48,'Two steps closer']],
   'clan-arts':[['court',3.39],['titan',3.62],['palms',3.25],['hive',4.54],['wolf',3.81],['petals',3.6],['fang',3.52],['dunes',3.05],['iceage',3.91]],
   elements:[['dominion',3.89],['sovereign',3.61],['volcano',3.7],['shark',3.43],['wires',3.16],['buddha',3.32],['yellow',3.88],['hundred',3.81],['altar',3.58]],
   tomoe:[['tomoe1',2.45],['tomoe2',1.22],['tomoe3',1.2]],

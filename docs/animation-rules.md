@@ -132,3 +132,14 @@ by one, with a full scene in each new fight and a short impact on reuse. For
 Yellow Flash, the kunai shake where the caster has just been. Flying Thunder
 God keeps its own shot. Use tools/check-clan-arts.js and tools/check-cinema.js
 after a rebuild. The two film-review batches are clan-arts and elements.
+
+### The bend with the oak · review branch
+
+The playable Year 66 procession replaces the usual suspended rain with three
+seconds on the road. The banner, cat, leaves and dust halt together while one
+traveller keeps walking. The silhouette works for either version of the stranger.
+The fate observer reads the active crisis ID and waits through the invitation.
+A declined or prevented escort never shows the bend. No extra scene or save flag
+belongs to the crisis. Try going home, then take rear guard in another life.
+Skip the shot, play four moments and reload. The same moment should remain,
+without a replay. Run tools/check-oak.js and preview docs/procession.mp4.
