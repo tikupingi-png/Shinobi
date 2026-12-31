@@ -7,7 +7,7 @@ function WALK(id,life,clans,villages,n,also){
   const skills=ev("(function(){var o={},s=S,k0=S.learned;['seal','medic','earth'].forEach(function(k){D.clans.forEach(function(c){clanNodes(c.id).forEach(function(n){if(o[k])return;S.learned={};S.learned[n.id]=1;if(CRISIS.skill(k))o[k]=n.id;});});});S.learned=k0;return o;})()");
   for(const k of ['seal','medic','earth'])assert(skills[k],'a node teaches '+k);
   const seen=Object.assign({},also),ends={};
-  const all=[];D.routes.forEach(r=>r.stages.forEach(s=>s.ch.forEach(c=>all.push(r.id+'/'+c.id))));
+  const all=[];D.routes.filter(r=>!r.own /* what a stranger comes for: smoke-crisis-reasons.js plays every choice of those */).forEach(r=>r.stages.forEach(s=>s.ch.forEach(c=>all.push(r.id+'/'+c.id))));
   assert.equal(new Set(all).size,all.length,'every choice of a route has its own name');
   // Random clan lives cannot reach parent-specific choices. Play each as that child.
   for(const r of D.routes.filter(r=>r.family)){

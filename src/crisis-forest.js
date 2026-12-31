@@ -13,8 +13,8 @@ var FOREST=(function(){
   function un(){var a=arguments;return function(){return !told.apply(null,a);};}
   function around(id){return WLEDGER.actorStatus(id).available||WLEDGER.actorStatus(id).state==='injured';}
   function rk(){return RANK_IDX[S.rank]||0;}
-  function small(){return S.age<11||rk()<1;}     // there's a hole in the fence
-  function guard(){return rk()>=2;}              // on duty at the fence
+  function small(){return S.age<11||rk()<2;}     // there's a hole in the fence
+  function guard(){return rk()>=3;}              // on duty at the fence
   function hold(X,n,p){if(!X.f.down)X.add('lee',n);X.pts(p==null?3:p);}
   function doubt(X,n,p){X.add('doubt',n);X.pts(p==null?3:p);if(X.m.doubt>=100&&!X.f.gone){X.f.gone=1;X.pts(6);X.say('There’s a small bell lying on a tree stump. It isn’t tied to anything any more. There are three sets of footprints leading away from it, to the north, side by side.','good');}}
   function on(X){return X.t>=3&&!X.f.gone&&!X.f.won;} // they're in the clearing

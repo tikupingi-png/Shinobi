@@ -176,5 +176,5 @@ fbook({},'lightson','statement');go('fan','show');go('fan','eat');go('fan','stat
 // The living witness cannot appear on the untouched calendar.
 life();ev("stSave('char_shisui_uchiha')");start();go('ink','escort');go('ink','vouch');go('ink','expose');assert.equal(past().end,'accord');
 life();start();go('ink','press');go('ink','call');go('ink','conceal');assert.equal(S.ledger.flags['uchiha.itachi'],'framed');
-{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never.filter(k=>!/^(job|jar|rota)\//.test(k)),[] /* a stranger's three routes: every choice of them is played in smoke-crisis-reasons.js */,'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
+{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

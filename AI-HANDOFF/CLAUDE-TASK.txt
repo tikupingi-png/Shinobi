@@ -691,7 +691,10 @@ src/crisis-reasons.js holds a table per event: who belongs there (clan, family, 
 src/crisis.js asks before the event starts (A.ask, survives a reload). Without a reason, or at home, it runs unseen: past[id].out is 1, no reward, no bonds, no trauma, and only the official version is told.
 First event with it: massacre (src/crisis-massacre-ways.js: eyes, root, rota; facts massacre.thief, massacre.rootgate). An event without an entry in the table is open to everybody, as before.
 Tests that drive scenes directly set SL_ANYONE; who gets in is tested in tools/smoke-crisis-reasons.js.
-Next: the same table for the other personal events.
+Second release: fifteen more events in src/crisis-ways.js (whitefang, quiet, leaving, envoy, blank, cliff, forest, farbank, bounty, rain, redsand, vigil, kettle, twodoors, fourth).
+Each has a stranger's own route (own:1); the choice is kept as the fact <event>.own. Remember: RANK_IDX genin is 2, chūnin 3, jōnin 5.
+Open to everybody on purpose: kyuubi, crush, pain, crater, harbour, threedays, clay, loud, sannin, kannabi, keyhole, decoy and everything before Year 32.
+A new event about particular people needs an entry there.
 
 31 December, fifteen more Mangekyō cinematics (Codex, player review)
 Branch codex/other-eyes from 23c12a4. Keep release approval separate.

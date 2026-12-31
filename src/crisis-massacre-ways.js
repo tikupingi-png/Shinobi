@@ -13,7 +13,7 @@
   function rk(){return RANK_IDX[S.rank]||0;}
   function root(){return !!(S.arc&&S.arc.f&&S.arc.f.root);}
   function friend(){return Object.keys(S.npc||{}).some(function(k){return /_uchiha$/.test(k)&&!/madara|obito/.test(k)&&REASONS.bond(k)>=35;})||REASONS.people().some(function(f){return /Uchiha$/.test(f.name||'')||f.clan==='clan_uchiha';});}
-  function why(X){return X.f.why;}
+  function why(X){return X.f.came;}
   function begun(X){return X.A.t>=6+(X.f.delay?1:0);}
   function blade(X){return X.up(IT)&&!X.f.it_down;}
   function flag(k,v){WLEDGER.setFlag('massacre.'+k,v);}
@@ -24,9 +24,9 @@
     text:function(){return (root()?'There’s a slip of paper under your bowl at breakfast. It’s got no sender. It never has.\n\n':S.age<12?'':'')+
       'Year 70. There’s a street in Konoha with a fan painted on every wall. You’ve been there two or three times, because of the senbei. You don’t know anybody there.\n\nSomething’s wrong in that street tonight. The patrol isn’t standing at its gate. People are walking past a bit faster than they usually do.\n\nIt isn’t your street, it isn’t your clan, and nobody’s asked you.';},
     ways:[
-      {id:'root',t:'🌑 Danzō’s got a small job for you at the east gate',ok:function(){return up(DA)&&S.age>=12&&rk()>=1&&(root()||REASONS.bond(DA)>=20||rk()>=2&&(S.rep||0)<35);},start:function(X){X.say('🌑 A man with a bandaged head said your name this morning as if he were reading it off a list. “Be in the room without a window at six,” he said. “It pays well.”');}},
-      {id:'eyes',t:'🫙 A man in a pub has told you what a pair of red eyes costs',ok:function(){return S.age>=14&&rk()>=2&&!sharp();},start:function(X){X.say('🫙 “Tonight after half past eight,” he said, and he was wiping the foam off his lip. “They’ll be lying about in the street. Nobody’ll need them any more.” You’ve got a jar in your bag. It used to have plums in it.');}},
-      {id:'rota',t:'🏮 You’re on that gate this week. Somebody’s crossed your name out',ok:function(){return rk()>=2&&(S.villageStanding||0)>=60&&!root();},start:function(X){X.say('🏮 It says so on the rota: east gate, six till midnight, you. Somebody’s drawn a line through it with a ruler. You’ve gone there all the same. You’ve got your tea can with you.');}}
+      {id:'root',t:'🌑 Danzō’s got a small job for you at the east gate',ok:function(){return up(DA)&&S.age>=12&&rk()>=2&&(root()||REASONS.bond(DA)>=20||rk()>=3&&(S.rep||0)<35);},start:function(X){X.say('🌑 A man with a bandaged head said your name this morning as if he were reading it off a list. “Be in the room without a window at six,” he said. “It pays well.”');}},
+      {id:'eyes',t:'🫙 A man in a pub has told you what a pair of red eyes costs',ok:function(){return S.age>=14&&rk()>=3&&!sharp();},start:function(X){X.say('🫙 “Tonight after half past eight,” he said, and he was wiping the foam off his lip. “They’ll be lying about in the street. Nobody’ll need them any more.” You’ve got a jar in your bag. It used to have plums in it.');}},
+      {id:'rota',t:'🏮 You’re on that gate this week. Somebody’s crossed your name out',ok:function(){return rk()>=3&&(S.villageStanding||0)>=60&&!root();},start:function(X){X.say('🏮 It says so on the rota: east gate, six till midnight, you. Somebody’s drawn a line through it with a ruler. You’ve gone there all the same. You’ve got your tea can with you.');}}
     ],
     intro:{
       root:'You don’t know anybody in this street. That’s why they’ve taken you.\n\nIt’s half past five. There’s a man waiting for you in a room without a window. He’s got a job that sounds quite harmless: somebody’s got to shut a gate.\n\nThe evening’s got ten moments. You can do what you’re paid for. You can also do something else. Nobody’ll find out about it tonight.',
@@ -39,7 +39,7 @@
   });
 
   var add=[
-    {id:'job',i:'🌑',t:'Do what you’re paid for',place:'The room without a window',from:0,to:9,secret:1,
+    {id:'job',i:'🌑',t:'Do what you’re paid for',place:'The room without a window',from:0,to:9,secret:1,own:1,
      why:function(X){return why(X)!=='root'&&!root()?'Nobody’s given you a job.':!X.up(DA)?'There’s nobody sitting in that room.':X.A.prog.job===1&&X.A.t<4?'The gate’s only to be shut at half past seven.':'';},stages:[
       {who:DA,x:'It’s a very tidy room. There’s a table, and there’s a man behind it with one eye.\n\n“The east gate,” says Danzō. “It’s to be shut at half past seven. Nobody goes in. Nobody comes out. At midnight you’ll go home.”\n\nHe’s put a purse on the table. It’s heavy, one can hear that.\n\n“You don’t know anybody there,” he says. “That’s right, isn’t it?”',ch:[
         {id:'yes',t:'“That’s right.” Take the purse',ok:function(X){X.f.purse=1;S.ryo+=4000;X.pts(1);return 'He’s nodded. He’s already been reading something else. You were out in the corridor again with four thousand ryō in your hand, it hasn’t taken two minutes. Somebody was coming towards you there, a boy in an ANBU mask, he can’t have been much older than thirteen. He’s stepped aside for you, he was so polite. He was walking like somebody who’s carrying a full bucket. The door’s shut behind him.';}},
@@ -54,7 +54,7 @@
         {id:'river',t:'Take the box. Throw it into the river',ok:function(X){X.f.river=1;X.f.know=1;X.pts(9);WLEDGER.relate(DA,{friendship:-30,trust:-40},'You threw his box into the river.');return 'You went along that street with it, up to the bridge. You’ve stood there. It’s floated for a while, it was good wood. Then it’s gone glug. “There was somebody on the bridge,” you’ve told him later. “He took it off me. He had a mask on.” Danzō’s looked at you for so long that you’ve heard your own eyelids. He can’t prove it. He’s written something down behind your name, and he’s never sent for you again. You’ve sat on that bridge until it got light. It didn’t help the ones in the houses at all. It was only that you’d have had to carry it otherwise.';}},
         {id:'purse',t:'Put the purse in the box. Go',ok:function(X){S.ryo=Math.max(0,S.ryo-(X.f.purse?4000:0));X.f.know=1;X.pts(6);WLEDGER.relate(DA,{friendship:-14,trust:-24},'You gave him his purse back.');return 'It’s only gone clink. He’s looked at it as if somebody’d laid a fish in there. “It’s a bit late for that,” said Danzō. He’s right. That’s the worst of it. You’ve gone back to the gate, and you’ve pulled the bolt, although there wasn’t anybody there any more who wanted to go out. It’s been standing open since then. If the wind’s in the east, then it bangs. They’ve asked several times whether somebody could kindly shut it.';}}]}]},
 
-    {id:'jar',i:'🫙',t:'What the jar’s for',place:'The south lane',from:6,to:10,secret:1,
+    {id:'jar',i:'🫙',t:'What the jar’s for',place:'The south lane',from:6,to:10,secret:1,own:1,
      why:function(X){return why(X)!=='eyes'?'You haven’t got a jar.':!begun(X)?'It isn’t half past eight yet.':'';},stages:[
       {x:'He’s lying across his own doorstep. He’s got a policeman’s coat on. It says TEKKA on the collar, somebody’s embroidered that there, one can see that they’d never done it before.\n\nHis eyes are open. They’re red.\n\nIt’s very quiet. You’ve got the jar in your hand. It still smells of plums.',ch:[
         {id:'take',t:'Take them',ok:function(X){X.f.jars=1;X.pts(1);return 'It’s quicker than one thinks. You’d been afraid that you can’t do it. Being able to do it was worse. You’ve put on the lid. They were swimming in there and looking at different things. You wanted to get up. Then there was a noise behind you: that was a sort of very small breath that somebody’s holding in.';}},
@@ -70,7 +70,7 @@
           ok:function(X){X.pts(1);return 'You’ve won. It was that sort of a fight: he’d already done it all evening, his arm was shaking, and he’s looked at his own hands a moment too long. He was sitting there against the wall, breathing. “Then keep it,” said Itachi. “It sees everything. I only want you to know that. You’ll be shaving, and he’ll be looking at you.” He’s stood up and has gone on to the next house. You had the jar under your arm. You’ve gone home with it, right through that whole street. All the doors were open.';},
           bad:function(X){X.f.jars=0;X.wound(44);X.pts(1);return 'It was over before you’d got your hand up. You were lying on your back, and there was something cold at your throat, and it’s stayed there. “You aren’t worth it,” said Itachi. It hasn’t sounded like an insult. It was as if he’d checked. He’s taken the jar out of your hand, one finger after the other, he was quite careful with the lid. You’ve never understood why he let you live. You believe that he’d simply had enough.';}}]}]},
 
-    {id:'rota',i:'🏮',t:'Your own gate',place:'The east gate',from:0,to:7,secret:1,
+    {id:'rota',i:'🏮',t:'Your own gate',place:'The east gate',from:0,to:7,secret:1,own:1,
      why:function(X){return why(X)!=='rota'?'You aren’t on duty here.':'';},stages:[
       {x:'Six men are missing. There are six cups standing on the wall of the guardhouse, and the tea in them’s still warm.\n\nThe rota’s hanging next to the door. The line through your name’s been drawn with a ruler. There’s a stamp on it that you don’t know.\n\nThe fast one’s coming, with the school bag. He’s stopped. “You’re not here today,” he says. He’s about eight. “I always count you.”',ch:[
         {id:'stamp',t:'Take the rota down. Whose stamp’s that?',ok:function(X){X.f.know=1;X.pts(6);return 'You’ve held it up to the lamp. There’s a second one underneath, somebody’s tried to scratch it off. You’ve only ever seen that one once, on a form that one had to eat afterwards. That’s Root. So there’s somebody who doesn’t want anybody to be standing at this gate tonight. You’ve read it once more. It says UNTIL FURTHER NOTICE. And then you’ve understood what sort of a sentence that is, if it’s hanging in front of a street in which three hundred people are cooking supper. The fast one’s been hopping from one leg to the other. “Is it bad?” he asked.';}},
@@ -93,7 +93,7 @@
       if(f.rootgate==='shut')T.push('🚪 It’s an ordinary bolt. They’ve oiled it since. You were paid properly. You’ve never been able to spend it on anything to eat.');
       else{T.push('🚪 “The gate was shut?” Danzō asked. “As ordered,” you said. He’s got a list with ticks on it, and '+(f.rootgone?'there are a great many missing.':'there are some missing.')+' He’s looked at you, and he’s looked at the list. One can’t accuse anybody of having looked at the stars.');
         if(X.up(DA))WLEDGER.relate(DA,{friendship:-12,trust:-26},'The gate was open that night.');}}
-    if(f.why==='rota')T.push('🏮 You’ve written it in the guard book: East gate, six till midnight. '+(f.open?'Then there’s the number of people who went out. Somebody’s torn out that page by the next morning. You’d written it down twice.':'No incidents. That’s what one writes if one’s been told to.'));
+    if(f.came==='rota')T.push('🏮 You’ve written it in the guard book: East gate, six till midnight. '+(f.open?'Then there’s the number of people who went out. Somebody’s torn out that page by the next morning. You’d written it down twice.':'No incidents. That’s what one writes if one’s been told to.'));
     return o;};
 
   /* the jar comes back once: a boy who's learned to look, or a man with a bandaged arm */

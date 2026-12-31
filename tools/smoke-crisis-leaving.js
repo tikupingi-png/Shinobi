@@ -79,7 +79,7 @@ life();start();finish();S.age++;assert.equal(ready(),'AFT-LEA-SHOES');assert.equ
 life();start();until(1);go('cellar','boy');go('cellar','say');go('cellar','nine');until(8);go('gate','know');go('gate','fight');finish();S.age++;assert.equal(ready(),'AFT-LEA-HATCH,AFT-LEA-KERB,AFT-LEA-SHOES');{const was=JSON.stringify(S);for(const id of ready().split(',')){ev('S=JSON.parse('+JSON.stringify(was)+')');S=G.state();playAll(id);}}
 // 14. Same save, same night.
 life();start();const snap=JSON.stringify(S),run=()=>{ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('house','where');C.choose('house','stop');finish();return JSON.stringify([past(),S.ryo,S.health]);};assert.equal(run(),run());
-for(const r of C.defs.leaving.routes)for(const s of r.stages)for(const c of s.ch)assert(deeds[r.id+'/'+c.id],'played: '+r.id+'/'+c.id);
+for(const r of C.defs.leaving.routes.filter(r=>!r.own/* smoke-crisis-reasons.js plays those */))for(const s of r.stages)for(const c of s.ch)assert(deeds[r.id+'/'+c.id],'played: '+r.id+'/'+c.id);
 {let i=0;const mems=['','letters','paper thelook','dango dontknow fourthplate'];const w=WALK('leaving',o=>life(Object.assign(o,{by:o.by>57?55:o.by,read:[0,3,6][i++%3],mem:mems[i%4],bond:[0,60,70,20][i%4]})),['nara','uchiha','senju'],['konoha'],170,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');
  for(const e of ['gone','caught','promise'])assert(w.ends.includes(e),e+' can happen'); // that he stops has to be earned: see 4 and 10
  console.log('Year 63 passed: four endings, the cellar, the word, a child at the gate, absent people, the seventh chapter, three follow-ups, replay and '+count()+' random nights. Endings: '+w.ends.join(', '));}

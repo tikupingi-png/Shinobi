@@ -19,6 +19,7 @@ function go(r,c,v){const x=C.choose(r,c,v||'win');assert(x.ok,r+'/'+c+': '+x.rea
 function until(t){while(C.active()&&C.active().t<t)assert(C.wait());}
 const route=r=>C.routes().find(x=>x.id===r),text=()=>past().text.join(' ');
 const rels=()=>JSON.stringify(Object.values(S.npc).map(n=>n.rel||0).filter(Boolean));
+const curY=()=>ev('curYear()');
 const jars=()=>ev("eyS().jar.filter(j=>j.from==='Tekka Uchiha').length");
 
 // 1. Who belongs there without being asked.
@@ -75,4 +76,33 @@ eyes();go('jar','take');go('jar','hush');go('jar','run');until(99);assert(E().pr
 let N=0;for(let i=0;i<60;i++){life({rep:10,st:80,root:i%2});start();const w=R.ask(C.defs.massacre).ways;C.answer(w[i%w.length].id);let k=0;
   while(C.active()&&k++<200){const o=C.routes().filter(x=>x.st==='open');const r=o.length&&Math.random()<.8?o[Math.random()*o.length|0]:null,c=r?C.choices(r.id).filter(c=>c.ok):[];if(c.length)assert(C.choose(r.id,c[Math.random()*c.length|0].id,Math.random()<.6?'win':'lose').ok);else C.wait();}
   assert(past(),'ends');assert(!/undefined|NaN|\[object/.test(text()));N++;}
+// 10. Every other personal event: who belongs, who's asked, what the third reason does, and what one hears at home.
+const EV=Object.keys(R.list).filter(k=>k!=='massacre');assert.equal(EV.length,15);const bad=/undefined|NaN|\[object|function ?\(/;let played=0;
+function person(id,o){o=o||{};const d=C.defs[id];G.newLife({name:'Test',by:d.year-(o.age||26),clan:o.clan||'clanless',village:d.village,sex:'f'});
+  S=G.state();S.age=o.age||26;S.rank=o.rank||'jonin';S.health=100;S.happiness=60;S.trauma=0;S.level=55;S.rep=70;S.posts=[];S.ledger=null;S.npc={};S.family=[];S.partner=null;S.kids=o.kid?[{name:'Mio',age:8,alive:true}]:[];S.villageStanding=60;S.quests=null;
+  ev('stS(); p4ensure(S)');W.ensure(S);Q.state();if(o.root)S.arc.f.root=1;if(o.danzo)W.relate(DA,{friendship:40},'x');return S;}
+const list=()=>R.ask(C.active()?C.defs[C.active().id]:null);
+for(const id of EV){const d=C.defs[id],L=R.list[id],own=d.routes.filter(r=>r.own);assert.equal(own.length,1,id);const third=L.ways.find(w=>L.intro[w.id]&&own[0].why({f:{came:w.id},up:()=>true})==='').id;
+  for(const c of L.who)assert(ev('!!CHAR['+JSON.stringify(c)+']'),id+': nobody is called '+c);
+  person(id);assert(!R.belongs(id),id+': a stranger is a stranger');
+  for(const c of L.who){person(id);W.relate(c,{friendship:60},'x');if((S.npc[c]||{}).rel>=35)assert(R.belongs(id),id+' '+c);}
+  for(const c of L.clan||[]){person(id,{clan:c});assert(R.belongs(id),id+' '+c);}
+  const B=Q.eventBooks(id);for(const b of B){person(id);S.quests.resolved[b+'-1']={y:1};assert(R.belongs(id),b);}
+  if(id!=='farbank')assert(B.length,id+' has a book');
+  person(id,{rank:'kage'});assert(R.belongs(id));
+  // at home
+  person(id);{const b=[S.rep,S.ryo,S.happiness,S.health,S.xp];if(!C.start(id)){console.log('no start '+id);assert(0,id);}assert(C.active()?.ask,id+' asks');assert(!bad.test(C.html().replace(/<[^>]*>/g,' ')));assert(!C.wait());assert(C.answer(''));const p=C.past(id);assert(p&&p.out,id);assert(!p.rw);assert(p.text.every(t=>t.length>60&&!bad.test(t)),id);if(d.year!==79)/* the Fourth War begins right after that year's events and is played here at once */assert.deepEqual([S.rep,S.ryo,S.happiness,S.health,S.xp],b,id+': nothing happens to them');}
+  // every way in can be had by somebody
+  const got={};for(const o of [{},{age:9,rank:'student'},{age:15,rank:'genin'},{age:26,rank:'chunin',danzo:1},{kid:1}]){person(id,o);for(const w of R.ask(d)?.ways||[])got[w.id]=o;}
+  assert.equal(L.ways.filter(w=>!got[w.id]).map(w=>w.id).join(),'',id+' ways');
+  for(const w of L.ways){person(id,got[w.id]);assert(C.start(id),id+' '+w.id+' '+JSON.stringify(got[w.id])+' '+curY());assert(C.answer(w.id),id+'/'+w.id);assert.equal(C.active().f.came,w.id);const r=C.routes().find(x=>x.id===own[0].id);assert.equal(r.st==='locked',w.id!==third&&own[0].from===0,id+'/'+w.id+' '+r.st+' '+r.why);
+    let k=0;while(C.active()?.id===id&&k++<200){const o=C.routes().filter(x=>x.st==='open');const r=o.length&&Math.random()<.8?o[Math.random()*o.length|0]:null,c=r?C.choices(r.id).filter(c=>c.ok):[];if(c.length){const q=c[Math.random()*c.length|0],x=C.choose(r.id,q.id,Math.random()<.6?'win':'lose');assert(x.ok,id+'/'+w.id+' '+r.id+'/'+q.id+': '+x.reason+' t'+C.active()?.t);}else C.wait();}
+    assert(C.past(id)&&!C.past(id).out);assert(!bad.test(C.past(id).text.join(' ')));}
+  // the third reason: every choice, won and lost
+  for(const c of own[0].stages[0].ch)for(const v of c.bad?['win','lose']:['win']){person(id,got[third]);assert(C.start(id));C.answer(third);until(own[0].from);const st=C.routes().find(x=>x.id===own[0].id);assert.equal(st.st,'open',id+' '+st.why);const x=C.choose(own[0].id,c.id,v);assert(x.ok);assert(x.text.length>150&&!bad.test(x.text),id+'/'+c.id);assert.notEqual(C.routes().find(x=>x.id===own[0].id)?.st,'open','once');
+    ev('S.health=100');while(C.active()?.id===id)assert(C.wait());assert.equal(S.ledger.flags[id+'.own'],c.id+(v==='lose'?'_not':''));const T=C.past(id).text;assert(/^\p{Extended_Pictographic}/u.test(T[T.length-1]),id+': '+T[T.length-1]);played++;}
+}
+// what follows after the forest and the small house follows for somebody who was at home as well
+person('forest');assert(C.start('forest'));C.answer('');assert.equal(C.active()?.id||C.plan()?.def.id,'crush','after the forest comes the crush');
+console.log('strangers played '+played+' choices in '+EV.length+' other events');
 console.log('smoke-crisis-reasons passed: '+N+' random strangers');process.exit(0);

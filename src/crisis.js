@@ -97,7 +97,8 @@ var CRISIS=(function(){
   function enter(def,A){
     var X=ctx(def,A);def.begin(X);
     log(def.logStart,'info');
-    if(manual()){if(!HEADLESS)queueModal({crIntro:1,title:def.title,tag:def.tag||'Historical crisis · time is frozen',text:window.REASONS&&REASONS.intro(def.id,A.f.why)||def.intro(X),choices:[{text:word(def,'open')}]});save();}
+    var mine=window.REASONS&&REASONS.intro(def.id,A.f.came); // came for a reason of their own: another opening
+    if(manual()){if(!HEADLESS)queueModal({crIntro:1,title:def.title,tag:def.tag||'Historical crisis · time is frozen',text:mine||def.intro(X),choices:[{text:mine?'Go there':word(def,'open')}]});save();}
     else autoplay();}
   /* somebody without any business there says first why they'd go (crisis-reasons.js) */
   function askModal(def,why){return {crIntro:1,title:def.title,tag:'What’s it got to do with you?',text:why.text,choices:why.ways.map(function(w){return {text:w.t,fn:function(){answer(w.id);}};}).concat([{text:why.stay,fn:function(){answer('');}}])};}
@@ -105,7 +106,7 @@ var CRISIS=(function(){
     var A=active();if(!A||!A.ask)return false;var def=DEFS[A.id],why=REASONS.ask(def),w=id&&why&&why.ways.filter(function(x){return x.id===id;})[0];
     if(id&&!w)return false;A.ask=null;
     if(!w){REASONS.stay(def.id);unseen(def,A);if(!modalOn&&!HEADLESS)render();return true;}
-    A.f.why=id;enter(def,A);if(w.start)w.start(ctx(def,A));save();return true;}
+    A.f.came=id;enter(def,A);if(w.start)w.start(ctx(def,A));save();return true;}
   function unseen(def,A){ // it happens without the player, exactly as if nobody had lifted a finger
     var c=store(),g=0;A.ask=null;A.absent=1;A.out=1;def.begin(ctx(def,A));
     while(c.active===A&&g++<50)tick(def,A);}

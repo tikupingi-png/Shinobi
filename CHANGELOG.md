@@ -1,3 +1,12 @@
+## Everybody’s Got a Reason
+- 🚪 **Fifteen more events ask what it’s got to do with you.** Whoever’s related or close to somebody there, whoever’s following their story, and whoever’s Kage is part of it as before. Everybody else gets to choose: an honest way in, a secret reason, or staying at home.
+- 🍃 Konoha: Sakumo’s beans (55), the barn (60), the night Orochimaru goes (63), the birthday at the Hyūga’s (65), one minute to nine (68), Shisui’s last evening (69), the Forest of Death (75), five in the morning (76), out of order and the fifth knock (78).
+- 🌍 Elsewhere: the sandal (Suna 57), the night before the hat (Suna 76), a cup of tea for the Mizukage (Kiri 76), two doors (Kumo 78), the fourth sentence (Kiri 79).
+- 💰 **Each one’s got a reason that one doesn’t tell anybody about**, with a scene of its own: writing letters without a name, selling a floor plan to Kumo, helping Orochimaru pack, taking boots from a barn, haggling with Kakuzu. You can always change your mind at the last moment, and the evening goes differently because of it.
+- 📰 If you stay at home, you hear in the morning what everybody hears. That’s different for every night.
+- 🏛️ What happens to a whole village stays everybody’s business: the Nine-Tails, the wars, the Crush, Pain.
+- 🛠️ Genin really are candidates in the Forest of Death now. They’d been given guard duty by mistake.
+
 ## What’s It Got to Do With You?
 - 🌑 **The night of the Uchiha isn’t for everybody any more.** You’re part of it if you’re an Uchiha, if you’re related to one or close to one, if you’re following one of their stories, if you’re in the ANBU or if you’re the Hokage.
 - 🚪 **Everybody else needs a reason of their own.** Whoever’s got one gets asked. Whoever stays at home isn’t there: in the morning you hear at the market what everybody hears, and that isn’t the truth.
