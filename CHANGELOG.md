@@ -1,3 +1,13 @@
+## Please Use the Door: the Fourth Raikage has a book
+- 🧱 There's a hole in the wall of the Raikage's tower. It's got a head, two shoulders and two arms. What belongs in it is sitting in the cabbages, and it's smoking. Supper's in two hours, and Mrs Toki, the mason, has only got red bricks.
+- 🐴 Four hundred pairs of boots, and a mule called Minister who thinks about every step.
+- 🚪 New event in Year 59: "The last one through". The Third Raikage holds a pass alone, for three days, against ten thousand. He may go when somebody taps him on the shoulder. Nobody has. You can ask the right question at the right table, climb back up, stand in for him, or walk out to the other side with your shirt on a stick. A child with a slate at the village gate can do it as well.
+- 👑 Whether he comes home is remembered: he sits in the laundry and cheats at cards, or his son wears his belt.
+- 🪿 Sixty-one people and a goose in one anteroom. A long box from Konoha that nobody wants to have ordered. Nineteen pumpkins that arrive as soup. A boy who's locked himself in, and thinks.
+- 🌫️ In the last war there's something in the fog that fits exactly between two rocks.
+- 🌩️ Two hundred and thirteen holes, a storm, and a school class on the top floor.
+- For lives in Kumo, Years 52 to 94. You can come in late.
+
 ## Thirty-Nine Pieces: Shikamaru has a book, and Asuma's in it
 - ☁️ There's a boy lying on the roof of a deer shed. Chōji's eaten the king. "Then nobody can lose any more," says Shikamaru, and he's very pleased about that.
 - ♟️ One game, one move each, whenever somebody comes by. Your pawn's walking through the whole book.
