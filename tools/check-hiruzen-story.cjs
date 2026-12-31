@@ -24,6 +24,8 @@ has('11hi',/The H is sitting out there/);has('11dan',/The D’s sitting out ther
 // What the evening in the wood asks for can be learned before it.
 const src=fs.readFileSync('src/crisis-shortway.js','utf8'),asked=[...src.matchAll(/(?:un|told)\(('[^)]*')\)/g)].flatMap(m=>m[1].replace(/'/g,'').split(',')),keeps=new Set(chapters.slice(0,7).flatMap(d=>d.scenes.flatMap(v=>v.choices.flatMap(c=>c.keep||[]))));
 assert(asked.length>=9);for(const k of asked)assert(keeps.has(k),'the event asks for '+k);
+// Year 61: the hat can be Minato's already that year, and the chapter's there all the same.
+{const lead6=k=>{const s=T.setup(6,{},more);if(k)s.killed={};wl.ensure(s);ctx.kageWas??=ev('kageOf');ev("kageOf=function(v,y){return v==='village_konoha'&&y===61?{title:'x',start:61,c:CHAR['"+k+"']}:window.kageWas(v,y)}");const r=api.accept(chapters[5].id,s);ev('kageOf=window.kageWas');return r;};for(const k of [lead,MI])assert(lead6(k).ok,'Year 61 with '+k+' under the hat: '+lead6(k).reason);assert(!lead6(TO).ok);}
 // One can come in late.
 for(const i of [2,3,4,5,6,7,9,10,11]){const n=T.setup(i,{age:15,rank:'genin',year:Math.max(chapters[i-2].yearMax+1,chapters[i-1].yearMin)},more);
  n.quests.resolved=i>8?{'canon-hiruzen_sarutobi-8':{status:'completed',year:64}}:{};const r=api.accept(chapters[i-1].id,n);assert(r.ok||n.by+n.age>chapters[i-1].yearMax,'late start '+i+' '+r.reason);}

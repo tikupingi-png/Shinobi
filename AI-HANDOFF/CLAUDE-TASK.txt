@@ -733,3 +733,14 @@ Chapters 3-7 and 9 need Hiruzen under the hat, 10 needs Danzo, 11 is for everybo
 Reasons to be there: src/crisis-ways.js (dead, guard, twelve).
 Tests: tools/check-hiruzen-story.cjs, tools/smoke-crisis-shortway.js (both new).
 Next: Kurenai. No Sakura.
+
+Kurenai's book ("One Thing Wrong") and the event of Year 77 in Konoha
+quests/story-kurenai_yuhi.json (new): 11 chapters, Konoha, 53-90.
+Chapter 9 is the event src/crisis-wetpaint.js ("Wet Paint"): Yakumo Kurama paints the village.
+Ends: own (as told: she beats the one with the horns herself), door (Kurenai's told her the truth
+and Yakumo takes her anger back), sealed (somebody seals her a second time), prevented (one of them's gone).
+Nobody dies. Facts: wetpaint.played, wetpaint.door, wetpaint.sealed, wetpaint.calm, wetpaint.sold.
+Chapter 10 has two beginnings: Asuma dead (the balcony) or alive (the cradle).
+Fixed: Hiruzen's chapter 6 opens in Year 61 no matter which of the two has the hat.
+Tests: tools/check-kurenai-story.cjs, tools/smoke-crisis-wetpaint.js (both new).
+Next: Kimimaro. No Sakura.

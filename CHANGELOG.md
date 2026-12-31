@@ -1,3 +1,11 @@
+## One Thing Wrong – Kurenai
+- 🌺 **Kurenai has a story**: eleven chapters, Years 53 to 90. Every evening her father changes one thing in the kitchen, and there isn’t any supper before she’s found it. One always leaves a door in a picture. Otherwise nobody finds the way out.
+- 🎩 A carp in a top hat, a robber with a cold, three children and a dog at seven in the morning, and a man on a balcony who never turns round. If Asuma’s alive, he’s building a cradle instead.
+- 🎨 **A new event in Year 77, “Wet Paint”**: a corner’s missing from the sky over Konoha. Yakumo Kurama’s painting the village, and what she paints comes true. Calm down the market, hold up the masks, knock on the door, or go in by the back.
+- 🚪 It can end as it’s told. It can end with a blue door that’s open in the evenings. Or it can be “settled”.
+- 📦 If you don’t know either of them, the day asks what you’re doing there. There’s a dealer on the coast who pays for pictures.
+- 🐛 **Fixed:** chapter six of Hiruzen and Danzō (“The Good Robe”) was skipped whenever Minato already counted as Hokage in Year 61. It opens now.
+
 ## I Was Just About To – Hiruzen and Danzō
 - 📏 **Hiruzen and Danzō share a story**: eleven chapters, Years 14 to 99. Two boys at a door frame, and one of them’s half a finger shorter. The one always goes first without thinking. The other one was just about to.
 - 🏮 **A new event in Year 64, “The Short Way”**: once a year the Third Hokage walks through the wood on his own with a lantern. This year there are eleven people sitting in the trees, and somebody’s standing right at the back. You can protect the light, talk to the ones in the trees, or go to where it’s dark.
