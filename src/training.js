@@ -37,7 +37,7 @@ var TRAIN=(function(){
   function toggle(k){var L=plan();if(L.indexOf(k)>=0)return L;if(L.length>=slots())L.shift();L.push(k);return set(L);} // the one you chose first makes room
 
   /* ---- levels: one to ten, each one takes a bit longer ---- */
-  function need(l){return l*(l+1)*.3;}
+  function need(l){return l*(l+1)*.45;}
   function lvAt(p){var l=0;while(l<TOP&&p>=need(l+1))l++;return l;}
   function lv(k){return lvAt(st().p[k]||0);}
   function pct(k){var l=lv(k),p=st().p[k]||0;return l>=TOP?100:Math.round((p-need(l))/(need(l+1)-need(l))*100);}
@@ -68,6 +68,7 @@ var TRAIN=(function(){
     return L.filter(function(s,i){return s&&L.indexOf(s)===i;});}
 
   /* ---- the year ---- */
+  function best(){return S&&S.tr?K.map(lv).sort(function(a,b){return b-a;}).slice(0,3).reduce(function(a,b){return a+b;},0):0;} // for the strong ones (hardfoe.js)
   function away(){var j=S&&S.tr&&S.tr.j;return !!(j&&!j.end);}
   function year(){ // ageUp calls it for the year that has just gone by
     if(!S||!S.alive||S.age<4)return;var t=st(),y=curYear(),gone=away(),old={},L;if(!E.manual()&&t.set!==slots())set(suits().slice(0,slots()));
@@ -243,6 +244,6 @@ var TRAIN=(function(){
     function of(w){var L=(String(when||'').match(new RegExp('(?:^|[^!])'+w+'\\.\\w+','g'))||[]).map(function(x){return x.split('.')[1];});return L[t%L.length];}
     var g=of('guided'),c={st:s,k:of('focus')||K[t%5],by:of('clicked')||'year',b:{}},y=of('gifted');if(y)st().tal=[y];
     if(s==='leave'||s==='road'||s==='back'){c.cid='char_'+(g||['might_guy','kakashi_hatake','chiyo','yamato'][t%4]);st().j={cid:c.cid,n:3,d:s==='back'?3:t%3,k:c.k,on:1,end:s==='back'?1:0,p0:{}};}E.state().tn=c;return c;}
-  return {F:F,KEYS:K,PER:PER,JMAX:JMAX,TRIP:TRIP,state:st,slots:slots,plan:plan,set:set,toggle:toggle,talent:talent,birth:birth,lv:lv,lvAt:lvAt,need:need,gain:gain,ours:ours,year:year,away:away,busy:busy,trip:trip,tripBlock:tripBlock,masters:masters,roadBlock:roadBlock,field:field,go:go,road:road,home:home,turnBack:turnBack,spark:spark,cur:cur,choice:choice,settle:settle,lesson:lesson,strike:strike,draw:draw,open:open,act:act,bind:bind,names:names,pinJutsu:pinJutsu,pinned:pinned,sample:sample};
+  return {F:F,KEYS:K,PER:PER,JMAX:JMAX,TRIP:TRIP,state:st,slots:slots,plan:plan,set:set,toggle:toggle,talent:talent,birth:birth,lv:lv,lvAt:lvAt,need:need,gain:gain,ours:ours,best:best,year:year,away:away,busy:busy,trip:trip,tripBlock:tripBlock,masters:masters,roadBlock:roadBlock,field:field,go:go,road:road,home:home,turnBack:turnBack,spark:spark,cur:cur,choice:choice,settle:settle,lesson:lesson,strike:strike,draw:draw,open:open,act:act,bind:bind,names:names,pinJutsu:pinJutsu,pinned:pinned,sample:sample};
 })();
 window.TRAIN=TRAIN;
