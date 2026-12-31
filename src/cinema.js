@@ -11,6 +11,7 @@ var Cinematic=window.ShindaiCinema=(function(){
     'eye:sus':'guardian',tq_uchiha_susanoo_ribcage:'guardian',tq_uchiha_susanoo_skeletal:'guardian',
     tq_uchiha_susanoo_armoured:'guardian',tq_uchiha_susanoo_perfect:'guardian'
   };
+  for(const [kind,[id]] of Object.entries(CineCamera.clans))ids[id]=kind;
   const eyes={enton_wall:'firewall',enton_blade:'fireblade',enton_spear:'firespear',
     amaterasu:'pyre',kamui_long:'warp',kamui_short:'warp',tsukuyomi:'moon',koto_subtle:'mind',koto_command:'mind'};
   function eyeOptions(kind,ab,setId,side,target){

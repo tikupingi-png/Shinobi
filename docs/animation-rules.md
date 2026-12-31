@@ -119,3 +119,16 @@ EYEFX reads the stage before and after the game awards mastery. A replay, a tran
 and loading a life cannot silently grant or advance a stage. Try awakening an Uchiha
 and training through all three marks, then reload. The eye stays at three without a
 second sequence. Run tools/check-awakening.js and compare docs/tomoe.mp4.
+
+### The great clan arts · review branch
+
+CineCamera.clans binds each of 18 S-rank IDs to its own scene. Combat hands
+off a successful manual cast. The existing per-battle playback record owns
+repeats. A miss can still have a cast, but an interrupted action cannot.
+Keep alternate tiers and shader fallback readable without changing the combat clock.
+
+Try Thousand Palm in a duel and again in a squad. The points should go dark one
+by one, with a full scene in each new fight and a short impact on reuse. For
+Yellow Flash, the kunai shake where the caster has just been. Flying Thunder
+God keeps its own shot. Use tools/check-clan-arts.js and tools/check-cinema.js
+after a rebuild. The two film-review batches are clan-arts and elements.

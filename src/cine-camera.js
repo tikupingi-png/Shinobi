@@ -68,6 +68,28 @@ var CineCamera=(function(){
   for(const [kind,[name,mark,hue,eye]] of Object.entries(legacy)){
     titles[kind]=[name,mark,hue];openings[kind]=eye;
   }
+  // Canonical technique id, caption, brush mark, light hue and signed camera travel.
+  const clans={
+    court:['tq_nara_living_shadow_court','Living Shadow Court','影法廷',248,.17],
+    titan:['tq_akimichi_titan_form','Titan Akimichi','超倍化',22,-.16],
+    palms:['tq_hyuga_thousand_palm','Thousand Palm Cascade','千掌',195,.14],
+    hive:['tq_aburame_hive_burial','Hive Burial','蟲葬',95,.19],
+    wolf:['tq_inuzuka_three_headed_wolf','Three-Headed Wolf','三頭狼',200,-.1],
+    petals:['tq_yamanaka_thousand_petals','Thousand Petals','千花弁',330,.1],
+    fang:['tq_hatake_white_fang_unbound','White Fang Unbound','白牙',220,.21],
+    dunes:['tq_sabaku_great_desert_burial','Great Desert Burial','大砂葬',32,-.24],
+    iceage:['tq_yuki_ice_age','Ice Age','氷河期',193,-.09],
+    dominion:['tq_hozuki_flood_dominion','Flood Dominion','水界',185,.17],
+    sovereign:['tq_yotsuki_storm_sovereign','Storm Sovereign','雷王',225,.13],
+    volcano:['tq_terumi_volcano_form','Volcano Form','火山',12,-.14],
+    shark:['tq_hoshigaki_shark_sovereign','Shark Sovereign','鮫王',202,.13],
+    wires:['tq_fuma_storm_of_a_thousand_blades','Storm of a Thousand Blades','千刃嵐',265,-.16],
+    buddha:['tq_senju_true_thousand_hands','True Thousand Hands','真数千手',37,-.21],
+    yellow:['tq_namikaze_yellow_flash','Yellow Flash','黄色い閃光',45,.1],
+    hundred:['tq_senju_strength_of_hundred','Strength of a Hundred','百豪',309,.12],
+    altar:['tq_uzumaki_eight_trigrams_seal','Eight Trigrams Seal','八卦封印',17,-.15]
+  };
+  for(const [kind,[,name,mark,hue]] of Object.entries(clans))titles[kind]=[name,mark,hue];
   // The squad sequences are single outcomes, not per-technique repeat casts.
   for(const [kind,[,,title,mark]] of Object.entries(CineIII.cfg)){
     if(kind==='Jonin')events[kind]=[title,mark,39];
@@ -90,7 +112,7 @@ var CineCamera=(function(){
   }
   function load(o){
     if(CineAwakening.duration[o.kind])return CineAwakening.load(o);
-    const keys=o.kind==='flash'?['ravine','kunai']:['ravine'];
+    const keys=o.kind==='flash'||o.kind==='yellow'?['ravine','kunai']:['ravine'];
     keys.forEach(castImage);
     const images=keys.map(k=>castImages[k]);
     if(o.intro&&!EYEFX.LOOK[o.eye]&&!/^s[0-3]$/.test(o.eye))for(const e of o.eyePair||[o.eye])images.push(EYEFX.preloadEye(e));
@@ -205,7 +227,7 @@ var CineCamera=(function(){
     const d=t-3.55,pulse=o.event?0:Math.exp(-d*d*13),light=smooth(t/1.7);
     const size=Math.min(w/800,h/1160);
     const shake=o.event||d<0?0:Math.exp(-5*d)*(kind==='bomb'?22:10);
-    const dolly=o.event?0:(legacy[kind]?.[4]??({firewall:-.13,fireblade:.17,firespear:.21,clad:-.07,gust:-.16,counterfan:.13,reflectfan:.12,greatfan:-.23,tear:.15,husk:-.09,endflame:.22,lifetime:-.16,deathday:.18,lovehate:.09,thousandeyes:-.23,memorial:.15,pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind])*(smooth(t/3.6)-.5);
+    const dolly=o.event?0:(clans[kind]?.[4]??legacy[kind]?.[4]??({firewall:-.13,fireblade:.17,firespear:.21,clad:-.07,gust:-.16,counterfan:.13,reflectfan:.12,greatfan:-.23,tear:.15,husk:-.09,endflame:.22,lifetime:-.16,deathday:.18,lovehate:.09,thousandeyes:-.23,memorial:.15,pyre:.17,warp:.23,moon:.075,mind:-.04,rewrite:-.065,push:-.21,forest:.15,fern:-.19,reaper:.095,chains:-.1,flash:.04,gravity:-.085,bomb:.12,guardian:-.064,edo:.067})[kind])*(smooth(t/3.6)-.5);
     c.save();c.translate(w/2+size*shake*Math.sin(d*127),h/2+size*shake*Math.cos(d*94));
     c.scale(size,size);
     const bg=castImage('ravine'),width=w/size,height=h/size;
@@ -291,5 +313,5 @@ var CineCamera=(function(){
       }
     };
   }
-  return {create,details,load,presets,titles,events};
+  return {create,details,load,presets,titles,events,clans};
 })();

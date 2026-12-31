@@ -49,7 +49,55 @@ var CineSound=(function(){
       }
     }
     if(o.intro)air(-.8,.72,.24,1340,.39);
-    if(o.kind==='tomoe1'){
+    if(CineCamera.clans[o.kind]){
+      // Material and motion lead the sound. Keep the impact in the short cast.
+      switch(o.kind){
+        case 'court':
+          for(let i=0;i<10;i++)ring(.78+i*.183,.27,132,52,.16);
+          air(2.33,1.34,.31,257,.88);strike(3.55,.77);break;
+        case 'titan':
+          strike(1.51,.7);debris(1.54,.9,28,.46);strike(3.55,1.34);air(3.6,1.51,.43,942);break;
+        case 'palms':
+          for(let i=0;i<84;i++)air(.54+i*.028,.059,.18,1233+1224*random());
+          strike(3.36,.71);debris(3.4,1.1,42,.35);break;
+        case 'hive':
+          debris(.26,3.54,297,.4);ring(.5,3.38,91,178,.1,.79);strike(3.54,.69);air(4.09,.31,.16,2960);break;
+        case 'wolf':
+          air(.94,1.4,.4,1733,.36);ring(2.21,1.44,242,65,.21,.56);strike(3.55,1.27);debris(3.56,.94,54,.36);break;
+        case 'petals':
+          air(.34,3.16,.22,2177,.63,.24);air(3.21,.52,.45,3740,.64);metal(3.55,.96);break;
+        case 'fang':
+          air(.1,2.77,.12,986,.51);air(3.24,.32,.52,4312,.76);break;
+        case 'dunes':
+          air(.05,3.74,.34,563,.95);strike(3.55,1.21);air(3.64,1.54,.23,2500);break;
+        case 'iceage':
+          debris(.47,3,118,.43);for(let i=0;i<7;i++)metal(1.4+.3*i,.43);
+          strike(3.55,.76);ring(3.56,1.39,1553,1373,.1);break;
+        case 'dominion':
+          air(.03,3.52,.46,724,.76);debris(1.24,2.47,90,.33);strike(3.55,.69);ring(4,.3,312,146,.21);break;
+        case 'sovereign':
+          for(const t of [.72,1.67,2.58,3.55]){air(t,.15,.57,7106);strike(t+.06,t<3?.54:1.41);}
+          break;
+        case 'volcano':
+          for(const t of [.52,1.55,2.56,3.55]){strike(t,t*.35);debris(t,.74,32,.46);}
+          air(3.57,1.59,.48,445);break;
+        case 'shark':
+          air(.1,2.25,.25,198);ring(1.48,2.18,190,42,.25,.68);strike(3.55,1.14);debris(3.57,.71,47,.52);break;
+        case 'wires':
+          for(let j=0;j<11;j++)metal(.4+j*.21,.48);
+          ring(2.91,.56,830,1522,.1,.54);air(3.26,.55,.57,4508,.54);debris(3.54,.92,92,.68);break;
+        case 'buddha':
+          air(.1,3.7,.43,242,.85);debris(.6,2.7,65,.5);strike(3.55,1.4);ring(3.6,1.53,67,41,.22);break;
+        case 'yellow':
+          for(const t of [.61,1.82,2.73,3.55]){metal(t);air(t-.12,.21,.35,3580,.5);}
+          strike(3.55,.61);break;
+        case 'hundred':
+          for(const t of [.5,1.67,2.64,3.55]){ring(t,.38,165,47,.36);ring(t+.14,.31,140,51,.24);}
+          air(2.16,2.68,.22,1339,.52);break;
+        case 'altar':
+          ring(.4,2.39,642,452,.12);strike(2.29,.57);ring(2.29,1.22,345,240,.15);strike(3.55,1.1);air(3.6,1,.28,751);break;
+      }
+    }else if(o.kind==='tomoe1'){
       air(.06,.8,.14,515,.39);air(.74,.26,.23,1179,.58);
       ring(1.05,.72,155,56,.25);air(1.14,1.42,.16,959,.61);ring(2.28,.53,470,349,.1);
     }else if(o.kind==='tomoe2'||o.kind==='tomoe3'){

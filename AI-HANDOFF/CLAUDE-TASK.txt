@@ -771,3 +771,7 @@ and the three transplant routes. check-awakening and smoke-eternal passed
 codex/animations-4 · Tomoe 1–3 awaiting review. src/eyefx.js, cine-awakening.js
 and cine-sound.js. check-awakening and smoke-first-tomoe passed.
 docs/tomoe.jpg and docs/tomoe.mp4.
+
+codex/animations-4 · 18 S-rank arts awaiting review. src/cine-clans.js,
+cine-elements.js and camera, audio, combat mapping in cinema.js. check-clan-arts
+and check-cinema passed. See docs/clan-arts and docs/elements (.jpg and .mp4).
