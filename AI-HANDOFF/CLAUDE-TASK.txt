@@ -763,3 +763,7 @@ Test: tools/smoke-eternal.js (new).
 Drawn faces (src/avatar.js): AVATAR.of(person), AVATAR.me(), AVATAR.char(canon id), AVATAR.look(person), AVATAR.draw(options).
 portraitHTML falls back to them, so a new screen only needs _portraitHTML(person). Canon pictures come first and stay.
 In headless tests the faces are empty unless window.SL_FACES is set. Test: tools/smoke-avatar.js.
+
+codex/animations-4 · Eternal awakening, awaiting review. src/cine-awakening.js
+and the three transplant routes. check-awakening and smoke-eternal passed
+(105 patterns). docs/eternal.jpg and docs/eternal.mp4. Rebuild on merge.

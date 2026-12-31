@@ -1,0 +1,94 @@
+// The transplant owns the transition. A queued close-up keeps the exact three image
+// paths supplied at that instant, even if a different life is loaded before it ends.
+var CineAwakening=(function(){
+  const {sin,cos,PI}=Math;
+  const duration={eternal:6};
+  const titles={eternal:'Eternal Mangekyō'};
+  const images=new WeakMap();
+  function load(o){
+    const paths=[o.meta.own,o.meta.donor,o.meta.merged];
+    const art=paths.map(src=>{if(!src)return null;const img=new Image();img.src=src;return img;});
+    images.set(o,art);
+    return Promise.all(art.map(img=>img?.decode().catch(()=>{})));
+  }
+  function play(kind,meta){
+    if(HEADLESS||window.SL_AUTO||!EYEFX.on())return false;
+    const cine=CineCamera.details(kind,{meta});
+    return EYEFX.play('signature',{cine,title:cine.title});
+  }
+  function eternal(name,kin){
+    if(HEADLESS||!S?.mk||!mkuEMS())return false;
+    const id=mkuResolveSet(S.mk.set)||mkuActiveSet(),d=mkuResolveSet(S.mk.donorSet);
+    if(!id)return false;
+    return play('eternal',{own:mkuImgFor(id),donor:d?mkuImgFor(d):null,
+      merged:d?mkuImgFor(id,true):null,name:d?name||MKU_SETS[d].name:'',kin:!!kin});
+  }
+  const tau=PI*2;
+  function paint(c,w,h,o,t){
+    const {at}=CineArms,{path,paint,veil,S,ease}=CineBrush;
+    const {dot,ring,line}=CineInk(c,{});
+    const {name,kin}=o.meta,art=images.get(o)||[];
+    const known=!!art[1]?.naturalWidth;
+    const lock=S((t-3.74)/.53),join=S((t-1.6)/1.52),arrival=S((t-1.45)/.94);
+    const open=S(t/.49)*(known?1:1-S((t-2.55)/.49)+S((t-3.36)/.75));
+    const strain=(1-lock)*open,zoom=1+.09*S(t/3.91)+.025*Math.exp(-(((t-4.1)/.11)**2));
+    const scale=Math.min(w/878,h/628);
+    c.save();c.translate(w/2,h/2);c.scale(scale,scale);
+    c.globalAlpha=S(t/.18)*(1-S((t-o.length+.44)/.43));
+    function layer(i,turn,opacity,sz=1){
+      const im=art[i];
+      if(!im?.naturalWidth)return;
+      const p=/\/(fugaku|kagami|tajima)\.png/.test(im.src)?33:26;
+      at(c,0,0,turn,sz,sz,()=>c.drawImage(im,p,p,512-2*p,512-2*p,-90,-90,180,180),opacity);
+    }
+    function iris(){
+      dot(0,0,92,'#180309');dot(0,0,87,'#ab0c0b');dot(0,0,29,'#080204');
+      const spin=2.3*PI*(ease(t/1.82)-1)+PI*S((t-2.24)/1.77);
+      const mix=known&&art[2]?.naturalWidth?lock:0;
+      if(mix<1)layer(0,spin,1,.99);
+      if(known&&mix<1)layer(1,-(1-join)*1.84-(1-S((t-2.24)/1.78))*PI,(.66+.32*Math.exp(-(((t-2.85)/.44)**2)))*arrival*(1-mix),.38+.62*join);
+      if(mix)layer(2,0,mix);
+      ring(0,0,90,'#0e0103',4);
+      // A soft second edge disappears as the pupil settles.
+      for(let j=0;j<2;j++)at(c,(j?1:-1)*10*strain,0,0,1,1,()=>layer(0,spin,.16*strain));
+    }
+    for(const z of [-1,1])at(c,z*231,-38,z*.029,z*zoom,zoom,()=>{
+      veil(c,18,-16,220,165,'#990608',.18+.41*lock);
+      const lid='M-155 44 Q-82 '+(42-138*open)+' -13 '+(34-128*open)+' Q64 '+(30-115*open)+' 163 '+(11-98*open)+' Q108 '+(29+89*open)+' -155 44Z';
+      if(open<.08)return;
+      path(c,lid,paint(c.createLinearGradient(0,-95,0,88),'#783131','#fff5dc','#fffcea','#b67760'),'#260103',4);
+      c.save();c.clip(new Path2D(lid));
+      at(c,0,0,0,1,1,()=>{
+        for(let i=0;i<7;i++){
+          const y=i*16-68;
+          line([142,y,124,y-5,118,y+6,91,y+11,76,y+4],'#a23034',1.8);
+          line([-144,y,-126,y+7,-119,y,-108,y+8,-81,y+5],'#821825',1.6);
+          line([119,y,110,y-5,106,y-4],'#b43d3c',1);
+        }
+      },strain*.84);
+      at(c,-7,-13,0,z,1,iris);
+      veil(c,-49,-48,32,14,'#fffada',.55);
+      dot(-46,-51,6,'#ffeadd');dot(-31,-57,2.4,'#fff4cd');
+      c.restore();
+      path(c,'M-140 25Q-61 -99 124 -105Q-82 -101 -140 25','#330905',null);
+    });
+    if(known){
+      const shown=arrival*(1-S((t-3.76)/.55));
+      at(c,0,213,0,1,1,()=>{
+        if(kin){
+          // A lamp at the door, then the wick goes out.
+          const fire=(1-S((t-3.13)/.52))*(.92+.08*cos(t*16));
+          veil(c,0,-13,112,92,'#fe6a20',fire*.49);
+          path(c,'M-27 4L-20 -53 20 -53 27 4Z','#4a1708','#edb065',2);
+          path(c,'M-32 6H32M-31 -53H31M-15 -54Q0 -88 15 -54',null,'#ffb85a',3);
+          at(c,0,-2,.12*sin(t*9),1,fire,()=>path(c,'M0 0Q-16 -8 3 -39Q1 -24 9 -14Q15 -4 0 0','#ffedaa','#ffa326',2));
+          veil(c,0,-15,29,39,'#ffd77c',fire*.62);
+        }
+        c.textAlign='center';c.font='italic 38px Georgia, serif';c.fillStyle='#ffe2bb';
+        c.fillText(name||'',0,kin?63:0,708);
+      },shown);
+    }
+    c.restore();
+  }
+  return {duration,titles,load,eternal,paint};
+})();

@@ -102,3 +102,11 @@ Every pair's left and right eye powers now have cinematic playback. Use the same
 The combat code supplies the results. `src/mkboost.js` records Rewind's actual restoration and the checks for protection, burning and the finishing seal. `src/msnew.js` samples the stored debt before it is spent. The renderer gets those values and the beast flag through `src/cinema.js`. They live only for the current cast. Replays use illustrative outcomes. The camera, sound and drawing code must never apply a combat effect.
 
 Play Jikan Rewind with full health and again after taking a hit. Watch the difference in the porcelain. Try previewing Shisui's power and verify the recharge year stays put. Test the built page with `node tools/check-legacy-eyes.js`, `node tools/check-four-wishes.js` and `node tools/check-cinema.js`. Export each group with the video scripts using separate frame directories and `SET=heir` or `SET=hour`.
+
+### The Eternal transplant
+
+[Three frames](eternal.jpg) · [Six-second film](eternal.mp4)
+
+The successful transplant in the family, eye inventory or battle route starts a single close-up. The scene keeps the three image paths from that moment. The original iris slows, the donor appears with their name, and the two turn in opposite directions before locking into the merged pattern. A relative’s lamp goes out. Without a known donor the eyelids close and reopen over the original iris. A failed operation and a reload do not trigger this. Combat keeps the short reveal.
+
+Try receiving a relative’s eyes, skipping the film, saving and reloading. The new pattern should stay and the film should stay closed. Run `node tools/check-awakening.js` and `node tools/smoke-eternal.js` on a fresh build. Export with `node tools/film-review.js eternal`.

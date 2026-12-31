@@ -675,6 +675,7 @@ function emsOffer(donor){
         S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};
         S.strain=0; S.blind=false;
         msInherit([],donor.mku);var inh=msDonorNames();
+        CineAwakening.eternal(donor.name,true);
         if(typeof msSusSync==='function')msSusSync(true);
         log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+inh+'.':'')+' Eye strain and blindness are gone for good.','kg');
         queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+inh+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});

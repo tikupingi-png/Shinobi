@@ -400,6 +400,7 @@ function eyClanVault(){
 
 function eyAwakenEMS(d){
   if(!S||!S.alive)return false;
+  const alreadyEternal=mkuEMS();
   var MS_EMS_ID='kg_eternal_mangekyo_sharingan';
   if(!hasKG('kg_sharingan')){S.kg.kg_sharingan={stage:3,mastery:75};}
   if(!hasKG('kg_mangekyo_sharingan')){S.kg.kg_mangekyo_sharingan={stage:0,mastery:10};}
@@ -418,6 +419,7 @@ function eyAwakenEMS(d){
   var got=typeof msSusSync==='function'?msSusSync(true):[];
   var why=(d&&d.fromVault?'as Clan Head, you transplanted the preserved kin Mangekyō of '+d.n+' from the clan vault':'you transplanted the kin Mangekyō of '+(d&&d.n||'your kinsman'));
   var inh=msDonorNames();
+  if(!alreadyEternal)CineAwakening.eternal(d?.n,d?.kin);
   log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(inh?' You inherit '+inh+'.':''),'kg');
   if(typeof tlAdd==='function')tlAdd('♾️ Awakened Eternal Mangekyō Sharingan ('+(d&&d.n||'kin eyes')+').','kg');
   queueModal({

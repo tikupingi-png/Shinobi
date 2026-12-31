@@ -208,10 +208,12 @@ if(typeof ksKill==='function'){var _msKK=ksKill;ksKill=function(c,o){
 function msEmsTransplant(d){
   var why='you transplanted the Mangekyō eyes of '+d.n+', whom you killed';
   if(R()<0.5){
+    const alreadyEternal=mkuEMS();
     S.kg[MS_EMS]={stage:0,mastery:0};S.strain=0;S.blind=false;
     var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
     var pw=(MKU_OWNERS[d.cid]||[]).filter(function(i){return i!=='susanoo'&&MKU_AB[i]&&owned.indexOf(i)<0;});
     msInherit(pw,MKU_OWNER_SET[d.cid]);
+    if(!alreadyEternal)CineAwakening.eternal(d.n,false);
     var got=msSusSync(true);
     log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(msDonorNames()?' You inherit '+msDonorNames()+'.':''),'kg');
     if(typeof tlAdd==='function')tlAdd('♾️ Eternal Mangekyō from '+d.n+'’s eyes.','kg');

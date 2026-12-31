@@ -128,7 +128,7 @@ var Cinematic=window.ShindaiCinema=(function(){
       }catch(e){if(window.SL_DEBUG)console.error(e);end();}
     }
     try{
-      if(o.event){b.oncancel=end;b.onclose=end;b.showModal();}
+      if(o.event&&b.showModal){b.oncancel=end;b.onclose=end;b.showModal();}
       const ready=CineCamera.load(o);
       renderer=CineCamera.create(o,quality());
       b.insertBefore(renderer.canvas,button);size();
