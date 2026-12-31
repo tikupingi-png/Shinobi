@@ -57,6 +57,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- Smaller foreheads
 - Everybody has a face
 - Two patterns in one – the Eternal Mangekyō
 - The Daimyō’s cat – a new event for Itachi
@@ -206,4 +207,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.120 — Tailed beasts, part 1-2: wild bijū + becoming a jinchūriki
 - v0.5.119 — Family life: ❤ Make Love, name your child, twins, personalities, family dinner
 - v0.5.118 — 500-tile world map
-- v0.5.117 — Squad in war battles + clutch carry fixes

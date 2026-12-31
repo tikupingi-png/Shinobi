@@ -30,7 +30,7 @@ const H={
     over:['M150 92 C138 122 134 150 140 196 C150 174 160 156 172 142 C174 160 178 174 186 188 C192 152 190 120 182 88 Z','M196 84 C206 118 216 146 236 188 C242 164 244 140 236 116 C252 134 262 154 268 182 C276 150 268 112 246 86 Z'],
     side:['M108 132 C94 170 94 218 108 262 C111 240 114 226 121 212 C124 224 127 232 132 240 C126 204 128 170 136 140 Z','M292 132 C306 170 306 218 292 262 C289 240 286 226 279 212 C276 224 273 232 268 240 C274 204 272 170 264 140 Z']},
   long:{back:['M100 150 C82 230 88 330 72 440 C94 456 118 452 134 440 L266 440 C282 452 306 456 328 440 C312 330 318 230 300 150 Z'],
-    top:CAP+'C290 150 262 104 206 84 L200 96 L194 84 Q138 104 100 206 Z',over:[],
+    top:CAP+'C290 150 262 104 206 84 L200 96 L194 84 Q138 104 100 206 Z',over:['M198 78 C168 98 146 132 140 178 C152 168 160 158 166 148 C167 160 170 168 175 176 C182 146 192 118 202 96 Z','M202 78 C228 94 250 122 260 160 C250 154 242 146 236 138 C234 148 231 154 226 160 C220 132 210 110 198 96 Z'],
     side:['M198 54 C144 56 98 92 94 178 C92 240 92 300 102 360 C110 336 114 318 118 298 C121 318 125 330 130 344 C128 300 122 264 125 234 C130 196 160 136 204 88 Z','M202 54 C256 56 302 92 306 178 C308 240 308 300 298 360 C290 336 286 318 282 298 C279 318 275 330 270 344 C272 300 278 264 275 234 C270 196 240 136 196 88 Z']},
   tail:{back:[fan([[160,72],[112,56,-.14],[150,40,.05],[116,2,-.14],[168,18,.05],[168,-26,-.1],[198,8,.05],[226,-30,-.14],[232,14,.05],[282,-4,-.18],[250,38,.05],[292,48,-.16],[242,74]])],
     top:CAP+'C298 176 292 154 280 140 L268 154 L254 128 L240 146 L224 120 L208 140 L194 118 L178 142 L162 122 L150 148 L134 134 L122 152 C110 168 104 186 100 206 Z',over:[],
@@ -86,7 +86,7 @@ function eye(o,side){ // drawn for the left side of the picture and mirrored
   return `<g transform="${t}"><clipPath id="${id}"><path d="${wh}"/></clipPath><path d="${wh}" fill="#fffdfb"/><g clip-path="url(#${id})">${iris}<path d="M-26 -16 H26 V-4 Q2 -12 -26 0Z" fill="#3a2038" opacity=".28"/>${hi}</g><path d="${lash}" fill="${INK}"/><path d="M-17 12.5 Q-4 18 13 12" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>${o.kid?'':`<path d="M-20 -17 Q-4 -27 16 -20" fill="none" stroke="${o.sk[1]}" stroke-width="2" stroke-linecap="round"/>`}</g>`;
 }
 function face(o){
-  if(o.baby)return 'M90 222 C86 148 140 114 200 114 C260 114 314 148 310 222 C326 246 322 288 292 308 C266 326 232 331 200 331 C168 331 134 326 108 308 C78 288 74 246 90 222Z';
+  if(o.baby)return 'M90 222 C86 156 140 130 200 130 C260 130 314 156 310 222 C326 246 322 288 292 308 C266 326 232 331 200 331 C168 331 134 326 108 308 C78 288 74 246 90 222Z';
   if(o.kid)return 'M98 206 C94 126 146 90 200 90 C254 90 306 126 302 206 C308 236 306 264 290 284 C270 308 236 320 212 322 Q200 323 188 322 C164 320 130 308 110 284 C94 264 92 236 98 206Z';
  const c=o.baby?[318,110,40]:o.kid?[316,104,26]:o.sex==='f'?[326,107,12]:[334,106,16],[ch,l,w]=c,r=400-l;
   const j=o.wide?10:0;if(o.baby||o.kid)return `M${l} 196 C${l-2} 118 150 82 200 82 C250 82 ${r+2} 118 ${r} 196 C${r+4} 232 ${r+1} 258 ${r-14} 278 C${r-34} 304 ${200+w+16} ${ch-2} ${200+w-8} ${ch} Q200 ${ch+3} ${200-w+8} ${ch} C${200-w-16} ${ch-2} ${l+34} 304 ${l+14} 278 C${l-1} 258 ${l-4} 232 ${l} 196Z`;
@@ -120,7 +120,8 @@ function draw(p){
   o.V=VIL[o.village];o.sk=o.skinTone||SKIN[o.skin];o.baby=o.age<3;o.kid=o.age<12;o.old=o.age>=60;o.man=o.sex!=='f'&&o.age>=16&&!o.wide;o.ey=o.baby?256:o.kid?246:234;o.ex=o.baby?145:o.kid?150:157;if(o.baby)o.outfit='bib';
   const hc=o.age>=68?'#e4e2e8':o.old?'#aaa6b0':o.hair,h=o.style==='long'&&o.sex==='f'&&!o.baby?{...H.long,over:[FRINGE]}:H[o.baby?'baby':o.style],F=face(o),ch=o.baby?331:o.kid?322:o.sex==='f'?326:o.man?338:334,[sk,ss]=o.sk,fid=uid(),bg=uid(),hat=o.hat,band=o.band&&!hat;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o.view||'0 0 400 480'}" preserveAspectRatio="xMidYMid slice"${o.cls?` class="${o.cls}"`:''}${o.alt!=null?` role="img" aria-label="${o.alt}"`:' aria-hidden="true"'}><defs><radialGradient id="${bg}" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="${(o.bg||o.V.bg)[0]}"/><stop offset="1" stop-color="${(o.bg||o.V.bg)[1]}"/></radialGradient><clipPath id="${fid}"><path d="${F}"/></clipPath></defs><rect width="400" height="480" fill="url(#${bg})"/>`;
-  const hs=dark(hc,o.age>=60?.2:.38),hair=(d,x)=>cel(d,hc,Object.assign({shade:hs,dx:-8,dy:-11},x)),ky=o.baby?'translate(-22 26) scale(1.11 1.05)':o.kid?'translate(-10 5) scale(1.05 1.02)':'';
+  const hs=dark(hc,o.age>=60?.2:.38),hair=(d,x)=>cel(d,hc,Object.assign({shade:hs,dx:-8,dy:-11},x)),low=o.baby?14:o.style==='bob'?(band?14:6):band?14:20,ky=o.baby?'translate(-22 40) scale(1.11 1.05)':o.kid?`translate(-10 ${low+4}) scale(1.05 1.02)`:`translate(0 ${low})`; // the hairline sits low: about a third of the face above the eyes
+  
   if(hat)s+=cel('M66 150 C48 260 46 360 30 500 H370 C354 360 352 260 334 150Z','#f1eef0',{shade:'#c6c0cc'});
   if(!hat||o.style==='long')s+=`<g transform="${ky}">${h.back.map(d=>cel(d,dark(hc,.16),{shade:dark(hc,.42),dx:-8,dy:-12})).join('')}</g>`;
   const [b1,b2]=body(o),nw=o.baby?24:o.kid?29:o.sex==='f'?30:o.man?50:41;
@@ -132,7 +133,7 @@ function draw(p){
   // face
   const front=[h.top,...(h.over||[]),...h.side];
   let inn=`<path d="M304 170 C286 236 270 288 200 ${ch+6} L320 ${ch+10}Z" fill="${ss}" opacity=".75"/>`;
-  if(!o.baby)inn+=`<g transform="translate(6 15)" fill="${ss}">${(hat?['M20 150 Q200 236 380 150 V60 H20Z']:band?[h.top,...h.side]:front).map(d=>`<path d="${d}"/>`).join('')}${band?'<path d="M100 154 Q200 130 300 154 V194 Q200 170 100 194Z"/>':''}</g>`;
+  if(!o.baby)inn+=`<g transform="translate(6 ${15+(hat?0:low)})" fill="${ss}">${(hat?['M20 150 Q200 236 380 150 V60 H20Z']:band?[h.top,...h.side]:front).map(d=>`<path d="${d}"/>`).join('')}${band?'<path d="M100 154 Q200 130 300 154 V194 Q200 170 100 194Z"/>':''}</g>`;
   if(o.beard)inn+=cel('M108 262 C124 290 150 292 168 288 Q200 272 232 288 C250 292 276 290 292 262 L300 350 H100Z',hc,{shade:hs,w:2.6})+`<path d="M170 296 Q200 284 230 296 Q226 318 200 318 Q174 318 170 296Z" fill="${sk}"/>`;
   s+=`<path d="${F}" fill="${sk}"/><g clip-path="url(#${fid})">${inn}</g><path d="${F}" fill="none" stroke="${INK}" stroke-width="4"/>`;
   if(o.beard)s+=cel(`M176 ${ch-8} L184 ${ch+34} L200 ${ch+18} L212 ${ch+40} L224 ${ch-8} Q200 ${ch+4} 176 ${ch-8}Z`,hc,{shade:hs});

@@ -1,3 +1,7 @@
+## Smaller foreheads
+- 💇 The drawn faces have a lower hairline, at every age and with every hairstyle. The hair isn’t cut off at the top of the picture any more, and long hair falls into the face.
+- 🐈 The Daimyō’s cat: Shinko, the third one in Itachi’s team, and Yūki Minazuki, their teacher, are mentioned.
+
 ## Everybody has a face
 - 🧑 You have a face now: at the top of the screen, in the menu and in fights. It grows up with you – from baby to white hair – and it wears what you are: headband, vest, the hat of a Kage, a scratched band as a rogue, the red cloak.
 - 👁️ Your eyes can be seen. One, two or three tomoe, your own Mangekyō pattern, both patterns of an Eternal one, Byakugan, Rinnegan, Tenseigan, Ketsuryūgan – and every socket for itself: a borrowed eye on one side, an empty one, or two that stay shut.
