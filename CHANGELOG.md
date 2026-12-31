@@ -1,3 +1,12 @@
+## The clans of your village
+- 🏘️ **Clans now have something to do with each other.** Every few years two or three clans of your village get into one concrete thing, and they come to you, because you're not one of them. It takes a year or two, and it ends for good. Do nothing, and it ends without you.
+- 🪣 **Whose Water:** one well, two families, a lock on the lid, and somebody who comes at night.
+- 🪑 **The Empty Chair:** old Genzaburō's cushion in the council is free. You make two visits, then the hands are counted. No dice: the button shows you the count before you decide. Whoever wins really sits in the council.
+- ⛑️ **The Helmet in the Window:** a proud clan is broke, nobody's allowed to know, and you do.
+- 🎗️ **Favours instead of points.** "They owe you for the well." You can call it in once: a vote in the council, a lesson, money, or soldiers if you lead your clan. What you don't use, your heir can.
+- 🪨 **Broken promises stay as well.** That clan is against you in the council, and it remembers your name with your children, too.
+- 🤫 Every clan would like something and hides something. You find out by talking to them. It's all in the **Clan** tab, for people without a clan as well.
+
 ## Three memories that got mixed up
 - 🧠 Three childhood stories kept something under a word that later got a second meaning. A child of Madara who grew up to lead the clan was given a memory they never had. Each story has its own word again.
 

@@ -31,6 +31,6 @@ Every two or three years two clans of your village get into an **affair**: one c
 - Nobody of a dead clan speaks. After the massacre there is an empty chair and somebody says something about it.
 
 ## Order
-1. Faces, wishes, favours, blocs and the first three affairs (1, 4, 7), a page in the Clan tab.
+1. **Done (31 December):** faces, wishes, secrets, favours, grudges, pacts and the first three affairs (1, 4, 7), a page in the Clan tab (`src/affairs.js`, `src/affairs-scenes.js`, `tools/smoke-affairs.js`). The famous heads are named on the page, but somebody of their own clan with a drawn face comes to talk, so that nobody from the series says things they never would.
 2. Affairs 2, 3, 5.
 3. Affairs 6 and 8, and the blocs in the vote for the Kage.

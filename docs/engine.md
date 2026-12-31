@@ -533,6 +533,14 @@ Years in Akatsuki (`src/cloak.js`), one visit a year. Four entries: `red` (the h
 
 Conditions: `open.kisame` (available for this), `mate.kisame`, `matehere`, `mateback`, `nomate`, `caught`, `nabbedone`, `hunting`, `guarding`, `crewed`, `gone.1` (years since you left), `never`. Word: `{crew}`.
 
+### affair
+
+What the clans of a village have with each other (`src/affairs.js`, texts in `src/affairs-scenes.js`). One scene a year, `if` makes a scene the next one (`keep:said…` marks it as over), three years of rest after an affair. Three clans are drawn for each: `w: {A: 'clan_a', B: 'clan_b', C: 'clan_c'}`, words `{clanA}` `{wantA}` `{hideA}` (`B` `C` as well) and `{chairname}` (who got the free chair).
+
+`-> won / lost ; vote:chaira` counts hands (`chaira` `chairb` `chairosen`, explained by `AFFAIR.count(matter)`). Conditions: `friendof.a` `askround` (time for another visit). Effects: `clanbond:a+6` `clanowes:a|the well` (a favour) `clansore:b|your broken word` (a grudge, and favours of theirs are gone) `clansecret:c` `clanpact:a+b` `chairfor:a` (or `none`: Osen) `visited` `handwon:old` (`old` `sold` `kage` `a` `b` `c`) `villagemark:AA and BB …` (what stays in the village) `affairends:shared`: needed in every way out of the last scene.
+
+A new affair needs its entry, a line in `CARD` (for the card) and one in `ALONE` (how it ends when nobody goes). Test: `tools/smoke-affairs.js`.
+
 ### house
 
 Evenings in the clan hall (`src/house.js`), at most every second year, or the year after for a scene with `hot: true`. Two entries: `table` (one life) and `later` (what an heir finds). `if` is the condition that makes a scene the next one, and `keep:` marks it as told. Slots: `seat_el` `seat_main` `seat_br` `seat_yt` are the four who speak for the elders, the main family, the branch and the young ones; `seat_rebel` would leave, `seat_stays` would not.

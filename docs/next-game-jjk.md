@@ -19,6 +19,17 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - **Cursed tools do something different** (the player): each one changes the fight or weakens the enemy, instead of only hitting harder. See `docs/blood-domain-story-plan.md`, Cursed tools.
 - **Every sorcerer has a different domain expansion** (the player). The known characters have theirs from the series. Suggestion for your own: it grows out of your life, from three things: your technique, the place that marked you most, and one rule that you choose yourself when it opens for the first time. So no two lives have the same one.
 - **“Insane animations” for domain expansions** (the player): every domain has an animation of its own that fills the screen. Who makes them (Codex, or generated clips as for Shindai) and in what style is open. Before the first one gets built, the player sees a sample.
+- **Six Eyes in Gojō’s time** (the player): you can have them if you’re Gojō’s twin. It has to make sense, and it does: jujutsu treats twins as one person (canon: Maki and Mai), so there’s still only “one” pair of Six Eyes. Suggestion: that’s also the price, because each twin holds the other back.
+- **Curse user side** (the player): you can join groups, Getō’s in his time, and different groups in other eras.
+- **Choices** (the player: “Obviously, that’s the most important stuff and the biggest”): whom you kill and whom you spare changes how the story goes on, for your heirs as well.
+- **Canon characters react to you** (the player): it has to make sense, and it has to matter. Somebody you helped remembers it, and somebody you crossed comes for it.
+- **Romance** (the player): a real romance system, a better version than the one in Shindai. The family line comes out of it. Suggestions: people fall for each other through what they’ve been through together and not through a meter, they can say no, they have their own plans, and a relationship can go wrong for good. The rules of Shindai stay: teens only with teens and innocent, never an adult with a minor, adults fade to black.
+- **Length of a life** (the player): about half an evening.
+- **Your children** (the player): you can train them before they take over, and they get your abilities.
+- **Family tree** (the player): a screen with everybody, through all generations.
+- **Binding Vows** (the player): you give something up and get stronger for it. Suggestion: what you gave up is really gone, and breaking a vow costs more than it ever brought.
+- **Taming cursed spirits** (the player): with Getō’s technique (Cursed Spirit Manipulation) you can. For everybody else they’re enemies.
+- **Culling Game** (the player): as an event later on, with sorcerers you fight for points. Canon: it’s in 2018, so it belongs to the generation of the series.
 - **Rolls** (the player): there are clan rolls, which decide the family you’re born into, and technique rolls, which decide your technique. Read as: every new life has a free roll of each, and credits pay for rolling again. Suggestions: the chances are shown openly, credits are only earned by playing and never bought, and the technique roll depends on the clan (a Zenin has a real chance of Ten Shadows, others hardly any).
 - **Real character stories**, like the quests in Shindai, and new people of our own next to the known ones.
 - **The characters of the series are in it**, and their families are what the lineages are made from (the player’s words: “the canon characters … take their lineages”).

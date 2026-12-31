@@ -1219,3 +1219,6 @@ header{gap:8px}
 .fm .lw-j.on{border-color:var(--gold);color:var(--gold)}
 .fm button:focus-visible,.fm-own:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 .mn-who .fm-go{margin:9px 0 0;min-height:44px}
+
+/* the clans of your village (affairs.js) */
+#af-card .af-row{margin-top:12px}#af-card .af-row .btn{margin-top:6px;text-align:left}#af-card .af-mk{display:grid;gap:4px;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.12))}

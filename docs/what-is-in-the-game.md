@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- The clans of your village
 - Three memories that got mixed up
 - Make your own face
 - Every clan fights by its own rules
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.126 — Warring States era core
 - v0.5.125 — Tailed beasts, part 4: hunts, beasts that remember you, Six Paths legend, Ten-Tails
 - v0.5.124 — Clan diplomacy: feuds, blood-oath truces, political marriages, vassals, fusions
-- v0.5.123 — Tailed beasts, part 3: mindscapes, paths and the jinchūriki tree
