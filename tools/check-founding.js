@@ -25,7 +25,7 @@ const keys=['kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki'].map
 function load(k){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));
  api.registerPack(k,pack);
- assert.equal(api.getPack(k).quests.length,10);
+ assert.equal(api.getPack(k).quests.length,k===keys[0]?11:10); // Kawarama's has been told anew: check-kawarama-story.cjs plays it
 }
 let s;
 function start(clan='clan_uchiha',by=-30,cc){
@@ -43,15 +43,16 @@ function chapter(k,i,last=false,choice){
  assert(!/[{}]|undefined/.test(sc.prompt),sc.prompt);
  const c=choice?sc.choices.find(x=>x.id===choice):sc.choices.at(last?-1:0);
  assert(c,id+' '+choice);const r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
+ for(let n=0;k===keys[0]&&s.quests.active[id]&&n<9;n++){const v=api.liveScene(d,s.quests.active[id],s);assert(api.choose(id,v.choices.find(x=>!x.battle).id,s).ok);}
  assert(!api.choose(id,c.id,s).ok);assert.equal(s.quests.resolved[id].status,'completed');
  return sc.prompt;
 }
 function go(r,c,v){let a=C.choose(r,c,v);assert(a.ok,r+' '+c+' '+a.reason)}
 function finish(){for(let i=0;C.active()&&i<20;i++)C.wait();assert(!C.active());}
-load(keys[0]);start();chapter(keys[0],1);s.age++;assert(C.start('kawarama'));assert(C.active().f.childhood);
+load(keys[0]);start();chapter(keys[0],1);s.age=-18-s.by;assert(C.start('kawarama'));assert(C.active().f.childhood);
 go('ambush','screen','win');go('ambush','breakoff');finish();
 assert.equal(s.ledger.flags['kawarama.rescuerId'],'player');
-console.log('Kawarama spared',chapter(keys[0],2).slice(0,90));
+console.log('Kawarama spared',chapter(keys[0],5).slice(0,90));
 load(keys[2]);
 const regular=(k,last,alive=true)=>{
  start(last?'clan_senju':'clan_uchiha',-26);
@@ -72,7 +73,7 @@ function child(k,by){
  for(let i=1;i<=10;i++){chapter(k,i,by===0);assert.equal(s.age,i+5);}
  console.log('Child',k,by);
 }
-for(const k of [keys[0],keys[2]]){
+for(const k of [keys[2]]){
  regular(k,true,false);regular(k,false,true);
  if(k===keys[2])for(const by of [-2,0])child(k,by);
 }
@@ -81,7 +82,7 @@ start();chapter(keys[1],1);s.age++;assert(C.start('itama'));assert(C.active().f.
 go('ford','douse');go('ford','letRaft');finish();assert(s.itama.saved);
 assert.equal(s.ledger.flags['itama.rescuerId'],'player');
 for(let i=2;i<=10;i++)chapter(keys[1],i);
-for(const k of keys.slice(0,2)){
+for(const k of keys.slice(1,2)){
  start();chapter(k,1);
  const id=api.getQuest(k+'-1').storyActor;
  wl.recordDeath(id,{source:'test',silent:true});s.age=api.getQuest(k+'-2').yearMin-s.by;
@@ -113,9 +114,9 @@ for(const ban of [true,false]){
  assert.match(chapter(keys[1],9),ban?/smokehouse bolt/:/gunwales/);
 }
 start('clan_senju');
-s.saved={char_itama_senju:-15,char_kawarama_senju:-18};
-const picks={'0-9':'two','1-10':'ridge','2-7':'rowers','3-8':'channel'};
-for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())for(let i=1;i<=10;i++){
+s.saved={char_itama_senju:-15,char_kawarama_senju:-18};wl.setFlag('story.canon-kawarama_senju.two',true,s);
+const picks={'1-10':'ridge','2-7':'rowers','3-8':'channel'};
+for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())if(j)for(let i=1;i<=10;i++){
  if(api.getQuest(k+'-'+i).yearMin===y)chapter(k,i,false,picks[j+'-'+i]);
 }
 for(const [key,flag] of [['1','ridge'],['3','channel']])assert(s.quests.stories[keys[key]][flag]);

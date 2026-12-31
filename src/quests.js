@@ -32,6 +32,9 @@
   actorBooks[NAORI]=['ws','found'];
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
   for(const key of familyBooks)actorBooks[key]=['ws','found'];
+  // Told anew: these go on after the event, and they have pages for a life in which he died. The others still follow the old plan.
+  const retold=['canon-kawarama_senju'];
+  const goesOn=key=>founders.includes(key)||key===NAORI||retold.includes(key);
   const familyBook=d=>familyBooks.includes(d?.arcId);
   const familyChild=(d,s)=>s?.cc?.pair==='hashirama_mito'&&familyBooks.slice(0,2).includes(d?.arcId);
   const characterPacks = Object.keys(actorBooks);
@@ -82,6 +85,7 @@
   EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];
+  EVENT_CHAPTERS['canon-kawarama_senju-4']=['kawarama',-18];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -91,7 +95,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -125,7 +129,7 @@
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
-      if((founders.includes(book)||book===NAORI||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
+      if((goesOn(book)||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=lastPage(book,r,s);
@@ -414,7 +418,7 @@
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.events?.[i+1]||(b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined),
-      epilogue:familyBooks.includes(b.key)||b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:familyBooks.includes(b.key)&&!retold.includes(b.key)||b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -539,6 +543,7 @@
       const relative=k=>s.family?.some(a=>a.charId===k)||familyChild(d,s)&&[m,'char_hashirama_senju'].includes(k);
       const love=other?.charId===m&&other.alive!==false&&!relative(m)&&available(m);
       flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
+      flag('ringMine',f['kawarama.ringMine']);
       flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
       flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');
       flag('deepCut',f['story.canon-hashirama_senju.rowers']);
@@ -569,7 +574,7 @@
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
-    if(familyBook(d)){
+    if(familyBook(d)&&!retold.includes(d.arcId)){
       if(x.has('fallen')||s.ledger?.flags?.[d.storyActor.split('_')[1]+'.alive']===false)return d.storyName+' has died. This story ends here.';
       if(!x.has('present'))return d.storyName+' is unavailable.';
       if(curYear(s)>d.yearMax)return 'The moment has passed.';
@@ -609,7 +614,7 @@
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
-    if(founders.includes(d.arcId)||d.arcId===NAORI)return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
+    if(goesOn(d.arcId))return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
@@ -1479,7 +1484,7 @@
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
-      if((def.arcId===SASUKE||rainBooks.includes(def.arcId)||familyBook(def))&&actorInfo(def.storyActor,s).dead){
+      if((def.arcId===SASUKE||rainBooks.includes(def.arcId)||familyBook(def)&&!retold.includes(def.arcId))&&actorInfo(def.storyActor,s).dead){
         delete q.active[id];
         const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
         q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};
@@ -1786,7 +1791,7 @@
     return img;
   }
   function characterCard(o){ // same fields as characterBar
-    const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
+    const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length+(w.match(/[mw]/gi)||[]).length*.6)); // M and W are wide in capitals
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
     const art=STORY_COVERS[o.id]?storyCover(o.id,false):tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
     const off=o.info==='Broken off'||o.info==='Rivals',locked=!['Ready','Continue','Complete','Broken off','Rivals'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';

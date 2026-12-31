@@ -2,16 +2,17 @@
 (function(){
   const flags=()=>S.ledger?.flags||{};
   for(const [name,meter,a,b,lineA,lineB] of [
-    ['kawarama','warn','culvert','soot','You know where the culvert comes out. The search starts below the alder.','You recognise the false smoke. The scouts turn round before they reach the ridge.'],
-    ['itama','crossing','eddy','whistle','The fish ladder cuts a bend off the retreat.','Two falling notes. The rear pair leave the water before the first volley.']
+    ['kawarama','warn',['thedrain','threeknocks','culvert'],['youvewon','acorns','nicewithtwo','behindthecoat','fishguts','tofifty','soot'],'You know that drain. He drew it for you once, in the salt.','You know how he hides. You know where nobody would WANT to look.'],
+    ['itama','crossing',['eddy'],['whistle'],'The fish ladder cuts a bend off the retreat.','Two falling notes. The rear pair leave the water before the first volley.']
   ]){
     const d=CRISIS.defs[name],begin=d.begin;
     d.begin=function(X){
       begin.call(d,X);
       const mem=S.quests?.stories?.['canon-'+name+'_senju'];
-      if(!mem||!(mem[a]||mem[b]))return;
-      X.f.childhood=mem[a]?a:b;
-      X.say(mem[a]?lineA:lineB);
+      const first=a.find(k=>mem?.[k]),second=b.find(k=>mem?.[k]);
+      if(!first&&!second)return;
+      X.f.childhood=first||second;
+      X.say(first?lineA:lineB);
       X.add(meter,12);
     };
   }

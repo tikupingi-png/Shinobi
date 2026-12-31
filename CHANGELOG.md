@@ -1,3 +1,13 @@
+## Ready or Not: Kawarama's book, written anew
+- 🙈 Hashirama's little brother has been hidden since breakfast. Yesterday's. Nobody's ever found him.
+- 🐟 There are three kinds of places. The third kind is warm. That's the worst thing about it.
+- 🏮 An old woman with a lantern is walking across the battlefield. “Dead or alive?” she's asking. She looks for everybody.
+- 🌫️ The fourth chapter is the wet alder in Year −18. Whoever's played with him knows how one gets him out. An Uchiha can count to fifty.
+- 🌳 The book doesn't end if he dies there. Four chapters are waiting that belong to that life: his little brother's still counting, with his face against the tree.
+- 🐄 If he comes home, he digs: a hole for sixty people and a cow, a duel in a wood made of ash, a stool in front of forty-four deserters.
+- ⛰️ And in the end the whole village plays. Two versions of the last evening. In both of them somebody's found.
+- 🔤 Long names no longer break in the middle on the story cards.
+
 ## Again: Naori's book, written anew
 - 🧱 There's a wall behind the mill, and a heap of straw. Everybody else teaches winning. Naori teaches falling. There are marks for it.
 - ⚫ Naka's never lost. He's playing against a five-year-old, and then he's shut one eye.

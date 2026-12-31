@@ -475,3 +475,17 @@ Tests: tools/check-naori-story.cjs (new); check-naori.js keeps only the Senju
 casts. check-naori-mobile.py was adapted but not run (no Python playwright here);
 the same view was checked with node at 390 and 834.
 Next: Kawarama, Itama and Hashirama, Mito, then Kushina.
+
+Kawarama's book rewritten (Claude): "Ready or Not". Base 3b4af9b.
+quests/story-kawarama_senju.json: 11 chapters, 96 choices, about 17,000 words.
+Chapter 4 is the event of Year -18. Chapters 5, 8, 10 and 11 have a version for
+a life in which he died; 6, 7 and 9 need him. In quests.js a list `retold`
+holds the family books that work like this (epilogue, lock, settling); Itama,
+Hashirama and Mito still follow the old plan. Key `two` (chapter 9) is still
+read by Hashirama's and Mito's books. crisis-kawarama.js: new answers drain,
+knock, countfifty and the flag kawarama.ringMine. founding-links.js knows the
+new memory keys. The Volcano Release animation no longer plays inside this book
+(it still does in fights). Tests: tools/check-kawarama-story.cjs (new),
+check-founding.js and check-friction.cjs adapted; check-founding-mobile.py
+leaves him out and was not run (no Python playwright here).
+Next: Itama, Hashirama, Mito, then Kushina.

@@ -32,6 +32,7 @@
     for(const k of ['saved','alive','tajimaDead','butsumaDead','sacrifice','sparedByUchiha','rescuerId','rescuerName','rescuerClan']){
       WLEDGER.setFlag('kawarama.'+k,d[k]);
     }
+    if(!saved&&f.raidWon&&isUchiha())WLEDGER.setFlag('kawarama.ringMine',true);
     WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){}
     if(saved){
@@ -48,6 +49,8 @@
     }
   }
   const done=X=>X.f.safe||X.f.fell||X.f.left;
+  // What his book (“Ready or Not”) has taught you about how he hides
+  const told=(...k)=>k.some(x=>S.ledger?.flags?.['story.canon-kawarama_senju.'+x]);
   function saveBoy(X){
     if(X.f.safe)return 'Kawarama is already clear of the alder.';
     X.f.safe=true;
@@ -182,14 +185,17 @@
           ]},
           {x:'A narrow drainage culvert runs under the roots from the clearing to the camp path. Smoke hangs knee-deep over the ditch.',ch:[
             {id:'guide',t:'Lead the stretcher team into the dry culvert',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(3);return 'Two men crawl in with a rope and a short blade. The northern exit stays clear.';}},
+            {id:'drain',t:'Clear the root out of the drain. You know that drain',hide:()=>isUchiha()||!told('thedrain','threeknocks'),ok:X=>{X.f.scouted=true;X.f.warned=true;X.add('warn',60);X.pts(3);return 'He drew it for you once, in the salt. There’s the road. There’s the ditch. You go in here, and you’ve got to breathe out. You’ve got the root out with your bare hands. There’s a cross here. You’re standing on it.';}},
             {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',hide:isUchiha,stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
             {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}},
             {id:'sealCulvert',t:'Roll wet logs across the drainage culvert to seal the trap',hide:()=>!isUchiha(),ok:X=>{X.add('ring',-30);X.pts(3);return 'Heavy alder logs drop over the ditch mouth. Nothing crawls north from the clearing.';}}
           ]},
           {who:K,x:'Kawarama is pressed under a soaked alder root, blood on his cheek, gripping a notched kunai with both hands.',ch:[
+            {id:'knock',t:'Knock on the drain. Three times. Then wait',hide:()=>isUchiha()||!told('threeknocks','youvewon','nicewithtwo'),final:true,ok:X=>{const r=saveBoy(X);return 'He isn’t behind the trunk. He’s underneath it, he’s got his eyes shut, he doesn’t know any more which side’s which. Tock, tock, tock. That comes from the right side. He’s crawling. '+r;}},
             {id:'pull',t:'Haul Kawarama through the culvert to safety',hide:isUchiha,why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
             {id:'callH',t:'Signal Hashirama to cover the culvert mouth',who:H,hide:isUchiha,why:X=>X.f.warned||X.m.warn>=50?'':'Alert Hashirama or raise the warning first',final:true,ok:saveBoy},
             {id:'closeRing',t:X=>'Signal '+uchihaPoss(X)+' line to close the wet alder',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.raidWon=true;lost(X);return 'Two sharp blasts on the Uchiha horn. The alder ring closes before the Senju column can reach the creek.';}},
+            {id:'countfifty',t:'Put your hands over your eyes and count to fifty. Out loud',hide:()=>!isUchiha()||!told('tofifty','turnedyourback','applause','acorns'),final:true,ok:X=>{const r=spareBoy(X);return '“What are you doing?” hisses the man next to you. “One,” you say. “Two.” You aren’t squinting. There’s a rustling in the reeds, and something small and sticky’s tapped you on the forehead. It was there for only a moment. '+r;}},
             {id:'lookaway',t:X=>'Defy '+(uchihaLead(X)||'the order')+': turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
         ]},

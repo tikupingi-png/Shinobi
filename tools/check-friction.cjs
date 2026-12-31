@@ -22,7 +22,7 @@ ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendC
 const api=ctx._QUESTS_API;
 
 const key='canon-killer_b',book=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));api.registerPack(key,book);
-const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya','madara_uchiha','izuna_uchiha','naori_uchiha'].map(k=>'canon-'+k);
+const CH=ev('CHAR'),F=ctx.FRICTION,wl=ctx.WLEDGER,KEYS=['obito_uchiha','minato_namikaze','kakashi_hatake','tobirama_senju','shisui_uchiha','itachi_uchiha','tsunade_senju','fugaku_uchiha','kitsuchi','killer_b','hanzo_ame','orochimaru','might_guy','neji_hyuga','gaara_kazekage','sasuke_uchiha','naruto_uzumaki','jiraiya','madara_uchiha','izuna_uchiha','naori_uchiha','kawarama_senju'].map(k=>'canon-'+k);
 assert(F,'friction module is in the bundle');
 const base=life('clan_nara',48,14,60);
 Object.assign(base,{team:null,rank:'jonin',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},jin:null,bj:null,trauma:0,rep:40,crisis:{past:{}},posts:[]});
@@ -39,6 +39,7 @@ function setup(b,i,o={}){const d=b.ch[i-1],y=o.year||d.yearMin,age=o.age||(b.key
  for(let n=1;n<i;n++)s.quests.resolved[b.key+'-'+n]={status:'completed',year:y-2};
  if(b.key==='canon-obito_uchiha')s.quests.resolved['canon-minato_namikaze-5']={status:'completed',year:y-2};
  if(y>=61&&b.key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};
+ if(b.key==='canon-kawarama_senju'&&i>1){(s.saved??={})[b.lead]=-18;const f=((s.ledger??={}).flags??={});f['kawarama.alive']=f['kawarama.saved']=true;s.crisis.past.kawarama={y:-18,end:'saved'};} // he came home from the alder
  if(b.key==='canon-obito_uchiha'&&i>=7){(s.saved??={})[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
  return s;}
 const bondOf=(b,s)=>api.actorInfo(b.lead,s).bond;
@@ -127,8 +128,8 @@ for(const b of books){
   const f=copy(s);use(f);f.killed={a:1,b:1,c:1,d:1};f.rep=-40;(f.ledger.promises??={}).z={state:'broken'};let m=0;for(let i=0;i<N;i++){f.quests.chem=i*7919+13;if(F.of(key,f).never)m++;}assert(m/N<=.53,place('at worst '+m/N));b.worst=m/N;
   const k=copy(s);use(k);k.family=[{charId:b.lead,rel:60,relation:'brother',alive:true}];for(let i=0;i<300;i++){k.quests.chem=i;assert(!F.of(key,k).never,place('family stays family'));}assert(F.limit(key,k)>=F.limit(key,use(f))+15,place('harder to lose'));}
  // 6. Play: with care every book can be read to the end, even with a wrong word in it; without care it breaks, and nobody is left hanging.
- const play=(choose,o={})=>{const s=setup(b,1,{age:o.age});if(o.chem!=null)s.quests.chem=o.chem;const read1=[];for(const q of ch){if(q.eventId&&ch.some(d=>d.eventId&&d.step>q.step)){s.age=q.yearMin-s.by;s.crisis.past[q.eventId]={y:q.yearMin,end:'given',title:'t',text:['t']};s.quests.resolved[q.id]={status:'completed',year:q.yearMin};continue;} // an event in the middle of the book
-  if(q.eventId||q.epilogue)break;const y=Math.max(q.yearMin,s.by+s.age);if(y>q.yearMax)continue;s.age=y-s.by;if(y>=61&&key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(q.step>=7&&b.key==='canon-obito_uchiha'){s.saved[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
+ const play=(choose,o={})=>{const s=setup(b,1,{age:o.age});if(o.chem!=null)s.quests.chem=o.chem;const read1=[];for(const q of ch){if(q.eventId&&(q.step<6||ch.some(d=>d.eventId&&d.step>q.step))){s.age=q.yearMin-s.by;s.crisis.past[q.eventId]={y:q.yearMin,end:'given',title:'t',text:['t']};s.quests.resolved[q.id]={status:'completed',year:q.yearMin};if(b.key==='canon-kawarama_senju'){(s.saved??={})[b.lead]=-18;Object.assign(s.ledger.flags??={},{'kawarama.alive':true,'kawarama.saved':true});}continue;} // an event in the middle of the book
+  if(q.eventId||q.epilogue&&!ch.some(d=>d.eventId&&d.step<6))break;const y=Math.max(q.yearMin,s.by+s.age);if(y>q.yearMax)continue;s.age=y-s.by;if(y>=61&&key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(q.step>=7&&b.key==='canon-obito_uchiha'){s.saved[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
    if(q.step%3===0){const z=copy(s);api.ensure(z);Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,z);use(s);}
    if(F.due(key,s)||F.broken(key,s)){read1.stop=q.step;break;}const g=read(b,q,s,v=>choose(v,q,s));if(g.ok)read1.push(q.step);else{assert(words(g.reason)>2);(read1.why??=[]).push(q.step+' '+g.reason);}}read1.s=s;return read1;};
  const best=v=>v.choices.filter(c=>!wrong(c)).sort((a,b)=>(b.bond||0)-(a.bond||0))[0],any=v=>{const c=v.choices.filter(c=>!wrong(c));return c[Math.floor(math.random()*c.length)];};

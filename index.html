@@ -36766,6 +36766,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   actorBooks[NAORI]=['ws','found'];
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
   for(const key of familyBooks)actorBooks[key]=['ws','found'];
+  // Told anew: these go on after the event, and they have pages for a life in which he died. The others still follow the old plan.
+  const retold=['canon-kawarama_senju'];
+  const goesOn=key=>founders.includes(key)||key===NAORI||retold.includes(key);
   const familyBook=d=>familyBooks.includes(d?.arcId);
   const familyChild=(d,s)=>s?.cc?.pair==='hashirama_mito'&&familyBooks.slice(0,2).includes(d?.arcId);
   const characterPacks = Object.keys(actorBooks);
@@ -36816,6 +36819,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];
+  EVENT_CHAPTERS['canon-kawarama_senju-4']=['kawarama',-18];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -36825,7 +36829,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -36859,7 +36863,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
-      if((founders.includes(book)||book===NAORI||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
+      if((goesOn(book)||rainBooks.includes(book))&&(now<year||!s.crisis?.past?.[event]))continue;
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=lastPage(book,r,s);
@@ -37148,7 +37152,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
       eventId:b.events?.[i+1]||(b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined),
-      epilogue:familyBooks.includes(b.key)||b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
+      epilogue:familyBooks.includes(b.key)&&!retold.includes(b.key)||b.key===SASUKE?false:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -37273,6 +37277,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const relative=k=>s.family?.some(a=>a.charId===k)||familyChild(d,s)&&[m,'char_hashirama_senju'].includes(k);
       const love=other?.charId===m&&other.alive!==false&&!relative(m)&&available(m);
       flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
+      flag('ringMine',f['kawarama.ringMine']);
       flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
       flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');
       flag('deepCut',f['story.canon-hashirama_senju.rowers']);
@@ -37303,7 +37308,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
-    if(familyBook(d)){
+    if(familyBook(d)&&!retold.includes(d.arcId)){
       if(x.has('fallen')||s.ledger?.flags?.[d.storyActor.split('_')[1]+'.alive']===false)return d.storyName+' has died. This story ends here.';
       if(!x.has('present'))return d.storyName+' is unavailable.';
       if(curYear(s)>d.yearMax)return 'The moment has passed.';
@@ -37343,7 +37348,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     if(s===S&&Object.values(d.written.events).includes(window.CRISIS?.plan?.()?.def?.id))return 'Finish the historical event first.';
     if(!x.has('present'))return d.storyName+' is unavailable.';
-    if(founders.includes(d.arcId)||d.arcId===NAORI)return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
+    if(goesOn(d.arcId))return x.has(d.written.with?.[d.step])?'':'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&d.arcId!==SASUKE&&!rainBooks.includes(d.arcId)&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
     if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
@@ -38213,7 +38218,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var act = q.active[id];
       var def = getQuest(id);
       if(!def) return;
-      if((def.arcId===SASUKE||rainBooks.includes(def.arcId)||familyBook(def))&&actorInfo(def.storyActor,s).dead){
+      if((def.arcId===SASUKE||rainBooks.includes(def.arcId)||familyBook(def)&&!retold.includes(def.arcId))&&actorInfo(def.storyActor,s).dead){
         delete q.active[id];
         const text=def.storyName+' died before you could finish “'+def.landmark+'”.';
         q.resolved[id]={status:'branched_deceased',endingId:'actor_deceased',year:y,age:s.age,summary:text,count:1};
@@ -38520,7 +38525,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return img;
   }
   function characterCard(o){ // same fields as characterBar
-    const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
+    const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length+(w.match(/[mw]/gi)||[]).length*.6)); // M and W are wide in capitals
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
     const art=STORY_COVERS[o.id]?storyCover(o.id,false):tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
     const off=o.info==='Broken off'||o.info==='Rivals',locked=!['Ready','Continue','Complete','Broken off','Rivals'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
@@ -60721,6 +60726,7 @@ function fordVote(madara){
     for(const k of ['saved','alive','tajimaDead','butsumaDead','sacrifice','sparedByUchiha','rescuerId','rescuerName','rescuerClan']){
       WLEDGER.setFlag('kawarama.'+k,d[k]);
     }
+    if(!saved&&f.raidWon&&isUchiha())WLEDGER.setFlag('kawarama.ringMine',true);
     WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[K]=1;}catch(e){SLERR(e,'crisis-kawarama');}
     if(saved){
@@ -60737,6 +60743,8 @@ function fordVote(madara){
     }
   }
   const done=X=>X.f.safe||X.f.fell||X.f.left;
+  // What his book (“Ready or Not”) has taught you about how he hides
+  const told=(...k)=>k.some(x=>S.ledger?.flags?.['story.canon-kawarama_senju.'+x]);
   function saveBoy(X){
     if(X.f.safe)return 'Kawarama is already clear of the alder.';
     X.f.safe=true;
@@ -60871,14 +60879,17 @@ function fordVote(madara){
           ]},
           {x:'A narrow drainage culvert runs under the roots from the clearing to the camp path. Smoke hangs knee-deep over the ditch.',ch:[
             {id:'guide',t:'Lead the stretcher team into the dry culvert',hide:isUchiha,ok:X=>{X.add('warn',45);X.pts(3);return 'Two men crawl in with a rope and a short blade. The northern exit stays clear.';}},
+            {id:'drain',t:'Clear the root out of the drain. You know that drain',hide:()=>isUchiha()||!told('thedrain','threeknocks'),ok:X=>{X.f.scouted=true;X.f.warned=true;X.add('warn',60);X.pts(3);return 'He drew it for you once, in the salt. There’s the road. There’s the ditch. You go in here, and you’ve got to breathe out. You’ve got the root out with your bare hands. There’s a cross here. You’re standing on it.';}},
             {id:'horn',t:'Blow a captured Uchiha recall horn from the brush',hide:isUchiha,stat:'intel',dc:34,ok:X=>{X.f.broken=true;X.add('warn',60);X.pts(4);return 'Two blasts cut through the mist. The outer flank hesitates — long enough to crack the ring.';},bad:X=>{X.wound(6);return 'The reed cracks flat. A kunai splits the bark beside your ear.';}},
             {id:'bridge',t:'Cut the Senju runner’s rope bridge over the gully',hide:()=>!isUchiha(),ok:X=>{X.f.cutBridge=true;X.add('ring',-30);X.pts(3);return 'The planks drop into the gorge. Any Senju relief will have to wade.';}},
             {id:'sealCulvert',t:'Roll wet logs across the drainage culvert to seal the trap',hide:()=>!isUchiha(),ok:X=>{X.add('ring',-30);X.pts(3);return 'Heavy alder logs drop over the ditch mouth. Nothing crawls north from the clearing.';}}
           ]},
           {who:K,x:'Kawarama is pressed under a soaked alder root, blood on his cheek, gripping a notched kunai with both hands.',ch:[
+            {id:'knock',t:'Knock on the drain. Three times. Then wait',hide:()=>isUchiha()||!told('threeknocks','youvewon','nicewithtwo'),final:true,ok:X=>{const r=saveBoy(X);return 'He isn’t behind the trunk. He’s underneath it, he’s got his eyes shut, he doesn’t know any more which side’s which. Tock, tock, tock. That comes from the right side. He’s crawling. '+r;}},
             {id:'pull',t:'Haul Kawarama through the culvert to safety',hide:isUchiha,why:X=>(X.m.warn>=80||X.f.broken||X.f.sparedHint)?'':'Build the escape corridor to 80% or crack the ring first',final:true,ok:saveBoy},
             {id:'callH',t:'Signal Hashirama to cover the culvert mouth',who:H,hide:isUchiha,why:X=>X.f.warned||X.m.warn>=50?'':'Alert Hashirama or raise the warning first',final:true,ok:saveBoy},
             {id:'closeRing',t:X=>'Signal '+uchihaPoss(X)+' line to close the wet alder',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.raidWon=true;lost(X);return 'Two sharp blasts on the Uchiha horn. The alder ring closes before the Senju column can reach the creek.';}},
+            {id:'countfifty',t:'Put your hands over your eyes and count to fifty. Out loud',hide:()=>!isUchiha()||!told('tofifty','turnedyourback','applause','acorns'),final:true,ok:X=>{const r=spareBoy(X);return '“What are you doing?” hisses the man next to you. “One,” you say. “Two.” You aren’t squinting. There’s a rustling in the reeds, and something small and sticky’s tapped you on the forehead. It was there for only a moment. '+r;}},
             {id:'lookaway',t:X=>'Defy '+(uchihaLead(X)||'the order')+': turn your back and let the boy crawl into the reeds',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
         ]},
@@ -68728,16 +68739,17 @@ window.FoundingFX=(function(){
 (function(){
   const flags=()=>S.ledger?.flags||{};
   for(const [name,meter,a,b,lineA,lineB] of [
-    ['kawarama','warn','culvert','soot','You know where the culvert comes out. The search starts below the alder.','You recognise the false smoke. The scouts turn round before they reach the ridge.'],
-    ['itama','crossing','eddy','whistle','The fish ladder cuts a bend off the retreat.','Two falling notes. The rear pair leave the water before the first volley.']
+    ['kawarama','warn',['thedrain','threeknocks','culvert'],['youvewon','acorns','nicewithtwo','behindthecoat','fishguts','tofifty','soot'],'You know that drain. He drew it for you once, in the salt.','You know how he hides. You know where nobody would WANT to look.'],
+    ['itama','crossing',['eddy'],['whistle'],'The fish ladder cuts a bend off the retreat.','Two falling notes. The rear pair leave the water before the first volley.']
   ]){
     const d=CRISIS.defs[name],begin=d.begin;
     d.begin=function(X){
       begin.call(d,X);
       const mem=S.quests?.stories?.['canon-'+name+'_senju'];
-      if(!mem||!(mem[a]||mem[b]))return;
-      X.f.childhood=mem[a]?a:b;
-      X.say(mem[a]?lineA:lineB);
+      const first=a.find(k=>mem?.[k]),second=b.find(k=>mem?.[k]);
+      if(!first&&!second)return;
+      X.f.childhood=first||second;
+      X.say(first?lineA:lineB);
       X.add(meter,12);
     };
   }
