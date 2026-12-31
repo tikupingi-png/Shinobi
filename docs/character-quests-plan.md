@@ -23,6 +23,7 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 | A (Fourth Raikage): Please Use the Door (Kumo, 52–94, event Year 59) | `quests/story-a_yotsuki.json`, `src/crisis-keyhole.js` |
 | Mei Terumī: Who’s the Coldest One Here? (Kiri, 54–94, event Year 76), with Ao and Chōjūrō | `quests/story-mei_terumi.json`, `src/crisis-kettle.js` |
 | Ōnoki, with Deidara: What Does It Weigh? (Iwa, 62–95, event Year 78) | `quests/story-onoki_tsuchikage.json`, `src/crisis-loud.js` |
+| Kisame: Three Sentences, One Lie (Kiri, 54–93, event Year 79) | `quests/story-kisame_hoshigaki.json`, `src/crisis-fourth.js` |
 | Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
 | Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |
 
@@ -30,25 +31,25 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 
 1. **Batch 2** is done, Kushina (“Tomato”) was the last one. So are the founders' books, Mito was the last of those.
 2. **Batch 3:** Sakumo (“Only Borrowed”), Sasori with Chiyo (“Who Lets Go First”), Rock Lee (“The Right Way Up”), Hinata (“Snail Post”) and Neji (“One Degree”) are done.
-3. **Batch 4 (next):** Shikamaru with Asuma (“Thirty-Nine Pieces”) A (“Please Use the Door”), Mei (“Who’s the Coldest One Here?”) and Ōnoki with Deidara (“What Does It Weigh?”) are done. Next: Kisame
-4. **Batch 5:** Rin, Temari and Kankurō, Kabuto, Yugito
+3. **Batch 4 (done):** Shikamaru with Asuma (“Thirty-Nine Pieces”), A (“Please Use the Door”), Mei (“Who’s the Coldest One Here?”), Ōnoki with Deidara (“What Does It Weigh?”) and Kisame (“Three Sentences, One Lie”)
+4. **Batch 5 (next):** Rin, Temari and Kankurō, Kabuto, Yugito
 5. **After that:** Iruka, Hiruzen and Danzō, Kurenai, Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Yamato, Anko, and the rest of the lists below
 
 Sakura: on hold, by the owner's wish. Don't build it until they ask.
 
-## Thin (36)
+## Thin (35)
 
 - **Konoha:** Kagami, Nawaki, Dan, Rin, Hizashi, Hayate, Asuma, Shikaku and Inoichi, Kabuto (Orochimaru is done: “Good Question”)
 - **Warring States:** Butsuma, Tajima, Ashina
 - **Suna:** Rasa, Pakura (Chiyo and the Third Kazekage have big parts in Sasori's book)
-- **Kiri:** Gengetsu, Mangetsu, Kisame, Kimimaro
+- **Kiri:** Gengetsu, Mangetsu, Kimimaro
 - **Iwa, Kumo, Ame:** Mū, Third Raikage (Nagato and Konan are done)
 
 (Yahiko has an old quest as well. By the user's wish his death gets no event.)
 
-## Missing (51)
+## Missing (50)
 
-- **Konoha:** Sasuke, Sakura, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
+- **Konoha:** Sakura, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
 - **Suna:** Temari, Kankurō, Baki, Maki, Yashamaru
 - **Kiri:** Suigetsu, Yagura, Utakata, Ao, Chōjūrō
 - **Iwa:** Kurotsuchi, Akatsuchi, Rōshi, Han, Gari

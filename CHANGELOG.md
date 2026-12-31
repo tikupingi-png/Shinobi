@@ -1,3 +1,12 @@
+## Three Sentences, One Lie – Kisame
+- 🦈 **Kisame Hoshigaki has his own story**: eleven chapters in Kiri, Years 54 to 93. There’s a boy sitting at the end of a pier with his feet in the water. If you put yours in as well, he can hear whether you’re fibbing.
+- 🖐️ He’s got a game: three sentences, two are true, one’s a lie. He’s told you something with it once, when he was eleven. It’s taken twenty-two years until somebody works it out.
+- 🌊 **A new event in Year 79, “The Fourth Sentence”**: he’s sitting tied up on an island that swims, and he won’t talk. You play his game against him. Listen to HOW he says things, the lie can really be found.
+- 🍎 Three endings. In one of them he lives, and there’s a line painted across the pier.
+- 📦 The ninth: if he promised you something in the Cypher Division, then there’ll be a wet handprint on your shutter. And count the lunch boxes.
+- 🐟 There’s a goldfish with one eye. He’s called General, and he stays.
+- 💔 Eight choices after which he does his boots up again.
+
 ## What Does It Weigh? – Ōnoki, and Deidara
 - 🪨 **Ōnoki and Deidara share a story**: eleven chapters in Iwa, Years 62 to 95. It’s about a pebble that weighs as much as everything one’s never told anybody, and about a boy of six who can lift it with two fingers.
 - 🕊️ **A new event in Year 78, “Look, hm”**: at noon there’s a clay sparrow on the Tsuchikage’s desk. TODAY. SUNDOWN. LOOK WEST. He’s in a meeting about gravel. Get him off his crate, fly west with him, and don’t forget his glasses.

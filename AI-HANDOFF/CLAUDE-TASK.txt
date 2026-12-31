@@ -633,3 +633,13 @@ Chapter 9 is the first scene in the game at the Five Kage Summit of Year 79. It 
 only the table: Sasuke's attack isn't told, so that can still become an event.
 Tests: tools/check-onoki-story.cjs, tools/smoke-crisis-loud.js (both new).
 Next: Kisame, then batch 5 (Rin, Temari and Kankuro, Kabuto, Yugito). No Sakura.
+
+Kisame's book ("Three Sentences, One Lie") and the event of Year 79
+quests/story-kisame_hoshigaki.json (new): 11 chapters, 78 choices, Kiri, 54-93.
+Chapter 9 is the event src/crisis-fourth.js ("The Fourth Sentence").
+Ends: late (as it was), heard (somebody sat with him), home (he lives, on the pier).
+Facts: fourth.played, fourth.heard, fourth.home (cloakOff() asks for it), fourth.letter.
+Without the Akatsuki, or with Obito saved, he never leaves Kiri: the event only leaves
+a note, and chapters 6 to 8 can't be played then.
+Tests: tools/check-kisame-story.cjs, tools/smoke-crisis-fourth.js (both new).
+Next: batch 5 (Rin, Temari and Kankuro, Kabuto, Yugito). No Sakura.
