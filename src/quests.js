@@ -117,7 +117,7 @@
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
   const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
-  const EVENT_READERS={procession:['canon-itachi_uchiha']}; // an event inside a book that isn't a chapter of its own: the next chapter tells what came of it
+  const EVENT_READERS={procession:['canon-itachi_uchiha'],blindside:['canon-itachi_uchiha','canon-shisui_uchiha']}; // an event inside a book that isn't a chapter of its own: the next chapter tells what came of it
   EVENT_CHAPTERS['canon-madara_uchiha-10']=['valley',1];
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];

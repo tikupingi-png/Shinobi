@@ -763,3 +763,6 @@ Test: tools/smoke-eternal.js (new).
 Drawn faces (src/avatar.js): AVATAR.of(person), AVATAR.me(), AVATAR.char(canon id), AVATAR.look(person), AVATAR.draw(options).
 portraitHTML falls back to them, so a new screen only needs _portraitHTML(person). Canon pictures come first and stay.
 In headless tests the faces are empty unless window.SL_FACES is set. Test: tools/smoke-avatar.js.
+
+31 December, the blind side (Mukai Kohinata):
+src/crisis-blindside.js, Konoha Year 67, ends told/caught/spared/killed, sequel blindside_boy in Years 74 to 76, reasons in crisis-ways.js. tools/smoke-crisis.js now uses Year 72 as the year without an event. Tests: tools/smoke-crisis-blindside.js, tools/smoke-crisis-reasons.js. python3 tools/whats-in.py lists everything that is in the game.

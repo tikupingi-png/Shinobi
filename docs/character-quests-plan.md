@@ -34,7 +34,7 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 | Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
 | Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |
 
-Itachi has a second event since 31 December: `src/crisis-procession.js`, Konoha Year 66 (the Daimyō’s escort, the masked man, the Sharingan). Chapter 4 of his book follows it.
+Itachi has a second event since 31 December: `src/crisis-procession.js`, Konoha Year 66 (the Daimyō’s escort, the masked man, the Sharingan). Chapter 4 of his book follows it. A third one, with Shisui: `src/crisis-blindside.js`, Konoha Year 67 (Mukai Kohinata).
 
 ## Next, in this order
 

@@ -1453,6 +1453,7 @@ function afterModalChoice(){
 /*__CRISIS-SHORTWAY__*/
 /*__CRISIS-WETPAINT__*/
 /*__CRISIS-PROCESSION__*/
+/*__CRISIS-BLINDSIDE__*/
 /*__CRISIS-WAYS__*/
 /*__CRISIS-FRONT__*/
 /*__ENGINE__*/

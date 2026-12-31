@@ -2,7 +2,7 @@
 
 Written by `python3 tools/whats-in.py`. Look here, or search with `python3 tools/whats-in.py word`, before suggesting anything new.
 
-## Frozen events (44)
+## Frozen events (45)
 
 | Year | Event | What | File |
 |---|---|---|---|
@@ -28,6 +28,7 @@ Written by `python3 tools/whats-in.py`. Look here, or search with `python3 tools
 | 64 | 🏮 The short way | "The Short Way" (Year 64, Konoha) on the event engine | crisis-shortway.js |
 | 65 | 🪁 The birthday | "The Birthday" (Year 65) on the event engine | crisis-envoy.js |
 | 66 | 🐈 The Daimyō’s cat | "The Daimyō's Cat" (Year 66, Konoha) on the event engine | crisis-procession.js |
+| 67 | 👁️ The blind side | "The Blind Side" (Year 67, Konoha) on the event engine | crisis-blindside.js |
 | 68 | 🕘 One minute to nine | "One Minute to Nine" (Year 68) on the event engine | crisis-blank.js |
 | 69 | 🌊 The cliff | the cliff (Year 69) on the event engine | crisis-cliff.js |
 | 70 | 🌑 The night of the Uchiha | the night of the Uchiha (Year 70) on the event engine | crisis-massacre.js |
@@ -57,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- The blind side – Mukai Kohinata
 - Smaller foreheads
 - Everybody has a face
 - Two patterns in one – the Eternal Mangekyō
@@ -206,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.121 — Found your own clan
 - v0.5.120 — Tailed beasts, part 1-2: wild bijū + becoming a jinchūriki
 - v0.5.119 — Family life: ❤ Make Love, name your child, twins, personalities, family dinner
-- v0.5.118 — 500-tile world map

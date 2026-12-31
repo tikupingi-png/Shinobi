@@ -1,3 +1,10 @@
+## The blind side – Mukai Kohinata
+- 👁️ New frozen event in Konoha, Year 67. A man with one Byakugan sells the times of the patrols to Kiri. You go after him with Itachi and Shisui.
+- ⚔️ Mukai is a real boss. The better you know his blind side, the fairer the fight gets.
+- 🔀 Four endings: it goes as it is told, you bring him home, you let him go, or you do it yourself. Seven years later somebody comes to your door because of it.
+- 🪞 The event knows who you are. Itachi’s twin and an older brother or sister have choices nobody else gets, and the Uchiha, the ANBU, the Kage and strangers each start differently.
+- 🎭 The Hokage can recruit you for the ANBU through it. If you aren’t an Uchiha, somebody else may have an offer for you too.
+
 ## Smaller foreheads
 - 💇 The drawn faces have a lower hairline, at every age and with every hairstyle. The hair isn’t cut off at the top of the picture any more, and long hair falls into the face.
 - 🐈 The Daimyō’s cat: Shinko, the third one in Itachi’s team, and Yūki Minazuki, their teacher, are mentioned.
