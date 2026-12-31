@@ -20,3 +20,6 @@ The tool says when it is due.
 
 ## Limits
 Malice is talk, never sabotage. Nobody in the village publishes, deletes or spends money: you do, by the rules of AGENTS.md. Tell the player in two or three lines what was done, and one bit of village gossip.
+
+
+Their looks are drawn in `.claude/village/looks/` (one mask each). Use those, not the faces of the game.
