@@ -59023,7 +59023,7 @@ var TRAIN=(function(){
     s.insertAdjacentHTML('afterend','<div class="lbl">Talent <span class="trp-o">one or two</span></div><div class="iv-r" id="c-tal">'+K.map(function(k){return '<button type="button" class="lw-j" data-tal="'+k+'">'+F[k].i+' '+F[k].n+'</button>';}).join('')+'</div><div class="muted" id="c-tal-x"></div>');
     var B=Array.prototype.slice.call($('c-tal').querySelectorAll('[data-tal]'));
     function say(){B.forEach(function(b){var on=PICK.indexOf(b.getAttribute('data-tal'))>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-      $('c-tal-x').textContent=!PICK.length?'Leave it open, and life decides.':PICK.map(function(k){return F[k].n;}).join(' and ')+(PICK.length>1?': both a third faster.':': much faster than everybody else.');}
+      $('c-tal-x').textContent=!PICK.length?'Leave it open, and life decides.':PICK.map(function(k){return F[k].n+': '+F[k].d.charAt(0).toLowerCase()+F[k].d.slice(1);}).join('. ')+'. '+(PICK.length>1?'Both grow a third faster.':'It grows more than half as fast again.');}
     B.forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-tal'),i=PICK.indexOf(k);if(i>=0)PICK.splice(i,1);else{if(PICK.length>1)PICK.shift();PICK.push(k);}say();};});say();return r;};
 
   /* ==== the screen ==== */
@@ -75439,7 +75439,7 @@ var FamilyLife=window.FamilyLife=(function(){
   }
   function show(scene,auto=false){
     const f=kin(scene.actor);
-    if(!available(f)||busy())return;
+    if(!available(f)||busy()||auto&&TRAIN.away())return; // on a long journey nobody sits at the kitchen table
     const life=S;
     queueModal({stillValid:()=>S===life&&available(kin(scene.actor))&&home().done[scene.id]==null&&options(scene).length>0,title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
       choices:options(scene).map(c=>({text:c.label,fn:()=>{
