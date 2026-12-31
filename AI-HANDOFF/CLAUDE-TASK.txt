@@ -531,3 +531,17 @@ check-friction.cjs adapted. check-founding-mobile.py was adapted too but not
 run (no Python playwright here). smoke-crisis-pact.js fails about one run in
 25, before this change as well.
 Next: Kushina's first book.
+
+Kushina's first book ("Tomato")
+quests/story-kushina_uzumaki.json (new): 11 chapters, 99 choices, about 18,000
+words. Chapter 10 is the night of the Nine-Tails (Year 62); chapter 11 is about
+Naruto, with his mother or without her. Closed for the child of Minato and
+Kushina, like Minato's book, because that life has a story of its own.
+Tags: fox and foxmine are shared with the family books now; uzufallen follows
+uzFallen(), so an island that was saved has a version of its own.
+crisis-kyuubi.js: new answers names (chamber), sailor (evac), knock and noise
+(forest), shortone and ifheknocks (rite), read from her book with K('...').
+No tall artwork yet: the bar uses her normal portrait.
+Tests: tools/check-kushina-story.cjs (new), check-friction.cjs adapted.
+Next: batch 3 of docs/character-quests-plan.md (Sakumo, Chiyo and Sasori, Rock
+Lee, Hinata). No Sakura.

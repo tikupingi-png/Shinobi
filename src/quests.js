@@ -26,6 +26,8 @@
   actorBooks[GUY_BOOK]=['war3','mass','naruto'];
   const NEJI_BOOK='canon-neji_hyuga';
   actorBooks[NEJI_BOOK]=['mass','naruto'];
+  const KUSHINA_BOOK='canon-kushina_uzumaki';
+  actorBooks[KUSHINA_BOOK]=['ww2','war3','mass','naruto'];
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
@@ -90,6 +92,7 @@
   EVENT_CHAPTERS['canon-itama_senju-5']=['itama',-15];
   EVENT_CHAPTERS['canon-hashirama_senju-4']=['riverbank',-14];
   EVENT_CHAPTERS['canon-mito_uzumaki-6']=['pact',-2];
+  EVENT_CHAPTERS[KUSHINA_BOOK+'-10']=['kyuubi',62];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -99,7 +102,7 @@
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -526,6 +529,16 @@
       flag('playerWon',f['uchiha.head']==='player');
       flag('itachiWon',f['uchiha.head']==='char_itachi_uchiha'||f['uchiha.head']==='itachi');
     }
+    if(d.arcId===KUSHINA_BOOK||familyBook(d)){ // who carries the Nine-Tails this year: Mito or Kushina, the player, or nobody
+      const w=typeof bjWho==='function'?bjWho('kurama',y):{};
+      flag('foxmine',!!w.you);flag('fox',!w.you&&['char_mito_uzumaki','char_kushina_uzumaki'].includes(w.cid));flag('uzumaki',s.clan==='clan_uzumaki');
+    }
+    if(d.arcId===KUSHINA_BOOK){
+      const love=other?.charId===id&&other.alive!==false;
+      flag('partner',love);flag('married',love&&other.status==='married');
+      flag('kin',s.family?.some(a=>a.charId===id));
+      flag('uzufallen',typeof uzFallen==='function'&&uzFallen(y));
+    }
     if(d.arcId===NAORI||familyBook(d)){
       const f=s.ledger?.flags||{};
       flag('senju',s.clan==='clan_senju');
@@ -549,7 +562,6 @@
       flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
       flag('ringMine',f['kawarama.ringMine']);flag('huntMine',f['itama.huntMine']);
       flag('hischild',firstChild(s));flag('hisheart',other?.charId==='char_hashirama_senju'&&other.alive!==false&&!relative(other.charId));
-      {const w=window.BJ?.who?.('kurama',y)||{},mine=!!w.you;flag('foxmine',mine);flag('fox',!mine&&['char_mito_uzumaki','char_kushina_uzumaki'].includes(w.cid));flag('uzumaki',s.clan==='clan_uzumaki');}
       flag('peacekept',f['valley.outcome']==='peace');flag('noduel',f['valley.outcome']==='absent');
       flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
       flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');
@@ -597,6 +609,7 @@
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
     // his own child has lived all of this at home; the friend's book would be about somebody else
+    if(d.arcId===KUSHINA_BOOK&&s.cc?.pair==='minato_kushina')return 'She is your mother. Your story with her is told in “Child of Minato and Kushina”, on the “This year” board.';
     if(d.arcId==='canon-minato_namikaze'&&s.cc&&(s.family||[]).some(f=>f.charId===d.storyActor))return 'He is your father. Your story with him is told in “Child of Minato and Kushina”, on the “This year” board.';
     if(d.written.after){
       if(!d.epilogue&&x.event)return 'The campaign has ended.';
@@ -1785,7 +1798,7 @@
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
   const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
-    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a'};
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;

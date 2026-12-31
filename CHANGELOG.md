@@ -1,3 +1,15 @@
+## Tomato: Kushina has a book of her own
+- 🍅 It's raining tomatoes at the Academy. There's a girl standing on the roof with a crate. She's been here since Tuesday.
+- 🌊 A soup that's meant to taste of home. One pinch of salt, it said on the jar. She's taken all of it, and now the sea's coming down the stairs.
+- 🧹 A broom cupboard, eleven elders, and three questions that nobody's ever asked her.
+- 🧵 A red hair every twelve paces, right through the snow.
+- 🐐 A whole day without a word, for a month of puddings. The goat's a misunderstanding.
+- 🗼 Back to the island. There's a version for lives in which Uzushio fell, and one for lives in which it held out.
+- 🌶️ A kitchen twelve paces behind the front, and an order that hasn't got her name in it.
+- 🍲 Eleven pots, two hundred guests and a torn dress. Whose party it is depends on your life.
+- 🦊 The tenth chapter is the night of the Nine-Tails. The book gives you six new answers there.
+- 👟 The last chapter is about a boy with one shoe too many: with his mother, or without her.
+
 ## Later: Mito's book, written anew
 - 🗄️ It's snowing paper in the room with the drawers. There are three hundred and twelve of them. One's got a wind in it, one's got her grandmother's laugh, and the biggest one says LATER.
 - 📦 At some point it's had enough. It's coming down the stairs at night with six years in it.
