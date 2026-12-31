@@ -332,5 +332,5 @@ var CineArms=(function(){
     shock(c,a,d,19,62,'#6db8ff');
     CineBrush.shards(c,a,t,263,3.52,'#c9eeff');
   };
-  return {fan,mantle};
+  return {fan,mantle,at,tongue,burst,shock,dart};
 })();

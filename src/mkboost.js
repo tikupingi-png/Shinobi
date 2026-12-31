@@ -36,6 +36,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     txt.push(x.dodged?'dodged':x.dmg+' damage');
     return x;
   }
+  let visual;
   if(k==='trance'){
     // Itachi L: Tsukuyomi — massive psychic burst + stun, fight-ender on weak/low-HP foes
     hit(1,'genjutsu',false);
@@ -61,6 +62,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
   }else if(k==='shaper'){
     // Sasuke R: Kagutsuchi — flame spikes (+30%/50%/65% vs burning foes) + blazing flame shield
     var burning=(o.dots||[]).some(function(d){return /flame|burn/.test((d.id||'')+(d.lab||''));});
+    visual={heat:burning?1:0};
     var burnM=b.emsPeak?1.65:b.sig?1.5:1.3;
     hit(burning?burnM:1,'ninjutsu',false);
     var shM=b.emsPeak?1.45:b.sig?1.25:(mast?1.2:1);
@@ -122,10 +124,12 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     txt.push('recorded every motion — pierced guards, stripped buffs (+'+atkUp+'% ATK)');
   }else if(k==='rewind'){
     const restored=jikanRewind(c,f,b);
+    visual={restored};
     txt.push(restored>0?'three seconds rewound (+'+restored+' HP)':'no recent damage to rewind');
   }else if(k==='reality'){
     // Naori L: Reality Gaze — heavy shatter-burst, bonus vs illusions/buffs/shields and strips them
     var hasBuffs=(o.shield>0)||(o.phase>0)||((o.mods||[]).some(function(m){return (m.v||0)>0;}));
+    visual={guarded:hasBuffs};
     var rBonus=b.emsPeak?1.85:b.sig?1.65:1.45;
     hit(hasBuffs?rBonus:1,'genjutsu',true);
     o.shield=0;o.phase=0;
@@ -139,7 +143,8 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     var ePct=b.emsPeak?0.60:b.sig?0.50:0.40;
     var lowHp=o.hp>0&&o.hp<=o.maxhp*ePct;
     var lowTier=o.hp>0&&(o.lv||1)<(f.lv||1)-8;
-    if((lowHp||lowTier)&&!f.feUsed){
+    visual={sealed:!!((lowHp||lowTier)&&!f.feUsed)};
+    if(visual.sealed){
       f.feUsed=1;o.hp=0;c.sealed=o.isP?'p':'e';
       txt.push(T+' locked in an endless loop (fight-ender)');
     }else{
@@ -191,6 +196,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     hit(1,'genjutsu',false);
   }
   c.log.push('🩸 '+A+' use'+(pl?'':'s')+' '+a.n+' — '+txt.join(', ')+'.');
+  return visual;
 };
 
 /* Fate Reversal reflection & Kagutsuchi flame shield counter-burn */

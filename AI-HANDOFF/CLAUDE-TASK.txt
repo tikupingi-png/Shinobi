@@ -754,4 +754,4 @@ Tests: tools/smoke-training.js (new).
 
 31 December, the Daimyō's cat (wish of the player: Itachi's team escorts the Daimyō and Obito ambushes them):
 src/crisis-procession.js, Konoha Year 66, ends told/both, reasons in crisis-ways.js, chapter 4 of story-itachi_uchiha.json (years 66 to 67) follows it. Tests: tools/smoke-crisis-procession.js, tools/check-itachi-story.cjs.
-Not started, waiting for the player: drawn faces for the player and invented characters, merged patterns for the Eternal Mangekyō, the fifteen cinematics on codex/other-eyes.
+The player has approved the fifteen cinematics of codex/other-eyes ("tell Codex it's good"); they are merged.

@@ -19,23 +19,27 @@ var Cinematic=window.ShindaiCinema=(function(){
     if(kind==='memorial')meta.fallen=OWNEYES.fallen({isP:true});
     return {eye,eyePair:side==='I'?null:msEyePair(eye),variant:ab,meta};
   }
-  // These powers use the same scene names as their combat effect kinds.
+  // Combat and Bloodline share one lookup, including powers that predate the camera.
+  function eyeScene(id){
+    const kind=eyes[id]||MKU_AB[id]?.kind;
+    return Object.hasOwn(CineCamera.titles,kind)?kind:null;
+  }
   function eyeCast(c,act,ab,setId,side,target,visual){
     if(ab==='susanoo')return cast(c,'eye:sus');
-    const power=MKU_AB[ab];
-    const kind=eyes[ab]||(power&&MKU_SETS[power.set]?.own&&power.kind);
-    if(!kind||!CineCamera.titles[kind])return msCastVisual(act);
+    const kind=eyeScene(ab);
+    if(!kind)return msCastVisual(act);
     // A trained form is cast through the eye that supplies the flame. It may be inherited.
     const source=ENTON.act[act]&&ENTON.owns();
     const opts=eyeOptions(kind,ab,source?.set||setId,source?.side||side,target);
-    if(visual?.heat!=null)opts.meta.heat=visual.heat;
+    if(visual)Object.assign(opts.meta,visual);
+    if(kind==='beastcmd')opts.meta.beast=!!target?.beastK;
     return queue(c,kind,opts);
   }
   // The bloodline card can replay a known power. This never enters the battle queue.
   function previewEye(id){
-    const power=MKU_AB[id],source=msOwnedAbilities(S)[id];
-    if(!source||!power||!MKU_SETS[power.set]?.own||!CineCamera.titles[power.kind])return false;
-    const cine=CineCamera.details(power.kind,eyeOptions(power.kind,id,source.set,source.side));
+    const kind=eyeScene(id),source=msOwnedAbilities(S)[id];
+    if(!source||!kind)return false;
+    const cine=CineCamera.details(kind,eyeOptions(kind,id,source.set,source.side));
     return EYEFX.play('signature',{cine,title:cine.title});
   }
   if(!HEADLESS)document.addEventListener('click',e=>{
@@ -137,5 +141,5 @@ var Cinematic=window.ShindaiCinema=(function(){
     }catch(e){if(window.SL_DEBUG)console.error(e);end();}
     return end;
   }
-  return {mount,cast,squad,eyeCast,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
+  return {mount,cast,squad,eyeCast,eyeScene,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
 })();
