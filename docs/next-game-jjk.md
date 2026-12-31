@@ -5,16 +5,30 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - **The name is Blood Domain**, chosen by the player on 31 December.
 - **A game of its own**, not a part of Shindai. A life simulator like Shindai: a life, a family, heirs.
 - **Two sides to play:** a sorcerer from Jujutsu Tech, or a curse user (chosen by the player).
-- **Lineages:** the known sorcerer families to be born into: Gojō, Zenin, Okkotsu “and all these” (the player’s words; Kamo is the third of the three great families). To be worked out: what each one passes down.
+- **Lineages:** the families of the known characters, to be born into: Gojō, Okkotsu, Zenin, Inumaki and Kamo. To be worked out: what each one passes down. From the series: Gojō has Limitless and the Six Eyes, Zenin has Ten Shadows and Projection Sorcery, Inumaki has Cursed Speech, Kamo has Blood Manipulation. Copy is Yūta Okkotsu’s own technique, so his family needs an idea.
+- **More lineages** (added by the player): Fushiguro, an outcast branch of the Zenin; Kugisaki, from the countryside, with the Straw Doll Technique; and for the older eras Sugawara, Fujiwara and Abe.
 - **Clans of our own**, invented for this game (wanted by the player). Two examples of the style, not final: Kurogane, who harden their bodies into cursed steel, and Mizuchi, who control cursed water.
+- **The look: dark red** (chosen by the player), a look of its own and not the one Shindai has. Ink black behind it is only an idea. A good layout comes before anything else gets built; the first step is a picture of the main screen for the player to judge.
+- **Quests are the heart of it** (the player: “this game should be more on quest”), more than in Shindai. The years between them are the frame, not the main thing.
+- **Six Eyes and other rare gifts** can be had, by chance (the player).
+- **Credits** (the player: “If you have a good life, then you get more credits”): a finished life pays credits, a good one more. They go into the chance of a rare gift such as the Six Eyes in the next life. Only earned by playing.
+- **A map of tiles** (the player: “tiles”): read as Japan as a map, made of a thousand tiles or more. The number still has to be confirmed.
+- **Grades from 4 up to Special Grade**, with promotions after big missions (the player). Somebody has to recommend you first, then you may take the exam.
+- **Real fights** (the player: “I want like a real war … I want a real fight”). Not the system that Shindai has.
+- **A weapon system of its own, not the one from Shindai** (the player doesn’t like that one): good-looking weapons that cost money, with moves of their own, and that make your other moves stronger.
+- **Cursed tools do something different** (the player): each one changes the fight or weakens the enemy, instead of only hitting harder. See `docs/blood-domain-story-plan.md`, Cursed tools.
 - **Real character stories**, like the quests in Shindai, and new people of our own next to the known ones.
-- **Real people can be in it** (the player’s words: “you can take real people”). Read as people from history, such as Abe no Seimei or Sugawara no Michizane in the Heian era; to be confirmed.
+- **The characters of the series are in it**, and their families are what the lineages are made from (the player’s words: “the canon characters … take their lineages”).
+- **Kenjaku according to canon** (the player). The same goes for the other known characters: their bodies, dates and deaths as in the series.
 - **Different eras.** Ideas so far: the Heian era, the Meiji era, today.
 - **Could be carried over from Shindai:** lives and heirs, the event system with ways to end, fights where you read the enemy, the face maker.
 - **Would be new:** cursed techniques, domain expansions, the grades of sorcerers, curses as enemies.
 
 ## Still open
 
-- Which era comes first. Probably today, still to be confirmed. And whether one family can live through all of them.
+- The order of the eras is suggested in `docs/blood-domain-story-plan.md`, not agreed yet.
 - Whether somebody can change sides during a life.
-- Whether the invented clans come first and the known families (Gojō, Zenin, Okkotsu, Kamo, Inumaki) later, or all together.
+- Which of the invented clans join the known families, and when.
+- How domain expansions, and binding vows work, and how heirs inherit techniques.
+- Which quests come first: see the suggestion in the story plan.
+- What makes a life good. Suggestion: quests finished, people saved, promises kept, the grade reached and what the family thinks of you; for a curse user the same with their own measure. Whether credits buy a better chance or the gift itself.

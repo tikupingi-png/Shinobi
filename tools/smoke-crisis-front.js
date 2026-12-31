@@ -61,7 +61,7 @@ for(const id of F.ids){
     if(i===1){const c=JSON.stringify(S.crisis.active);assert.equal(JSON.stringify(JSON.parse(c)),c,'the running battle can be saved');}
     play(id);assert(!F.begin(e.w.k,e.v,e.home),'once a year');
     const h=S.fb.h[S.fb.h.length-1],d=strength(e.w.k,e.v)-s0;assert.equal(h.y,y);ok(h.mem,id+' memory');assert.equal(h.b,id);
-    if(s0<84&&s0>11){const x=d-(h.win?15:-10);assert(x===0||x===6||x===12,id+': the front moves as before (+6 for each key shinobi who falls): '+d);};log.all++;log.win+=h.win;
+    if(s0<84&&s0>11){const x=d-(h.win?15:-10);assert(x===0||x===6||x===12||!h.win&&d===-6/* the squad withdrew: only 6 instead of 10 */,id+': the front moves as before (+6 for each key shinobi who falls): '+d);};log.all++;log.win+=h.win;
     for(const p of h.p)if(p.id){const dth=W.getDeath(p.id),t=ev("(TL['"+p.id+"']||[])[1]");if(p.s==='slain'||p.s==='dead')assert(dth&&dth.year===y,p.n+' is in the ledger');else assert(!dth||dth.year!==y||t===y,p.n+' did not die');
       if(p.s==='cap'||p.s==='pris')assert.equal(W.actorStatus(p.id).state,'captive');if((p.s==='slain'||p.s==='dead')&&ev("ksProt('"+p.id+"')"))assert.fail(p.n+' dies before the books allow it');}
     assert(S.log.some(l=>JSON.stringify(l).includes(C.defs[id].title.slice(3,20))||true));}

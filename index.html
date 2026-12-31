@@ -25352,7 +25352,7 @@ At the next test you don’t look at your own paper. You look at hers.
 She writes quickly. She’s finished before anybody else. All of it’s right, even the question the teacher got wrong himself.
 Then she looks up. She counts something, with her eyes, in your direction. And she takes the rubber and rubs out number seven.
 > Rub out one of yours. => She sees it. Her eyes narrow. She rubs out another. So do you. By the time the bell goes you’ve both got nearly nothing left on your papers, and you’re having the time of your life. -> race ; keep:rubbed ; happy+3
-> Pull her out into the yard at break. “You do that ON PURPOSE.” => “Not so loud,” says Ritsu. Not angry. Frightened. She looks over at the fence, where the man who sells umbrellas is standing. -> race ; keep:caught
+> Pull her out into the yard at break. “You do that ON PURPOSE.” => “Not so loud,” says Ritsu. Not angry. Frightened. She looks over at the fence, where the man who sells umbrellas is standing. -> race ; keep:caughther
 > Write on a scrap of paper: WHY? Push it over. => It comes back. Under your word there’s a tiny drawing: a nail sticking out of a board, and a hammer. -> race ; keep:note
 # race
 Then there’s sports day. Once round the lake. Everybody runs.
@@ -29792,7 +29792,7 @@ In the evening you’re sitting by the river, where the raft is lying on the bot
 [denied:He’s sitting a bit further away than usual. He’s building something out of mud, and he doesn’t ask you whether you want to join in.|He’s leaning against you, sticky all over. He’s heavier than he looks, like everything that you’ve got to carry.]
 “When I’m big,” says Naruto, “everybody has to look at me. And then they’ll SEE me.” He says it to a frog.
 > [toldearly:“I can already see you.”|“I can see you already.”] => He turns round and checks. He looks very closely, first in one of your eyes and then in the other. “Yes,” he says, satisfied. “There I am.” -> end ; keep:seen ; bond:N+6 ; log:I lost him at the fair for ten minutes, or I nearly did. He said he hadn’t moved.
-> “First you’ve got to catch me!” => You run. You’re much too fast for him, and after three steps you notice, and you do what Dad would have done. You run at the speed of ordinary people. He catches you. He tells the whole village. -> end ; keep:caught ; bond:N+7 ; happy+4 ; log:He caught me. I’ve got witnesses.
+> “First you’ve got to catch me!” => You run. You’re much too fast for him, and after three steps you notice, and you do what Dad would have done. You run at the speed of ordinary people. He catches you. He tells the whole village. -> end ; keep:caughtnaruto ; bond:N+7 ; happy+4 ; log:He caught me. I’ve got witnesses.
 > ?denied| “I didn’t mean it, at the stall.” => “All right,” says Naruto. He goes on building. He’s so small that he doesn’t know yet that one could say anything else. You know it, though. -> end ; bond:N+3 ; keep:sorry7 ; log:I said he wasn’t with me. He let go of my hand very carefully.
 > Say nothing. It’s been a long day => You take him [apart:back to the fence. He crawls through the gap by himself. He only just fits these days.|home. He falls asleep on the stairs, in the middle of a word.] -> end ; bond:N+1 ; log:Fair day. Two hours are a long time.`},
 
@@ -29830,7 +29830,7 @@ Naruto’s [fetched:been so quiet that you’d forgotten him. That’s never hap
 > ?apart&!told_n| Tell him. All of it => It takes until it’s dark. He doesn’t interrupt you once. At the end he goes over to the mirror and pushes his hair up at the back. “I HAVE a dad,” he tells the mirror. Then he turns round, and his face is all in pieces. “And I had YOU? The whole TIME?” -> doit ; keep:told_n ; bond:N+16 ; trauma+3
 > ?apart&!told_n| “Lots of people have yellow hair.” => “Yes,” says Naruto after a while. “That’s true.” He puts the photo back very straight. You promised that you’d protect him. It’s only that you can’t remember any more what from. -> doit ; keep:lied_n ; bond:N-5 ; happy-6
 > ?!apart/told_n| Tell him about the knife in the rice => You tell him about the foot, the helmet, and the tomato in the wood. You do the noise with a wet towel. He laughs till he falls off the chair. Then he says, “Again,” and you tell it again. By the third time he’s in it himself, and you let him. -> doit ; keep:shared ; bond:N+10 ; heal+3
-> ?!apart/told_n| “He was never there.” => It’s true as well. Naruto goes a bit pale. “Oh,” he says. He puts the photo down on its face. You see straight away that you’ve taken away the only dad he had, the one on the mountain, and haven’t given him another one for it. -> doit ; keep:bitter ; bond:N-6 ; happy-4
+> ?!apart/told_n| “He was never there.” => It’s true as well. Naruto goes a bit pale. “Oh,” he says. He puts the photo down on its face. You see straight away that you’ve taken away the only dad he had, the one on the mountain, and haven’t given him another one for it. -> doit ; keep:saidbitter ; bond:N-6 ; happy-4
 # doit @N
 On Sunday you do number two.
 It was Naruto’s idea. [lied_n:He doesn’t know whose list it is. “Somebody’s got to do it,” he said when he saw it. “It’s SAD if nobody does it.”|“If he can’t, WE have to,” he said. He couldn’t see what there was to think about.] So you’re sitting by the river with a rod made of a broomstick. He’s put on three pairs of socks for it, he doesn’t say why.
@@ -30008,7 +30008,7 @@ After dinner Naruto puts something on the table. It’s a piece of paper, folded
 [gaveknife:On his belt he’s got the knife with three points. “I only threw it once,” he says. “In the war. And you came. I hadn’t even finished saying radish.”|cc_me:“You needn’t bring him anything,” says Naruto and points at your tummy with his chopsticks, quite naturally. “But he can come too. If he behaves.” Deep down in there somebody snorts.|]
 > “Tomorrow. At six. In the MORNING.” => “You’ll be late,” says Naruto. You hold up six fingers. He puts his own against them, one after the other. He doesn’t know why that makes you look like that. You’ll tell him. You’ve got a week. -> river10 ; keep:week ; bond:N+6 ; happy+6
 > Tick off number five. “Naruto: everything” => “That’s not finished, though!” he protests. You look at him, from the headband down to the odd socks. “No,” you say. “But it’s going well.” -> river10 ; keep:ticked5 ; bond:N+7 ; heal+5
-> ?bitter/swallowed/angry8| “I was angry with him for so long.” => It gets quiet, but not in a bad way. “Me too,” says Naruto. “I hit the mountain once. It hurts.” [F:Your father’s turned off the stove. He comes over and sits down with you, in the apron. He’s got time.|He shows you the knuckle. It’s crooked. He’s quite proud of it.] -> river10 ; keep:letgo ; bond:N+6 ; heal+8
+> ?saidbitter/swallowed/angry8| “I was angry with him for so long.” => It gets quiet, but not in a bad way. “Me too,” says Naruto. “I hit the mountain once. It hurts.” [F:Your father’s turned off the stove. He comes over and sits down with you, in the apron. He’s got time.|He shows you the knuckle. It’s crooked. He’s quite proud of it.] -> river10 ; keep:letgo ; bond:N+6 ; heal+8
 # river10 @N
 Six in the morning. The river’s got its fog on. You’re sitting on the bank with a rod, a frying pan and the rice pot, because that was on the list.
 You’re on time. You’re so much on time that the ducks are still asleep.
@@ -62595,7 +62595,7 @@ He catches her before the cat can object. “What do you two intend to be when y
 > Put Yura on your shoulders => Your father puts the ruler across both heads. “That counts as one very peculiar ninja.” -> rule ; keep:pair ; do:md_sis
 # rule
 [md_mum:Your mother adds a line above his. “That’s my record. I had a broom.”|There is one more mark above all the others.] You want to know what the top line is for.
-> Call it the height of the next clan head => Yura starts practising on a stool. -> end ; keep:head ; stat:willpower+1
+> Call it the height of the next clan head => Yura starts practising on a stool. -> end ; keep:nexthead ; stat:willpower+1
 > Ask Dad to carry you up to it => For a little while the whole camp fits inside your hand. -> end ; bond:F+5 ; keep:carried
 `),
 ch(-7,-5,'The little general','The practice yard','Your uncle has put a toddler in command.',`
@@ -62645,7 +62645,7 @@ ch(-2,-1,'A second shadow','Under the eaves','There are two cups on the step.',`
 ch(0,0,'The shortest speech','The first council','A chair has been carried out of the hall.',`
 # seat @F
 The village has a name now. Outside the meeting hall your father is trying to fit a chair through the door sideways. “They don’t need it,” he says.
-[head:You used to think being in charge was a matter of height.|You remember looking down on the whole camp from his shoulders.]
+[nexthead:You used to think being in charge was a matter of height.|You remember looking down on the whole camp from his shoulders.]
 > Carry the other end back inside => Nobody speaks. You leave the chair at the table. -> seat2 ; keep:stay ; bond:F+5
 > Tell him you want that seat one day => “Then learn who built it.” He takes you to the carpenter. -> seat2 ; keep:ambition ; stat:willpower+2
 > Ask Hashirama for a hearing => [H:He orders a second chair for you.|The clerk puts your name down.] -> seat2 ; keep:hear ; bond:H+5

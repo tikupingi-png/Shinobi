@@ -1,3 +1,6 @@
+## Three memories that got mixed up
+- 🧠 Three childhood stories kept something under a word that later got a second meaning. A child of Madara who grew up to lead the clan was given a memory they never had. Each story has its own word again.
+
 ## Make your own face
 - ✏️ With a new life you make your own face: nine hairstyles, any hair colour, skin, eyes, beard, marks, scars, mask, dark glasses and the colour of your clothes. You see it as a child, a teenager, grown up and old.
 - 🔁 You can change it whenever you like during the game: tap your face at the top, or ☰ Menu → Change your face. It costs nothing.

@@ -49,7 +49,7 @@ He catches her before the cat can object. “What do you two intend to be when y
 > Put Yura on your shoulders => Your father puts the ruler across both heads. “That counts as one very peculiar ninja.” -> rule ; keep:pair ; do:md_sis
 # rule
 [md_mum:Your mother adds a line above his. “That’s my record. I had a broom.”|There is one more mark above all the others.] You want to know what the top line is for.
-> Call it the height of the next clan head => Yura starts practising on a stool. -> end ; keep:head ; stat:willpower+1
+> Call it the height of the next clan head => Yura starts practising on a stool. -> end ; keep:nexthead ; stat:willpower+1
 > Ask Dad to carry you up to it => For a little while the whole camp fits inside your hand. -> end ; bond:F+5 ; keep:carried
 `),
 ch(-7,-5,'The little general','The practice yard','Your uncle has put a toddler in command.',`
@@ -99,7 +99,7 @@ ch(-2,-1,'A second shadow','Under the eaves','There are two cups on the step.',`
 ch(0,0,'The shortest speech','The first council','A chair has been carried out of the hall.',`
 # seat @F
 The village has a name now. Outside the meeting hall your father is trying to fit a chair through the door sideways. “They don’t need it,” he says.
-[head:You used to think being in charge was a matter of height.|You remember looking down on the whole camp from his shoulders.]
+[nexthead:You used to think being in charge was a matter of height.|You remember looking down on the whole camp from his shoulders.]
 > Carry the other end back inside => Nobody speaks. You leave the chair at the table. -> seat2 ; keep:stay ; bond:F+5
 > Tell him you want that seat one day => “Then learn who built it.” He takes you to the carpenter. -> seat2 ; keep:ambition ; stat:willpower+2
 > Ask Hashirama for a hearing => [H:He orders a second chair for you.|The clerk puts your name down.] -> seat2 ; keep:hear ; bond:H+5

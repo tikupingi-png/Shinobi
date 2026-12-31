@@ -811,7 +811,7 @@ At the next test you don’t look at your own paper. You look at hers.
 She writes quickly. She’s finished before anybody else. All of it’s right, even the question the teacher got wrong himself.
 Then she looks up. She counts something, with her eyes, in your direction. And she takes the rubber and rubs out number seven.
 > Rub out one of yours. => She sees it. Her eyes narrow. She rubs out another. So do you. By the time the bell goes you’ve both got nearly nothing left on your papers, and you’re having the time of your life. -> race ; keep:rubbed ; happy+3
-> Pull her out into the yard at break. “You do that ON PURPOSE.” => “Not so loud,” says Ritsu. Not angry. Frightened. She looks over at the fence, where the man who sells umbrellas is standing. -> race ; keep:caught
+> Pull her out into the yard at break. “You do that ON PURPOSE.” => “Not so loud,” says Ritsu. Not angry. Frightened. She looks over at the fence, where the man who sells umbrellas is standing. -> race ; keep:caughther
 > Write on a scrap of paper: WHY? Push it over. => It comes back. Under your word there’s a tiny drawing: a nail sticking out of a board, and a hammer. -> race ; keep:note
 # race
 Then there’s sports day. Once round the lake. Everybody runs.
