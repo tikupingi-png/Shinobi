@@ -3,6 +3,7 @@
 const withPage=require('./cine-render'),fs=require('fs'),path=require('path'),os=require('os');
 const {spawn,execFileSync}=require('node:child_process'),{once}=require('node:events');
 const profiles={
+  tomoe:[['tomoe1',2.45],['tomoe2',1.22],['tomoe3',1.2]],
   eternal:[
     ['eternal',.97,'First pattern'],['eternal',2.93,'At the door'],['eternal',4.99,'Eternal']
   ]

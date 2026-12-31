@@ -43,5 +43,22 @@ withPage(async p=>{
     if(seen.length!==2)throw Error('duplicate');
   });
   await skip();
+  await p.setViewportSize({width:834,height:1194});
+  await p.evaluate(()=>{
+    const G=ShinobiLife;
+    window.SL_AUTO=true;G.newLife({name:'Aoi',clan:'clan_uchiha',village:'village_konoha',sex:'f',by:40});
+    const s=G.state();s.age=9;s.tp=12;delete s.kg.kg_sharingan;
+    window.SL_AUTO=false;shots.length=0;G.awaken('kg_sharingan','test');
+  });
+  for(let stage=1;stage<=3;stage++){
+    if(stage>1)await p.evaluate(stage=>{
+      ShinobiLife.state().kg.kg_sharingan.mastery=SHINOBI_DATA.kgs.kg_sharingan.stages[stage].th-1;
+      ShinobiLife.trainKG('kg_sharingan');
+    },stage);
+    assert.deepEqual(await p.evaluate(()=>shots.map(x=>[x.kind,x.length])),[['tomoe'+stage,stage===1?3:1.5]]);
+    await skip();
+    await p.evaluate(()=>{shots.length=0;});
+  }
+  console.log('PASS three tomoe through awakening and training');
   console.log('PASS successful transplant, unknown donor, skip, no duplicate, motion, audio and unchanged save');
 },{gpu:false}).catch(error=>{console.error(error);process.exit(1);});

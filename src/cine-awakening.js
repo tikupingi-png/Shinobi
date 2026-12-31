@@ -2,8 +2,8 @@
 // paths supplied at that instant, even if a different life is loaded before it ends.
 var CineAwakening=(function(){
   const {sin,cos,PI}=Math;
-  const duration={eternal:6};
-  const titles={eternal:'Eternal Mangekyō'};
+  const duration={eternal:6,tomoe1:3,tomoe2:1.5,tomoe3:1.5};
+  const titles={eternal:'Eternal Mangekyō',tomoe1:'First tomoe',tomoe2:'Second tomoe',tomoe3:'Third tomoe'};
   const images=new WeakMap();
   function load(o){
     const paths=[o.meta.own,o.meta.donor,o.meta.merged];
@@ -24,7 +24,58 @@ var CineAwakening=(function(){
       merged:d?mkuImgFor(id,true):null,name:d?name||MKU_SETS[d].name:'',kin:!!kin});
   }
   const tau=PI*2;
+  function tomoe(n){return play('tomoe'+Math.min(3,Math.max(1,n)),{});}
+  // The pane of the lit house bends with the curve of the iris. The blink hides the change.
+  function child(c,w,h,o,t){
+    const n=Number(o.kind.slice(-1)),first=n===1;
+    const {at}=CineArms,{path,paint,veil,S,ease}=CineBrush,{dot,ring,line}=CineInk(c,{});
+    const scale=Math.min(w/824,h/595),b=first?S((t-.75)/.18)-S((t-.98)/.25):0;
+    const move=first?S((t-1.11)/1.34):S((t-.19)/.95);
+    const f=first?S((t-.9)/.26):1;
+    c.save();c.translate(w/2,h/2);c.scale(scale,scale);
+    c.globalAlpha=S(t/.14)*(1-S((t-o.length+.23)/.23));
+    veil(c,-6,-2,422,287,'#900e04',.35*f);
+    const a=1-b;
+    const lid='M-349 38Q-108 '+(128-603*a)+' 348 -24Q110 '+(141+246*a)+' -349 38';
+    path(c,lid,paint(c.createLinearGradient(0,-201,0,180),'#301114','#e2c6af','#fff6e3','#e6b6a4'),'#38100c',6);
+    c.save();c.clip(new Path2D(lid));
+    const k=1+.09*sin(move*PI);
+    at(c,-16,-11,0,k,k,()=>{
+      dot(0,0,185,'#0e0709');
+      at(c,0,0,0,1,1,()=>{
+        dot(0,0,179,paint(c.createRadialGradient(0,0,11,0,0,180),'#8e0400','#fe210b','#b10605','#300306'));
+        for(let i=0;i<92;i++){
+          const r=107+27*cos(i*67);
+          line([r*cos(i),r*sin(i),172*cos(i),172*sin(i)],'#49000040',2);
+        }
+        ring(0,0,106,'#390002',3);ring(0,0,174,'#0c0004',5);
+        // Existing marks ease to their new spacing. The last mark buds into two.
+        for(let j=0;j<n;j++){
+          const start=first?PI:tau*Math.min(j,n-2)/(n-1);
+          const turn=-PI/2+start*(1-move)+tau*j*move/n;
+          const size=!first&&j===n-1?.34+.66*move:1;
+          at(c,0,0,turn,1,1,()=>at(c,106,0,0,size,size,()=>{
+            path(c,'M-23 4C-28 -29 17 -31 24 -6C32 19 13 48 -22 52Q1 39 1 23Q-17 26 -23 4Z','#0a0104');
+          }));
+        }
+      },f);
+      dot(0,0,39+11*(1-move),'#080107');
+      at(c,-53+19*t,-61,-.12,.87,.87,()=>{
+        veil(c,0,0,160,119,'#ffb152',.64);
+        path(c,'M-85 -45Q-12 -67 75 -48L86 35Q0 23 -91 42Z','#ffdf9c');
+        for(const x of [-59,-11,24,55])line([x,-55,x*1.1,39],'#51322d',5);
+        path(c,'M-91 -10Q0 -22 80 -13M-91 22Q0 10 82 20',null,'#523029',5);
+        path(c,'M-75 48Q-39 -21 42 -26L8 -34Q10 -38 -28 -19L-55 -48 -37 -14 -99 35','#120b0d');
+        for(let j=0;j<7;j++)CineLegacy.leaf(c,-62+21*j,-24+16*sin(j+t),j,.28,t+j,'#bb320a');
+      },first?1-S((t-.64)/.31):0);
+      dot(-93,-93,17,'#fff7e2bb');dot(-60,-104,6,'#fff7e2');
+    });
+    c.restore();
+    path(c,lid,null,'#090106',16);
+    c.restore();
+  }
   function paint(c,w,h,o,t){
+    if(o.kind!=='eternal')return child(c,w,h,o,t);
     const {at}=CineArms,{path,paint,veil,S,ease}=CineBrush;
     const {dot,ring,line}=CineInk(c,{});
     const {name,kin}=o.meta,art=images.get(o)||[];
@@ -90,5 +141,5 @@ var CineAwakening=(function(){
     }
     c.restore();
   }
-  return {duration,titles,load,eternal,paint};
+  return {duration,titles,load,eternal,tomoe,paint};
 })();
