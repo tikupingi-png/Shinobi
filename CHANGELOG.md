@@ -1,3 +1,7 @@
+## Two patterns in one – the Eternal Mangekyō
+- ♾️ **Your Eternal Mangekyō is your own pattern and that of the eyes you were given**, in one: 105 new patterns, one for every pair. In the eye scenes you see the second one turn into yours.
+- 🎞 **Fifteen more eye animations** by Codex: the inherited techniques of Izuna, Fugaku, Kagami and Tajima, and time, fate and flame for Madara, Naori, Naka and Sasuke. Every Mangekyō power has a scene now, and Clan → Bloodline plays it for you.
+
 ## The Daimyō’s cat – a new event for Itachi
 - 🐈 **Year 66, time stands still**: Itachi’s team escorts the Daimyō, and a man with a mask is standing at the bend with the oak. He can’t be beaten. Whether both boys come home is up to you.
 - 👁️ Here Itachi gets the Sharingan. How it happens depends on what you did on that road.

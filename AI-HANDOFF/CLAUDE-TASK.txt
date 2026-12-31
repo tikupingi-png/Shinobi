@@ -755,3 +755,7 @@ Tests: tools/smoke-training.js (new).
 31 December, the Daimyō's cat (wish of the player: Itachi's team escorts the Daimyō and Obito ambushes them):
 src/crisis-procession.js, Konoha Year 66, ends told/both, reasons in crisis-ways.js, chapter 4 of story-itachi_uchiha.json (years 66 to 67) follows it. Tests: tools/smoke-crisis-procession.js, tools/check-itachi-story.cjs.
 The player has approved the fifteen cinematics of codex/other-eyes ("tell Codex it's good"); they are merged.
+
+31 December, the Eternal Mangekyō carries two patterns (approved by the player):
+mkuMerged() in src/mkuniq.js picks mangekyo/eternal/<a>-<b>.webp from the own set and S.mk.donorSet. tools/eternal-eyes.py makes the pictures; run it after adding a Mangekyō set. Without a known donor the old picture stays. Other people's eyes: imgFor(set, ems, true).
+Test: tools/smoke-eternal.js (new).

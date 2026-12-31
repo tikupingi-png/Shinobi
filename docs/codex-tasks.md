@@ -1,59 +1,52 @@
-# Tasks for Codex (round 3): all character stories
+# Tasks for Codex (round 4): animations
 
-**This replaces round 2.** The split is now simple: Codex writes and builds every character story. Claude builds the big events. Pain's attack is no longer yours.
-If you already started one of the four scripts from round 2, keep it and use it when that character's turn comes.
+**The player has seen your fifteen eye animations and says: it's good.** They are merged (`codex/other-eyes`). This list replaces round 3; the stories are with Claude now.
 
 ## Ground rules
-- Start from the newest `main` (v0.5.194 or later): merge it into your branch first. Branch: `codex/stories`. Push after every finished character, so each can be released separately. No pull request, no push to `main` or to the `claude/` branch, no force-push.
-- Your files: `src/quests.js`, `src/quests.css`, `quests/story-*.json`, `quests/arcs-shisui.json`, `src/story154154mod.js`, story checks in `tools/`, `docs/stories/`.
-- Claude's files, do not edit: every `src/crisis*.js`, `src/story.js`, `src/game.js`, `src/eras.js`, `src/warstory.js`, the other `quests/*.json`, and the dating and marriage code (`src/family.js`, `src/romance*.js`, `src/relationships154mod.js`, `src/kin.js`, `src/social.js`, `src/cleanup.js`). If you need a line there, write it in your report.
-- Do not commit `index.html`. Never skip or weaken a test. Reports: only `docs/codex-reports/stories.md`, a few lines per character. No long reports.
+- Start from the newest `main`. Branch: `codex/animations-4`. One commit per job below, push after each. No pull request, no push to `main` or a `claude/` branch, no force-push.
+- Don't commit `index.html`. Claude rebuilds it when merging.
+- Follow `docs/animation-rules.md`: first cast in full, repeats in 1.35 seconds, a tap skips, sound and reduced motion are respected. Combat owns costs and results; a scene only shows them.
+- **Pictures first.** For each job, put one still per technique into a contact sheet and a short preview video into `docs/`. The player looks at them before anything is merged.
+- Nothing modern anywhere: no screens, buttons, neon lines, scanning effects. No arrows or signs that look like a rewind button. Ink, paper, wood, fire, cloth, weather, animals.
+- One technique, one idea. If two scenes would look alike with the colours swapped, think of another picture for one of them.
+- Look a technique up in `data.js` (`tq_` + the name below) and draw what its text says.
 
-## What the owner wants from every story and event (most important part)
-- "A real playable anime": real conversations, a real storyline. You meet the person, a relationship grows, they remember what you said and did and bring it up years later.
-- The old stories are office errands (which time goes on the board, which report to sign). That is exactly what is wrong. No clicking and hoping: choices follow from the scene, show who you are, and have visible results.
-- Every chapter unique in shape: talk, spar, chase, stealth, siege, funeral, dinner, rescue, betrayal... never one template with swapped names. No filler.
-- About 10 chapters per character, 5-10 minutes each: several scenes with back-and-forth dialogue. The end is the character's own turning point (Minato: the Nine-Tails night), not "they teach you a technique". Techniques may be learned on the way.
-- Role depends on the player's life: classmate, student, squadmate, friend, rival, enemy, by age, village, rank and earlier history. Never treat a stranger as a friend; first meetings are first meetings.
-- Close to canon. Fate can change, but it is hard and earned. Dead or unavailable people never appear alive (WLEDGER).
-- Romance is possible but optional, and the character can say no. Teens only with teens of about the same age, and innocent: a crush, a walk, a date, holding hands, at most a kiss. Never anything sexual with or about anyone under 18, and never an adult with a minor. Adults: romantic, fade to black, never explicit. Respect existing marriages.
-- Tone sample the owner liked: Minato sits on the training post eating a sandwich he clearly made himself. "You were watching my feet, not my hands. Nobody does that." Replies: "Your feet moved before you decided." / "I was looking for a way to beat you." / "Honestly? I was looking at the sandwich."
-- Plain, vivid English, short lines, humour and warmth. Works at 390px width in all five themes.
+## 1. The awakening of the Eternal Mangekyō (first)
+There are 105 patterns, one for every pair of eyes, but this is **one scene for all of them**.
+- Both eyes against black, the player's own pattern (`mkuImgFor(set)`). It turns, slows down and stops.
+- The donor's pattern (`S.mk.donorSet`) comes up from behind like a face from deep water. Show whose eyes they were: the name, quietly, and for a relative one short memory (two hands, a doorway, a lamp going out).
+- The two patterns turn against each other and lock into the merged one (`mkuImgFor(set, true)`, `mangekyo/eternal/<a>-<b>.webp`). At that moment everything's in focus: the strain is gone, the red veins fade, the world is sharp again.
+- Without a known donor (old saves): only the own pattern, which closes and opens anew.
+- About 6 seconds, once, when the transplant takes. In fights keep the present short change of patterns.
 
-## Order
-1. Minato: done, released in v0.5.194, and the owner likes it. It is the bar for quality, not a template for plot or structure.
-2. **Now: Obito. Push it, then stop so the owner can play it.**
-3. Kakashi: done by Claude in v0.5.197 (`tools/check-kakashi-story.cjs`). Do not reuse its running jokes, shapes or structure.
-4. After that, one at a time: Itachi, Fugaku, Shisui, Tsunade, Tobirama, Killer B, Hanzo, Kitsuchi.
+## 2. The first tomoe
+A child's first Sharingan. No fight pose. A black eye, something reflected in it, one blink, one tomoe that turns half a circle and stays there. 3 seconds. Then the second and third tomoe, 1.5 seconds each: the new one splits off from the last.
 
-## The dates since v0.5.194 (use these, the old ones are wrong)
-- Second War 44-50, the Sannin and Hanzo 50, Third War 52-61, Kannabi 61, Nine-Tails 62, Uchiha night 70, Konoha Crush 75, Pain and the Fourth War 79. Births and deaths: `TL` in `src/game.js`. Wars: `WARS`. Read them from there, never from memory.
-- The old chapters keep running until you replace them; I only moved their years and ages.
+## 3. The great clan jutsu
+Rank S, one at a time, in this order. Three first: these clans get their own rules in fights next.
+| Technique | What has to be seen |
+| --- | --- |
+| `nara_living_shadow_court` | Shadows get up from the ground and take their seats. The enemy is standing in the middle of a court. |
+| `akimichi_titan_form` | House-high. We only see him in pieces: a hand on a roof, a foot in a river. |
+| `hyuga_thousand_palm` | Strikes so fast that only the points stay visible, going out one after the other like lamps in a street. |
+| `aburame_hive_burial` | A living mound closes. At the end one single beetle comes out. |
+| `inuzuka_three_headed_wolf` | One person and two dogs jump, and one animal lands. |
+| `yamanaka_thousand_petals` | A storm of petals, beautiful until the first one cuts. |
+| `hatake_white_fang_unbound` | One white line across a dark field. Then nothing. |
+| `sabaku_great_desert_burial` | The desert closes like a hand and is smooth again afterwards. |
+| `yuki_ice_age` | Frost runs over the field; breath stops in the air. |
+| `hozuki_flood_dominion` | Water up to the knees, and it has eyes. |
+| `yotsuki_storm_sovereign` | Lightning that walks. |
+| `terumi_volcano_form` | Every step leaves glowing prints. |
+| `hoshigaki_shark_sovereign` | A fin, a shadow, teeth. |
+| `fuma_storm_of_a_thousand_blades` | A sky full of blades hanging on wires, and one finger. |
+| `senju_true_thousand_hands` | The colossal wooden Buddha. Take your time with the size. |
+| `namikaze_yellow_flash` | We're always too late: only the kunai still trembling. |
+| `senju_strength_of_hundred` | The mark on the forehead opens and runs over the skin like ink. |
+| `uzumaki_eight_trigrams_seal` | An altar, candles, two seals laid over one another. |
 
-## Obito
-- Born 48, so 9 to 13 years old in his chapters before the bridge. The bridge is the event `kannabi` (Konoha) or `kannabi_iwa` (Iwa) in year 61, in `src/crisis-kannabi.js`. Read that file first. Do not stage the bridge, the cave or Rin's death again.
-- Read `CRISIS.past('kannabi')` and `S.saved.char_obito_uchiha`. If he is lost, the ledger holds him as `missing` with `lost:1` until 79: everybody believes he is dead. He may not speak or be named as alive to anyone in those years.
-- Two different lives must work: Obito came home, or he did not. The chapters after 61 are not the same scenes with another name in them.
-- Five short follow-ups to the bridge exist already (`AFT-KAN-...`). Do not repeat their scenes.
-- In `quests/story-obito_uchiha.json` and `quests/story-kitsuchi.json`, `eventFrom` closes the old chapters that told the bridge a second time. Remove it in the new version, and update `tools/check-actor-arcs.cjs` to match.
+## 4. The bend with the oak
+For the event `procession` (Konoha, Year 66): time stops. The banner, the cat in the sedan chair and a leaf hang in the air, and one person goes on walking. 3 seconds, once.
 
-**Do not copy a scheme.** Not from Tsunade's story, not from the old stories, not from one of these four to the next. `docs/tsunade-story.md` only shows how to write a script down (headings, choices, results). Its plot, chapter order and scene pattern are not a template.
-
-Before writing each story, answer these in two or three lines at the top of the file:
-- What is this story about that only this character could carry?
-- How does the player meet them, and what are they to each other by the end?
-- What happens in each chapter that happens in no other chapter, in any of the stories?
-
-Then read it back as a player. If a chapter still works after swapping in another character's name, rewrite it. If a chapter is about a report, a list, a route or a roster, throw it out.
-
-## Minato
-Meeting him (your role depends on your life) → friendship, his dream of becoming Hokage, Kushina, Flying Raijin along the way → the Third War → Kannabi Bridge and losing Obito → Hokage, he trusts you with the secret of Kushina's seal → the Nine-Tails night. He does not end by teaching you a technique.
-- The Nine-Tails night already exists as a playable event: `src/crisis-kyuubi.js`. Lead into it and react to its result (`CRISIS.past('kyuubi')`). Do not write a second one.
-- Kannabi Bridge is an event: id `kannabi`, year 61. Chapters 8 and 9 open after it.
-
-## Tsunade
-The current version is well written but has too much paperwork and too little of her. Keep the bell duel, the retreat in the rain and the breakfast before she leaves. New arc: a real first meeting → friendship and her gambling → the war beside Jiraiya and Orochimaru → losing Nawaki, then Dan, as the heart of the story → her fear of blood → she leaves the village, and what you are to her decides how the goodbye goes.
-
-## How to build it
-One small shared engine for written scenes: dialogue, replies, role variants, memories that come back later, checks and fights through the existing battle engine, results through `WLEDGER`. Each story is data in its own JSON file. No separate block of code per character. Remove the old template (`chronicleChapters`) once no story uses it. Old saves need no support.
-Add a check that walks every route: no dead ends, nobody dead or absent speaks, the romance age rules hold, no two chapters share the same structure.
+## When something's done
+A few lines in `AI-HANDOFF/CLAUDE-TASK.txt`: branch, files, tests, where the preview is. Nothing long.

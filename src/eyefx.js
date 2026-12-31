@@ -128,9 +128,10 @@ var EYEFX=(function(){
   function ring(c,r,w,col){c.beginPath();c.arc(0,0,r,0,7);c.lineWidth=w;c.strokeStyle=col;c.stroke();}
   function tomoe(c,r,n,R0,z){for(var i=0;i<n;i++){c.save();c.rotate(i*Math.PI*2/n-Math.PI/2);c.translate(R0,0);disc(c,0,0,z,'#0a0000');c.beginPath();c.moveTo(z,0);c.quadraticCurveTo(z*1.15,z*1.9,-z*.9,z*2.15);c.quadraticCurveTo(z*.1,z*1.2,-z*.35,z*.6);c.fillStyle='#0a0000';c.fill();c.restore();}}
   function art(f){if(!IMG['/'+f]){var im=IMG['/'+f]=new Image();im.src='eyefx/'+f+'.webp';}return IMG['/'+f];}
-  function picture(id){var ems=/\+ems$/.test(id),set=id.replace('+ems','');if(!IMG[id]){var im=IMG[id]=new Image();im.src=mkuImgFor(set,ems);}return IMG[id];}
+  function picture(id){var ems=/\+ems$/.test(id),src=mkuImgFor(id.replace('+ems',''),ems);if(!IMG[src]){var im=IMG[src]=new Image();im.src=src;}return IMG[src];} // by picture: another life has other eyes
+  function layered(id){var b=id.replace('+ems','');return b!==id&&!!(MKU_SETS[b]?.own||mkuMerged(b));}
   function preloadEye(id){
-    if(id.endsWith('+ems')&&MKU_SETS[id.slice(0,-4)]?.own)picture(id.slice(0,-4));
+    if(layered(id))picture(id.slice(0,-4));
     return picture(id);
   }
   /* the pattern, middle at 0,0: a = how far it has appeared, turn = angle, t = time */
@@ -147,7 +148,7 @@ var EYEFX=(function(){
     disc(c,0,0,r,'#ff1a08');c.globalAlpha=a;c.rotate(turn);
     var im=picture(eye),base=eye.replace('+ems','');
     // Keep the original pattern visible while the second layer turns into place.
-    if(base!==eye&&MKU_SETS[base]?.own){
+    if(layered(eye)){
       var original=picture(base),phase=ease(fast?(t-.32)/.23:(t-1.25)/.87);
       if(!im.naturalWidth)im=original;
       else if(phase<1&&original.naturalWidth){
@@ -157,7 +158,7 @@ var EYEFX=(function(){
       }
     }
     if(im.complete&&im.naturalWidth){
-      var pad=/^(fugaku|kagami|tajima)(\+ems)?$/.test(eye)?33:26;
+      var pad=/^(fugaku|kagami|tajima)(\+ems)?$/.test(eye)&&!/eternal\//.test(im.src)?33:26;
       c.drawImage(im,pad,pad,512-2*pad,512-2*pad,-r,-r,2*r,2*r);
     }else{ring(c,r-1,2,'#170006');disc(c,0,0,r*.17,'#120006');tomoe(c,r,3,r*.56,r*.135);}if(/ems/.test(eye)){c.globalAlpha=a*.8;ring(c,r*.98,3,'#ffd9a0');}}
   var VEIN=[[[25,187],[-6,170],[-22,176],[-50,150],[-74,152]],[[22,192],[-10,200],[-30,190],[-62,206]],[[40,172],[24,140],[4,132],[-8,104],[-34,92]],[[30,205],[4,226],[-8,250],[-36,258]],[[70,168],[62,130],[74,110],[60,78]],[[-22,176],[-34,196],[-56,186]],[[4,132],[22,108],[18,84]]];

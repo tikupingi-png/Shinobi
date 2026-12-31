@@ -76,7 +76,7 @@
   function acSpinIcon(setId,cls,isEMS,alt){
     var sid=acResolveSet(setId)||'itachi';
     if(typeof MKU!=='undefined'&&MKU&&typeof MKU.iconHTML==='function'){
-      return MKU.iconHTML(sid,cls||'ms-eye-mini',!!isEMS,alt||'Mangekyō Sharingan');
+      return MKU.iconHTML(sid,cls||'ms-eye-mini',!!isEMS,alt||'Mangekyō Sharingan',true);
     }
     var img=(typeof MKU_SETS!=='undefined'&&MKU_SETS[sid])?((isEMS&&MKU_SETS[sid].emsImg)||MKU_SETS[sid].img):'mangekyo/itachi.png';
     return '<img class="ms-eye-ico '+(cls||'ms-eye-mini')+'" src="'+esc(img)+'" alt="'+esc(alt||'Mangekyō Sharingan')+'" loading="lazy">';

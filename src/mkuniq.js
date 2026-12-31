@@ -189,13 +189,22 @@ var MKU_OWNER_SET={
 var MKU_STAGES=['Awakened','Adept','Master','Grandmaster'];
 
 function mkuResolveSet(id){return (id&&MKU_SETS[id])?id:(id&&MKU_LEGACY_SET[id])||null;}
-function mkuImgFor(setId,ems){
-  var s=MKU_SETS[setId]||MKU_SETS.itachi;
+/* The Eternal Mangekyō carries both patterns: your own and that of the eyes you were given (S.mk.donorSet).
+   The pictures come from tools/eternal-eyes.py, one for every pair. Without a known donor the old picture stays. */
+function mkuMerged(setId){
+  var m=S&&S.mk,d=m&&mkuResolveSet(m.donorSet),own=mkuResolveSet(setId);
+  if(d&&own===d)own=mkuResolveSet(m.set); // a power of the donor is seen in the same eyes
+  if(!d||!own||d===own||[m.set,m.L&&m.L.set,m.R&&m.R.set].map(mkuResolveSet).indexOf(own)<0)return null;
+  return 'mangekyo/eternal/'+[own,d].sort().join('-')+'.webp';
+}
+function mkuImgFor(setId,ems,theirs){ // theirs: somebody else's eyes
+  var s=MKU_SETS[setId]||MKU_SETS.itachi,both=ems&&!theirs&&mkuEMS()?mkuMerged(setId):null;
+  if(both)return both;
   if(ems&&s.emsImg)return s.emsImg;
   return s.img;
 }
-function mkuEyeIconHTML(setId,cls,ems,alt){
-  var src=mkuImgFor(setId,ems);
+function mkuEyeIconHTML(setId,cls,ems,alt,theirs){
+  var src=mkuImgFor(setId,ems,theirs);
   return '<img class="ms-eye-ico '+(cls||'')+'" src="'+src+'" alt="'+esc(alt||(MKU_SETS[setId]?MKU_SETS[setId].name:'Mangekyō'))+'" loading="eager">';
 }
 function mkuAwakenHTML(setId,ems){
@@ -204,6 +213,7 @@ function mkuAwakenHTML(setId,ems){
   return '<div class="ms-awaken-wrap">'+
     '<div class="ms-awaken-ring">'+mkuEyeIconHTML(sid,'ms-eye-awaken',ems,st.name+' Mangekyō')+'</div>'+
     '<div class="ms-awaken-meta"><b>'+esc(st.name)+(ems?' · Eternal Mangekyō':' Mangekyō')+'</b>'+
+    (ems&&mkuMerged(sid)?'<div class="muted">Two patterns in one: '+esc(st.name)+' and '+esc(MKU_SETS[mkuResolveSet(S.mk.donorSet)].name)+'</div>':'')+
     '<div class="muted">Left: '+esc(abL.n)+' · Right: '+esc(abR.n)+'</div></div></div>';
 }
 
