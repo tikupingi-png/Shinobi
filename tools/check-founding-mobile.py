@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   key='canon-'+name
   p.evaluate("""k=>{let s=ShinobiLife.state(),a=_QUESTS_API;s.age=a.getQuest(k+'-1').yearMin-s.by;a.openJournal('characters')}""",key)
   p.locator('[data-arc="'+key+'"]').click()
-  for i in range(1,11):
+  for i in range(1,6): # the sixth chapter is the pact event
    p.evaluate("""id=>{const a=_QUESTS_API,s=ShinobiLife.state();
  s.age=a.getQuest(id).yearMin-s.by;let r=a.accept(id,s);if(!r.ok)throw Error(id+' '+r.reason);a.openQuest(id)}""",key+'-'+str(i))
    choices=p.locator('[data-qch]')
@@ -29,7 +29,8 @@ with sync_playwright() as pw:
     c.scroll_into_view_if_needed()
     rect=c.bounding_box()
     assert rect['x']>=0 and rect['x']+rect['width']<=391 and c.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(name,i)
-   choices.last.click()
+   p.evaluate("""id=>{const a=_QUESTS_API,s=ShinobiLife.state();
+ for(let n=0;s.quests.active[id]&&n<9;n++)a.choose(id,a.liveScene(a.getQuest(id),s.quests.active[id],s).choices.find(c=>!c.battle).id,s)}""",key+'-'+str(i))
    p.wait_for_timeout(70)
    overlay=p.locator('#eyefx')
    if overlay.count():overlay.click(force=True)

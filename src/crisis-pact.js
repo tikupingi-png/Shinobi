@@ -32,6 +32,9 @@
   ];
   const FAM_PAIRS=['hashirama_mito','tobirama','madara','izuna'];
 
+  // What you did together in her book gives you answers here.
+  const told=(...k)=>k.some(x=>st()?.ledger?.flags?.['story.canon-mito_uzumaki.'+x]);
+
   /* ---- strict no-resurrection helpers ---- */
   function isAlive(id){
     if(!id)return false;
@@ -450,6 +453,11 @@
                   return 'Three white slashes on the tallest stalks. The pier lookout catches the gleam and shifts his bow.';}
               },
               {
+                id:'threetugs',t:'There’s a red cord on the landing. Tug. Three times',hide:()=>!told('holdstheotherend','properslips','notfinishedyet','defense'),
+                ok:X=>{X.f.spotted=true;X.f.reedsCleared=true;X.add('ambush',-16);X.add('uzushio',12);X.pts(3);
+                  return 'It goes from post to post, right along to the barge. One wouldn’t see it if one didn’t know. You’ve tugged. It’s been quiet for a moment, there’s only the river. Then somebody’s tugged back, once, quite calmly. And out there forty lamps have gone out all at the same time. They know.';}
+              },
+              {
                 id:'whistle',t:'Blow the clay watch-whistle now',
                 ok:X=>{X.f.spotted=true;X.f.reedsCleared=true;X.add('ambush',-14);X.add('uzushio',10);X.pts(3);
                   return 'The sharp note cuts over the water. The saboteurs bolt before they can light the second fuse.';}
@@ -567,6 +575,11 @@
                   return 'You sweep the oil jars into the current and drive the vanguard off the planks.';},
                 bad:X=>{applyWaveWear(X,false,14,18,'shallow slash across the ribs');X.add('uzushio',-4);X.add('ambush',-6);
                   return 'A hooked blade opens your sleeve before the Uzushio boatmen shove them back with poles.';}
+              },
+              {
+                id:'inthebarrels',t:'“Mito! The BARRELS!”',hide:X=>!told('properslips','notfinishedyet','satossister','holdyourbreath')||!X.up('char_mito_uzumaki'),
+                ok:X=>{initWear(X);X.f.reedsCleared=true;X.add('uzushio',18);X.add('ambush',-20);X.pts(5);
+                  return 'She’s got the brush behind her ear already. There are eleven herring barrels standing on that gangplank. A moment later they’re all swearing. “Name?” says Mito to the first one, there are arrows sticking in the wood right and left of her. “Go to HELL!” “How do you spell that?” One of them’s begun to laugh in there. One could hear that he hadn’t meant to.';}
               },
               {
                 id:'wave1_seal',t:'Snap their explosive tag-ring with sealing or sensory skill',
@@ -792,6 +805,11 @@
                   return 'Nobody speaks for five heartbeats. Then '+senjuLead(X).name+' slides the inkstone back to the center of the table.';}
               },
               {
+                id:'nobut',t:'“Show them the other sheet. The one with the ‘but’ on it”',hide:X=>!told('defense','nobut','apaperboat','letthemsleep','mindingtheshoes')||!X.up('char_mito_uzumaki'),
+                ok:X=>{X.f.mediated=true;X.add('truce',20);X.add('uzushio',16);X.pts(5);
+                  return 'Mito’s got red ears. She’s fetched a stack of slips out of her sleeve, they’re all from the Senju camp. OLD MAN BY THE FIRE. THEY’VE GIVEN HIM THE BEST PLACE. She’s laid them on the table, one after the other, between the swords. “I was there,” she says. “I sold ink. I wanted to know whether you’re people one can tie a rope to.” They’ve read them. They’ve all looked for their own.';}
+              },
+              {
                 id:'invoke_ford',t:'Remind both clans what the Naka crossing already cost',stat:'charisma',dc:30,
                 ok:X=>{X.f.mediated=true;X.add('truce',18);X.add('uzushio',10);X.pts(4);
                   return 'The room goes quiet. Even the youngest captains drop their hands from their hilts.';},
@@ -818,6 +836,14 @@
                   if(present(X,MI))X.relate(MI,12,'You guaranteed Uzushio’s independence and mutual defense.');
                   if(present(X,M))X.relate(M,8,'You defended the Uchiha seat at the table.');
                   return 'Three seals press into warm red wax: wood, fan, and spiral. The formal military pact guarantees Uzushio’s independence and mutual defense without requiring a marriage match.';}
+              },
+              {
+                id:'sixwhocome',t:'“Six people who come when you ring. With names”',hide:X=>!told('defense')||!X.up('char_mito_uzumaki'),
+                ok:X=>{X.f.terms='military_defense';X.f.pactType='military_defense';X.f.mediated=true;X.add('truce',26);X.add('uzushio',26);X.add('ambush',-12);X.pts(7);
+                  if(present(X,H))X.relate(H,10,'You two asked for six people instead of a fleet.');
+                  X.relate(MI,14,'Your name was already standing on her sheet when she put it on the table.');
+                  if(present(X,M))X.relate(M,8,'You defended the Uchiha seat at the table.');
+                  return 'That was all. Eleven clan heads had been expecting a fleet. “Only six?” somebody’s asked. “Six real ones,” says Mito. “They’re to say it themselves.” There’s one name on it already. It’s got a thumbprint on it. It was quiet for a while, and then a chair’s been pushed back. And another one. By the time it had got dark, there were nineteen names, and they’d run out of sheet.';}
               },
               {
                 id:'terms_equal',t:'Seal the Marriage Alliance: equal council seats and Hashirama–Mito blood-oath',

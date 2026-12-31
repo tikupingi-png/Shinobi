@@ -1,3 +1,15 @@
+## Later: Mito's book, written anew
+- 🗄️ It's snowing paper in the room with the drawers. There are three hundred and twelve of them. One's got a wind in it, one's got her grandmother's laugh, and the biggest one says LATER.
+- 📦 At some point it's had enough. It's coming down the stairs at night with six years in it.
+- 🛢️ Thirty-eight raiders in thirty-eight barrels, all swearing. The island wants them in the whirlpool. She'd like to know their names first.
+- 🖋️ An ink seller who's hard of hearing in one ear is having a look at the Senju. A goose gets involved.
+- 🌿 The sixth chapter is the pact in Year −2. The book gives you four new answers there.
+- 🏘️ Four hundred slips on four hundred doors in one night. By seven in the morning they're all standing in the street.
+- 🦊 The Nine-Tails comes. There's a version for lives in which Mito carries it, one for lives in which nobody does, and one if it's yours.
+- 🍵 A third cup of tea, for somebody who says that he can't smell it.
+- 👞 The day on which the big drawer won't shut any more.
+- 🏷️ The last chapter has one version with her and one without her. Her partner, her family and her child get lines of their own in the book.
+
 ## No Helping: Hashirama's book, written anew
 - 🍎 There's an apple tree growing out of the kitchen roof, and a boy's hanging in it by one trouser leg. The apples are wonderful. They taste of nothing.
 - 🏠 He makes a house for thirty-four people in one breath. He forgets to tell it to stop.

@@ -25,7 +25,7 @@ const keys=['kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki'].map
 function load(k){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));
  api.registerPack(k,pack);
- assert.equal(api.getPack(k).quests.length,keys.indexOf(k)<3?11:10); // three brothers' books have been told anew: check-kawarama-story.cjs, check-itama-story.cjs and check-hashirama-story.cjs play them
+ assert.equal(api.getPack(k).quests.length,11); // the four books have been told anew: check-kawarama-story.cjs, check-itama-story.cjs, check-hashirama-story.cjs and check-mito-story.cjs play every way through them
 }
 let s;
 function start(clan='clan_uchiha',by=-30,cc){
@@ -43,7 +43,7 @@ function chapter(k,i,last=false,choice){
  assert(!/[{}]|undefined/.test(sc.prompt),sc.prompt);
  const c=choice?sc.choices.find(x=>x.id===choice):sc.choices.at(last?-1:0);
  assert(c,id+' '+choice);const r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
- for(let n=0;keys.indexOf(k)<2&&s.quests.active[id]&&n<9;n++){const v=api.liveScene(d,s.quests.active[id],s);assert(api.choose(id,v.choices.find(x=>!x.battle).id,s).ok);}
+ for(let n=0;s.quests.active[id]&&n<9;n++){const v=api.liveScene(d,s.quests.active[id],s);assert(api.choose(id,v.choices.find(x=>!x.battle).id,s).ok);}
  assert(!api.choose(id,c.id,s).ok);assert.equal(s.quests.resolved[id].status,'completed');
  return sc.prompt;
 }
@@ -54,50 +54,26 @@ go('ambush','screen','win');go('ambush','breakoff');finish();
 assert.equal(s.ledger.flags['kawarama.rescuerId'],'player');
 console.log('Kawarama spared',chapter(keys[0],5).slice(0,90));
 load(keys[2]);
-const regular=(k,last,alive=true)=>{
- start(last?'clan_senju':'clan_uchiha',-26);
- for(const n of ['kawarama','itama']){
-   const person='char_'+n+'_senju';
-   if(alive||k==='canon-'+n+'_senju'){
-    (s.saved??={})[person]=n==='itama'?-15:-18;
-    wl.setFlag(n+'.saved',true,s);
-   }
- }
- wl.setFlag('pact.success',!last,s);
- for(let i=1;i<=10;i++)chapter(k,i,last);
- console.log('Finished',k,last,alive);
-};
-function child(k,by){
- start('clan_senju',by,'hashirama_mito');
- assert.equal(s.cc.pair,'hashirama_mito');
- for(let i=1;i<=10;i++){chapter(k,i,by===0);assert.equal(s.age,i+5);}
- console.log('Child',k,by);
-}
 load(keys[1]);
 start();chapter(keys[1],1);s.age=-15-s.by;assert(C.start('itama'));assert(C.active().f.childhood);
 go('ford','douse');go('ford','letRaft');finish();assert(s.itama.saved);
 assert.equal(s.ledger.flags['itama.rescuerId'],'player');
 for(let i=6;i<=11;i++)chapter(keys[1],i);
 console.log('Real ambush links passed');
-load(keys[3]);regular(keys[3],true,false);regular(keys[3],false,true);
-for(const by of [-2,0])child(keys[3],by);
-for(const status of ['married','dating']){
- start('clan_senju',-30);s.partner={name:'Mito Uzumaki',charId:'char_mito_uzumaki',status,alive:true,rel:92};
- const k=keys[3];assert.match(chapter(k,1),status==='married'?/Your wife/:/behind the nets/);
- for(let i=2;i<=7;i++)chapter(k,i,false,i===7?'defense':undefined);
+// Mito's own demand from the ink cart reaches the real talks, with her as wife, as sweetheart and as a friend who marries Hashirama.
+load(keys[3]);
+for(const status of ['married','dating',null]){
+ start('clan_senju',-30);if(status)s.partner={name:'Mito Uzumaki',charId:'char_mito_uzumaki',status,alive:true,rel:92};
+ const k=keys[3];
+ for(let i=1;i<=4;i++)chapter(k,i);
+ s.age=-4-s.by;const id=k+'-5',d=api.getQuest(id);assert(api.accept(id,s).ok);ctx.input=JSON.parse(JSON.stringify(s));ev('S=window.input');s=ctx.input;
+ assert.equal(api.liveScene(d,s.quests.active[id],s).id,status?'story_theletter':'story_letter');
+ for(let n=0;s.quests.active[id]&&n<9;n++){const v=api.liveScene(d,s.quests.active[id],s);assert(api.choose(id,(v.choices.find(c=>/Six people/.test(c.label))||v.choices.find(x=>!x.battle)).id,s).ok);}
+ assert(s.quests.stories[k].defense);
  s.ford={resolved:true,saved:true,tobiramaDead:false};s.age=-2-s.by;
  assert(C.start('pact'));assert(C.active().f.defenseOffer);
- go('landing','wave1_fight','win');go('landing','wave2_fight','win');go('landing','wave3_warlord','win');go('landing','spare_warlord');go('mediate','present_proof');go('mediate','terms_military');go('endpact','finish');
- assert.equal(s.pact.type,'military_defense');assert(s.pact.uzushioDefenseGuaranteed&&s.pact.hashiramaLoyalFriend);assert.equal(s.partner.status,status);
- chapter(k,8,false,'crew');chapter(k,9,false,'home');chapter(k,10,false,'joint');
- console.log('Mito',status,'defense and loyal friend passed');
+ go('landing','wave1_fight','win');go('landing','wave2_fight','win');go('landing','wave3_warlord','win');go('landing','spare_warlord');go('mediate','present_proof');go('mediate',status==='married'?'sixwhocome':'terms_military');go('endpact','finish');
+ assert.equal(s.pact.type,'military_defense');assert(s.pact.uzushioDefenseGuaranteed);if(status){assert(s.pact.hashiramaLoyalFriend);assert.equal(s.partner.status,status);}
+ for(let i=7;i<=9;i++)chapter(k,i);
+ console.log('Mito',status||'friend','defense passed');
 }
-start('clan_senju');
-s.saved={char_itama_senju:-15,char_kawarama_senju:-18};wl.setFlag('story.canon-kawarama_senju.two',true,s);wl.setFlag('story.canon-itama_senju.empty',true,s);
-wl.setFlag('story.canon-hashirama_senju.rowers',true,s);
-const picks={'3-8':'channel'};
-for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())if(j>2)for(let i=1;i<=10;i++){
- if(api.getQuest(k+'-'+i).yearMin===y)chapter(k,i,false,picks[j+'-'+i]);
-}
-for(const [key,flag] of [['3','channel']])assert(s.quests.stories[keys[key]][flag]);
-console.log('Mito’s book after the three brothers’ books passed');

@@ -33,7 +33,7 @@
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
   for(const key of familyBooks)actorBooks[key]=['ws','found','ww1','ww2'];
   // Told anew: these go on after the event, and they have pages for a life in which he died. The others still follow the old plan.
-  const retold=['canon-kawarama_senju','canon-itama_senju','canon-hashirama_senju'];
+  const retold=['canon-kawarama_senju','canon-itama_senju','canon-hashirama_senju','canon-mito_uzumaki'];
   const goesOn=key=>founders.includes(key)||key===NAORI||retold.includes(key);
   const familyBook=d=>familyBooks.includes(d?.arcId);
   const firstChild=s=>s?.cc?.pair==='hashirama_mito';
@@ -89,6 +89,7 @@
   EVENT_CHAPTERS['canon-kawarama_senju-4']=['kawarama',-18];
   EVENT_CHAPTERS['canon-itama_senju-5']=['itama',-15];
   EVENT_CHAPTERS['canon-hashirama_senju-4']=['riverbank',-14];
+  EVENT_CHAPTERS['canon-mito_uzumaki-6']=['pact',-2];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -548,6 +549,7 @@
       flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
       flag('ringMine',f['kawarama.ringMine']);flag('huntMine',f['itama.huntMine']);
       flag('hischild',firstChild(s));flag('hisheart',other?.charId==='char_hashirama_senju'&&other.alive!==false&&!relative(other.charId));
+      {const w=window.BJ?.who?.('kurama',y)||{},mine=!!w.you;flag('foxmine',mine);flag('fox',!mine&&['char_mito_uzumaki','char_kushina_uzumaki'].includes(w.cid));flag('uzumaki',s.clan==='clan_uzumaki');}
       flag('peacekept',f['valley.outcome']==='peace');flag('noduel',f['valley.outcome']==='absent');
       flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
       flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');

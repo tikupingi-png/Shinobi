@@ -517,3 +517,17 @@ Tests: tools/check-hashirama-story.cjs (new), check-founding.js and
 check-friction.cjs adapted. check-founding-mobile.py covers Mito only now and
 was not run (no Python playwright here).
 Next: Mito, then Kushina.
+
+Mito's book written anew ("Later")
+quests/story-mito_uzumaki.json: 11 chapters, 91 choices, about 17,000 words.
+Chapter 6 is the pact event of Year -2. Chapters 7 to 10 need her, 11 has a
+version without her. Chapter 5 has an opening of its own for her partner.
+Key `defense` (chapter 5) is still read by the pact event.
+New tags for the family books: fox (Mito or, later, Kushina carries the
+Nine-Tails), foxmine (the player does), uzumaki.
+crisis-pact.js: new answers threetugs, inthebarrels, nobut, sixwhocome.
+Tests: tools/check-mito-story.cjs (new), check-founding.js and
+check-friction.cjs adapted. check-founding-mobile.py was adapted too but not
+run (no Python playwright here). smoke-crisis-pact.js fails about one run in
+25, before this change as well.
+Next: Kushina's first book.
