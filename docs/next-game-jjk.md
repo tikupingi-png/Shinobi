@@ -11,7 +11,7 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - **The look: dark red** (chosen by the player), a look of its own and not the one Shindai has. Ink black behind it is only an idea. A good layout comes before anything else gets built; the first step is a picture of the main screen for the player to judge.
 - **Quests are the heart of it** (the player: “this game should be more on quest”), more than in Shindai. The years between them are the frame, not the main thing.
 - **Six Eyes and other rare gifts** can be had, by chance (the player). Rare in the world, but not that hard for the player to get: “The players still need to have fun.” Suggestion: credits raise the chance with every good life, and after a few good ones it’s certain, so nobody goes empty-handed for ever.
-- **Credits** (the player: “If you have a good life, then you get more credits”): a finished life pays credits, a good one more. They go into the chance of a rare gift such as the Six Eyes in the next life. Only earned by playing.
+- **Credits** (the player: “If you have a good life, then you get more credits”): a finished life pays credits, a good one more. They go into the chance of a rare gift such as the Six Eyes in the next life. They can also give the heir a boost (the player), for example a head start in training, a tool of the family or better numbers at birth. The heir chooses what to spend them on.
 - **A map of tiles** (the player: “tiles”): read as Japan as a map, made of a thousand tiles or more. The number still has to be confirmed.
 - **Grades from 4 up to Special Grade**, with promotions after big missions (the player). Somebody has to recommend you first, then you may take the exam.
 - **Real fights** (the player: “I want like a real war … I want a real fight”). Not the system that Shindai has.
@@ -19,6 +19,7 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - **Cursed tools do something different** (the player): each one changes the fight or weakens the enemy, instead of only hitting harder. See `docs/blood-domain-story-plan.md`, Cursed tools.
 - **Every sorcerer has a different domain expansion** (the player). The known characters have theirs from the series. Suggestion for your own: it grows out of your life, from three things: your technique, the place that marked you most, and one rule that you choose yourself when it opens for the first time. So no two lives have the same one.
 - **“Insane animations” for domain expansions** (the player): every domain has an animation of its own that fills the screen. Who makes them (Codex, or generated clips as for Shindai) and in what style is open. Before the first one gets built, the player sees a sample.
+- **Rolls** (the player): there are clan rolls, which decide the family you’re born into, and technique rolls, which decide your technique. Read as: every new life has a free roll of each, and credits pay for rolling again. Suggestions: the chances are shown openly, credits are only earned by playing and never bought, and the technique roll depends on the clan (a Zenin has a real chance of Ten Shadows, others hardly any).
 - **Real character stories**, like the quests in Shindai, and new people of our own next to the known ones.
 - **The characters of the series are in it**, and their families are what the lineages are made from (the player’s words: “the canon characters … take their lineages”).
 - **Kenjaku according to canon** (the player). The same goes for the other known characters: their bodies, dates and deaths as in the series.
@@ -35,3 +36,4 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - Which quests come first: see the suggestion in the story plan.
 - What makes a life good. Suggestion: quests finished, people saved, promises kept, the grade reached and what the family thinks of you; for a curse user the same with their own measure. Whether credits buy a better chance or the gift itself.
 - In the series only one person has the Six Eyes at a time. What happens to Satoru Gojō if the player is born with them in his generation: does he go without, or do they only come up in other generations?
+- Rolls and heirs: does an heir roll for the clan as well, or only for the technique, since the family is already fixed? Suggestion: only the technique.
