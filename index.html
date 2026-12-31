@@ -58972,6 +58972,8 @@ var TRAIN=(function(){
     var t=st(),j=t.j;if(!j)return;var G=gifts(j),L=K.map(function(k){var a=lvAt(j.p0[k]||0),b=lv(k);return b>a?F[k].i+' '+F[k].n+' '+a+' → '+b:'';}).filter(Boolean),nm=CHAR[j.cid].name,long=j.d>1?j.d+' years':j.d?'a year':'a few days';t.j=null;
     log('🏡 You’re home after '+long+' with '+nm+'.'+(L.length?' '+L.join(', ')+'.':'')+(G.length?' New: '+G.join(', ')+'.':''),'good');
     if(E.manual()&&!HEADLESS)queueModal({title:'🏡 What you bring home',tag:cap(long)+' with '+nm,html:'<div class="trp">'+(L.map(function(x){return '<div class="pa-card"><b>'+esc(x)+'</b></div>';}).join('')||'<p>Sore feet, and a story.</p>')+G.map(function(x){return '<div class="pa-card mine"><b>🌀 '+esc(x)+'</b><small>'+esc(nm)+' showed you how</small></div>';}).join('')+'</div>',choices:[{text:'It’s good to be back'}]});}
+  function hurry(){var j=S&&S.tr&&S.tr.j;if(!j||j.end||!S.alive||!(S.crisis&&S.crisis.active))return; // something big happens at home: nobody stays on the road
+    j.n=j.d;j.end=1;S.actions=Math.max(S.actions,4);log('🎒 News from home reaches you on the road. You run the whole way back.','info');}
   function turnBack(){var j=st().j;if(!j||j.end)return false;j.n=j.d;j.end=1;log('🎒 You turn round and go home.','info');return true;}
   function road(){var j=st().j;if(!j||busy())return false;if(j.end){if(!play({st:'back',k:j.k,cid:j.cid}))home();save();return true;}if(j.on)return false;j.on=1;if(!play({st:'road',k:j.k,cid:j.cid}))toast(said(j.k,gain(j.k,.5)));save();return true;}
 
@@ -59010,7 +59012,7 @@ var TRAIN=(function(){
   function settle(){var e=S&&S.en,c=e&&e.trs;if(!c)return;e.cur=null;after(e,c);}
 
   /* ---- hooks ---- */
-  var PICK=[],_ag=ageUp;ageUp=function(){if(!modalOn)try{settle();}catch(x){SLERR(x,'training');if(window.SL_DEBUG)throw x;}return _ag.apply(this,arguments);};
+  var PICK=[],_ag=ageUp;ageUp=function(){if(!modalOn)try{settle();}catch(x){SLERR(x,'training');if(window.SL_DEBUG)throw x;}var r=_ag.apply(this,arguments);hurry();return r;};
   function talText(){var t=st().tal;return 'You have a talent: '+t.map(function(k){return F[k].n.toLowerCase();}).join(' and ')+(t.length>1?' come':' comes')+' easily to you';}
   var _nl=newLife;newLife=function(o){var r=_nl.apply(this,arguments),L=(o&&o.tal||PICK).filter(function(k){return F[k];}).slice(0,2);PICK=[];if(L.length)st().tal=L;log('✨ '+talText()+'.','good');return r;};
   var _co=continueAs;continueAs=function(){var o=S,r=_co.apply(this,arguments);if(r!==false&&S&&S!==o){S.tr={tal:birth(o.tr&&o.tr.tal)};log('✨ '+talText()+'.','good');save();}return r;};
@@ -59062,14 +59064,14 @@ var TRAIN=(function(){
       if(j&&j.end)return [{i:'🏡',t:'The last stretch home',d:'With '+CHAR[j.cid].name+', after '+(j.d>1?j.d+' years':j.d?'a year':'a few days')+'.',b:'Come home',p:93,g:'tr|go'}];
       if(j)return j.on?[]:[{i:'🛤️',t:'On the road with '+CHAR[j.cid].name,d:'Year '+(j.d+1)+' of '+j.n+'.',b:'Go on',p:93,g:'tr|go'}];
       if(t.sp)return [{i:'✨',t:'Something clicks',d:t.sp.by==='fight'?'That last fight won’t leave you alone.':F[t.sp.k].n+': you’ve been at it for years, and now this.',b:'Try it',p:72,g:'tr|go'}];
-      if(t.set!==slots())return [{i:'🏋',t:t.set?'Room for one more':'What do you want to be good at?',d:t.set?'You can train '+(slots()>2?'three':'two')+' things at a time now.':'Pick once. It grows by itself from then on.',b:'Choose',p:57,g:'tr|open'}];return [];},
+      if(t.set!==slots())return [{i:'🏋',t:t.set?'Room for one more':'What do you want to be good at?',d:t.set?'You can train '+(slots()>2?'three':'two')+' things at a time now.':'Pick once. It grows by itself from then on.',b:'Choose',p:t.set?57:95,g:'tr|open'}];return [];},
     rows:function(){var t=st();return plan().map(function(k){return {k:'training',id:k,t:F[k].n+' '+lv(k),s:'now',r:(t.run[k]||0)+' years in a row'};}).concat(t.j?[{k:'training',id:'road',t:'With '+CHAR[t.j.cid].name,s:t.j.end?'done':'now',r:'year '+(t.j.d+1)+' of '+t.j.n}]:[]);}});
   /* for the checks: the situation a scene wants to have */
   function sample(s,when,t){
     function of(w){var L=(String(when||'').match(new RegExp('(?:^|[^!])'+w+'\\.\\w+','g'))||[]).map(function(x){return x.split('.')[1];});return L[t%L.length];}
     var g=of('guided'),c={st:s,k:of('focus')||K[t%5],by:of('clicked')||'year',b:{}},y=of('gifted');if(y)st().tal=[y];
     if(s==='leave'||s==='road'||s==='back'){c.cid='char_'+(g||['might_guy','kakashi_hatake','chiyo','yamato'][t%4]);st().j={cid:c.cid,n:3,d:s==='back'?3:t%3,k:c.k,on:1,end:s==='back'?1:0,p0:{}};}E.state().tn=c;return c;}
-  return {F:F,KEYS:K,PER:PER,JMAX:JMAX,TRIP:TRIP,state:st,slots:slots,plan:plan,set:set,toggle:toggle,talent:talent,birth:birth,lv:lv,lvAt:lvAt,need:need,gain:gain,ours:ours,best:best,year:year,away:away,busy:busy,trip:trip,tripBlock:tripBlock,masters:masters,roadBlock:roadBlock,field:field,go:go,road:road,home:home,turnBack:turnBack,spark:spark,cur:cur,choice:choice,settle:settle,lesson:lesson,strike:strike,draw:draw,open:open,act:act,bind:bind,names:names,pinJutsu:pinJutsu,pinned:pinned,sample:sample};
+  return {F:F,KEYS:K,PER:PER,JMAX:JMAX,TRIP:TRIP,state:st,slots:slots,plan:plan,set:set,toggle:toggle,talent:talent,birth:birth,lv:lv,lvAt:lvAt,need:need,gain:gain,ours:ours,best:best,year:year,away:away,busy:busy,trip:trip,tripBlock:tripBlock,masters:masters,roadBlock:roadBlock,field:field,go:go,road:road,home:home,hurry:hurry,turnBack:turnBack,spark:spark,cur:cur,choice:choice,settle:settle,lesson:lesson,strike:strike,draw:draw,open:open,act:act,bind:bind,names:names,pinJutsu:pinJutsu,pinned:pinned,sample:sample};
 })();
 window.TRAIN=TRAIN;
 

@@ -224,7 +224,7 @@ var FamilyLife=window.FamilyLife=(function(){
   }
   function show(scene,auto=false){
     const f=kin(scene.actor);
-    if(!available(f)||busy())return;
+    if(!available(f)||busy()||auto&&TRAIN.away())return; // on a long journey nobody sits at the kitchen table
     const life=S;
     queueModal({stillValid:()=>S===life&&available(kin(scene.actor))&&home().done[scene.id]==null&&options(scene).length>0,title:scene.title,tag:f.name+' · '+(auto?'Family':'1 relationship action'),text:scene.text,
       choices:options(scene).map(c=>({text:c.label,fn:()=>{

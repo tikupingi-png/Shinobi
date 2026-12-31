@@ -1,3 +1,14 @@
+## Every Day, All Year – training
+- 🏋 **A plan for the year instead of points**: you pick what you’re working on, and it grows by itself. One thing as a child, two as a genin, three from jōnin on. Path, Jutsu, Body, Chakra or Nature, ten levels each. The result stands in the year’s reports on Life.
+- ✨ **Talent**: with a new life you choose one or two things you learn faster. Heirs often have what their parent had.
+- ⚔️ **Real fights teach you**, too, hard ones and bosses most of all.
+- 🎒 **A few months away**: under a waterfall, at a potter’s kiln, on ice that would hold a duck. Once a year, for a whole year’s worth of one thing.
+- 🛤️ **A long journey with a master**: one to three years on the road with somebody who likes you, twice in a life at most. There’s a scene every year, and a jutsu to take home. If something big happens at home, you run back.
+- 💡 After years of the same thing, or after a boss, something may click.
+- 🔓 **Levels don’t lock jutsu any more.** A jutsu wants the one before it, somebody who shows you, and your age: B from 10, A from 12, S from 16.
+- 👑 **Strong enemies and bosses haven’t been idle either**: they grow with your training. Ordinary enemies don’t.
+- 📚 The three 🏋 a year are for lessons, students and your children now. Old saves keep everything they had.
+
 ## One Thing Wrong – Kurenai
 - 🌺 **Kurenai has a story**: eleven chapters, Years 53 to 90. Every evening her father changes one thing in the kitchen, and there isn’t any supper before she’s found it. One always leaves a door in a picture. Otherwise nobody finds the way out.
 - 🎩 A carp in a top hat, a robber with a cold, three children and a dog at seven in the morning, and a man on a balcony who never turns round. If Asuma’s alive, he’s building a cradle instead.

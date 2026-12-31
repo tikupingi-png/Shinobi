@@ -50,6 +50,9 @@ function fight(hard,res){const s=S();ev('window.__c={over:"'+res+'",log:[],rewar
  ok(seen[0]!==seen[1],'never the same twice');ok(S().tr.j&&S().tr.j.end,'two years are over');ok(T.state().p.chakra-p0>4,'far more than at home: '+(T.state().p.chakra-p0));T.road();ok(T.cur().st==='back','coming home is a scene');through(true);ok(!S().tr.j&&/You’re home after 2 years/.test(JSON.stringify(S().log)),'home, and it’s written down');
  S().tr.jn=T.JMAX;ok(/Two long journeys/.test(T.roadBlock()),'two in a life');}
 
+{life({age:22,rank:'jonin',by:47,clan:'clan_nara'});const s=S();ok(E.plan&&!!E.plan().cards.find(x=>/good at/.test(x.t)),'whoever has never chosen is asked');T.set(['body','path','chakra']);
+ s.tr.j={cid:'char_jiraiya',n:3,d:1,k:'chakra',on:1,p0:{}};s.crisis={active:{id:'x'},past:{}};T.hurry();ok(!T.away()&&s.tr.j.end===1&&/run the whole way back/.test(JSON.stringify(s.log)),'something big at home ends the journey');s.crisis=null;T.home();ok(!s.tr.j,'and home it is');}
+
 /* 8. something clicks */
 {life({age:16,rank:'genin'});T.state().sp={k:'body',y:0,by:'year'};ok(T.spark()&&T.cur().st==='spark','a scene');const q=T.state().p.body||0;through(false);ok(T.state().p.body>q&&!T.state().sp,'and a leap');}
 {life({age:16,rank:'genin'});T.trip('body');ok(T.cur(),'open');year();ok(!T.cur()&&T.state().p.body>0,'a scene left open doesn’t get lost at the end of the year');}

@@ -45,6 +45,8 @@ Wanted: conflicts between villages that feel real, Kage summits, better wars. St
 
 ## Training: the new system (interview, 24 December)
 
+**Done, 31 December:** `src/training.js`, `src/training-scenes.js`, the kind `training` in `docs/engine.md`. Levels need `l*(l+1)*.45` points; the last one comes after about forty years. S-rank enemies and bosses grow with the three best trainings (`HF.train` in `src/hardfoe.js`), so they stay about as hard as before.
+
 Why: three trainings a year pay for stats, mastery, practice, teaching and children, and the new tree asked for level 2 before every next step.
 
 - **Unlocking:** a step only wants the one before it. Levels make a jutsu stronger, they never lock anything. Done for the three paths in 0.5.227; the same has to happen in the old trees of the other clans and with the mastery stars (M2, M3, M5).

@@ -744,3 +744,10 @@ Chapter 10 has two beginnings: Asuma dead (the balcony) or alive (the cradle).
 Fixed: Hiruzen's chapter 6 opens in Year 61 no matter which of the two has the hat.
 Tests: tools/check-kurenai-story.cjs, tools/smoke-crisis-wetpaint.js (both new).
 Next: Kimimaro. No Sakura.
+
+31 December, training system (interview of 24 December):
+src/training.js, src/training-scenes.js, wired into board, tree, mastery, learnways, invent, hardfoe. State S.tr, open scene S.en.trs.
+A plan instead of points, talent, lessons from fights, short trips, two journeys with a master, sparks. TRAIN.away() makes apprenticeship, clan hall, family and Akatsuki scenes wait. A crisis at home ends a journey.
+Boss strength: HF.train times TRAIN.best(). A character without training meets the old bosses.
+Order from the player: mechanics first (training, then clans that fight by their own rules, then S-rank jutsu), Hagoromo and the reincarnations later (docs/legends-and-suna-clans-plan.md), character quests after training.
+Tests: tools/smoke-training.js (new).
