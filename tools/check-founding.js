@@ -25,7 +25,7 @@ const keys=['kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki'].map
 function load(k){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));
  api.registerPack(k,pack);
- assert.equal(api.getPack(k).quests.length,k===keys[0]?11:10); // Kawarama's has been told anew: check-kawarama-story.cjs plays it
+ assert.equal(api.getPack(k).quests.length,keys.indexOf(k)<2?11:10); // the brothers' books have been told anew: check-kawarama-story.cjs and check-itama-story.cjs play them
 }
 let s;
 function start(clan='clan_uchiha',by=-30,cc){
@@ -43,7 +43,7 @@ function chapter(k,i,last=false,choice){
  assert(!/[{}]|undefined/.test(sc.prompt),sc.prompt);
  const c=choice?sc.choices.find(x=>x.id===choice):sc.choices.at(last?-1:0);
  assert(c,id+' '+choice);const r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
- for(let n=0;k===keys[0]&&s.quests.active[id]&&n<9;n++){const v=api.liveScene(d,s.quests.active[id],s);assert(api.choose(id,v.choices.find(x=>!x.battle).id,s).ok);}
+ for(let n=0;keys.indexOf(k)<2&&s.quests.active[id]&&n<9;n++){const v=api.liveScene(d,s.quests.active[id],s);assert(api.choose(id,v.choices.find(x=>!x.battle).id,s).ok);}
  assert(!api.choose(id,c.id,s).ok);assert.equal(s.quests.resolved[id].status,'completed');
  return sc.prompt;
 }
@@ -77,18 +77,12 @@ for(const k of [keys[2]]){
  regular(k,true,false);regular(k,false,true);
  if(k===keys[2])for(const by of [-2,0])child(k,by);
 }
-load(keys[1]);regular(keys[1],true,false);regular(keys[1],false,true);
-start();chapter(keys[1],1);s.age++;assert(C.start('itama'));assert(C.active().f.childhood);
+load(keys[1]);
+start();chapter(keys[1],1);s.age=-15-s.by;assert(C.start('itama'));assert(C.active().f.childhood);
 go('ford','douse');go('ford','letRaft');finish();assert(s.itama.saved);
 assert.equal(s.ledger.flags['itama.rescuerId'],'player');
-for(let i=2;i<=10;i++)chapter(keys[1],i);
-for(const k of keys.slice(1,2)){
- start();chapter(k,1);
- const id=api.getQuest(k+'-1').storyActor;
- wl.recordDeath(id,{source:'test',silent:true});s.age=api.getQuest(k+'-2').yearMin-s.by;
- assert(!api.accept(k+'-2',s).ok);assert(!s.quests.resolved[k+'-2']);
-}
-console.log('Real ambush links and permanent death gates passed');
+for(let i=6;i<=11;i++)chapter(keys[1],i);
+console.log('Real ambush links passed');
 load(keys[3]);regular(keys[3],true,false);regular(keys[3],false,true);
 for(const by of [-2,0])child(keys[3],by);
 for(const status of ['married','dating']){
@@ -102,22 +96,11 @@ for(const status of ['married','dating']){
  chapter(k,8,false,'crew');chapter(k,9,false,'home');chapter(k,10,false,'joint');
  console.log('Mito',status,'defense and loyal friend passed');
 }
-for(const ban of [true,false]){
- start();
- (s.saved??={}).char_itama_senju=-15;
- for(let i=1;i<=5;i++)chapter(keys[1],i);
- wl.setFlag('izanagi.banned',ban,s);
- if(ban)for(const n of ['naka','naori'])wl.recordDeath('char_'+n+'_uchiha',{source:'civilwar',silent:true});
- const trial=chapter(keys[1],6,false,ban?'surety':'pairs');
- if(ban)assert.match(trial,/two coats/);
- for(let i=7;i<=8;i++)chapter(keys[1],i);
- assert.match(chapter(keys[1],9),ban?/smokehouse bolt/:/gunwales/);
-}
 start('clan_senju');
-s.saved={char_itama_senju:-15,char_kawarama_senju:-18};wl.setFlag('story.canon-kawarama_senju.two',true,s);
-const picks={'1-10':'ridge','2-7':'rowers','3-8':'channel'};
-for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())if(j)for(let i=1;i<=10;i++){
+s.saved={char_itama_senju:-15,char_kawarama_senju:-18};wl.setFlag('story.canon-kawarama_senju.two',true,s);wl.setFlag('story.canon-itama_senju.empty',true,s);
+const picks={'2-7':'rowers','3-8':'channel'};
+for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())if(j>1)for(let i=1;i<=10;i++){
  if(api.getQuest(k+'-'+i).yearMin===y)chapter(k,i,false,picks[j+'-'+i]);
 }
-for(const [key,flag] of [['1','ridge'],['3','channel']])assert(s.quests.stories[keys[key]][flag]);
-console.log('Civil war branches and simultaneous four-book playthrough passed');
+for(const [key,flag] of [['3','channel']])assert(s.quests.stories[keys[key]][flag]);
+console.log('Hashirama and Mito, both books side by side, passed');

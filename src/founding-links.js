@@ -3,7 +3,7 @@
   const flags=()=>S.ledger?.flags||{};
   for(const [name,meter,a,b,lineA,lineB] of [
     ['kawarama','warn',['thedrain','threeknocks','culvert'],['youvewon','acorns','nicewithtwo','behindthecoat','fishguts','tofifty','soot'],'You know that drain. He drew it for you once, in the salt.','You know how he hides. You know where nobody would WANT to look.'],
-    ['itama','crossing',['eddy'],['whistle'],'The fish ladder cuts a bend off the retreat.','Two falling notes. The rear pair leave the water before the first volley.']
+    ['itama','crossing',['barkboat','likewater','threeintwo','soupinthepot','eddy'],['biggerhalf','onecuts','cutinthree','twoheads','halfaflag','thirdofastroke','riveronamap','fishhook','whistle'],'You know this landing. You know where the water carries things across.','He’s got half of something in his pocket. You know him. It’ll be the half for you.']
   ]){
     const d=CRISIS.defs[name],begin=d.begin;
     d.begin=function(X){

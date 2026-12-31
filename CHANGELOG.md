@@ -1,3 +1,14 @@
+## The Bigger Half: Itama's book, written anew
+- 🍈 A boy with half black and half white hair is crying in front of a melon. It's a whole one. He can't start until somebody's there for the other half.
+- 🧥 Half a coat for him, half for an Uchiha boy on the other bank. They've never been so cold or so happy.
+- 🏺 Twenty strokes for forty broken bowls. “Ten of those are mine,” says Itama. Then a queue forms.
+- 🐟 A wooden fish, broken in two, in case it's foggy. The fifth chapter is the gravel bank in Year −15, and there the fish can matter.
+- 🌫️ Three new ways through that fog, and they come from what you did together before it. One of them belongs to an Uchiha.
+- 🥬 If he comes home, he doesn't share any more. There are thirty-one dried fish under his bedding.
+- 🪨 If he doesn't, there's a flat stone by the ferry, and every night somebody brings half of something. Four chapters have a version for that life.
+- 🍾 One bottle of medicine, two patients. Half of it doesn't help anybody.
+- 🐸 Four hundred people with spades and a dry river. One side cuts, the other one chooses.
+
 ## Ready or Not: Kawarama's book, written anew
 - 🙈 Hashirama's little brother has been hidden since breakfast. Yesterday's. Nobody's ever found him.
 - 🐟 There are three kinds of places. The third kind is warm. That's the worst thing about it.

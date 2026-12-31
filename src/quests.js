@@ -33,7 +33,7 @@
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
   for(const key of familyBooks)actorBooks[key]=['ws','found'];
   // Told anew: these go on after the event, and they have pages for a life in which he died. The others still follow the old plan.
-  const retold=['canon-kawarama_senju'];
+  const retold=['canon-kawarama_senju','canon-itama_senju'];
   const goesOn=key=>founders.includes(key)||key===NAORI||retold.includes(key);
   const familyBook=d=>familyBooks.includes(d?.arcId);
   const familyChild=(d,s)=>s?.cc?.pair==='hashirama_mito'&&familyBooks.slice(0,2).includes(d?.arcId);
@@ -86,6 +86,7 @@
   EVENT_CHAPTERS['canon-izuna_uchiha-10']=['ford',-3];
   EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];
   EVENT_CHAPTERS['canon-kawarama_senju-4']=['kawarama',-18];
+  EVENT_CHAPTERS['canon-itama_senju-5']=['itama',-15];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -543,7 +544,7 @@
       const relative=k=>s.family?.some(a=>a.charId===k)||familyChild(d,s)&&[m,'char_hashirama_senju'].includes(k);
       const love=other?.charId===m&&other.alive!==false&&!relative(m)&&available(m);
       flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
-      flag('ringMine',f['kawarama.ringMine']);
+      flag('ringMine',f['kawarama.ringMine']);flag('huntMine',f['itama.huntMine']);
       flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
       flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');
       flag('deepCut',f['story.canon-hashirama_senju.rowers']);

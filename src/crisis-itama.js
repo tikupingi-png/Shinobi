@@ -35,6 +35,7 @@
     for(const k of ['saved','alive','tajimaDead','butsumaDead','sparedByUchiha','peacePath','rescuerId','rescuerName','rescuerClan']){
       WLEDGER.setFlag('itama.'+k,d[k]);
     }
+    if(!saved&&f.huntWon&&isUchiha())WLEDGER.setFlag('itama.huntMine',true);
     WLEDGER.setFlag('butsuma.alive',!butsumaDead);WLEDGER.setFlag('tajima.alive',!tajimaDead);
     WLEDGER.setFlag('hikaku.alive',!hikakuDead);WLEDGER.setFlag('toka.alive',!tokaDead);
     try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[IT]=1;}catch(e){}
@@ -50,6 +51,8 @@
     }
   }
   const done=X=>X.f.safe||X.f.fell||X.f.left;
+  // What his book (“The Bigger Half”) has taught you
+  const told=(...k)=>k.some(x=>S.ledger?.flags?.['story.canon-itama_senju.'+x]);
   function saveBoy(X){
     if(X.f.safe)return 'Itama is already on the north shore.';
     X.f.safe=true;
@@ -195,12 +198,15 @@
           {x:'Cold current boils over the stepping stones. You can hear Itama’s sandals slipping on wet gravel.',ch:[
             {id:'rope',t:'Heave the weighted guide-rope across the shallows',hide:isUchiha,stat:'strength',dc:35,ok:X=>{X.add('crossing',45);X.pts(3);return 'The iron hook bites between two stones. Now a runner can cross without losing footing.';},bad:X=>{X.wound(6);return 'The current whips the line back into your ribs.';}},
             {id:'flood',t:'Signal Tobirama to sweep the gravel bar with water',who:T,hide:isUchiha,ok:X=>{X.f.flooded=true;X.add('crossing',50);X.pts(4);return 'A sudden wall of grey river water rolls across the shingle, knocking two hunters off their feet.';}},
+            {id:'fish',t:'Hold up your half of the wooden fish',hide:()=>isUchiha()||!told('fishtail','fishhead'),ok:X=>{X.f.warned=true;X.add('crossing',60);X.pts(3);return 'It’s foggy. He’d thought of that. Out there on the stones somebody’s lifted his arm, he’s got something small in his hand, it’s got a jagged edge. Nobody else has got that crack. He’s turned round to you. Now he knows which way.';}},
             {id:'cutRope',t:'Sever the Senju ferry guide-rope before relief can cross',hide:()=>!isUchiha(),ok:X=>{X.add('bank',-30);X.pts(3);return 'The hemp line snaps into the current. The north bank loses its foothold across the stones.';}},
             {id:'letRaft',t:'Defy the order: let the driftwood raft reach the boy’s bank unopposed',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]},
           {who:IT,x:'Itama stands knee-deep in freezing water, trembling, staring at the five blades behind him.',ch:[
             {id:'haul',t:'Pull Itama across the stepping stones',hide:isUchiha,why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:saveBoy},
             {id:'haulPeace',t:'Pull Itama across and lower your steel toward the Uchiha scouts',hide:isUchiha,why:X=>(X.m.crossing>=80||X.f.broken||(X.f.raft&&X.f.flooded))?'':'Secure the crossing (80%) or break the shingle ring first',final:true,ok:X=>{X.f.peaceGesture=true;return saveBoy(X)+' You hold your blade low instead of striking a downed Uchiha scout; Itama watches in silence.';}},
+            {id:'wadehalf',t:'Wade out. “I’m here for the other half.”',hide:()=>isUchiha()||!told('biggerhalf','onecuts','cutinthree','halfasbad','toomuchforone','twoleftover'),final:true,ok:X=>{X.f.peaceGesture=true;const r=saveBoy(X);return 'He’s holding out half a rice ball to five men with swords. You’ve gone and stood next to him. You’ve got nothing in your hands. “That’s too much for one,” you say to the five of them. One of them’s lowered his sword. It’s only for a moment. A moment’s enough. '+r;}},
+            {id:'takehalf',t:'He’s holding out half a rice ball to you. Take it, and eat it',hide:()=>!isUchiha()||!told('biggerhalf','onecuts','cutinthree','barkboat','likewater','twoheads'),final:true,ok:X=>{const r=spareBoy(X);return 'It’s got too much salt in it. You’ve chewed, and the other four have watched you chewing. One can’t hit somebody with one’s mouth full. That’s the rule. You’ve taken one step to the side, and there was a gap there, exactly as wide as a boy. '+r;}},
             {id:'sealShingle',t:'Signal the river hunters to close the shingle bank',hide:()=>!isUchiha(),final:true,ok:X=>{X.f.huntWon=true;lost(X);return 'A single whistle cuts across the fog. Five Uchiha blades close on the gravel bar before the Senju can cross.';}},
             {id:'letCross',t:'Defy the order: look away while the boy scrambles across the stones',hide:()=>!isUchiha(),final:true,ok:spareBoy}
           ]}
