@@ -760,17 +760,11 @@ The player has approved the fifteen cinematics of codex/other-eyes ("tell Codex 
 mkuMerged() in src/mkuniq.js picks mangekyo/eternal/<a>-<b>.webp from the own set and S.mk.donorSet. tools/eternal-eyes.py makes the pictures; run it after adding a Mangekyō set. Without a known donor the old picture stays. Other people's eyes: imgFor(set, ems, true).
 Test: tools/smoke-eternal.js (new).
 
-Drawn faces (src/avatar.js): AVATAR.of(person), AVATAR.me(), AVATAR.char(canon id), AVATAR.look(person), AVATAR.draw(options).
-portraitHTML falls back to them, so a new screen only needs _portraitHTML(person). Canon pictures come first and stay.
-In headless tests the faces are empty unless window.SL_FACES is set. Test: tools/smoke-avatar.js.
-
-codex/animations-4 · Eternal awakening, awaiting review. src/cine-awakening.js
-and the three transplant routes. check-awakening and smoke-eternal passed
-(105 patterns). docs/eternal.jpg and docs/eternal.mp4. Rebuild on merge.
-
-codex/animations-4 · Tomoe 1–3 awaiting review. src/eyefx.js, cine-awakening.js
-and cine-sound.js. check-awakening and smoke-first-tomoe passed.
-docs/tomoe.jpg and docs/tomoe.mp4.
+codex/animations-4 · Player correction for review. Keep the original EYEFX
+paired eyes on black for the three tomoe, Mangekyō and Eternal transplants.
+This supersedes the separate close-ups in round 4. See docs/tomoe.mp4 and
+docs/eternal.mp4. check-awakening, smoke-eyefx, smoke-first-tomoe and
+smoke-eternal passed. Rebuild on merge.
 
 codex/animations-4 · 18 S-rank arts awaiting review. src/cine-clans.js,
 cine-elements.js and camera, audio, combat mapping in cinema.js. check-clan-arts
@@ -780,3 +774,7 @@ codex/animations-4 · The bend with the oak awaiting review. src/cine-procession
 replaces suspended rain only after joining procession via fate-events and moments.
 check-oak, smoke-crisis-procession, check-itachi-story and check-four-wishes passed
 (45 story packs). docs/procession.jpg and docs/procession.mp4. Rebuild on merge.
+
+Drawn faces (src/avatar.js): AVATAR.of(person), AVATAR.me(), AVATAR.char(canon id), AVATAR.look(person), AVATAR.draw(options).
+portraitHTML falls back to them, so a new screen only needs _portraitHTML(person). Canon pictures come first and stay.
+In headless tests the faces are empty unless window.SL_FACES is set. Test: tools/smoke-avatar.js.

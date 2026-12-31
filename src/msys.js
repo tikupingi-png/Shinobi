@@ -213,7 +213,7 @@ function msEmsTransplant(d){
     var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
     var pw=(MKU_OWNERS[d.cid]||[]).filter(function(i){return i!=='susanoo'&&MKU_AB[i]&&owned.indexOf(i)<0;});
     msInherit(pw,MKU_OWNER_SET[d.cid]);
-    if(!alreadyEternal)CineAwakening.eternal(d.n,false);
+    if(!alreadyEternal)EYEFX.show(MS_EMS);
     var got=msSusSync(true);
     log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(msDonorNames()?' You inherit '+msDonorNames()+'.':''),'kg');
     if(typeof tlAdd==='function')tlAdd('♾️ Eternal Mangekyō from '+d.n+'’s eyes.','kg');

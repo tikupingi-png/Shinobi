@@ -419,7 +419,7 @@ function eyAwakenEMS(d){
   var got=typeof msSusSync==='function'?msSusSync(true):[];
   var why=(d&&d.fromVault?'as Clan Head, you transplanted the preserved kin Mangekyō of '+d.n+' from the clan vault':'you transplanted the kin Mangekyō of '+(d&&d.n||'your kinsman'));
   var inh=msDonorNames();
-  if(!alreadyEternal)CineAwakening.eternal(d?.n,d?.kin);
+  if(!alreadyEternal)EYEFX.show(MS_EMS_ID);
   log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(inh?' You inherit '+inh+'.':''),'kg');
   if(typeof tlAdd==='function')tlAdd('♾️ Awakened Eternal Mangekyō Sharingan ('+(d&&d.n||'kin eyes')+').','kg');
   queueModal({

@@ -102,8 +102,6 @@ var CineCamera=(function(){
     Low:{quality:.45,cap:640000,dpr:1.5}
   };
   function details(kind,params={}){
-    if(CineAwakening.duration[kind])return {kind,meta:params.meta||{},intro:0,event:true,
-      length:CineAwakening.duration[kind],title:CineAwakening.titles[kind]};
     const effect=CineIII.cfg[kind];
     const event=events[kind],repeat=!event&&!!params.repeat,stage=Math.max(1,Math.min(5,params.stage||5));
     const intro=openings[kind]&&!repeat?.8:0;
@@ -112,7 +110,6 @@ var CineCamera=(function(){
       event:!!event,meta:params.meta||{},length:repeat?1.35:effect?effect[0]:event?(kind==='procession'?3:kind==='last'?5.2:4.2):5.2+intro,title:title[0]};
   }
   function load(o){
-    if(CineAwakening.duration[o.kind])return CineAwakening.load(o);
     const keys=o.kind==='flash'||o.kind==='yellow'?['ravine','kunai']:['ravine'];
     keys.forEach(castImage);
     const images=keys.map(k=>castImages[k]);
@@ -218,7 +215,6 @@ var CineCamera=(function(){
   function paint(c,w,h,o,elapsed,quality){
     const {kind,hue,stage}=o, inEyes=elapsed<o.intro;
     c.resetTransform();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#010207';c.fillRect(0,0,w,h);
-    if(CineAwakening.duration[kind]){CineAwakening.paint(c,w,h,o,elapsed);return [0,0];}
     if(inEyes){
       c.save();EYEFX.draw(c,w,h,{eye:o.eye,eyePair:o.eyePair,jutsu:''},elapsed);c.restore();
       c.fillStyle='rgba(0,0,0,'+smooth((elapsed-.66)/.14)+')';c.fillRect(0,0,w,h);
@@ -271,7 +267,7 @@ var CineCamera=(function(){
     const ctx=source.getContext('2d',{alpha:false});
     const study=CineIII.cfg[o.kind]&&CineIII.create(o,ctx);
     let pass=null,quality=base.quality;
-    if(quality>.45&&!CineAwakening.duration[o.kind])try{pass=energy(out);}catch(e){if(window.SL_DEBUG)console.warn(e);}
+    if(quality>.45)try{pass=energy(out);}catch(e){if(window.SL_DEBUG)console.warn(e);}
     const initial=pass?out:source;
     function fallback(){
       if(!pass)return;

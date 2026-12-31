@@ -8,7 +8,7 @@ Edit source, rebuild the published game, and test the resulting page and fetched
 
 For legendary parents, birth dates and family-specific crisis routes, read [Legendary families and frozen time](docs/legendary-families.md).
 
-For the Year 66 oak scene, the eighteen clan arts, the three tomoe, Eternal transplants, all Mangekyō powers, Kagutsuchi and Gunbai effects, Eternal eye patterns, Bloodline replays, animation mappings, adaptive playback and Cinematics III squad and promotion triggers, read [Threads of Fate](docs/animation-rules.md).
+For the [original Uchiha eye opening](docs/animation-rules.md#uchiha-awakenings--player-decision), the Year 66 oak scene, the eighteen clan arts, Eternal transplants, all Mangekyō powers, Kagutsuchi and Gunbai effects, Eternal eye patterns, Bloodline replays, animation mappings, adaptive playback and Cinematics III squad and promotion triggers, read [Threads of Fate](docs/animation-rules.md).
 
 For the connected books, sibling dialogue and succession rules, read [The Uchiha Legacy](docs/uchiha-legacy.md).
 

@@ -103,22 +103,25 @@ The combat code supplies the results. `src/mkboost.js` records Rewind's actual r
 
 Play Jikan Rewind with full health and again after taking a hit. Watch the difference in the porcelain. Try previewing Shisui's power and verify the recharge year stays put. Test the built page with `node tools/check-legacy-eyes.js`, `node tools/check-four-wishes.js` and `node tools/check-cinema.js`. Export each group with the video scripts using separate frame directories and `SET=heir` or `SET=hour`.
 
-### The Eternal transplant
+### Uchiha awakenings · player decision
 
-[Three frames](eternal.jpg) · [Six-second film](eternal.mp4)
+[Tomoe preview](tomoe.mp4) · [Eternal preview](eternal.mp4) · [All 23 animations](animations-4-preview.mp4)
 
-The successful transplant in the family, eye inventory or battle route starts a single close-up. The scene keeps the three image paths from that moment. The original iris slows, the donor appears with their name, and the two turn in opposite directions before locking into the merged pattern. A relative’s lamp goes out. Without a known donor the eyelids close and reopen over the original iris. A failed operation and a reload do not trigger this. Combat keeps the short reveal.
+Preserve the original two eyes on black for Sharingan, Mangekyō and Eternal
+Mangekyō. Awakening, training and Show your eyes use the same `EYEFX.show`
+path, with its original lids, spacing, turn, timing, captions and tap to skip.
+Keep the existing special opening at the ford. Combat keeps its short openings.
 
-Try receiving a relative’s eyes, skipping the film, saving and reloading. The new pattern should stay and the film should stay closed. Run `node tools/check-awakening.js` and `node tools/smoke-eternal.js` on a fresh build. Export with `node tools/film-review.js eternal`.
+A successful transplant calls that same reveal once. The existing sockets
+and donor set determine the artwork. A missing donor falls back to the
+original pattern. Rejected transplants and reloads stay quiet. Avoid separate
+close-ups, scenery, memories or extra sound over this opening.
 
-### First tomoe · review branch
-
-The first natural awakening reflects a house light and a falling leaf before the blink.
-Training across the next two thresholds splits off one new mark at a time.
-EYEFX reads the stage before and after the game awards mastery. A replay, a transplant
-and loading a life cannot silently grant or advance a stage. Try awakening an Uchiha
-and training through all three marks, then reload. The eye stays at three without a
-second sequence. Run tools/check-awakening.js and compare docs/tomoe.mp4.
+Start an Uchiha, awaken Sharingan and train to three tomoe. Compare each
+stage with its Bloodline replay. Receive a relative’s eyes, skip the reveal
+and reload. The merged pattern should remain without another animation.
+Run `node tools/check-awakening.js` and `node tools/smoke-eternal.js`.
+The `tomoe` and `eternal` batches of `tools/film-review.js` capture the game overlay.
 
 ### The great clan arts · review branch
 

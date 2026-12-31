@@ -229,7 +229,7 @@ var EYEFX=(function(){
     if(Q.length&&typeof MOMENTS!=='undefined'&&MOMENTS?.busy?.()){cur=cur||{};setTimeout(next,250);return;}
     var o=Q.shift();if(!o){cur=null;if(typeof MOMENTS!=='undefined')MOMENTS?.resume?.();return;}
     if(o.cine){
-      cur=document.createElement(o.cine.event&&ONTOP?'dialog':'div');cur.id='eyefx';
+      cur=document.createElement('div');cur.id='eyefx';
       return Cinematic.mount(cur,o.cine,next);
     }
     var b=document.createElement(ONTOP?'dialog':'div'),c=document.createElement('canvas'),x,t0=0,len=o.signature?2.16:o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
@@ -242,8 +242,6 @@ var EYEFX=(function(){
   /* which eyes somebody has right now */
   function mine(id){if(id==='kg_sharingan')return 's'+Math.min(3,kgStage('kg_sharingan'));if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan'){var q=S.mk&&mkuResolveSet(S.mk.set)||'itachi';return q+(id==='kg_eternal_mangekyo_sharingan'?'+ems':'');}return KG[id];}
   function show(id){
-    if(id==='kg_sharingan')return CineAwakening.tomoe(kgStage(id));
-    if(id==='kg_eternal_mangekyo_sharingan')return CineAwakening.eternal();
     if(id==='kg_mangekyo_sharingan'&&FordEyes?.awakening())return play('izuna',{title:'The Last Signal',sub:'Mangekyō · Izuna',ford:true,blood:true,eyePair:msEyePair('izuna')});
     var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
   return {preloadEye:preloadEye,play:play,draw:draw,show:show,mine:mine,on:on,JUTSU:JUTSU,KEY:KEY,LOOK:LOOK,busy:function(){return !!cur;}};})();
@@ -1289,7 +1287,7 @@ function signatureDraw(c,W,H,o,t){
 
 /* the moment it awakens, and every new tomoe */
 var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id)&&!(id==='kg_mangekyo_sharingan'&&S.mk?.ask))EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
-var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0)for(let stage=a+1;stage<=Math.min(3,kgStage(id));stage++)CineAwakening.tomoe(stage);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0&&kgStage(id)>a)EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 /* in a fight: first the eye, then what it does; each only once a fight. And the button in the bloodline tab */
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('[data-eyefx]'):null;if(!b||!S)return;

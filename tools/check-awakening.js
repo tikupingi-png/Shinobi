@@ -2,7 +2,20 @@ const withPage=require('./cine-render');
 const assert=require('node:assert/strict');
 withPage(async p=>{
   await p.click('#c-go');
-  const fx=p.locator('#eyefx.cine');
+  const fx=p.locator('#eyefx:not(.cine)');
+  async function checkEyes(expected){
+    await fx.waitFor({timeout:7500});
+    assert.equal(await fx.locator('.efx-cap b').innerText(),expected);
+    // Both eyes appear on black, separated by the original broad gap.
+    await p.waitForFunction(()=>{
+      const canvas=document.querySelector('#eyefx canvas');
+      if(!canvas)return false;
+      const {width:w,height:h}=canvas;
+      const row=canvas.getContext('2d').getImageData(0,Math.round(h*.44+.012*w),w,1).data;
+      const red=x=>row[Math.round(w*x)*4];
+      return red(.1)>180&&red(.9)>180&&red(.5)===0&&red(.01)===0;
+    },null,{timeout:2800});
+  }
   await p.evaluate(()=>{
     const G=ShinobiLife;
     window.testLife=()=>{
@@ -13,35 +26,40 @@ withPage(async p=>{
       G.awaken('kg_mangekyo_sharingan','test');window.SL_FORCE_MKU=null;window.SL_AUTO=false;
       return s;
     };
-    const seen=window.shots=[],original=EYEFX.play;
-    EYEFX.play=function(id,o){if(o?.cine)seen.push(o.cine);return original.apply(this,arguments);};
+    const seen=window.shots=[],original=EYEFX.show;
+    EYEFX.show=function(id){
+      const played=original(id);
+      if(played)seen.push(EYEFX.mine(id));
+      return played;
+    };
     for(let i=0;i<32;i++){
       const s=testLife();G.msys.ems({n:'Ren Uchiha',cid:'char_izuna_uchiha'});
       if(s.kg.kg_eternal_mangekyo_sharingan)break;
       if(seen.length)throw Error('Rejected eyes played the scene');
     }
-    const o=seen[0];
-    if(seen.length!==1||o?.kind!=='eternal'||o.length!==6||o.meta.name!=='Ren Uchiha'||o.meta.kin||
-       o.meta.merged!=='mangekyo/eternal/izuna-madara.webp')throw Error('transplant '+JSON.stringify(o));
+    if(seen.length!==1||seen[0]!=='madara+ems')throw Error('transplant '+JSON.stringify(seen));
+    const image=EYEFX.preloadEye(seen[0]);
+    if(!image.src.endsWith('mangekyo/eternal/izuna-madara.webp'))throw Error('lost merged pattern');
+    return image.decode();
   });
-  const skip=async()=>{await fx.locator('button').tap();await fx.waitFor({state:'detached'});};
+  const skip=async()=>{await fx.tap();await fx.waitFor({state:'detached'});};
+  await checkEyes('Eternal Mangekyō Sharingan');
   const state=()=>p.evaluate(()=>JSON.stringify(ShinobiLife.state()));
   const saved=await state();
   await skip();
   assert.equal(await state(),saved);
   await p.evaluate(async()=>{
-    const api=ShindaiCinema,C=api.camera,seen=window.shots;
-    const o=seen[0];await C.load(o);
-    const v=C.create(o,'Low');v.size(390,844,1);
-    const frames=[.92,2.77,4.76].map(t=>v.draw(t).toDataURL());
-    if(new Set(frames).size!==3||!api.audio.samples(o).some(x=>x>.1))throw Error('static awakening');
-    v.free();
+    const C=ShindaiCinema.camera,seen=window.shots;
     if(C.details('guardian',{eye:'madara+ems'}).intro!==.8)throw Error('changed cast');
     const s=testLife();ShinobiLife.awaken('kg_eternal_mangekyo_sharingan','test');
-    if(seen.length!==2||seen[1].meta.donor||seen[1].meta.name)throw Error('unknown donor');
+    if(seen.length!==2||EYEFX.preloadEye(seen[1]).src.includes('/eternal/'))throw Error('unknown donor');
     ShinobiLife.awaken('kg_eternal_mangekyo_sharingan','test');
     if(seen.length!==2)throw Error('duplicate');
   });
+  await checkEyes('Eternal Mangekyō Sharingan');
+  await skip();
+  await p.evaluate(()=>{testLife();EYEFX.show('kg_mangekyo_sharingan');});
+  await checkEyes('Mangekyō Sharingan');
   await skip();
   await p.setViewportSize({width:834,height:1194});
   await p.evaluate(()=>{
@@ -55,10 +73,17 @@ withPage(async p=>{
       ShinobiLife.state().kg.kg_sharingan.mastery=SHINOBI_DATA.kgs.kg_sharingan.stages[stage].th-1;
       ShinobiLife.trainKG('kg_sharingan');
     },stage);
-    assert.deepEqual(await p.evaluate(()=>shots.map(x=>[x.kind,x.length])),[['tomoe'+stage,stage===1?3:1.5]]);
+    assert.deepEqual(await p.evaluate(()=>shots),['s'+stage]);
+    await checkEyes('Sharingan');
     await skip();
     await p.evaluate(()=>{shots.length=0;});
   }
-  console.log('PASS three tomoe through awakening and training');
-  console.log('PASS successful transplant, unknown donor, skip, no duplicate, motion, audio and unchanged save');
+  const before=await state();
+  await p.evaluate(()=>EYEFX.show('kg_sharingan'));
+  await checkEyes('Sharingan');
+  await skip();
+  assert.equal(await state(),before);
+  await p.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await p.evaluate(()=>EYEFX.show('kg_sharingan')),false);
+  console.log('PASS paired eyes on black for 3 tomoe, MS and EMS, merged and unknown donor, skip, replay, reduced motion and saves');
 },{gpu:false}).catch(error=>{console.error(error);process.exit(1);});
