@@ -501,3 +501,19 @@ keys. Tests: tools/check-itama-story.cjs (new), check-founding.js and
 check-friction.cjs adapted; the old four-book play there covers Hashirama and
 Mito only now. check-founding-mobile.py leaves him out and was not run.
 Next: Hashirama, Mito, then Kushina.
+
+Hashirama's book written anew ("No Helping")
+quests/story-hashirama_senju.json: 11 chapters, 105 choices, about 19,000 words.
+Chapter 4 is the riverbank event of Year -14. Chapters 5 to 9 need him, 10 and
+11 have a version without him. His and Mito's child no longer has year windows
+of their own for this book: they can play the two last chapters, with their
+own lines. Key `rowers` (chapter 6) is still read by Mito's book.
+crisis-riverbank.js: new answers mindthepot, fortyone, sayittoo, tellmadara.
+Repaired: the founding era books listed only ws and found as their eras, so
+chapters with windows up to Year 20 or 34 were shut from Year 16. They now list
+ww1 (Madara, Izuna) or ww1 and ww2 (Naori and the four family books).
+tools/story-walk.cjs checks that for every book from now on.
+Tests: tools/check-hashirama-story.cjs (new), check-founding.js and
+check-friction.cjs adapted. check-founding-mobile.py covers Mito only now and
+was not run (no Python playwright here).
+Next: Mito, then Kushina.

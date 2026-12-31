@@ -1,3 +1,15 @@
+## No Helping: Hashirama's book, written anew
+- 🍎 There's an apple tree growing out of the kitchen roof, and a boy's hanging in it by one trouser leg. The apples are wonderful. They taste of nothing.
+- 🏠 He makes a house for thirty-four people in one breath. He forgets to tell it to stop.
+- ⛏️ Nineteen graves that he digs by hand, because it mustn't go quickly.
+- 🪵 There are two of him. The one made of wood goes to the council. He's only got until supper, so he tells them everything.
+- 👖 He's gambled away three hundred pairs of trousers. The whole clan's standing there in its shirts.
+- 🌲 A forest with eight hundred people in the trees, and a soup that they all call excellent. It's your job to say what it really tastes like.
+- 🪑 He can grow a palace. Making one single chair takes him nineteen evenings.
+- 🌊 The fourth chapter is the riverbank in Year −14. The book gives you four new ways to keep two boys from losing each other there.
+- 🍏 The last two chapters have a version for a life in which he's still there, and one for a life in which he isn't.
+- 🔓 Repaired: the last chapters of Kawarama, Itama, Naori, Madara and Izuna shut in Year 16, although they were meant to stay open for longer.
+
 ## The Bigger Half: Itama's book, written anew
 - 🍈 A boy with half black and half white hair is crying in front of a melon. It's a whole one. He can't start until somebody's there for the other half.
 - 🧥 Half a coat for him, half for an Uchiha boy on the other bank. They've never been so cold or so happy.

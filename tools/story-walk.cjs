@@ -58,8 +58,10 @@ module.exports=function(key,file,opt={}){
     if(c.battle){assert(r.battle);assert(!ctx.spec.lethal);ctx.spec.onEnd(win?'win':'loss',{});use(n);}
     const next=win?c.nextScene:c.lossScene||c.failScene||c.nextScene;
     if(next){assert.equal(n.quests.active[d.id].sceneId,next);walk(n,d,tag,depth+1);}else{assert(r.completed,d.id+' '+v.id+' ends');paths++;}}}}
+ const era=y=>y<0?'ws':y<=15?'found':y<=23?'ww1':y<=51?'ww2':y<=57?'war3':y<=74?'mass':'naruto'; // as in quests.js
  function run(lives,more){const texts={};
   for(const d of played){
+   for(const y of [d.yearMin,d.yearMax])assert(!d.timelines||d.timelines.includes(era(y)),d.id+' is open in Year '+y);
    const shape=JSON.stringify(d.scenes.map(v=>v.choices.map(c=>[c.nextScene,c.lossScene,c.failScene].map(id=>d.scenes.findIndex(t=>t.id===id)))));assert(opt.plain||!shapes.has(shape),d.id+' has a shape of its own');shapes.add(shape);
    for(const [name,L] of Object.entries(lives)){if(L.only&&!L.only.includes(d.step))continue;const s=setup(d.step,L.o||{},more);L.f?.(s);
     const g=api.accept(d.id,s);if(L.not?.includes(d.step)){assert(!g.ok,d.id+' '+name+' is shut');continue;}

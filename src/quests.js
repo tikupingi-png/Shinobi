@@ -17,7 +17,7 @@
   const rainBooks=['canon-jiraiya','canon-konan','canon-nagato_uzumaki','canon-naruto_uzumaki'];
   for(const key of rainBooks)actorBooks[key]=['mass','naruto'];
   const founders=['canon-madara_uchiha','canon-izuna_uchiha'];
-  for(const key of founders)actorBooks[key]=['ws','found'];
+  for(const key of founders)actorBooks[key]=['ws','found','ww1'];
   const SASUKE='canon-sasuke_uchiha';
   actorBooks[SASUKE]=['mass','naruto'];
   const ORO_BOOK='canon-orochimaru';
@@ -29,14 +29,15 @@
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
-  actorBooks[NAORI]=['ws','found'];
+  actorBooks[NAORI]=['ws','found','ww1','ww2'];
   const familyBooks=['canon-hashirama_senju','canon-mito_uzumaki','canon-kawarama_senju','canon-itama_senju'];
-  for(const key of familyBooks)actorBooks[key]=['ws','found'];
+  for(const key of familyBooks)actorBooks[key]=['ws','found','ww1','ww2'];
   // Told anew: these go on after the event, and they have pages for a life in which he died. The others still follow the old plan.
-  const retold=['canon-kawarama_senju','canon-itama_senju'];
+  const retold=['canon-kawarama_senju','canon-itama_senju','canon-hashirama_senju'];
   const goesOn=key=>founders.includes(key)||key===NAORI||retold.includes(key);
   const familyBook=d=>familyBooks.includes(d?.arcId);
-  const familyChild=(d,s)=>s?.cc?.pair==='hashirama_mito'&&familyBooks.slice(0,2).includes(d?.arcId);
+  const firstChild=s=>s?.cc?.pair==='hashirama_mito';
+  const familyChild=(d,s)=>firstChild(s)&&familyBooks.slice(0,2).includes(d?.arcId)&&!retold.includes(d.arcId);
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -87,6 +88,7 @@
   EVENT_CHAPTERS[NAORI+'-7']=['civilwar',-10];
   EVENT_CHAPTERS['canon-kawarama_senju-4']=['kawarama',-18];
   EVENT_CHAPTERS['canon-itama_senju-5']=['itama',-15];
+  EVENT_CHAPTERS['canon-hashirama_senju-4']=['riverbank',-14];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -541,10 +543,12 @@
     }
     if(familyBook(d)){
       const f=s.ledger?.flags||{},m='char_mito_uzumaki';
-      const relative=k=>s.family?.some(a=>a.charId===k)||familyChild(d,s)&&[m,'char_hashirama_senju'].includes(k);
+      const relative=k=>s.family?.some(a=>a.charId===k)||firstChild(s)&&[m,'char_hashirama_senju'].includes(k);
       const love=other?.charId===m&&other.alive!==false&&!relative(m)&&available(m);
       flag('partner',love);flag('dating',love&&other.status!=='married');flag('married',love&&other.status==='married');
       flag('ringMine',f['kawarama.ringMine']);flag('huntMine',f['itama.huntMine']);
+      flag('hischild',firstChild(s));flag('hisheart',other?.charId==='char_hashirama_senju'&&other.alive!==false&&!relative(other.charId));
+      flag('peacekept',f['valley.outcome']==='peace');flag('noduel',f['valley.outcome']==='absent');
       flag('kin',relative(id));flag('sibling',s.family?.some(a=>a.charId===id&&a.sib));
       flag('senju',s.clan==='clan_senju');flag('uchiha',s.clan==='clan_uchiha');
       flag('deepCut',f['story.canon-hashirama_senju.rowers']);

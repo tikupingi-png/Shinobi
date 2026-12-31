@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  p.evaluate("""async()=>{ShinobiLife.newLife({name:'Rei',by:-26,clan:'clan_uchiha',village:'village_konoha',sex:'m'});
  const s=ShinobiLife.state();s.age=7;s.saved={char_itama_senju:-15,char_kawarama_senju:-18};
  await _QUESTS_API.loadAllPacks()}""")
- for name in ['hashirama_senju','mito_uzumaki']:
+ for name in ['mito_uzumaki']:
   key='canon-'+name
   p.evaluate("""k=>{let s=ShinobiLife.state(),a=_QUESTS_API;s.age=a.getQuest(k+'-1').yearMin-s.by;a.openJournal('characters')}""",key)
   p.locator('[data-arc="'+key+'"]').click()

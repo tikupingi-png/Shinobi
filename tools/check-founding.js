@@ -25,7 +25,7 @@ const keys=['kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki'].map
 function load(k){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));
  api.registerPack(k,pack);
- assert.equal(api.getPack(k).quests.length,keys.indexOf(k)<2?11:10); // the brothers' books have been told anew: check-kawarama-story.cjs and check-itama-story.cjs play them
+ assert.equal(api.getPack(k).quests.length,keys.indexOf(k)<3?11:10); // three brothers' books have been told anew: check-kawarama-story.cjs, check-itama-story.cjs and check-hashirama-story.cjs play them
 }
 let s;
 function start(clan='clan_uchiha',by=-30,cc){
@@ -73,10 +73,6 @@ function child(k,by){
  for(let i=1;i<=10;i++){chapter(k,i,by===0);assert.equal(s.age,i+5);}
  console.log('Child',k,by);
 }
-for(const k of [keys[2]]){
- regular(k,true,false);regular(k,false,true);
- if(k===keys[2])for(const by of [-2,0])child(k,by);
-}
 load(keys[1]);
 start();chapter(keys[1],1);s.age=-15-s.by;assert(C.start('itama'));assert(C.active().f.childhood);
 go('ford','douse');go('ford','letRaft');finish();assert(s.itama.saved);
@@ -98,9 +94,10 @@ for(const status of ['married','dating']){
 }
 start('clan_senju');
 s.saved={char_itama_senju:-15,char_kawarama_senju:-18};wl.setFlag('story.canon-kawarama_senju.two',true,s);wl.setFlag('story.canon-itama_senju.empty',true,s);
-const picks={'2-7':'rowers','3-8':'channel'};
-for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())if(j>1)for(let i=1;i<=10;i++){
+wl.setFlag('story.canon-hashirama_senju.rowers',true,s);
+const picks={'3-8':'channel'};
+for(let y=-19;y<=2;y++)for(const [j,k] of keys.entries())if(j>2)for(let i=1;i<=10;i++){
  if(api.getQuest(k+'-'+i).yearMin===y)chapter(k,i,false,picks[j+'-'+i]);
 }
 for(const [key,flag] of [['3','channel']])assert(s.quests.stories[keys[key]][flag]);
-console.log('Hashirama and Mito, both books side by side, passed');
+console.log('Mito’s book after the three brothers’ books passed');

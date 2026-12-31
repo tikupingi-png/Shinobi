@@ -11,6 +11,9 @@
   const isOutsider=()=>!isSenju()&&!isUchiha();
   const bond=(id)=>S.npc&&S.npc[id]?Number(S.npc[id].rel)||0:0;
   const flag=(k)=>S?.ledger?.flags?.[k];
+  // What his book (“No Helping”) has taught you
+  const told=(...k)=>k.some(x=>flag('story.canon-hashirama_senju.'+x));
+  const calm=(X,n)=>{X.f.peaceGesture=true;X.add('peace',n);X.add('standoff',-25);X.pts(6);};
 
   function eligible(){
     return S.age>=5&&(S.village==='village_konoha'||ALLIED.includes(S.clan)||
@@ -313,6 +316,7 @@
                 X.f.warned=true;X.add('warn',55);X.add('standoff',-10);X.pts(5);
                 return 'Your flat stone skips four times and clacks right between Hashirama’s and Madara’s boots. Both boys read the scratch-mark before the first kunai leaves the trees.';},
                 bad:X=>{X.add('warn',20);X.add('standoff',10);return 'The stone sinks short in the riffle, though the splash still makes both boys glance up toward the willows.';}},
+              {id:'mindthepot',t:'“MIND THE POT!”',hide:()=>!told('handsroundthepot','hesaidallright'),ok:X=>{X.f.warned=true;X.add('warn',40);calm(X,60);return 'There’s a cooking pot on the flat stone, right in the middle, between two armies. It’s come out of you before you could think about it. And they’ve all stopped. One can’t help it, if somebody shouts that. There are forty grown men standing on one leg and looking at their feet. “It’s got ten years to go,” you call down.';}},
               {id:'count_banks',t:'Read the treeline count and signal the flanks',stat:'intel',dc:24,ok:X=>{
                 const r=roster(X);X.add('warn',40);X.pts(4);
                 return 'You map every hidden blade on both sides — '+r.scaleText+(r.reinforce.length?' with '+listNames(r.reinforce)+' waiting in the south pines':'')+' — stripping the element of surprise from the ambush.';},
@@ -330,6 +334,7 @@
                 X.f.peaceBacked=true;X.add('peace',55);X.add('standoff',-25);X.pts(6);
                 return 'Your voice carries off the cliff face behind Itama’s. Even the elders hesitate as Typhoon Release wind flattens the dust between both lines.';},
                 bad:X=>{X.add('peace',20);return 'Shouts from the banks drown half your words, yet Hashirama and Madara both hear you.';}},
+              {id:'fortyone',final:true,t:'Call out the names. The ones from both banks',hide:()=>!told('fortyonenames','afraidofgeese','heasksnames'),ok:X=>{const out=X.m.peace>=40?'fragile_truce':'reluctant_retreat';settleOutcome(X,out);X.pts(7);return 'You begin with the one who was afraid of geese. You don’t get far by yourself. By the third one there’s somebody down there who’s saying it too, and then there’s somebody on the other side who’s adding one. They’re all so young. It takes a long time. Nobody wants to be the first to draw while somebody’s still reading out children. '+(out==='fragile_truce'?'At the end two boys lift a hand, one on each bank.':'At the end they go home, both of the armies. They’re not looking at each other.');}},
               {id:'hold_signal',t:'Keep the ridge beacon steady to prevent a blind flank',stat:'intel',dc:28,ok:X=>{
                 X.add('warn',35);X.add('standoff',-20);X.pts(4);
                 return 'Every time a scout shifts in the pines, your mirror-flash calls them out. Neither side can spring a clean flank.';},
@@ -366,6 +371,7 @@
                   X.f.shieldedBros=true;X.pts(6);X.add('standoff',-10);
                   return (kawAlive(X)?'Kawarama’s Volcano Release · Fissure Vent cracks the mud beneath the raiders’ feet ':'')+(kawAlive(X)&&itaAlive(X)?'while ':'')+(itaAlive(X)?'Itama’s Typhoon Release · Turning Wall whips spray across their blades ':'')+'as you cut down the flanking rush.';},
                 bad:X=>{X.wound(15);return 'The flanker batters your guard before Tobirama’s water wall forces them back.';}},
+              {id:'sayittoo',t:'“They’re CHILDREN!” Shout it too',hide:()=>!told('onthespade','heasksnames','watercan','threeweeksearly'),ok:X=>{calm(X,50);return 'You’ve said it once before, by nineteen graves. It’s easier the second time. It isn’t only coming from you, either. There’s one behind you who’s let his spear sink. On the other bank there’s somebody who’s looking at the size of Hashirama’s shoes.';}},
               {id:'back_hashirama',t:'Back Hashirama’s cry to lower steel',stat:'charisma',dc:X=>itaPeacePath()?24:36,
                 ok:X=>{X.f.peaceGesture=true;X.add('peace',50);X.add('standoff',-25);X.pts(6);return 'You plant your blade point-down in the gravel beside Hashirama. Across the current, Madara’s grip loosens a fraction.';},
                 bad:X=>{X.add('standoff',15);return 'The elders hiss you down — neither father trusts an open hand on the Naka.';}}
@@ -428,6 +434,7 @@
               {id:'duel_senju_vanguard',hide:X=>X.up(T),t:'Stand beside the Uchiha line against the Senju vanguard',fight:fight('Senju Vanguard','A',58,'Steel on the shingle',null),
                 ok:X=>{X.add('standoff',15);X.pts(5);return 'You break the Senju vanguard’s push at the water’s edge.';},
                 bad:X=>{X.wound(14);X.add('standoff',25);return 'The Senju vanguard drives you back toward the pines.';}},
+              {id:'tellmadara',t:'“Madara. How long has it got to go?”',hide:()=>!told('handsroundthepot','hesaidallright'),ok:X=>{calm(X,55);return 'He’s known at once what you mean. He’s got his sword in his hand, and he’s looking at a cooking pot. “Nine years and eleven months,” says Madara through his teeth. Hashirama’s nodded over there. You can see them both counting.';}},
               {id:'spare_senju',t:'Deflect a lethal kunai away from the younger Senju',ok:X=>{
                 X.f.sparedSenju=true;X.f.peaceGesture=true;X.add('peace',45);X.add('standoff',-20);X.pts(5);
                 if(X.up(TJ))X.relate(TJ,-8,'You broke ranks on the Naka bank to spare a Senju.');
