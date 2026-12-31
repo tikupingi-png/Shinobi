@@ -18,8 +18,8 @@ A working list, taken from the code and the data (`quests/*.json`, `src/charques
 
 ## Next, in this order
 
-1. **Batch 2:** Jiraiya, Itama and Hashirama (one story, two brothers), Kushina (Orochimaru, Nagato, Konan, the later years of Obito and Sasuke, “Ninety-One Pots”, and Naruto, “The Front Row”, are done)
-   - Still skeletons of one to two and a half thousand words: Jiraiya, Madara, Izuna, Naori, Kawarama, Itama, Hashirama, Mito
+1. **Batch 2:** Itama and Hashirama (one story, two brothers), Kushina (Orochimaru, Nagato, Konan, the later years of Obito and Sasuke, “Ninety-One Pots”, Naruto, “The Front Row”, and Jiraiya, “The Spare Sandal”, are done)
+   - Still skeletons of one to two and a half thousand words: Madara, Izuna, Naori, Kawarama, Itama, Hashirama, Mito
 2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee, Hinata (Neji is done: “One Degree”)
 3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
 4. **Batch 5:** Izuna, Rin, Temari and Kankurō, Kabuto, Yugito

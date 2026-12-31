@@ -1,3 +1,12 @@
+## The Spare Sandal: Jiraiya's book, written anew
+- 👡 He leaves a left sandal behind every door, because then one's got to come back. There are a hundred and twelve. He's never fetched one.
+- 🧱 You're both in the lock-up, with a wall in between. He teaches you to knock through it. Four times means run. There's a fifth one, too.
+- 🐟 On the market there's a dead carp that turns its head. When it sees him, it shuts its eyes. Carp haven't got any eyelids.
+- 🏚️ Three small desks in the rain. There's dust on everything except on one shoe.
+- 🌙 At two in the morning he's sitting by the window and counting how often Naruto breathes.
+- 🪢 What you do in the first nine chapters decides what you've got with you in Year 78.
+- 🚪 A new last chapter, in two versions. Either he's standing outside your door and has come for his shoe. Or somebody else is.
+
 ## The Front Row: Naruto's book, written anew
 - 🎨 There are a hundred people cheering for a boy of ten. He's painted them himself. You're the first one who claps.
 - 🦊 There's one sitting in the back row whom he never painted. He always turns up. He's never clapped.

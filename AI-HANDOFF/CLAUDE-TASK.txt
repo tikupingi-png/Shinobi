@@ -424,3 +424,12 @@ rescue, pursuit) are still there. Chapter 11 is new and comes after Year 79.
 Missed chapters no longer block. Tests: check-naruto-story (new),
 check-rain-books (the last answer that doesn't hurt), check-friction (17).
 Next: Jiraiya, then a playable night in Year 76 for Sasuke.
+
+After the assignment (Claude): Jiraiya's book rewritten. Base 12af3b6.
+quests/story-jiraiya.json, eleven chapters, 2,000 words before, 13,400 now.
+The six memories that the night in Year 78 asks for (pupil, receiver, tunnel,
+code, linked, decoy) are still learned in chapters 4, 5, 8 and 9; the test reads
+them out of src/crisis-rain.js. Four knocks and the fifth are taught in chapter
+4. Chapter 11 is new: he's at the door, or he's dead and the others come. Missed
+chapters no longer block. Tests: check-jiraiya-story (new), check-friction (18).
+Next: a playable night in Year 76 for Sasuke, then the founders' thin books.
