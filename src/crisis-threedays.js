@@ -14,11 +14,11 @@ var THREEDAYS=(function(){
   function flag(k){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags[k]);}
   function N(k){var q=S.quests&&S.quests.stories&&S.quests.stories['canon-gaara_kazekage'];return String(k).split(' ').some(function(x){return !!(q&&q[x]);});}
   function there(id){return WLEDGER.actorStatus(id).available;}
-  function flies(id){return there(id)&&!(id===DEI&&flag('clay.home'));}
+  function flies(id){return there(id)&&!cloakOff(id);}
   // who comes: one through the air, one on foot. If a life has already changed Deidara or Sasori, somebody else wears the cloak.
   function sky(){return flies(DEI)?{id:DEI,n:'Deidara',he:'he',him:'him',his:'his',He:'He',what:'a boy with a blond ponytail',ride:'a white bird as big as a barn',small:'a clay spider',big:'It’s made of clay, it’s got a funny little face, and it’s as big as a house'}:
     flies(KON)?{id:KON,n:'Konan',he:'she',him:'her',his:'her',He:'She',what:'a woman with a paper flower in her hair',ride:'two paper wings as wide as a street',small:'a paper crane',big:'It’s made of paper, thousands of sheets of it, folded quite neatly, and there’s a burning edge on every single one'}:null;}
-  function foot(){return there(SAS)?{id:SAS,n:'Sasori'}:there(KAZ)?{id:KAZ,n:'Kakuzu'}:null;}
+  function foot(){return flies(SAS)?{id:SAS,n:'Sasori'}:there(KAZ)?{id:KAZ,n:'Kakuzu'}:null;}
   function strong(X){return X.rank>=3||S.level>=30;}
   function boss(){return S.rank==='kage'&&S.village===SAND;}
   function leads(){var k=kageOf(SAND,curYear());return !!(k&&k.c.id===GAA);}

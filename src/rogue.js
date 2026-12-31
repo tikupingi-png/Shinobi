@@ -519,6 +519,7 @@ function rgRefreshBoard(force, manual){
     if(r.pendingTurnIn && r.pendingTurnIn.charId === t.id) return false;
     if(r.completedBounties.some(function(cb){ return cb && (cb.charId === t.id || cb.name === t.name); })) return false;
     if(typeof canonAlive === 'function' && !canonAlive(t.id, y)) return false;
+    if(cloakOff(t.id) || t.id === 'char_sasori' && y < 58) return false; // nobody pays for somebody who's at home
     return true;
   });
   // Merge era-filtered targets from lazy-loaded rogue-content.json (49 canon portraits + pack targets)

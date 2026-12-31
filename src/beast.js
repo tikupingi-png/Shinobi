@@ -132,7 +132,7 @@ var BEAST=(function(){
     var y=curYear();if(y<77||y>79||S.age<9)return null;var i=e.hunt?e.hunt.p:pairs()[0];if(i==null||!pairs().some(function(p){return p===i;}))return null;
     var d=first(e,'hunt');if(d&&!e.hunt)e.hunt={p:i,y:y};return d;}
   function pairs(){
-    var y=curYear(),L=[];if(window.AKA&&!AKA.hunts())return L;BJ_AKA_P.forEach(function(p,i){if(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return;if(up(p[1])&&up(p[3])&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null)))L.push(i);});
+    var y=curYear(),L=[];if(window.AKA&&!AKA.hunts())return L;BJ_AKA_P.forEach(function(p,i){if(cloakOff(p[1])||cloakOff(p[3]))return;if(up(p[1])&&up(p[3])&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null)))L.push(i);});
     return L.sort(function(a,b){return EPISODE.hash(S.name+S.by+a)-EPISODE.hash(S.name+S.by+b);});}
   function offer(){
     var e=store(),y=curYear();if(!e||!quiet())return null;var c=e.cur;

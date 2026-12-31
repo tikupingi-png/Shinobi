@@ -67,7 +67,7 @@ var CLOAK=(function(){
   var _ext=EP.EXT.person;EP.EXT.person=function(k,id,mk){ // captured, and still there to talk to
     if(k!=='held')return _ext?_ext.apply(this,arguments):null;var o=CHAR[id],p=o&&mk('held:'+id,{id:id,name:o.name,age:charAgeIn(o,curYear()),sex:sexOf(o)},'friend',{bond:S.npc&&S.npc[id]?S.npc[id].rel||0:0});if(p)p.ok=p.alive;return p;};
   function cond(n,args,say,f){E.condition(n,{args:args,say:function(a){return say.replace('%',a&&a[0]||'');},fn:f});}
-  cond('open','word','% is there',function(a){var c=cid(a[0]),L=S.ledger&&S.ledger.flags||{};if(!CHAR[c]||!up(c))return false;if(c==='char_itachi_uchiha'||c==='char_kisame_hoshigaki')return uchihaEnemy('char_itachi_uchiha',curYear())||c==='char_kisame_hoshigaki';return !(c==='char_deidara'&&(L['clay.home']||curYear()<73));});
+  cond('open','word','% is there',function(a){var c=cid(a[0]),L=S.ledger&&S.ledger.flags||{};if(!CHAR[c]||!up(c))return false;if(c==='char_itachi_uchiha'||c==='char_kisame_hoshigaki')return uchihaEnemy('char_itachi_uchiha',curYear())||c==='char_kisame_hoshigaki';return !cloakOff(c)&&!(c==='char_deidara'&&curYear()<73);});
   cond('mate','word','you walk with %',function(a){return has()&&S.ck.mate===cid(a[0]);});
   cond('gone','int','out of Akatsuki for % years',function(a){return has()&&!!S.ck.out&&/left|thrown/.test(S.ck.out.how)&&S.ck.side==='red'&&curYear()-S.ck.out.y>=+a[0];});
   function word(n,say,f){E.condition(n,{args:'',say:function(){return say;},fn:function(){return !!f();}});}

@@ -11795,7 +11795,7 @@ var ST_EV=[
   {text:'🛡️ Guard the bridge builder',fn:function(){S.rep+=6;stOk('🌊 The client survives. The bridge is named after a Konoha ninja.');}}]);}},
 {id:'bijuu_hunt',t:'The tailed-beast hunt',y:[78,78],p:0.25,
  pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18&&!S.jin;}, // a jinchūriki player gets bijuu.js's own Akatsuki hunt
- run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']].filter(function(p){if(p[0]==='Itachi Uchiha')return uchihaEnemy('char_itachi_uchiha',curYear())&&stAlive('char_kisame_hoshigaki');return p[0]!=='Deidara'||!(S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home']);}));
+ run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']].filter(function(p){if(p[0]==='Itachi Uchiha')return uchihaEnemy('char_itachi_uchiha',curYear())&&stAlive('char_kisame_hoshigaki');return p[0]!=='Deidara'||!cloakOff('char_deidara')&&!cloakOff('char_sasori');}));
   stModal('🐾 Akatsuki hunts the jinchūriki',pair.join(' and ')+' are after your village’s jinchūriki.',[
   {text:'⚔️ Intercept them',fn:function(){stFight('🐾 '+pair[0],stEnemy(pair[0],pair[0]==='Itachi Uchiha'?'char_itachi_uchiha':null,'S'),'S',function(){S.rep+=25;gainXP(900,'story');stOk('🐾 You beat '+pair[0]+'. The jinchūriki is safe for now.');},function(){stOk('🐾 Akatsuki takes the jinchūriki.','bad');});}},
   {text:'🛡️ Hide the jinchūriki',fn:function(){if(R()<0.5){S.rep+=8;stOk('🐾 Akatsuki searches in vain.');}else stOk('🐾 They find the hideout anyway.','bad');}}]);}},
@@ -22195,7 +22195,7 @@ function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.ind
 function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;if(!S.jin&&window.BEAST)BEAST.strip();}
   else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
 function bjAkatsuki(){var b=bjS(),y=bjY();if(window.AKA&&!AKA.hunts())return;if(!S.jin||S.jin.bk||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
-  var pr=BJ_AKA_P.filter(function(p){return uchihaEnemy(p[1],y)&&!(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
+  var pr=BJ_AKA_P.filter(function(p){return uchihaEnemy(p[1],y)&&!cloakOff(p[1])&&!cloakOff(p[3])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
   var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
   var lost=function(){if(window.CLOAK&&CLOAK.statue())return;var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}
     else if(r<0.8||S.jin.tn){bjLoseBeast(k,{aka:1,until:79});S.health=clamp(S.health-50,1,100);log('🌧️ Akatsuki rips the '+d.n+' out of you over three days. Somehow you survive, empty and cold.','bad');}
@@ -27350,7 +27350,7 @@ var BEAST=(function(){
     var y=curYear();if(y<77||y>79||S.age<9)return null;var i=e.hunt?e.hunt.p:pairs()[0];if(i==null||!pairs().some(function(p){return p===i;}))return null;
     var d=first(e,'hunt');if(d&&!e.hunt)e.hunt={p:i,y:y};return d;}
   function pairs(){
-    var y=curYear(),L=[];if(window.AKA&&!AKA.hunts())return L;BJ_AKA_P.forEach(function(p,i){if(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return;if(up(p[1])&&up(p[3])&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null)))L.push(i);});
+    var y=curYear(),L=[];if(window.AKA&&!AKA.hunts())return L;BJ_AKA_P.forEach(function(p,i){if(cloakOff(p[1])||cloakOff(p[3]))return;if(up(p[1])&&up(p[3])&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null)))L.push(i);});
     return L.sort(function(a,b){return EPISODE.hash(S.name+S.by+a)-EPISODE.hash(S.name+S.by+b);});}
   function offer(){
     var e=store(),y=curYear();if(!e||!quiet())return null;var c=e.cur;
@@ -33598,6 +33598,7 @@ function rgRefreshBoard(force, manual){
     if(r.pendingTurnIn && r.pendingTurnIn.charId === t.id) return false;
     if(r.completedBounties.some(function(cb){ return cb && (cb.charId === t.id || cb.name === t.name); })) return false;
     if(typeof canonAlive === 'function' && !canonAlive(t.id, y)) return false;
+    if(cloakOff(t.id) || t.id === 'char_sasori' && y < 58) return false; // nobody pays for somebody who's at home
     return true;
   });
   // Merge era-filtered targets from lazy-loaded rogue-content.json (49 canon portraits + pack targets)
@@ -36762,6 +36763,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   actorBooks[KUSHINA_BOOK]=['ww2','war3','mass','naruto'];
   const SAKUMO_BOOK='canon-sakumo_hatake';
   actorBooks[SAKUMO_BOOK]=['ww1','ww2','war3','mass','naruto'];
+  const SASORI_BOOK='canon-sasori';
+  actorBooks[SASORI_BOOK]=['ww2','war3','mass','naruto'];
   const GAARA_BOOK='canon-gaara_kazekage';
   actorBooks[GAARA_BOOK]=['mass','naruto'];
   const NAORI='canon-naori_uchiha';
@@ -36828,6 +36831,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   EVENT_CHAPTERS['canon-mito_uzumaki-6']=['pact',-2];
   EVENT_CHAPTERS[KUSHINA_BOOK+'-10']=['kyuubi',62];
   EVENT_CHAPTERS[SAKUMO_BOOK+'-9']=['whitefang',55];
+  EVENT_CHAPTERS[SASORI_BOOK+'-9']=['redsand',57];
   EVENT_CHAPTERS[ORO_BOOK+'-7']=['leaving',63]; // the event is the seventh chapter: three more come after it
   EVENT_CHAPTERS[GUY_BOOK+'-8']=['crater',79];
   EVENT_CHAPTERS[NEJI_BOOK+'-2']=['envoy',65]; // two events in one book: the second and the tenth chapter
@@ -36837,7 +36841,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,KUSHINA_BOOK,SAKUMO_BOOK,SASORI_BOOK,SASUKE,'canon-naruto_uzumaki','canon-jiraiya',...founders,NAORI,...retold];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -37267,6 +37271,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(d.arcId===KUSHINA_BOOK||familyBook(d)){ // who carries the Nine-Tails this year: Mito or Kushina, the player, or nobody
       const w=typeof bjWho==='function'?bjWho('kurama',y):{};
       flag('foxmine',!!w.you);flag('fox',!w.you&&['char_mito_uzumaki','char_kushina_uzumaki'].includes(w.cid));flag('uzumaki',s.clan==='clan_uzumaki');
+    }
+    if(d.arcId===SASORI_BOOK){
+      flag('kin',s.family?.some(a=>a.charId===id||a.charId==='char_chiyo'));flag('inarms',window.WLEDGER?.getDeath?.(id)?.killer==='char_chiyo');
     }
     if(d.arcId===SAKUMO_BOOK){
       flag('partner',other?.charId===id&&other.alive!==false);flag('kin',s.family?.some(a=>a.charId===id));
@@ -37794,6 +37801,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       }
     }
     if(def.id==='SCD-W2-03')return {ok:false,status:'locked',reason:'This is told in the summer of Year 55.'}; // crisis-whitefang.js
+    if(def.id==='VQ-SUNA-03'&&(y<58||cloakOff('char_sasori')))return {ok:false,status:'locked',reason:'Sasori hasn’t gone anywhere.'};
+    if(def.id==='SCD-W2-04')return {ok:false,status:'locked',reason:'This is told in Year 57, in Suna.'}; // crisis-redsand.js
     if(def.allowStranger === false || (Array.isArray(def.requiresConnection) && def.requiresConnection.length)){
       if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.canTriggerSaveableDeath === 'function'){
         var scdRes = window.QBRIDGE.canTriggerSaveableDeath(s, def.id, { ignoreYear: false });
@@ -38537,7 +38546,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
   const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
   const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
-    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6'};
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257',char_orochimaru:'#8f7bb8',char_might_guy:'#5fae5a',char_neji_hyuga:'#a9b4dc',char_gaara_kazekage:'#c9824a',char_kushina_uzumaki:'#d9483b',char_sakumo_hatake:'#dfe3e6',char_sasori:'#c8553d'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
     let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
@@ -46697,11 +46706,11 @@ var THREEDAYS=(function(){
   function flag(k){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags[k]);}
   function N(k){var q=S.quests&&S.quests.stories&&S.quests.stories['canon-gaara_kazekage'];return String(k).split(' ').some(function(x){return !!(q&&q[x]);});}
   function there(id){return WLEDGER.actorStatus(id).available;}
-  function flies(id){return there(id)&&!(id===DEI&&flag('clay.home'));}
+  function flies(id){return there(id)&&!cloakOff(id);}
   // who comes: one through the air, one on foot. If a life has already changed Deidara or Sasori, somebody else wears the cloak.
   function sky(){return flies(DEI)?{id:DEI,n:'Deidara',he:'he',him:'him',his:'his',He:'He',what:'a boy with a blond ponytail',ride:'a white bird as big as a barn',small:'a clay spider',big:'It’s made of clay, it’s got a funny little face, and it’s as big as a house'}:
     flies(KON)?{id:KON,n:'Konan',he:'she',him:'her',his:'her',He:'She',what:'a woman with a paper flower in her hair',ride:'two paper wings as wide as a street',small:'a paper crane',big:'It’s made of paper, thousands of sheets of it, folded quite neatly, and there’s a burning edge on every single one'}:null;}
-  function foot(){return there(SAS)?{id:SAS,n:'Sasori'}:there(KAZ)?{id:KAZ,n:'Kakuzu'}:null;}
+  function foot(){return flies(SAS)?{id:SAS,n:'Sasori'}:there(KAZ)?{id:KAZ,n:'Kakuzu'}:null;}
   function strong(X){return X.rank>=3||S.level>=30;}
   function boss(){return S.rank==='kage'&&S.village===SAND;}
   function leads(){var k=kageOf(SAND,curYear());return !!(k&&k.c.id===GAA);}
@@ -47077,6 +47086,160 @@ var WHITEFANG=(function(){
   ST_EV.unshift({id:'whitefang',t:'The beans are up',y:[55,55],p:1,pre:function(){var p=CRISIS.plan();return !!p&&p.def.id==='whitefang';},run:function(){CRISIS.start('whitefang');}});
   return {told:told};
 })();
+
+/* ---------- crisis-redsand.js: "The Sandal" (Year 57) on the event engine ----------
+   Sasori is fifteen, and he has found out how one keeps somebody. The Third Kazekage goes out to a dune with him in the middle of the night. He isn't
+   blind, he has seen the measuring tape. He only wants to ask the boy what it is that he's looking for.
+   It is the ninth chapter of Sasori's book ("Who Lets Go First", quests/story-sasori.json).
+   Left alone the Third doesn't come back, and Sasori leaves the village as he left it in the old story. Somebody can get there in time. And somebody
+   can finally say the sentence that Chiyo has been putting off for seven years: there never was a mistake in the hands.
+   Facts: sandal.played, redsand.home (Sasori stays in Suna, cloakOff() in akatsuki.js asks for it), redsand.told (he knows about the key),
+   redsand.third (the Third Kazekage lives). */
+var REDSAND=(function(){
+  'use strict';
+  var SAS='char_sasori',THI='char_third_kazekage',CHI='char_chiyo',EBI='char_ebizo',RAS='char_rasa_kazekage';
+  function flag(k,v){WLEDGER.setFlag(k,v);}
+  function told(){var F=S&&S.ledger&&S.ledger.flags||{};return [].slice.call(arguments).some(function(k){return !!F['story.canon-sasori.'+k];});}
+  function un(){var a=arguments;return function(){return !told.apply(null,a);};}
+  function there(id){return WLEDGER.actorStatus(id).available;}
+  function around(id){return there(id)||WLEDGER.actorStatus(id).state==='injured';} // a sling doesn't keep anybody from a dune
+  function small(X){return S.age<11||X.rank<1;}
+  function hold(X,n,p){X.add('hold',n);X.pts(p==null?3:p);}
+  function out(X){return X.f.third||X.f.stayed;} // the Third is out of it
+  function pair(X){return X.f.pair&&X.f.chi;}
+  CRISIS.register({
+    id:'redsand',title:'🦂 The sandal',village:'village_suna',year:57,len:8,honor:'The one who came to the dune',met:'the night with the sandal',tag:'Suna · time is frozen',pay:1.15,fates:[SAS,THI],
+    logStart:'🦂 There’s a sandal standing on your doorstep. It belongs to the Third Kazekage.',
+    check:function(){
+      if(S.age<6||S.rogue&&S.rogue.active||!around(SAS)||!around(THI))return null;
+      return {run:1};},
+    clock:function(t){return ['Past midnight','Half past twelve','One o’clock','Half past one','Two o’clock','Half past two','Three o’clock','Half past three','First light'][Math.min(t,8)];},
+    words:{open:'Pick up the sandal',log:'The night so far',late:'It was over before you got there.',
+      aid:function(X){return 'Follow the footprints';},
+      aidLog:function(X){X.f.trail=(X.f.trail||0)+1;if(X.f.trail<3)X.add('hold',2);return 'There’s one bare foot and one sandal, all the way down the street of the dyers, and next to it somebody small, with very even steps. The wind’s already taking them.';}},
+    phases:[{from:0,n:'The sandal',x:'He never goes anywhere without them. He only forgets them on roofs.'},
+      {from:3,n:'The dune behind the well',x:'There are two people out there. One of them has brought a lamp and a tape.'},
+      {from:5,n:'What he’s built',x:'It’s got a stand, and it’s got a number. There’s a second stand next to it.'},
+      {from:7,n:'Before it gets light',x:'When the sun comes up, he’ll be on the other side of the border, or he won’t.'}],
+    meters:{hold:{n:'🤲 What’s holding Sasori',v:10,good:1},life:{n:'⬛ The Third’s strength',v:100,good:1,hide:function(X){return X.t<3||out(X);}}},
+    intro:function(X){
+      return 'It’s dark. There’s somebody been at your door, you’ve heard the step, and when you’ve opened it, there’s nobody there.\n\nThere’s only a sandal.\n\nIt’s old, it’s worn down on the left, and it’s got a drop of varnish on it. The other one’s lying further on, in the middle of the road, as if somebody’d been walking there who isn’t used to being fetched at night.\n\n'+
+        (told('thespanofhishand')?'A new chair, he’d said. You’ve thought about that chair a good deal.':'You’re thinking of a boy with a measuring tape.')+'\n\nThere’s no light on in the big house. There’s one on in Sasori’s cellar. And right at the end of the street, behind the well, there’s the dune.';},
+    begin:function(X){[SAS,THI].forEach(function(id){if(!there(id))WLEDGER.setStatus(id,'available');});X.say('Two people have gone out through the small gate. One of them was barefoot.');},
+    tick:function(t,X){
+      t++;
+      if(t===2&&!X.f.stayed)X.say('“What did you want to show me, then?” one hears somebody say, far off. It sounds friendly.');
+      if(t===3){if(X.f.stayed)X.say('There’s a lamp burning on the dune. There’s somebody sitting next to it with a glass, waiting. He hates that.');
+        else X.say('The sand over there has gone black. It’s got up as high as a house. And then it’s simply fallen down again.','bad');}
+      if(t>=3&&!out(X)){X.add('life',X.f.camel?-26:-34);
+        if(t===5&&X.f.chi){X.f.third='chi';X.pts(4);X.say('A very small old woman has gone over the crest of the dune like a cork out of a bottle. “OPEN YOUR MOUTH!” one can hear her bellowing. “I INVENTED THAT ONE!”');}
+        else if(X.m.life<=0){X.f.lost=1;X.say('There’s nothing black left on the dune. It’s quite ordinary sand now.','bad');}}
+      if(t===6&&X.f.chi&&!X.f.told){X.f.told=1;hold(X,X.f.pair?30:14,2);X.say('She’s standing in front of him with a key in her hand. She comes up to his chest. “It was ME,” says Chiyo. The wind’s taken the rest.'+(X.f.pair?' Behind her there are two people made of wood, and they’ve got their arms open.':''));}
+      if(t===6&&X.f.mum)X.say('There’s a woman with big hands coming across the sand. She’s got a bowl with her, and she’s put a cloth over it.');
+      if(t===7)X.say('It’s getting grey over there. Somebody’s shutting a lot of small boxes. Click. Click.');},
+    over:function(X){return !!X.f.done;},
+    actors:[
+      {id:SAS,n:'Sasori',doing:function(X){return X.t<3?'On the way to the dune, with a lamp':X.f.lost?'He’s working. He doesn’t want to be spoken to':X.t<7?'On the dune. There are two stands next to him':'Packing his boxes';}},
+      {id:THI,n:'The Third Kazekage',doing:function(X){return X.f.stayed?'In his kitchen, with his feet in a bowl':X.f.third?'Sitting in the sand, green in the face and alive':X.f.lost?'Very quiet':X.t<3?'Barefoot, curious':'On his knees. He’s holding himself up by the sand';}},
+      {id:CHI,n:'Chiyo',doing:function(X){return X.f.told&&X.f.chi?'On the dune. She’s said it':X.f.chi?'Running. One wouldn’t have thought it':'In her kitchen. She isn’t asleep';}}],
+    routes:[
+      {id:'big',i:'🏛️',at:'town',t:'Catch up with the Third',place:'The road behind the big house',from:0,to:3,why:function(X){return !X.up(THI)?'He isn’t here.':'';},stages:[
+        {who:THI,x:'He’s standing barefoot in the middle of the road, he’s looking for his other sandal.\n\n“Oh, good,” says the Third. “You’ve got it.” He hasn’t taken it. He’s looking across at the dune. “The boy wants to show me something. He’s never asked me for anything in his life. Only for two table legs.”\n\nHe’s wiggling his toes.\n\n“I’m not blind, you know,” he says. “One doesn’t measure the span of somebody’s hand for a chair. I only thought, somebody ought to ask him what it is that he’s looking for.”',ch:[
+          {id:'stay',t:'“Ask him tomorrow. By daylight. With me.”',stat:'willpower',dc:46,ok:function(X){X.f.stayed=1;X.pts(6);X.relate(THI,{trust:12,friendship:8},'You kept him from going out to the dune.');return 'He’s looked at you for a long time. He’s got a wife who’s made soup, and a left knee. “Tomorrow,” said the Third Kazekage. “That’s a good word.” He’s gone in. He’s left the sandals standing by the door with their toes to the road. “Go and tell him,” he called after you, “that I’m COMING. He mustn’t think that I’ve forgotten.”';},
+            bad:function(X){X.pts(1);return '“Tomorrow I’ve got the salt tax,” says the Third. He’s laid his hand on your shoulder, it’s heavy and warm. “If one says tomorrow to somebody like that, he hears never.” He’s right. He’s gone, with one sandal.';}},
+          {id:'camel',t:'“Take the caravan along. The one with the camel that spits.”',hide:un('acamelthatspits'),ok:function(X){X.f.camel=1;hold(X,14,4);X.relate(THI,{friendship:8,trust:6},'You reminded him of the camel.');return 'That’s pleased him. He’s bent down, he’s got a handful of black out of his pocket, and off they were going, along his arm and round his collar, a donkey, four camels and a very small angry man. “If he looks at them, he’ll forget what he’s come for,” said the Third. “It always works like that with me.” It’ll keep something busy out there for a bit. Perhaps it’ll be the right thing.';}},
+          {id:'mail',t:'Give him your coat. It’s cold, and he’ll have to take it off slowly',ok:function(X){X.f.camel=1;X.pts(2);X.relate(THI,{friendship:6,trust:4},'You gave him your coat that night.');return 'It’s a thick coat, it’s lined. A needle’s got to be quite long to get through there. You haven’t said that. He’s looked at the lining, and he’s looked at you. “That’s a very warm coat,” said the Third slowly. He’s buttoned it up to the top.';}}]}]},
+
+      {id:'cellar',i:'🕯️',at:'town',t:'Go down into Sasori’s cellar',place:'The cellar',from:0,to:5,stages:[
+        {x:'He’s left the lamp burning. That isn’t like him.\n\nThere’s a sheet of paper lying on the workbench, it’s as big as a man. It’s got an elbow on it, and a knee, the left one, with a note: IS GOING. There’s the span of a hand. Right at the top it says: 1.\n\nThere’s a second sheet underneath. That one’s smaller. It’s got the measurements of a boy on it, he’s fifteen, he’s got thin arms.\n\nIt says: 2. Afterwards.',ch:[
+          {id:'bottle',t:'Look for the antidote',stat:'intelligence',dc:40,ok:function(X){X.f.anti=1;X.pts(5);return 'He’s a tidy person. It’s standing between the oil and the varnish, in alphabetical order, it’s quite a small bottle. There’s a label on it in his neat hand: IN CASE SOMEBODY COMES. You’ve read that twice.';},
+            bad:function(X){X.pts(1);return 'There are three hundred bottles. They’re in alphabetical order, but it’s his own alphabet. You’ve sniffed at one of them, and after that you’ve seen eleven of everything for a quarter of an hour.';}},
+          {id:'slate',t:'Take the slate along. There’s a small x on it',hide:un('tomorrowisanx','onecanonlycomeagain'),ok:function(X){X.f.slate=1;hold(X,16,5);return 'It’s hanging on its nail. He’s calculated all of it, down to the last screw, line after line. And right at the bottom, where it ought to say what it all comes to, there’s that x. He’s gone over it so often that the slate’s got a dent there. He hasn’t been able to solve it. You’ve put it under your arm.';}},
+          {id:'cut',t:'Cut the strings of everything that’s hanging here',stat:'speed',dc:42,ok:function(X){X.f.cut=1;X.pts(4);return 'Snip. Snip. They’ve sat down one after another, along the wall, sixty of them, like people who’ve been standing for a very long time. That’s sixty fewer out there on the dune.';},
+            bad:function(X){X.f.cut=1;X.wound(9);X.pts(2);return 'You’ve got as far as forty. The forty-first was awake. You’ve had to have a longish talk with it, with a chair.';}}]},
+        {x:'Komushi’s sitting on his stool.\n\nHe’s got a clean shirt on. There’s a date lying in his hand. It’s quite dried up. Somebody’s combed his hair, today even, one can see the marks of the comb.\n\nThere’s a third stool standing beside his. It’s new.',ch:[
+          {id:'hum',t:'Hum it to him. The lower voice',hide:un('thelowervoice'),ok:function(X){X.f.song=1;hold(X,16,5);return 'Four bars. There’s been something moving in there, a spring perhaps, it’s set to that. He’s joined in, very faintly, through the gap in his teeth. You’ve still got it in your ear when you’re back outside. You’ll be needing it.';}},
+          {id:'button',t:'There’s no button on the second sheet. Draw one in',hide:un('thebuttononthewrist','somebodymustbeabletoletgo'),ok:function(X){X.f.button=1;hold(X,14,5);return 'On the wrist, on the inside. You’ve drawn it quite small, with a pencil. You’ve written beside it what it’s for. He’ll find it. He always checks everything nineteen times.';}},
+          {id:'stool',t:'Take the third stool away with you',ok:function(X){hold(X,6,2);return 'It’s light. It’s very well made. You’ve carried it up the stairs, and you’ve thrown it down the well, and you’ve heard it go plop. It doesn’t change anything. It’s done you good.';}}]}]},
+
+      {id:'chiyo',i:'🗝️',at:'town',t:'Get Chiyo out of bed',place:'Chiyo’s kitchen',from:0,to:5,why:function(X){return !X.up(CHI)?'There’s nobody there.':'';},stages:[
+        {who:CHI,x:'She isn’t in bed. She’s sitting at the kitchen table in the dark, between the two of them.\n\nShe’s put their arms round her. You can hear her counting. “Seven,” says Chiyo. “Eight.” They’ve dropped.\n\n“He was here earlier,” she says without turning round. “He’s kissed me on the forehead. He’s never done that.” She’s got a very small voice. “He’s said, thank you for everything, Grandmother. I thought, tomorrow. I thought, tomorrow I’ll tell him.”',ch:[
+          {id:'key',t:'Put a walnut shell down on the table',hide:un('thelittlekey'),ok:function(X){X.f.chi=1;hold(X,16,6);X.relate(CHI,{trust:18,friendship:12},'You’d kept the key for her.');return 'She hasn’t had to open it. She’s known what’s in there. “You’ve kept that,” said Chiyo. “For seven years,” you said. She’s taken it out, it’s no longer than a fingernail. She’s looked at it, and one could see her growing, by about an inch. “Well then,” said the best puppeteer in five countries. She was already in the hall, she was looking for her other boot.';}},
+          {id:'tomorrow',t:'“It’s tomorrow, Chiyo. It’s been tomorrow since midnight.”',hide:un('tomorrowsaidchiyo','onesentencefornothing','theywantoiling'),ok:function(X){X.f.chi=1;hold(X,12,5);X.relate(CHI,{trust:14,friendship:8},'You told her that it was tomorrow.');return 'She’s looked at the clock. She’s looked at it as one looks at somebody who’s been standing behind one for quite a while. “So it is,” said Chiyo. She’s been putting on her shawl, and she’s been putting it on the wrong way round, and she’s said it under her breath the whole time so as not to lose it again: it was me, it was me, it was me.';}},
+          {id:'dune',t:'“He’s on the dune with the Third. He’s got a tape with him.”',stat:'willpower',dc:36,ok:function(X){X.f.chi=1;hold(X,8,4);X.relate(CHI,{trust:10},'You fetched her in the night.');return 'That’s made her sit up. She knows about poison. “What colour was the bottle?” she’s asked, and there was somebody else sitting there, somebody with ten fingers and three medals. She’s pulled a drawer right out. “He’s got that from ME,” said Chiyo. “The recipe. He was nine. I was so proud of him.”';},
+            bad:function(X){X.f.sad=1;X.pts(1);return '“He wouldn’t do that,” says Chiyo. She’s said it to the man made of wood. “He’s such a correct child.” She’s put the arms round her again. You’re standing there, and she’s counting.';}}]},
+        {who:CHI,x:function(X){return X.f.chi?'She’s standing at the door with her boots on. She’s turned round again.\n\nThe two of them are sitting there at the table with their hands on their knees, like people who haven’t been told that everybody’s leaving.\n\n“They’re heavy,” says Chiyo.':'“You go,” says Chiyo. “I’m too slow.” She’s laid her hand on the wooden one. “I’d only get it wrong again.”';},ch:[
+          {id:'both',t:'“We’ll take them along. They’re his parents.”',ok:function(X){X.f.pair=1;X.f.chi=1;hold(X,14,6);X.relate(CHI,{friendship:10,trust:10},'You carried the two of them to the dune.');return 'You’ve got him over your shoulder, and she’s got her by the legs. At the well she’s stopped. “Hold the lamp,” said Chiyo. She’s taken a wooden hand into hers, and she’s put the key in, and she’s turned it. To the right. As far as it’ll go. Click. And then the other one, and then the other two. “There,” she’s whispered to her son. “Now you can.”';}},
+          {id:'pull',t:'Take her by the hand. Run',ok:function(X){X.f.chi=1;hold(X,6,3);return 'She’s weightless. She’s flown along behind you like a kite. “SLOWER!” she’s screamed. “FASTER!” she’s screamed then.';}}]}]},
+
+      {id:'wash',i:'🧺',at:'town',t:'Knock at Komushi’s mother’s',place:'The washhouse',from:0,to:6,stages:[
+        {x:'She’s up. She’s always up at this time, it’s the only time when the coppers are free. There’s steam everywhere, there are forty shirts hanging there with their arms down.\n\n“He was here,” she says. “Sasori. He’s brought me his washing. He’s never brought me his washing. It was all ironed.” She’s wringing out a sleeve. “He’s asked me whether I was still cross with him. I’ve said: about what?”',ch:[
+          {id:'come',t:'“He needs somebody who can let go. You were the only one.”',hide:un('shewasthefirsttoletgo','thelowervoice','thebuttononthewrist'),ok:function(X){X.f.mum=1;hold(X,24,6);return 'She’s thought about that with her big hands in the water. “It wasn’t hard,” said Komushi’s mother. “That’s what I couldn’t tell anybody. I thought that it’d tear me in two. And then I’ve let go, and he was still my boy.” She’s dried her hands. “Has anybody ever told him that?” She’s already put a cloth over the bowl of dates.';}},
+          {id:'ask',t:'“Come along with me. Please.”',ok:function(X){X.f.mum=1;hold(X,14,4);return 'She hasn’t asked where to. She’s got her shoes on, and a shawl, and she’s taken a bowl with her, one doesn’t go anywhere empty-handed. “Is he eating properly?” she asked you when you were running. “No,” you said. “I thought not,” she said, and she’s run faster.';}},
+          {id:'shirt',t:'Take one of his shirts. A clean one, it’s still warm',ok:function(X){hold(X,8,3);X.f.shirt=1;return 'It’s got a very small darn in it at the elbow. That’s from the lizard. She’s folded it for you, with the sleeves behind its back. “Tell him that he’s got to come for the rest himself,” said Komushi’s mother.';}}]}]},
+
+      {id:'gate',i:'🚪',at:'gate',t:'Go to the gatekeeper',place:'The well by the gate',from:0,to:7,stages:[
+        {x:'He’s old now. He’s got both hands on the big bar. He’s looking across at the well.\n\n“He used to sit there,” he says. “With his slate. For eleven months. Every evening I’ve asked myself whether I ought to shut it.” He’s scratching his beard. “I’m supposed to shut it. If there’s somebody who wants to get out, and he isn’t allowed to.”',ch:[
+          {id:'open',t:'“Leave it open. And put a lamp there.”',ok:function(X){X.f.lamp=1;hold(X,14,4);return 'One can see that lamp from the dune. It isn’t a big one. If you’re standing out there and you’ve got your boxes packed, there’s dark in front of you, all of it, and behind you there’s that one thing. He’s sat down next to it on the edge of the well. “I’ll say that he’s only late,” said the gatekeeper.';}},
+          {id:'shut',t:'“Shut it. He’s not to get away.”',ok:function(X){X.f.shut=1;X.add('hold',-8);X.pts(1);return 'It’s taken him and two camels. BOOM. One could hear that as far as the dune. There was somebody out there who’s raised his head and listened. He knows that noise. It’s always come at the same time, when he was six.';}},
+          {id:'night',t:'“And if the two of us sat there again?”',hide:un('thegatewasopen','elevenatthesametime'),ok:function(X){X.f.lamp=1;hold(X,18,5);return 'You’ve sat there side by side with your legs dangling, he’s got gout and you’ve got a sandal in your lap. You haven’t said anything. He’s left the gate open, both halves of it, as wide as it’ll go. There’s sand running in over the road. It sounds like somebody coming. That’s how it’s got to sound, for him to hear it.';}}]}]},
+
+      {id:'dune',i:'🌑',at:'dune',t:'Out on to the dune',place:'The dune behind the well',from:2,to:8,
+        why:function(X){return small(X)?'“Not at your age and not at this hour,” says the gatekeeper.':!X.up(SAS)?'There’s nobody there.':'';},stages:[
+        {x:function(X){return X.f.stayed?'There’s a lamp standing in the sand, and there’s a folded cloth, and tools lying on it according to size. There’s an empty stand with a 1 on it.\n\nSasori’s sitting there with his glass. There are puppets standing round him in a circle, a hundred of them, as at the theatre.\n\n“He’s late,” says Sasori without turning round. “You aren’t him.”':
+            X.f.third?'There’s an old woman kneeling on the Third Kazekage and pouring something into him. “SWALLOW!” Her grandson’s standing beside it as if he’d been told to wait.\n\nThere are still a hundred puppets round them, and they’ve all got their blades out.':
+            X.f.lost?'It’s quiet. There’s a cloth lying over something. He’s folded the corners in.\n\n“You’re late,” says Sasori. He’s got a drop on his cheek. He hasn’t noticed. There are a hundred puppets standing round him, and they’ve turned their heads.':
+            'The strongest man in Suna’s on his knees. There’s a needle in his neck, as fine as a hair. There’s black running out of his sleeves into the sand, it’s trying to get up again, a horse, half a horse.\n\n“I’ve weakened it,” says Sasori. “He isn’t in any pain.” He’s got the glass in his hand. There are a hundred puppets hanging in the air above him. “Please don’t disturb me now. It’s going to be very beautiful.”';},ch:[
+          {id:'bottle',t:'Past them. With the little bottle in your fist',hide:function(X){return !X.f.anti||out(X)||X.f.lost;},ok:function(X){X.f.third='you';hold(X,8,9);X.relate(THI,{friendship:16,trust:20},'You brought him the bottle.');return '“That’s …” said Sasori. He’s recognised his own handwriting. IN CASE SOMEBODY COMES. The hundred of them were hanging there and weren’t moving. He could have stopped you. He’s got ten fingers. He’s looked on with his mouth a bit open while you were holding the nose of the strongest Kazekage of all time and tipping it in. “You’ve come,” said Sasori, as if that were a result that he’d have to check.';}},
+          {id:'fight',t:'Through the hundred of them',fight:function(X){return {name:'Sasori’s Hundred',cid:SAS,tier:'A',lv:52,adj:(X.f.cut?-4:0)-(X.f.chi?2:0),title:'🌑 Through the hundred of them'};},
+            ok:function(X){X.f.through=1;if(!out(X)&&!X.f.lost){X.f.third='you';X.relate(THI,{friendship:14,trust:18},'You carried him off the dune.');}hold(X,6,9);return 'It’s been raining wood. You’ve come out at the other end of it with half of somebody’s elbow in your collar. '+(X.f.lost?'There wasn’t anything left there that you could have carried away. You’ve sat down next to that cloth, so that he isn’t lying there by himself.':X.f.stayed||X.f.third==='chi'?'He hasn’t even been cross. He was counting. “Three minutes,” said Sasori. “That’s good.”':'You’ve pulled out the needle, and you’ve got the Third over your shoulder, he’s dreadfully heavy, he’s got one bare foot. “That’s a very warm coat,” he’s mumbled. You haven’t let go of him until he’d been sick. Then you’ve known that it’s going to be all right.');},
+            bad:function(X){X.f.through=1;X.wound(20);X.add('life',-20);X.pts(3);return 'There were too many of them. You’re lying on your back in the sand, there’s one kneeling on each of your arms. They’ve got good ears, all of them. “I told you,” says Sasori. He’s put a folded cloth under your head.';}},
+          {id:'wells',t:'Turn over the glass. “You’ve got until it’s through. Then I’m coming in.”',hide:un('likeatthewells','alongtheroofs','beforetheglassisthrough'),ok:function(X){X.f.glass=1;hold(X,12,5);X.add('life',12);return 'He’s stood still. That was his own sentence, he’d said it to you at the wells. He’s looked at the sand running. He can’t help it, he’s got to count along. A hundred arms have gone down a bit. “That’s not fair,” said Sasori. “You know that I can’t do two things at once while that’s running.” “Yes,” you said.';}}]},
+        {who:SAS,x:function(X){return (X.f.lost?'He’s wiped his hands. He’s wiped each finger.':out(X)?'It’s gone wrong. He’s standing in front of the stand with the 1, and it’s empty. He isn’t angry. He’s taking a note.':'He’s got one eye on the Third.')+'\n\nThere’s the other stand. It’s smaller. There’s a round box lying next to it, as big as an apple, and there’s something ticking in it.\n\n“That’s for me,” says Sasori. “It’s quite simple. One takes everything out that waits. Then there isn’t any mistake left.” He’s got goose pimples on his arms, it’s cold out here. “I’ll stay like this,” he says. “You could come and look at me whenever you liked. I’d always be there.”';},ch:[
+          {id:'x',t:'“And what have you put for tomorrow?”',hide:function(X){return !X.f.slate&&!told('tomorrowisanx');},ok:function(X){hold(X,X.f.slate?24:18,7);X.relate(SAS,{friendship:14,trust:16},'You asked him about tomorrow, on the dune.');return (X.f.slate?'You’ve held out the slate to him. ':'')+'“X,” said Sasori. “It’s an unknown quantity. I’ve left it out.” “You can’t leave it out,” you said. “It’s on both sides.” He’s looked. He’s taken the chalk from behind his ear. He was standing on a dune at night with a ticking box, and he was doing the sum once more from the top, and his lips were moving, and then they’ve stopped. “It doesn’t come out,” he said, quite astonished. “If I take that away, there’s nothing left on this side, either.”';}},
+          {id:'song',t:'Hum. Four bars',hide:function(X){return !X.f.song&&!told('thelowervoice');},ok:function(X){hold(X,18,6);X.relate(SAS,{friendship:14,trust:12},'You hummed it, out there on the dune.');return 'It’s sounded very thin, with all that sky. He’s kept his back to you. At the fourth bar one’s got to begin again from the front, everybody knows that. You haven’t. You’ve stopped. It’s been hanging there in the air. It’s been unbearable. “Higher,” said Sasori at last. His voice has cracked, he’s fifteen after all. “It goes on HIGHER.”';}},
+          {id:'cold',t:'“You’re shivering.”',ok:function(X){hold(X,X.f.shirt?20:12,4);X.relate(SAS,{friendship:10,trust:10},'You noticed that he was shivering.');return (X.f.shirt?'You’ve put the shirt round his shoulders. It was still a bit warm. He’s smelt at the collar. It’s ordinary soap. “She says that you’ve got to come for the rest yourself,” you said.':'“That’ll be over then,” said Sasori. “Yes,” you said. You’ve taken off your jacket and you’ve put it round him. He’s let you do it, he’s always let you do it, when there was something on his cheek.')+' He’s looked at his arm, at all those little bumps. “I’d forgotten to put that in,” he said. “In the drawing.”';}},
+          {id:'best',t:'“It’s the best thing that you’ve ever built.”',ok:function(X){X.add('hold',-16);X.relate(SAS,{friendship:-8,trust:-10},'You praised the box.');return '“Yes,” said Sasori. He was pleased. He’s wound it up. “I’d hoped that you’d say that.”';}}]},
+        {who:SAS,x:function(X){return 'It’s getting grey. His boxes are standing in a row, they’re shut.\n\n'+(X.f.chi?(X.f.told?'Chiyo’s sitting in the sand. She’s got nothing left to say, she’s said it. '+(X.f.pair?'The two of them are standing behind her with their arms open.\n\nHe’s looking at their wrists.':'There’s a key lying in her hand.\n\nHe’s looking at it.'):'Chiyo’s standing there with her boots on the wrong feet. She’s opening and shutting her mouth. She’s got a key in her hand.'):X.f.told?'He’s looking at his hands.':'He’s got the round box under his arm.')+(X.f.mum?'\n\nKomushi’s mother’s put down her bowl. She’s waiting until it’s her turn.':'')+'\n\n“So,” says Sasori. “It’s time.”'+(X.f.lamp?'\n\nBehind him, very small, there’s a lamp burning at the gate.':'');},ch:[
+          {id:'say',t:function(X){return X.f.chi?'Give Chiyo a push. “NOW.”':'“There never was a mistake in the hands.”';},hide:function(X){return !!X.f.told||X.f.chi&&!X.up(CHI)||!X.f.chi&&!told('thelittlekey','tomorrowsaidchiyo','thescarf','takethemaway','onesentencefornothing','theywantoiling');},
+            ok:function(X){X.f.told=1;hold(X,X.f.chi?26:20,8);X.relate(SAS,{trust:14,friendship:8},'You didn’t let him go without knowing it.');return X.f.chi?'“It was ME,” said Chiyo. It’s come out so loud that there was a bird flying up. “With this here! Every night! So that they let go! So that you’d come to ME, you silly boy, and you’ve never COME!” She’s thrown the key at his feet. She was a yard high and she was crying like a waterspout. Sasori’s bent down. He’s picked it up. He was turning it, a quarter to the left, in the air.':
+              'You’ve told him. All of it, the key, the bed, the quarter turn. It’s taken four sentences. He hasn’t interrupted you. “Every night,” he’s repeated at the end. “Nineteen times I’ve …” He’s looked at his hands, from both sides, as if somebody’d swapped them. “Then they’d have held on,” said Sasori. “They’d simply have held on.”';}},
+          {id:'hold',t:'Put down the glass. Put your arms round him. Don’t count',final:1,ok:function(X){X.f.done='hold';hold(X,X.f.mum?16:10,8);X.relate(SAS,{friendship:18,trust:18},'You held on to him, out on the dune.');return '“Four,” said Sasori into your collar. “Five. This isn’t going to …” You haven’t answered. He’s as stiff as a board. He’s got elbows, he’s got a heart, it was going like a rabbit’s. “Ten. Eleven.” It’s got quiet. That’s where one lets go. That’s the average.\n\nYou haven’t let go.\n\n“Twelve,” said Sasori. It didn’t sound like a number.';}},
+          {id:'gap',t:'Step aside. Say to him: “The gate’s open. Both ways.”',final:1,ok:function(X){X.f.done='gap';hold(X,X.f.lamp?16:4,5);return 'He’s looked at you, for as long as it takes for something to run through. He’s got the desert in front of him and he’s got a lamp at his back. You’ve put your hands in your pockets. It’s been the hardest thing that you’ve ever done with your hands.';}},
+          {id:'arrest',t:'“You’re under arrest, Sasori of the Red Sand.”',final:1,ok:function(X){X.f.done='arrest';X.add('hold',-30);X.pts(3);return '“Yes,” said Sasori. “That’s correct.” He’s even held his hands out to you. They were wooden. He was already standing fifty paces further on. He’s always been a very correct child: he’s waited until you’d noticed.';}}]}]}
+    ],
+    resolve:function(X){
+      var f=X.f,text=[],end,ok=!!out(X)&&!f.lost,h;
+      flag('sandal.played',true);
+      if(f.stayed&&!f.done&&!f.chi)ok=true;
+      if(f.told)flag('redsand.told',true);
+      h=ok&&f.told&&X.m.hold>=74&&f.done!=='arrest';end=h?'home':ok?'saved':f.told?'told':'late';
+      if(ok){flag('redsand.third',true);X.spare(THI,f.stayed?'He went home and put his feet in a bowl.':f.third==='chi'?'Chiyo knew the recipe.':'Somebody came.');
+        text.push(f.stayed?'🩴 The Third Kazekage has kept his word. He was standing on the dune at seven in the morning with both his sandals on. He’s asked what he’d wanted to ask.':
+          '🩴 The Third Kazekage lives. It was in his right arm, that hand can’t feel anything any more. He can’t make any horses now. In the winter he’s put his hat on somebody else’s head, it was quite flat. “I’ve been sitting on that for thirty-two years,” he said. “Now it’s your turn.”');}
+      else X.die(THI,'He went out to a dune to ask somebody a question.',SAS,'Sasori');
+      if(h){flag('redsand.home',true);X.spare(SAS,'He came back in through the gate.');
+        text.push('🚪 Sasori has walked in through the gate when the sun was coming up. The gatekeeper’s sat there with his lamp. “You’re late,” he said. It took them three weeks to decide what one does with somebody like that. It was the Third who’s ended it. '+(f.stayed?'“Nobody’s been hurt,” he said, “and he’s the only one here who can build a chair.”':'He’s laid his dead hand on the table in front of the whole council. “He can start with that,” he said.'),
+          '🦾 It’s taken Sasori a year. It’s got a hundred and thirteen parts. The last one’s a button on the wrist, for letting go. Since then there’s been somebody sitting outside his door every morning who’s missing something.',
+          f.pair&&f.chi?'🗝️ The two of them are sitting in his room again, on the small bed. Nobody turns anything at night any more. He’s only tried it out once. Chiyo was standing outside on the stairs with her hand over her mouth, and she’s counted along. She’s got as far as nine hundred. Then she’s gone and made breakfast, and he’s come down for it.':
+          around(CHI)?'🗝️ On Sundays he goes to the pond with a loaf. They don’t talk much. “You ought to have told me,” said Sasori once. “Yes,” said Chiyo. It’s been possible to talk about the frogs after that.':'🗝️ There’s a key hanging on a nail over his workbench. It’s no longer than a fingernail. Nobody’s allowed to tidy it away.');}
+      else{
+        text.push(f.done==='gap'&&f.told?'🌫️ He’s gone. He’s turned round once more, by the last stone. He’s lifted his hand, and one couldn’t see whether he was waving or whether he was only looking at it.':f.done==='hold'?'🌫️ “Thirteen,” said Sasori. And then he’s undone your arms, quite gently, one and then the other one. “It’s a very good number,” he said. “I’ll put it on the list.” He’s walked off into the grey with his boxes behind him, and he hasn’t looked round.':'🌫️ When the sun came up, the dune was empty. It’s been swept. He’s always been a tidy person.',
+          f.told?'🗝️ But he knows. He’s taken the key with him. There are people who come through the desert years later and tell of a boy who’s sitting by the road and turning something very small between two fingers. To the left. To the right.':around(CHI)?'🗝️ Chiyo’s sitting at the kitchen table with a key in her hand. “I’d have told him today,” she says. She says that to the man made of wood.':'🗝️ There are two people sitting on a small bed in an empty room. Their hands are lying open.',
+          ok?'📜 It says in the book now: Sasori of the Red Sand, fifteen, gone. Under what he’s done there’s nothing yet. That’s because of you. The rest of the page is blank.':'📜 They’ve looked for the Third Kazekage for eleven months. They’ve found one sandal. You’ve got the other one.');}
+      X.relate(SAS,{friendship:h?20:4,trust:h?22:4},h?'The night when he came back in.':'The night with the sandal.');
+      if(f.told&&around(CHI))X.relate(CHI,{trust:8,friendship:6},'The night when it was said.');
+      return {id:end,title:{home:'🚪 Twelve',saved:'🩴 One pair of sandals',told:'🗝️ A quarter to the left',late:'🌫️ Item one'}[end],text:text};}
+  });
+  ST_EV.unshift({id:'redsand',t:'The sandal',y:[57,57],p:1,pre:function(){var p=CRISIS.plan();return !!p&&p.def.id==='redsand';},run:function(){CRISIS.start('redsand');}});
+  /* the older event about the same boy, one year later, doesn't tell it a second time */
+  ER_CH.forEach(function(e){if(e.id!=='w3_sasori')return;var pre=e.pre;e.pre=function(){return !CRISIS.past('redsand')&&(!pre||pre.apply(this,arguments));};});
+  var news=erNewsYear;erNewsYear=function(y){var p=S&&CRISIS.past('redsand');
+    if(y===58&&p){return {home:'In Suna there’s a queue going round a well. Whoever’s missing an arm or a leg gets one there. It’s supposed to be punctual.',saved:'Suna’s Third Kazekage hands on his hat of his own accord. It’s quite flat. Of his best puppeteer there isn’t any trace.'}[p.end]||news.apply(this,arguments);}
+    return news.apply(this,arguments);};
+  return {told:told};
+})();
+window.REDSAND=REDSAND;
 
 /* ---------- crisis-front.js: the battle of the year on your own front, on the event engine ----------
    Every war year your village fights has ONE big battle, and it is played: the year freezes, time moves in steps, you choose where to go.
@@ -56620,7 +56783,7 @@ var NPCSIM=(function(){
     if(o.cap){var ci=IDX[o.cap];if(ci<2)k.g=9999;if(ci<3)k.c=9999;if(ci<4)k.s=9999;if(ci<5)k.j=9999;}
     k.an=o.an;k.nin=o.nin;k.free=o.free;if(P.canon||P.id.slice(0,4)==='sim:')P.k=k;return k;}
   function delta(id){return S&&S.sim&&S.sim.p&&S.sim.p[id]||null;}
-  function nin(P,y){var home=uchihaHome(P.id,y);if(home!=null)return !home;var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;if(P.id==='char_deidara'&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return false;return true;}
+  function nin(P,y){var home=uchihaHome(P.id,y);if(home!=null)return !home;var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;if(cloakOff(P.id))return false;return true;}
   function rankOf(P,y){
     var a=y-P.born,r,k,d;if(a<6)return 'child';
     if(P.peer)r=P.peer.rank||'student';
@@ -77739,6 +77902,8 @@ var Vote=window.Vote=(function(){
      peace  Yahiko lived through Hanzo's trap: no hunts, no extraction, and those the hunt would have killed live on
      ended  the treaty in the Rain, or Nagato gone: the hunt stops there and the taken beasts go free
    Only a recorded decision changes the direction, never a date. S.arc.f.akaTurn is kept for a later story that turns it again. */
+// Somebody of theirs who never left home in this life: Deidara (crisis-clay.js), Sasori (crisis-redsand.js). They don’t wear the cloak.
+function cloakOff(id){var F=S&&S.ledger&&S.ledger.flags||{};return !!(id==='char_deidara'&&F['clay.home']||id==='char_sasori'&&F['redsand.home']);}
 var AKA=(function(){
   'use strict';
   var YAH='char_yahiko',KON='char_konan',NAG='char_nagato_uzumaki',HAN='char_hanzo_ame',KEY='canon_death_yahiko';
@@ -82418,7 +82583,7 @@ var CLOAK=(function(){
   var _ext=EP.EXT.person;EP.EXT.person=function(k,id,mk){ // captured, and still there to talk to
     if(k!=='held')return _ext?_ext.apply(this,arguments):null;var o=CHAR[id],p=o&&mk('held:'+id,{id:id,name:o.name,age:charAgeIn(o,curYear()),sex:sexOf(o)},'friend',{bond:S.npc&&S.npc[id]?S.npc[id].rel||0:0});if(p)p.ok=p.alive;return p;};
   function cond(n,args,say,f){E.condition(n,{args:args,say:function(a){return say.replace('%',a&&a[0]||'');},fn:f});}
-  cond('open','word','% is there',function(a){var c=cid(a[0]),L=S.ledger&&S.ledger.flags||{};if(!CHAR[c]||!up(c))return false;if(c==='char_itachi_uchiha'||c==='char_kisame_hoshigaki')return uchihaEnemy('char_itachi_uchiha',curYear())||c==='char_kisame_hoshigaki';return !(c==='char_deidara'&&(L['clay.home']||curYear()<73));});
+  cond('open','word','% is there',function(a){var c=cid(a[0]),L=S.ledger&&S.ledger.flags||{};if(!CHAR[c]||!up(c))return false;if(c==='char_itachi_uchiha'||c==='char_kisame_hoshigaki')return uchihaEnemy('char_itachi_uchiha',curYear())||c==='char_kisame_hoshigaki';return !cloakOff(c)&&!(c==='char_deidara'&&curYear()<73);});
   cond('mate','word','you walk with %',function(a){return has()&&S.ck.mate===cid(a[0]);});
   cond('gone','int','out of Akatsuki for % years',function(a){return has()&&!!S.ck.out&&/left|thrown/.test(S.ck.out.how)&&S.ck.side==='red'&&curYear()-S.ck.out.y>=+a[0];});
   function word(n,say,f){E.condition(n,{args:'',say:function(){return say;},fn:function(){return !!f();}});}

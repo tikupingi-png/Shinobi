@@ -4,6 +4,8 @@
      peace  Yahiko lived through Hanzo's trap: no hunts, no extraction, and those the hunt would have killed live on
      ended  the treaty in the Rain, or Nagato gone: the hunt stops there and the taken beasts go free
    Only a recorded decision changes the direction, never a date. S.arc.f.akaTurn is kept for a later story that turns it again. */
+// Somebody of theirs who never left home in this life: Deidara (crisis-clay.js), Sasori (crisis-redsand.js). They don’t wear the cloak.
+function cloakOff(id){var F=S&&S.ledger&&S.ledger.flags||{};return !!(id==='char_deidara'&&F['clay.home']||id==='char_sasori'&&F['redsand.home']);}
 var AKA=(function(){
   'use strict';
   var YAH='char_yahiko',KON='char_konan',NAG='char_nagato_uzumaki',HAN='char_hanzo_ame',KEY='canon_death_yahiko';

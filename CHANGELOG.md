@@ -1,3 +1,15 @@
+## Who Lets Go First: Sasori has a book, and Chiyo's in it
+- ⏳ There's a boy sitting at the gate of Suna with a sand-glass. He's measuring how long people hug each other. He needs the number for something.
+- 🪚 There's only one big piece of wood in the whole desert, and the council's sitting at it.
+- 🧂 Supper with six people. Two of them aren't breathing. One of them passes you the salt.
+- 🦎 A wooden arm that's got a hundred and twelve parts, a lizard the size of a market stall, and a wedding.
+- 🗝️ His parents made of wood always let go too soon. He looks for the mistake for years. You find out where it is, and then it's up to you what you do with that.
+- 🐎 The Third Kazekage makes very small horses out of iron, and he sits on his hat.
+- 🩴 New event in Year 57: "The sandal". It's the night that Sasori leaves. You can save the Third Kazekage, and you can bring Sasori home.
+- 🦾 If he stays, he's at home everywhere: no cloak, no bounty, no dune in Year 78. There's a queue in front of his workshop instead.
+- 🔩 The last two chapters have one version for a life in which he stayed, one for a life in which he left, and one for afterwards.
+- 🧹 The old short quest about the Third Kazekage and iron sand has been replaced by the event. If you've already started it, you can still finish it.
+
 ## Only Borrowed: Sakumo has a book, and a summer of his own
 - 🪨 The White Fang takes a stone from every place he's sent to. It's only borrowed, he says, so he's got to come back. There's a whole drawer of them.
 - 🐌 It starts with a snail in the middle of the road, and a man who won't let anybody hurry it.
