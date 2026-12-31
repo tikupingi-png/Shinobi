@@ -61,7 +61,7 @@ function createGame() {
   ctx.SL_AUTO = true;
   ctx.SL_NO_NEWLIFE = true;
   ctx.SL_DEBUG = true;
-  ctx.SL_CRISIS_MANUAL = true;
+  ctx.SL_CRISIS_MANUAL = true;ctx.SL_ANYONE=true;
   vm.createContext(ctx);
   for (let s of scripts) {
     if (s.includes('ENGINE.seal();')) {

@@ -1,6 +1,6 @@
 // Family conversations for invented relatives: every scene and choice, later scenes that depend on earlier answers, nobody who is dead, missing or too young, and the authored siblings left alone.
 const T=require('./engine-play.js'),assert=require('assert/strict');
-const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,L=c.FamilyLife;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;
+const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,L=c.FamilyLife;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;c.SL_ANYONE=true;
 let S;const at=y=>{S.age=y-S.by;S.rp=30;S.tp=10;},bad=/undefined|NaN|\[object|null/;
 function life(){G.newLife({name:'T',by:50,clan:'clan_nara',village:'village_konoha',sex:'f'});S=G.state();W.ensure(S);at(90);S.rank='jonin';S.crisis&&(S.crisis.active=null);
   const mk=(id,name,role,age,o)=>Object.assign({id,name,role,age,alive:true,rel:60,sex:'f',village:S.village},o);

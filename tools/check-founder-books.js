@@ -57,7 +57,7 @@ for(const k of ['izuna','madara']){
 G.newLife({name:'Rin',cc:'izuna',by:-18,sex:'f',clan:'clan_uchiha',village:'village_konoha'});
 let s=G.state();s.rank='student';s.age=6;wl.ensure(s);api.ensure(s);ev('stS();p4ensure(S)');
 const crisis=ctx.CRISIS;
-ctx.SL_CRISIS_MANUAL=true;
+ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;
 for(let year=-12;year<=1;year++){
  assert.equal(s.age+s.by,year);
  if(year===-10&&crisis.active()?.id==='civilwar'){while(crisis.active())crisis.wait();}

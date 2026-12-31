@@ -53,7 +53,7 @@ function bootRuntime() {
   ctx.window = ctx;
   ctx.SL_HEADLESS = true;
   ctx.SL_AUTO = false;
-  ctx.SL_CRISIS_MANUAL = true;
+  ctx.SL_CRISIS_MANUAL = true;ctx.SL_ANYONE=true;
   ctx.SL_NO_NEWLIFE = true;
   ctx.SL_DEBUG = true;
 

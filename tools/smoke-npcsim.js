@@ -74,7 +74,7 @@ t('old saves: no record, fake ANBU cell, plain agents',()=>{
   real(3);assert(S.sim&&S.sim.y===Y()||!S.alive);if(S.alive)assert(N.list({post:true}).length>10);
   ['nonsense',[],{p:3,post:null,r:'x'}].forEach(x=>{S.sim=x;S.alive=true;N.year();N.list({near:true});assert(S.sim.p&&S.sim.post&&S.sim.r);});});
 t('a crisis stops the clock for everybody',()=>{
-  life({by:37,seed:4});S.age=24;N.year();S.rank='jonin';S.level=60;ev('p4ensure(S)');S.arc=S.arc||{};g.SL_CRISIS_MANUAL=true;S.age=25;assert(g.CRISIS.start('kyuubi'));const a=JSON.stringify(S.sim);assert.equal(N.year(),null);assert.equal(JSON.stringify(S.sim),a);
+  life({by:37,seed:4});S.age=24;N.year();S.rank='jonin';S.level=60;ev('p4ensure(S)');S.arc=S.arc||{};g.SL_CRISIS_MANUAL=true;g.SL_ANYONE=true;S.age=25;assert(g.CRISIS.start('kyuubi'));const a=JSON.stringify(S.sim);assert.equal(N.year(),null);assert.equal(JSON.stringify(S.sim),a);
   let i=0;while(g.CRISIS.active()&&i++<40)g.CRISIS.wait();assert(!g.CRISIS.active());assert(N.year(),'time moves again');g.SL_CRISIS_MANUAL=false;});
 t('the Kage names people to posts, promotes them, and they remember it',()=>{
   life({by:40,seed:6});S.age=40;N.year();const v=S.village,c=N.candidates(v,'jonin_cmdr',{count:4}).filter(x=>!N.holder(v,'jonin_cmdr')||x.id!==N.holder(v,'jonin_cmdr').id)[0];assert(c);

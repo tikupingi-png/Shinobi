@@ -1,6 +1,6 @@
 // Friends with plans of their own: every scene and choice, promises kept and broken, who refuses help, how trust comes back, and what an heir finds.
 const T=require('./engine-play.js'),assert=require('assert/strict');
-const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,B=c.BONDS;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;
+const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,B=c.BONDS;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;c.SL_ANYONE=true;
 ev("window.__sm=null;queueModal=function(m){window.__sm=m;}");ev("fight=function(s){window.__fights=(window.__fights||0)+1;s.onEnd(window.__out);}");
 let S;const at=y=>S.age=y-S.by,Y=()=>S.by+S.age,bad=/undefined|NaN|\[object|null|  +/,E=id=>B.events.find(e=>e.id===id),K=Object.keys(B.people),short=k=>k.slice(0,2);
 const A=k=>B.people[k].id,V=k=>B.people[k].v;

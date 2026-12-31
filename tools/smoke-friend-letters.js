@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const c=require('./engine-play').load(process.argv[2]||'index.html');
 const {BONDS:B,Letters:L,NPCSIM:N,CRISIS:C,ShinobiLife:G,WLEDGER:W,__ev:ev}=c;
-c.SL_CRISIS_MANUAL=true;
+c.SL_CRISIS_MANUAL=true;c.SL_ANYONE=true;
 let s;
 function life(y,v='konoha'){
   const by=y-22;

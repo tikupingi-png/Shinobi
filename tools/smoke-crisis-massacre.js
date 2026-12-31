@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
 function game(){
   const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
-  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;vm.createContext(ctx);
+  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;vm.createContext(ctx);
 for(let s of sc){if(s.includes('ENGINE.seal();'))s=s.replace('ENGINE.seal();','window.__ev=function(x){return eval(x)};ENGINE.seal();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
@@ -176,5 +176,5 @@ fbook({},'lightson','statement');go('fan','show');go('fan','eat');go('fan','stat
 // The living witness cannot appear on the untouched calendar.
 life();ev("stSave('char_shisui_uchiha')");start();go('ink','escort');go('ink','vouch');go('ink','expose');assert.equal(past().end,'accord');
 life();start();go('ink','press');go('ink','call');go('ink','conceal');assert.equal(S.ledger.flags['uchiha.itachi'],'framed');
-{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
+{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never.filter(k=>!/^(job|jar|rota)\//.test(k)),[] /* a stranger's three routes: every choice of them is played in smoke-crisis-reasons.js */,'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

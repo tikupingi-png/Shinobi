@@ -2363,6 +2363,7 @@
     slots: activeSlotCounts,
     openJournal: openJournal,
     openQuest: openQuest,
+    eventBooks: function(ev){ return [...new Set(Object.keys(EVENT_CHAPTERS).filter(k=>EVENT_CHAPTERS[k][0]===ev).map(k=>k.replace(/-\d+$/,'')))]; }, // which books lead to this event (crisis-reasons.js)
     state: function(){ return S ? ensureQuests(S) : null; }
   };
 

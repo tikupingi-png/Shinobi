@@ -27,7 +27,7 @@ TH.eps.forEach((ep,i)=>{const at='chapter '+(i+1),s=E.script(ep),sl=Object.keys(
 console.log(`lint: 10 chapters, ${nch} choices, ${words} words`);
 
 /* ---- 2. a life, and what must always be true of it ---- */
-ctx.SL_EP_MANUAL=true;ctx.SL_CRISIS_MANUAL=true;
+ctx.SL_EP_MANUAL=true;ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;
 function born(by,sex){G.newLife({name:sex==='f'?'Hina':'Bo',sex:sex||'m',cc:'minato_kushina',by});const S=S_();S.traits=S.traits||[];return S;}
 function whole(why){
   const S=S_(),F=S.family,by=id=>F.filter(f=>f.charId===id);

@@ -1,6 +1,6 @@
 // The War for the Rain: takes the place of the Fourth War in lives where Yahiko lived, and only there.
 const T=require('./engine-play.js'),assert=require('assert/strict');
-const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,A=c.AKA,C=c.CRISIS;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;
+const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,A=c.AKA,C=c.CRISIS;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;c.SL_ANYONE=true;
 const YAH='char_yahiko',NAG='char_nagato_uzumaki',KON='char_konan',GW=['char_neji_hyuga','char_shikaku_nara','char_inoichi_yamanaka'];
 let S;ev("window.__sm=null;queueModal=(function(q){return function(m){window.__sm=m;return q.apply(this,arguments);};})(queueModal)");
 ev("fight=function(s){s.onEnd(window.__out);}");c.__out='win';

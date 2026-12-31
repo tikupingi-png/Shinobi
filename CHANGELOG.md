@@ -1,3 +1,12 @@
+## What’s It Got to Do With You?
+- 🌑 **The night of the Uchiha isn’t for everybody any more.** You’re part of it if you’re an Uchiha, if you’re related to one or close to one, if you’re following one of their stories, if you’re in the ANBU or if you’re the Hokage.
+- 🚪 **Everybody else needs a reason of their own.** Whoever’s got one gets asked. Whoever stays at home isn’t there: in the morning you hear at the market what everybody hears, and that isn’t the truth.
+- 🫙 **New reason: the eyes.** A man in a pub’s told you what a pair of red ones costs. You’ve got a jar with you, it says PLUMS on it. There’s a girl sitting in the cupboard who sees it, and at the end of the lane there’s somebody standing who wants it back.
+- 🧿 If you keep the jar, then you’ve got a real Sharingan pair (Clan → Bloodline). A few years later there’s a knock at your door because of it.
+- 🌑 **New reason: Danzō.** He’s got a small job for you: somebody’s got to shut the east gate. There’s an old woman standing in front of it with two children. You can do what you’re paid for, you can look at the stars, or you can send his nine men home in his own voice.
+- 🏮 **New reason: it’s your gate.** Whoever’s well liked in Konoha is on duty there that week. Somebody’s crossed your name out with a ruler. A fire drill’s got one great advantage: people grumble, but nobody’s afraid.
+- 📜 The other personal nights are getting the same question next.
+
 ## Ten Minutes – Yugito
 - 🔔 **Yugito Nii has her own story**: eleven chapters, Years 55 to 99. At six o’clock the gong goes in Kumo, and then a small girl’s allowed to be angry for ten minutes. She’s usually finished sooner. She lends the rest to the cat that lives in her.
 - 🚪 **A new event in Year 78, “Two Doors”**: Hidan and Kakuzu are coming for the Two-Tails. She’s got a mine, two iron doors and a chair with a cushion. There’s only one thing missing from her plan: how she gets out again.

@@ -1419,7 +1419,9 @@ function afterModalChoice(){
 /*__NINE-DEFENSE__*/
 /*__CRISIS-KYUUBI__*/
 /*__CRISIS-KANNABI__*/
+/*__CRISIS-REASONS__*/
 /*__CRISIS-MASSACRE__*/
+/*__CRISIS-MASSACRE-WAYS__*/
 /*__CRISIS-CRUSH__*/
 /*__CRISIS-PAIN__*/
 /*__CRISIS-RAIN__*/

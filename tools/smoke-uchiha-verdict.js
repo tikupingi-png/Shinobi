@@ -1,6 +1,6 @@
 // Year 71: what the village decides when most of the Uchiha got across the river. The clan lives in every ending, and Itachi never simply "fled".
 const assert=require('assert/strict'),path=require('path');global.window=undefined;
-const T=require('./engine-play.js');const g=T.load(process.argv[2]||path.join(__dirname,'..','index.html'));g.SL_CRISIS_MANUAL=true;
+const T=require('./engine-play.js');const g=T.load(process.argv[2]||path.join(__dirname,'..','index.html'));g.SL_CRISIS_MANUAL=true;g.SL_ANYONE=true;
 const G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
 const IT='char_itachi_uchiha',FU='char_fugaku_uchiha',SA='char_sasuke_uchiha',DA='char_danzo_shimura',HO='char_homura_mitokado';
 const {WALK}=require('./crisis-walk.js')(C,W,ev);let S;const deeds={};

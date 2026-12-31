@@ -685,3 +685,10 @@ Facts: twodoors.played, twodoors.alive, twodoors.school, twodoors.calm.
 Whoever carries the Two-Tails themselves can't read the book.
 Tests: tools/check-yugito-story.cjs, tools/smoke-crisis-twodoors.js (both new).
 Next: the "After that" list, starting with Iruka. No Sakura.
+
+Note: who may take part in a personal event (the owner's request, 31 Dec).
+src/crisis-reasons.js holds a table per event: who belongs there (clan, family, bond of 35, a book that leads to it, office), and which reasons anybody else can have.
+src/crisis.js asks before the event starts (A.ask, survives a reload). Without a reason, or at home, it runs unseen: past[id].out is 1, no reward, no bonds, no trauma, and only the official version is told.
+First event with it: massacre (src/crisis-massacre-ways.js: eyes, root, rota; facts massacre.thief, massacre.rootgate). An event without an entry in the table is open to everybody, as before.
+Tests that drive scenes directly set SL_ANYONE; who gets in is tested in tools/smoke-crisis-reasons.js.
+Next: the same table for the other personal events.

@@ -1,6 +1,6 @@
 // People who live past their canon death: every scene and choice, who may ask, what an heir finds, and whether they come when it matters.
 const T=require('./engine-play.js'),assert=require('assert/strict');
-const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,V=c.SURVIVORS;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;
+const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,V=c.SURVIVORS;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;c.SL_ANYONE=true;
 ev("window.__sm=null;queueModal=(function(q){return function(m){window.__sm=m;return q.apply(this,arguments);};})(queueModal)");ev("fight=function(s){s.onEnd(window.__out);}");
 let S;const at=y=>S.age=y-S.by,bad=/undefined|NaN|\[object|null/,E=id=>V.events.find(e=>e.id===id),A=n=>'char_'+n;
 const WHO={izuna_uchiha:0,madara_uchiha:0,tobirama_senju:0,jiraiya:0,shisui_uchiha:0,itachi_uchiha:0,fugaku_uchiha:0,mikoto_uchiha:0,izumi_uchiha:0};

@@ -27,7 +27,7 @@ function setup(step,kin){const def=api.getQuest(KEY+'-'+step);const s=life('clan
   s.npc={[SH]:{met:true,rel:70,mt:{how:'home',y:50}},char_itachi_uchiha:{met:true,rel:70,st:'friend'}};s.ledger=null;wl.ensure(s);
   const q=api.ensure(s);for(let i=1;i<step;i++)q.resolved[KEY+'-'+i]={status:'completed',year:def.yearMin};return [def,s];}
 // 1. His death is Danzō's doing. Nobody swears revenge on the player. (His last chapter is the event of year 69 now, so it is played there.)
-ctx.SL_CRISIS_MANUAL=true;
+ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;
 for(const kin of [0,2]){const [,s]=setup(10,kin);ev('stS();p4ensure(S)');assert(ctx.CRISIS.start('cliff'));while(ctx.CRISIS.active())ctx.CRISIS.wait();
   const rec=wl.getDeath(SH,s);assert.equal(rec.killer,DA);assert.equal(Object.values(s.ledger.vendettas).filter(v=>v.victimId===SH).length,0,'no vendetta');
   assert(!/You (murdered|killed)/.test(JSON.stringify(s.ledger.reactions)));assert(s.npc.char_itachi_uchiha.rel>=70,'Itachi stays a friend');}

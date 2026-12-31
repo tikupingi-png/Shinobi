@@ -20,7 +20,7 @@ ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendC
 const api=ctx._QUESTS_API,wl=ctx.WLEDGER;
 ev('nextModal=function(){window.item=modalQ.shift()};save=function(){}');
 const C=ctx.CRISIS;
-ctx.SL_CRISIS_MANUAL=true;
+ctx.SL_CRISIS_MANUAL=true;ctx.SL_ANYONE=true;
 const keys=['kawarama_senju','itama_senju','hashirama_senju','mito_uzumaki'].map(x=>'canon-'+x);
 function load(k){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));

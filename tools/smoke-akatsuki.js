@@ -1,6 +1,6 @@
 // What Akatsuki is in this life: three ways to save Yahiko, one outcome. Encounters are forced, so a missed roll can't pass for peace.
 const T=require('./engine-play.js'),assert=require('assert/strict');
-const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,A=c.AKA;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;
+const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,W=c.WLEDGER,A=c.AKA;c.SL_DEBUG=true;c.SL_CRISIS_MANUAL=true;c.SL_ANYONE=true;
 const YAH='char_yahiko',NAG='char_nagato_uzumaki',HOSTS=['char_yugito_nii','char_roshi','char_han_iwa','char_utakata','char_asuma_sarutobi','char_chiyo'];
 let S;ev("window.__sm=null;queueModal=(function(q){return function(m){window.__sm=m;return q.apply(this,arguments);};})(queueModal)");
 ev("fight=function(s){window.__fights.push(s.enemy.name);s.onEnd(window.__out);}");c.__fights=[];c.__out='win';
