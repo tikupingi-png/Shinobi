@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- Make your own face
 - Every clan fights by its own rules
 - Mukai’s face
 - The blind side – Mukai Kohinata
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.124 — Clan diplomacy: feuds, blood-oath truces, political marriages, vassals, fusions
 - v0.5.123 — Tailed beasts, part 3: mindscapes, paths and the jinchūriki tree
 - v0.5.122 — World map: clans in the Warring States, villages after
-- v0.5.121 — Found your own clan

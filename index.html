@@ -1205,6 +1205,35 @@ header{gap:8px}
 #mbox .cb-side:has(>.cb-av){position:relative;padding-left:52px!important;min-height:66px}
 #mbox .cb-side>.cb-av{position:absolute;left:8px;top:9px;width:38px;height:46px;border-radius:8px;object-fit:cover;object-position:top;border:1px solid var(--border)}
 #mbox .ep-w .ep-av{width:52px;height:62px;border-radius:12px;object-fit:cover}
+/* make your own face (facemaker.js) */
+.fm{--fm:14px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text)}
+#mbox .fm{padding:0;border:0;background:none}
+.fm-top{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:stretch;padding-bottom:8px;background:inherit}
+#mbox .fm-top{background:var(--card)}
+.fm-f{flex:none;width:118px}
+.fm-big{display:block;width:118px;height:142px;border-radius:14px;object-fit:cover}
+.fm-r{flex:1;min-width:0;display:grid;gap:6px;align-content:space-between}
+.fm-a{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.fm-a button,.fm-t button{min-height:36px;padding:4px 6px;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:12.5px}
+.fm .fm-r .btn{margin:0;width:100%;min-height:40px;padding:6px 8px;font-size:13px;justify-content:center;text-align:center}
+.fm-t{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}
+.fm-t button{min-height:44px;font-weight:650}
+.fm :is(.fm-a,.fm-t) .on{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.fm-h{margin:12px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.fm-b p{margin:6px 0 0;font-size:12.5px}
+.fm-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;margin-top:10px}
+.fm-s button{display:grid;justify-items:center;gap:3px;min-width:0;padding:5px 3px;border:1px solid var(--border);border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:11.5px}
+.fm-s .on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.fm-th{width:60px;height:60px;border-radius:9px;object-fit:cover;display:block}
+.fm-c{display:flex;flex-wrap:wrap;gap:8px}
+.fm-c>*{position:relative;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--border);background:var(--c,transparent)}
+.fm-c .on{border-color:var(--bg);box-shadow:0 0 0 3px var(--gold)}
+.fm-own{display:grid;place-items:center;color:var(--text);cursor:pointer;overflow:hidden}
+.fm-own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.fm .iv-r .lw-j{min-height:44px;font-size:13px}
+.fm .lw-j.on{border-color:var(--gold);color:var(--gold)}
+.fm button:focus-visible,.fm-own:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.mn-who .fm-go{margin:9px 0 0;min-height:44px}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -33372,10 +33401,11 @@ const KNOWN={
   bs_mukai:{sex:'m',hair:'#4a4038',style:'tail',skin:1,eye:'brown',eyeL:'byakugan',eyeR:'brown',stubble:1,lines:1}};
 // people of the events who aren't in the canon list, but have a face of their own
 const GUEST={bs_mukai:{name:'Mukai Kohinata',sex:'m',age:36,village:'village_konoha',ninja:1,rank:'jonin'}};
+const DO=/^(ms:|sharingan|byakugan|rinne|tenseigan|ketsu)/;
 const DOJ={kg_byakugan:'byakugan',kg_tenseigan:'tenseigan',kg_rinnegan:'rinnegan',kg_rinne_sharingan:'rinne',kg_ketsuryugan:'ketsuryugan'};
 const pick=(a,h,n)=>a[(h>>>n)%a.length];
 const has=f=>{try{return f();}catch(e){SLERR(e,'avatar');return undefined;}};
-const mine=p=>!!(p&&(p===S||(S.family||[]).includes(p)||(S.kids||[]).includes(p)));
+const mine=p=>!!(S&&p&&(p===S||(S.family||[]).includes(p)||(S.kids||[]).includes(p)));
 function year(){return has(()=>curYear())||0;}
 /* the eyes of somebody who isn't the player */
 function theirEyes(p,c,o){const kg=[].concat(p.kgs||[],Array.isArray(p.kg)?p.kg:p.kg&&typeof p.kg==='object'?Object.keys(p.kg):[]);
@@ -33396,11 +33426,24 @@ function base(p){ // everything that never changes: from who somebody is
   const o={h,sex,village:land,style:pick(c[sex]||(sex==='f'?F:M),h,2),hair:pick(c.hair||(land==='cloud'?ANY.concat(['#efe6c8','#e0c67a']):(h>>>21)%3?DARK:ANY),h,6),shirt:pick(c.cloth||['#2f3c60','#5a4a3c','#4a5a44','#6e3a3a','#4a4458','#3f5a68'],h,9),eye:c.eye||pick(['brown','black','brown','grey','green','blue'],h,12)};
   if(c.tone)o.skinTone=pick(c.tone,fam,3);else o.skin=pick(c.skin||LSKIN[land]||[0,0,1,1,2,3],fam,3);
   if(c.wide)o.wide=1;if(c.marks)o.marks=c.marks;if(c.fang)o.fang=1;if(c.glasses)o.glasses=1;o.fit=c.fit;o.hairy=c.beard;return o;}
+/* a look somebody chose for themselves (facemaker.js): p.av. It comes out of a save, so only what's known gets through */
+const HEX=/^#[0-9a-f]{6}$/i,PICKS={beard:['none','stubble','full'],marks:['none','swirl','fangs','dots','whisk','gills'],scar:['none','cheek','nose','eye']};
+function chosen(av){const a={};if(!av||typeof av!=='object')return a;
+  const own=(o,k)=>(typeof k==='string'||typeof k==='number')&&Object.prototype.hasOwnProperty.call(o,k);
+  if(own(H,av.style)&&av.style!=='baby')a.style=av.style;for(const k of ['hair','shirt'])if(HEX.test(av[k]))a[k]=av[k];
+  if(own(SKIN,av.skin)&&SKIN[+av.skin])a.skin=+av.skin;else if(Array.isArray(av.tone)&&av.tone.length===2&&av.tone.every(c=>HEX.test(c)))a.tone=av.tone.slice();
+  if(own(EYES,av.eye)||HEX.test(av.eye))a.eye=av.eye;for(const k in PICKS)if(PICKS[k].includes(av[k]))a[k]=av[k];
+  for(const k of ['glasses','mask','band'])if(av[k]===0||av[k]===1)a[k]=av[k];return a;}
+/* the whole look of somebody, to keep it */
+function keep(p){const o=look(p,{age:30}),b=base(p),a=chosen(p.av);return Object.assign({style:o.style,hair:o.hair,shirt:o.shirt,marks:b.marks||'none',glasses:b.glasses?1:0},o.skinTone?{tone:o.skinTone}:{skin:o.skin},EYES[o.eye]||HEX.test(o.eye)?{eye:o.eye}:{},a);}
 function look(p,x){x=x||{};const me=p===S,o=base(p),h=o.h,ws=year()<0||!!has(()=>WS.active());
   let age=x.age!=null?x.age:p.age;if(age==null&&(p.cid||p.id))age=has(()=>year()-TL[p.cid||p.id][0]);if(age==null||!isFinite(age))age=p.gen?30:24+h%14;o.age=Math.max(0,age);
   if(p.role==='Mother')o.sex='f';if(p.role==='Father')o.sex='m';
   if(o.sex==='f'&&o.fit==='uchiha')o.fit=(h>>>12)%2?'robe':null; // the high collar hides a small chin
   Object.assign(o,KNOWN[p.cid||p.id]);
+  const av=chosen(x.av!==undefined?x.av:p.av),own=!me&&!p.av&&mine(p)&&(/^(Mother|Father)$|brother|sister/i.test(p.role||'')||(S.kids||[]).includes(p))?chosen(S.av):{}; // the family you were born into and your children share your skin
+  if(av.style)o.style=av.style;if(av.hair)o.hair=av.hair;if(av.shirt)o.shirt=av.shirt;if(av.eye&&!DO.test(o.eye))o.eye=av.eye;if(av.marks)o.marks=av.marks==='none'?null:av.marks;if(av.glasses!=null)o.glasses=av.glasses;
+  for(const q of [own,av]){if(q.skin!=null){o.skin=q.skin;delete o.skinTone;}else if(q.tone)o.skinTone=q.tone;}
   const rank=me?RANK_IDX[S.rank]||0:p.rank&&RANK_IDX[p.rank]!=null?RANK_IDX[p.rank]:null,fighter=rank!=null?rank>=2:p.ninja!=null?!!p.ninja:(h>>>15)%10<7;
   const kage=me?S.rank==='kage':p.rank==='kage',grown=o.age>=12;
   o.outfit=o.age<12?(o.fit==='uchiha'||o.fit==='robe'?o.fit:'shirt'):o.fit||((h>>>17)%4?'shirt':'robe');
@@ -33421,8 +33464,10 @@ function look(p,x){x=x||{};const me=p===S,o=base(p),h=o.h,ws=year()<0||!!has(()=
   else{const e=theirEyes(p,o,o);if(e)o.eye=e;if(h%11===5&&o.age>=18&&fighter)o.scar=['cheek','nose','eye'][(h>>>5)%3];}
   if(o.eyeL||o.eyeR||/^(ms:|sharingan|rinne|tenseigan|ketsu)/.test(o.eye))o.glasses=0;
   // mood
+  if(av.beard){o.stubble=0;o.beard=av.beard==='full'&&o.sex==='m'&&o.age>=18?1:0;}if(av.scar&&!o.scar&&av.scar!=='none'&&o.age>=8)o.scar=av.scar;
+  if(av.mask&&o.age>=5)o.mask=1;if(av.band===0)o.band=0;
   const rel=p.rel;o.mood=x.mood||(me?(S.happiness>=65?'happy':S.happiness>=45?'calm':S.happiness<=22?'sad':'calm'):rel==null?'calm':rel>=60?'happy':rel<=-35?'angry':'calm');
-  if(o.mood==='happy'&&!o.fang&&o.age>=13&&(o.sex==='m'?(h>>>22)%4:(h>>>22)%2))o.mood='grin';if(o.sex==='m'&&o.age>=24&&(h>>>23)%4===0)o.stubble=1;if(x.dead)o.mood='calm';
+  if(o.mood==='happy'&&!o.fang&&o.age>=13&&(o.sex==='m'?(h>>>22)%4:(h>>>22)%2))o.mood='grin';if(o.sex==='m'&&o.age>=(av.beard?17:24)&&(av.beard?av.beard==='stubble'&&o.age>=17:(h>>>23)%4===0))o.stubble=1;if(x.dead)o.mood='calm';
   return Object.assign(o,x.set||{});}
 /* ---- on the page ---- */
 const CARD='66 48 268 321',HEAD='62 40 276 276',cache=new Map();
@@ -33439,7 +33484,7 @@ function of(p,x){x=x||{};if(!S||!p||typeof p!=='object'||HEADLESS&&!window.SL_FA
 function me(x){return of(S,Object.assign({view:HEAD,cls:'av-me',alt:''},x));}
 function char(id,x){const c=typeof CHAR!=='undefined'&&CHAR[id]||GUEST[id];return c?of(Object.assign({cid:id},c),x):'';}
 const guest=n=>Object.keys(GUEST).find(k=>GUEST[k].name===n);
-return {draw,look,of,me,char,guest,html,CLANS,HEAD,CARD};
+return {draw,look,of,me,char,guest,html,keep,chosen,CLANS,HEAD,CARD,SKIN,EYES,styles:Object.keys(H).filter(k=>k!=='baby')};
 })();
 window.AVATAR=AVATAR;
 
@@ -60158,6 +60203,91 @@ You don’t know. That’s the awful thing about it.
 > Find out, together => You take it apart, very slowly, until you understand it yourself. {^M} can do it by evening. And you can do it twice as well. -> end ; grow:3 ; bond:M+6
 > “Luck,” you say => {^M} knows it isn’t. But {M.he} grins and punches you on the arm. “Then be lucky again,” says {M}. You are. -> end ; grow:2 ; bond:M+3`}]);
 })();
+
+/* ---------- Make your own face (facemaker.js) ----------
+   On the page for a new life, and at any time in the game (☰ Menu, or a tap on your own face at the top). It costs nothing and changes nothing but the picture.
+   S.av = {style, hair, skin | tone, eye, beard, marks, glasses, scar, mask, band, shirt}: only what's been chosen; AVATAR.chosen() checks it, AVATAR.look() draws it.
+   Eye powers, wounds, grey hair and the clothes of a rank come from the life itself and always win. An heir keeps the face they had as a child. */
+var FACEMAKER=(function(){
+  var STYLE={spiky:'Spiky',duck:'Swept back',crop:'Short',wild:'Mane',tail:'Tied up',long:'Long',side:'Over one eye',bob:'Bob',buns:'Buns'},
+    HAIR=[['#1f1d2b','Black'],['#3a2a26','Dark brown'],['#5a3b2c','Brown'],['#8a5a34','Chestnut'],['#c9a25a','Sand'],['#f0d98c','Blond'],['#a5432f','Rust red'],['#d8394a','Red'],['#e08aa8','Pink'],['#7b5cb8','Violet'],['#3b4f8f','Blue'],['#3f7a5a','Green'],['#a9aeba','Silver'],['#efecf2','White']],
+    EYE=[['brown','Brown'],['black','Black'],['blue','Blue'],['green','Green'],['teal','Teal'],['violet','Violet'],['gold','Gold'],['grey','Grey'],['#b3323c','Red']],
+    SKINS=['Very light','Light','Tanned','Brown','Dark'],
+    SHIRT=[['#2f3c60','Navy'],['#4a5a44','Moss'],['#6e3a3a','Wine'],['#a8433a','Red'],['#c9782f','Orange'],['#5a4a3c','Earth'],['#4a4458','Plum'],['#3f5a68','Slate'],['#2a2730','Black'],['#e4ddd0','White']],
+    AGE=[[7,'Child'],[16,'Teenager'],[27,'Grown up'],[70,'Old']],TAB=[['hair','Hair'],['face','Face'],['more','Details'],['cloth','Clothes']];
+  var BEARD=[['none','Clean-shaven'],['stubble','Stubble'],['full','Full beard']],MARKS=[['none','None'],['whisk','Whiskers'],['fangs','Red fangs'],['swirl','Swirls'],['dots','Two dots'],['gills','Gills']],SCAR=[['none','None'],['cheek','On the cheek'],['nose','Across the nose'],['eye','Over one eye']];
+  function pick(L){return L[Math.floor(Math.random()*L.length)];}                    // only for the picture: never the dice of the game
+  function has(k,o){return Object.prototype.hasOwnProperty.call(o,k);}
+
+  /* one editor: who() gives the person, get/set the choices */
+  function editor(box,E){
+    var tab='hair',age=E.age,shut=!!E.shut;
+    function person(){return E.who();}
+    function face(av,cls,a){return AVATAR.html(AVATAR.look(person(),{av:av,age:a==null?age:a,mood:'calm'}),{cls:cls,view:a==null?AVATAR.CARD:AVATAR.HEAD,alt:''});}
+    function chip(k,v,t,on){return '<button type="button" class="lw-j'+(on?' on':'')+'" data-fm="'+k+'|'+v+'" aria-pressed="'+!!on+'">'+t+'</button>';}
+    function dots(k,L,v){return '<div class="fm-c" role="group">'+L.map(function(q){var on=String(v).toLowerCase()===String(q[0]).toLowerCase();return '<button type="button" class="'+(on?'on':'')+'" data-fm="'+k+'|'+q[0]+'" aria-pressed="'+on+'" aria-label="'+q[1]+'" title="'+q[1]+'" style="--c:'+(q[2]||q[0])+'"></button>';}).join('')+
+      (k==='skin'?'':'<label class="fm-own" title="Any colour"><span>＋</span><input type="color" data-own="'+k+'" aria-label="Any colour" value="'+(/^#/.test(v)?v:'#7a5a8a')+'"></label>')+'</div>';}
+    function h(t){return '<div class="fm-h">'+t+'</div>';}
+    function draw(){
+      var av=E.get()||{},p=person(),o=AVATAR.look(p,{av:av,age:27}),out,n;
+      out='<div class="fm-top"><div class="fm-f">'+face(av,'fm-big')+'</div><div class="fm-r"><div class="fm-a" role="group" aria-label="Age in the picture">'+AGE.map(function(a){return '<button type="button" class="'+(age===a[0]?'on':'')+'" data-fm="age|'+a[0]+'" aria-pressed="'+(age===a[0])+'">'+a[1]+'</button>';}).join('')+'</div>'+
+        '<button type="button" class="btn" data-fm="dice|1">🎲 Surprise me</button><button type="button" class="btn" data-fm="born|1"'+(Object.keys(av).length?'':' disabled')+'>↺ As you were born</button>'+(shut?'<button type="button" class="btn pri" data-fm="open|1">✏️ Make your own</button>':'')+'</div></div>';
+      if(shut){box.innerHTML=out;bind();return;}
+      out+='<div class="fm-t" role="tablist">'+TAB.map(function(q){return '<button type="button" role="tab" class="'+(tab===q[0]?'on':'')+'" aria-selected="'+(tab===q[0])+'" data-fm="tab|'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div><div class="fm-b">';
+      if(tab==='hair')out+='<div class="fm-s">'+AVATAR.styles.map(function(k){var a=Object.assign({},av,{style:k}),on=o.style===k;return '<button type="button" class="'+(on?'on':'')+'" data-fm="style|'+k+'" aria-pressed="'+on+'">'+face(a,'fm-th',Math.max(16,age))+'<span>'+(STYLE[k]||k)+'</span></button>';}).join('')+'</div>'+h('Colour')+dots('hair',HAIR,o.hair)+(o.sex==='m'?h('Beard')+'<div class="iv-r">'+BEARD.map(function(q){return chip('beard',q[0],q[1],av.beard===q[0]);}).join('')+'</div><p class="muted">It grows from 17 on, a full one from 18.</p>':'');
+      else if(tab==='face'){
+        out+=h('Skin')+dots('skin',AVATAR.SKIN.map(function(s,i){return [i,SKINS[i],s[0]];}),o.skinTone?'tone':o.skin)+h('Eyes');
+        out+=E.power()?'<p class="muted">'+E.power()+'</p>':dots('eye',EYE.map(function(q){return [q[0],q[1],AVATAR.EYES[q[0]]||q[0]];}),o.eye);
+        out+=h('Marks')+'<div class="iv-r">'+MARKS.map(function(q){return chip('marks',q[0],q[1],(o.marks||'none')===q[0]);}).join('')+'</div>';}
+      else if(tab==='more'){
+        out+=h('Scar')+'<div class="iv-r">'+SCAR.map(function(q){return chip('scar',q[0],q[1],(av.scar||'none')===q[0]);}).join('')+'</div><p class="muted">A real wound shows by itself.</p>'+h('What you wear on it')+'<div class="iv-r">'+
+          chip('glasses',av.glasses===1||av.glasses==null&&o.glasses?0:1,'🕶️ Dark glasses',!!o.glasses)+chip('mask',av.mask?0:1,'🥷 Mask',!!av.mask)+chip('band',av.band===0?1:0,'🍃 Headband',av.band!==0)+'</div><p class="muted">You only get the headband when you’re a genin.</p>';}
+      else out+=h('Colour')+dots('shirt',SHIRT,o.shirt)+'<p class="muted">What you wear over it comes from your clan and your rank.</p>';
+      box.innerHTML=out+'</div>';bind();}
+    function put(k,v){var av=Object.assign({},E.get()||{});
+      if(k==='skin'){delete av.tone;av.skin=+v;}else av[k]=/^(glasses|mask|band)$/.test(k)?+v:v;E.set(av);}
+    function dice(){var p=person(),L=AVATAR.styles.filter(function(k){return p.sex==='f'||k!=='buns';}),av={style:pick(L),hair:pick(HAIR)[0],skin:Math.floor(Math.random()*5),eye:pick(EYE)[0],shirt:pick(SHIRT)[0]};
+      if(p.sex==='m')av.beard=pick(['none','none','stubble','full']);if(Math.random()<.2)av.scar=pick(SCAR)[0];if(Math.random()<.12)av.marks=pick(MARKS)[0];if(Math.random()<.08)av.mask=1;E.set(av);}
+    function bind(){
+      Array.prototype.forEach.call(box.querySelectorAll('[data-fm]'),function(b){b.onclick=function(ev){ev.preventDefault();var a=b.getAttribute('data-fm'),i=a.indexOf('|'),k=a.slice(0,i),v=a.slice(i+1);
+        if(k==='age')age=+v;else if(k==='tab')tab=v;else if(k==='open'){shut=false;k='tab';v=tab;}else if(k==='dice')dice();else if(k==='born')E.set(null);else put(k,v);
+        draw();var again=box.querySelector('[data-fm="'+k+'|'+v+'"]')||box.querySelector('[data-fm^="'+k+'|"]');if(again&&again.focus)again.focus({preventScroll:true});};});
+      Array.prototype.forEach.call(box.querySelectorAll('[data-own]'),function(b){b.onchange=function(){put(b.getAttribute('data-own'),b.value);draw();};});}
+    draw();return draw;}
+
+  /* ---- a new life ---- */
+  var PICK=null,ON=false;
+  function born(clan){return {clan_hyuga:'The Hyūga are born with theirs. You can’t change them, only lose them.',clan_otsutsuki:'The Ōtsutsuki are born with theirs.',clan_chinoike:'The Chinoike are born with theirs.'}[clan]||'';}
+  var _oc=openCreate;openCreate=function(){
+    var r=_oc.apply(this,arguments);PICK=null;ON=false;if(HEADLESS)return r;var n=$('c-name');if(!n||!n.insertAdjacentHTML)return r;
+    var lab=n.previousElementSibling;(lab||n).insertAdjacentHTML('beforebegin','<div class="lbl">Your face</div><div class="fm" id="c-face"></div>');ON=true;
+    function who(){return {name:(n.value||'').trim()||'Nameless',clan:$('c-clan').value,sex:$('c-sex').value,village:$('c-vil').value,ninja:1,rank:'genin'};}
+    var redraw=editor($('c-face'),{who:who,age:16,shut:true,get:function(){return PICK;},set:function(v){PICK=v;},power:function(){return born($('c-clan').value);}});
+    n.addEventListener('change',redraw);['c-sex','c-clan','c-vil'].forEach(function(id){var e=$(id);if(e)e.addEventListener('change',function(){setTimeout(redraw,0);});});return r;};
+  var _nl=newLife;newLife=function(o){
+    var on=ON,mine=o&&o.av||PICK,r=_nl.apply(this,arguments);ON=false;PICK=null;if(!S)return r;
+    if(on)S.av=AVATAR.keep({name:o.name,clan:o.clan,sex:o.sex,village:o.village,ninja:1,av:mine});   // exactly the face from the page
+    else if(mine)S.av=AVATAR.chosen(mine);if(S.av){save();if(!HEADLESS)render();}return r;};
+  /* the heir keeps the face they grew up with, and remembers yours */
+  var _co=continueAs;continueAs=function(id){
+    var old=S,k=(old.kids||[]).filter(function(x){return x.id===id;})[0],kid=null,par=null;try{kid=k&&AVATAR.keep(k);par=AVATAR.keep(old);}catch(e){SLERR(e,'facemaker');if(window.SL_DEBUG)throw e;}
+    var r=_co.apply(this,arguments);if(r===false||S===old||!S)return r;
+    if(kid)S.av=kid;var p=(S.family||[]).filter(function(x){return x.id==='f_p1';})[0];if(p&&par)p.av=par;save();if(!HEADLESS)render();return r;};
+  try{famAPI.continueAs=continueAs;}catch(e){SLERR(e,'facemaker');}
+
+  /* ---- during the game ---- */
+  function open(){
+    if(!S||!S.alive||modalOn||HEADLESS)return false;var m=$('menu');if(m)m.classList.remove('on');
+    var a=S.age<12?7:S.age<20?16:S.age<60?27:70;
+    queueModal({title:'✏️ Your face',html:'<div class="fm" id="fm-box"></div>',choices:[{text:'Done'}],bind:function(){editor($('fm-box'),{who:function(){return S;},age:a,get:function(){return S.av;},set:function(v){if(v&&Object.keys(v).length)S.av=AVATAR.chosen(v);else delete S.av;save();render();},
+      power:function(){var o=AVATAR.look(S);return o.eyeL&&o.eyeR?'Your eyes show your power. Their own colour comes back when it’s gone.':born(S.clan);}});}});return true;}
+  if(typeof mnMenu==='function'){var _mm=mnMenu;mnMenu=function(){var r=_mm.apply(this,arguments),w=!HEADLESS&&S&&S.alive&&document.querySelector('#menu-pn .mn-who');
+    if(w&&!w.querySelector('.fm-go')){w.insertAdjacentHTML('beforeend','<button type="button" class="btn fm-go">✏️ Change your face</button>');w.querySelector('.fm-go').onclick=open;}return r;};}
+  var _rd=render;render=function(){var r=_rd.apply(this,arguments),c=!HEADLESS&&S&&$('crest');if(c&&c.setAttribute&&!c.fmOn){c.fmOn=1;c.setAttribute('role','button');c.setAttribute('tabindex','0');c.title='Change your face';c.style.cursor='pointer';
+    c.addEventListener('click',open);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});}return r;};
+  return {open:open,editor:editor};
+})();
+window.FACEMAKER=FACEMAKER;
 
 /* ---------- warroad.js: the war missions that lead to the battle of the year ----------
    Inlined after crisis-front.js (WARROAD placeholder).

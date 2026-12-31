@@ -770,3 +770,6 @@ src/crisis-blindside.js, Konoha Year 67, ends told/caught/spared/killed, sequel 
 31 December, clan fights and Mukai's face:
 src/clanfight.js: Nara, Uchiha and Akimichi fight by their own rules, the player and strong enemies alike. The next clan is one entry, see "Clan fights" in docs/jutsu-clan-plan.md. Test: tools/smoke-clanfight.js (sets SL_CLANFIGHT).
 src/avatar.js: GUEST holds event people who aren't canon entries but have a face of their own (bs_mukai); AVATAR.char(id) and AVATAR.guest(name) find them, the event and the fight use them.
+
+31 December, make your own face:
+src/facemaker.js (page for a new life, menu, tap on the crest). S.av holds only what was chosen; AVATAR.chosen() checks it, AVATAR.look() draws it, AVATAR.keep(person) freezes a whole look (new life, heir, parent of an heir). Test: tools/smoke-facemaker.js.

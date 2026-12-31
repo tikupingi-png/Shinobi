@@ -225,10 +225,11 @@ const KNOWN={
   bs_mukai:{sex:'m',hair:'#4a4038',style:'tail',skin:1,eye:'brown',eyeL:'byakugan',eyeR:'brown',stubble:1,lines:1}};
 // people of the events who aren't in the canon list, but have a face of their own
 const GUEST={bs_mukai:{name:'Mukai Kohinata',sex:'m',age:36,village:'village_konoha',ninja:1,rank:'jonin'}};
+const DO=/^(ms:|sharingan|byakugan|rinne|tenseigan|ketsu)/;
 const DOJ={kg_byakugan:'byakugan',kg_tenseigan:'tenseigan',kg_rinnegan:'rinnegan',kg_rinne_sharingan:'rinne',kg_ketsuryugan:'ketsuryugan'};
 const pick=(a,h,n)=>a[(h>>>n)%a.length];
 const has=f=>{try{return f();}catch(e){return undefined;}};
-const mine=p=>!!(p&&(p===S||(S.family||[]).includes(p)||(S.kids||[]).includes(p)));
+const mine=p=>!!(S&&p&&(p===S||(S.family||[]).includes(p)||(S.kids||[]).includes(p)));
 function year(){return has(()=>curYear())||0;}
 /* the eyes of somebody who isn't the player */
 function theirEyes(p,c,o){const kg=[].concat(p.kgs||[],Array.isArray(p.kg)?p.kg:p.kg&&typeof p.kg==='object'?Object.keys(p.kg):[]);
@@ -249,11 +250,24 @@ function base(p){ // everything that never changes: from who somebody is
   const o={h,sex,village:land,style:pick(c[sex]||(sex==='f'?F:M),h,2),hair:pick(c.hair||(land==='cloud'?ANY.concat(['#efe6c8','#e0c67a']):(h>>>21)%3?DARK:ANY),h,6),shirt:pick(c.cloth||['#2f3c60','#5a4a3c','#4a5a44','#6e3a3a','#4a4458','#3f5a68'],h,9),eye:c.eye||pick(['brown','black','brown','grey','green','blue'],h,12)};
   if(c.tone)o.skinTone=pick(c.tone,fam,3);else o.skin=pick(c.skin||LSKIN[land]||[0,0,1,1,2,3],fam,3);
   if(c.wide)o.wide=1;if(c.marks)o.marks=c.marks;if(c.fang)o.fang=1;if(c.glasses)o.glasses=1;o.fit=c.fit;o.hairy=c.beard;return o;}
+/* a look somebody chose for themselves (facemaker.js): p.av. It comes out of a save, so only what's known gets through */
+const HEX=/^#[0-9a-f]{6}$/i,PICKS={beard:['none','stubble','full'],marks:['none','swirl','fangs','dots','whisk','gills'],scar:['none','cheek','nose','eye']};
+function chosen(av){const a={};if(!av||typeof av!=='object')return a;
+  const own=(o,k)=>(typeof k==='string'||typeof k==='number')&&Object.prototype.hasOwnProperty.call(o,k);
+  if(own(H,av.style)&&av.style!=='baby')a.style=av.style;for(const k of ['hair','shirt'])if(HEX.test(av[k]))a[k]=av[k];
+  if(own(SKIN,av.skin)&&SKIN[+av.skin])a.skin=+av.skin;else if(Array.isArray(av.tone)&&av.tone.length===2&&av.tone.every(c=>HEX.test(c)))a.tone=av.tone.slice();
+  if(own(EYES,av.eye)||HEX.test(av.eye))a.eye=av.eye;for(const k in PICKS)if(PICKS[k].includes(av[k]))a[k]=av[k];
+  for(const k of ['glasses','mask','band'])if(av[k]===0||av[k]===1)a[k]=av[k];return a;}
+/* the whole look of somebody, to keep it */
+function keep(p){const o=look(p,{age:30}),b=base(p),a=chosen(p.av);return Object.assign({style:o.style,hair:o.hair,shirt:o.shirt,marks:b.marks||'none',glasses:b.glasses?1:0},o.skinTone?{tone:o.skinTone}:{skin:o.skin},EYES[o.eye]||HEX.test(o.eye)?{eye:o.eye}:{},a);}
 function look(p,x){x=x||{};const me=p===S,o=base(p),h=o.h,ws=year()<0||!!has(()=>WS.active());
   let age=x.age!=null?x.age:p.age;if(age==null&&(p.cid||p.id))age=has(()=>year()-TL[p.cid||p.id][0]);if(age==null||!isFinite(age))age=p.gen?30:24+h%14;o.age=Math.max(0,age);
   if(p.role==='Mother')o.sex='f';if(p.role==='Father')o.sex='m';
   if(o.sex==='f'&&o.fit==='uchiha')o.fit=(h>>>12)%2?'robe':null; // the high collar hides a small chin
   Object.assign(o,KNOWN[p.cid||p.id]);
+  const av=chosen(x.av!==undefined?x.av:p.av),own=!me&&!p.av&&mine(p)&&(/^(Mother|Father)$|brother|sister/i.test(p.role||'')||(S.kids||[]).includes(p))?chosen(S.av):{}; // the family you were born into and your children share your skin
+  if(av.style)o.style=av.style;if(av.hair)o.hair=av.hair;if(av.shirt)o.shirt=av.shirt;if(av.eye&&!DO.test(o.eye))o.eye=av.eye;if(av.marks)o.marks=av.marks==='none'?null:av.marks;if(av.glasses!=null)o.glasses=av.glasses;
+  for(const q of [own,av]){if(q.skin!=null){o.skin=q.skin;delete o.skinTone;}else if(q.tone)o.skinTone=q.tone;}
   const rank=me?RANK_IDX[S.rank]||0:p.rank&&RANK_IDX[p.rank]!=null?RANK_IDX[p.rank]:null,fighter=rank!=null?rank>=2:p.ninja!=null?!!p.ninja:(h>>>15)%10<7;
   const kage=me?S.rank==='kage':p.rank==='kage',grown=o.age>=12;
   o.outfit=o.age<12?(o.fit==='uchiha'||o.fit==='robe'?o.fit:'shirt'):o.fit||((h>>>17)%4?'shirt':'robe');
@@ -274,8 +288,10 @@ function look(p,x){x=x||{};const me=p===S,o=base(p),h=o.h,ws=year()<0||!!has(()=
   else{const e=theirEyes(p,o,o);if(e)o.eye=e;if(h%11===5&&o.age>=18&&fighter)o.scar=['cheek','nose','eye'][(h>>>5)%3];}
   if(o.eyeL||o.eyeR||/^(ms:|sharingan|rinne|tenseigan|ketsu)/.test(o.eye))o.glasses=0;
   // mood
+  if(av.beard){o.stubble=0;o.beard=av.beard==='full'&&o.sex==='m'&&o.age>=18?1:0;}if(av.scar&&!o.scar&&av.scar!=='none'&&o.age>=8)o.scar=av.scar;
+  if(av.mask&&o.age>=5)o.mask=1;if(av.band===0)o.band=0;
   const rel=p.rel;o.mood=x.mood||(me?(S.happiness>=65?'happy':S.happiness>=45?'calm':S.happiness<=22?'sad':'calm'):rel==null?'calm':rel>=60?'happy':rel<=-35?'angry':'calm');
-  if(o.mood==='happy'&&!o.fang&&o.age>=13&&(o.sex==='m'?(h>>>22)%4:(h>>>22)%2))o.mood='grin';if(o.sex==='m'&&o.age>=24&&(h>>>23)%4===0)o.stubble=1;if(x.dead)o.mood='calm';
+  if(o.mood==='happy'&&!o.fang&&o.age>=13&&(o.sex==='m'?(h>>>22)%4:(h>>>22)%2))o.mood='grin';if(o.sex==='m'&&o.age>=(av.beard?17:24)&&(av.beard?av.beard==='stubble'&&o.age>=17:(h>>>23)%4===0))o.stubble=1;if(x.dead)o.mood='calm';
   return Object.assign(o,x.set||{});}
 /* ---- on the page ---- */
 const CARD='66 48 268 321',HEAD='62 40 276 276',cache=new Map();
@@ -292,6 +308,6 @@ function of(p,x){x=x||{};if(!S||!p||typeof p!=='object'||HEADLESS&&!window.SL_FA
 function me(x){return of(S,Object.assign({view:HEAD,cls:'av-me',alt:''},x));}
 function char(id,x){const c=typeof CHAR!=='undefined'&&CHAR[id]||GUEST[id];return c?of(Object.assign({cid:id},c),x):'';}
 const guest=n=>Object.keys(GUEST).find(k=>GUEST[k].name===n);
-return {draw,look,of,me,char,guest,html,CLANS,HEAD,CARD};
+return {draw,look,of,me,char,guest,html,keep,chosen,CLANS,HEAD,CARD,SKIN,EYES,styles:Object.keys(H).filter(k=>k!=='baby')};
 })();
 window.AVATAR=AVATAR;

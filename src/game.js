@@ -1481,6 +1481,7 @@ function afterModalChoice(){
 /*__INVENT-SCENES__*/
 /*__TRAINING__*/
 /*__TRAINING-SCENES__*/
+/*__FACEMAKER__*/
 /*__WARROAD__*/
 /*__CLANFIGHT__*/
 /*__NPCSIM__*/

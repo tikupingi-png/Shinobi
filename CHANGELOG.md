@@ -1,3 +1,9 @@
+## Make your own face
+- ✏️ With a new life you make your own face: nine hairstyles, any hair colour, skin, eyes, beard, marks, scars, mask, dark glasses and the colour of your clothes. You see it as a child, a teenager, grown up and old.
+- 🔁 You can change it whenever you like during the game: tap your face at the top, or ☰ Menu → Change your face. It costs nothing.
+- 🎲 “Surprise me” rolls a face, “As you were born” gives you back the old one.
+- 👁️ Eye powers, wounds and grey hair still come from your life. Your family shares your skin, and an heir keeps the face they had as a child.
+
 ## Every clan fights by its own rules
 - 🦌 **Nara: the shadow creeps closer.** One step every round, two if you give up your blow for it. Fire, lightning and a hard hit throw it back. When it arrives, they have to do what you do: hold them, turn their own jutsu on them, or close the hand round the neck if you’re good enough.
 - 👁️ **Uchiha: you’ve seen this one.** With an active Sharingan every jutsu they throw at you is read. Once you know it, you walk straight through it and hit back, or throw the same thing at the same time. Once for each jutsu, and your eyes pay for it. Clever enemies notice and leave that jutsu alone.
