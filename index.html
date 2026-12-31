@@ -36829,7 +36829,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   for(const key of rainBooks)EVENT_CHAPTERS[key+'-10']=key==='canon-jiraiya'?['rain',78]:['pain',79];
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b',ORO_BOOK,GUY_BOOK,NEJI_BOOK,GAARA_BOOK,SASUKE,'canon-naruto_uzumaki'];
   const F=()=>window.FRICTION;
   // After a break that was mended, the pages of the lost years count as missed too.
   function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
@@ -37211,6 +37211,13 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       flag('warcame',y>79&&s.wars?.ww4?.out!=='prevented'&&past('crater')?.end!=='prevented'&&!window.AKA?.peace(s));
     }
     if(rainBooks.includes(d.arcId))flag('yahikoLives',window.AKA?.rescued?.(s));
+    if(d.arcId==='canon-naruto_uzumaki'){ // who has the fox, who's at home, and whether that friend has gone
+      const host=typeof bjWho==='function'?bjWho('kurama',y):{};
+      flag('youcarry',!!host.you);flag('carries',!host.you&&host.cid===id);
+      flag('sasukeLeft',typeof hxAway==='function'&&hxAway('char_sasuke_uchiha',y));
+      flag('kin',s.family?.some(a=>a.charId===id));flag('crushed',past('crush')&&past('crush').end!=='prevented');
+      flag('wartime11',y>79&&s.wars?.ww4?.out!=='prevented'&&past('crater')?.end!=='prevented'&&!window.AKA?.peace(s));
+    }
     if(id==='char_shisui_uchiha'){
       tags.delete('uchiha');tags.delete('eyes');
       flag('uchiha',naturalSharingan(s));flag('eyes',hasSharingan(s));

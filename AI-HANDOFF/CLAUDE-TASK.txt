@@ -414,3 +414,13 @@ check-sasuke (family places), check-friction (16 books). Not done: an event of
 its own for the night in Year 76; the old one-screen "retrieval" still stands
 for lives that never opened the book.
 Next: Naruto, Jiraiya (both still skeletons of about 2,000 words).
+
+After the assignment (Claude): Naruto's book rewritten. Base b67ce25.
+quests/story-naruto_uzumaki.json, eleven chapters, 1,700 words before, 15,800
+now with all variants. New facts in src/quests.js: carries, youcarry (who has
+the fox), kin, crushed, wartime11, sasukeLeft for this book too; parents is
+combined in the book itself. The three memories that Year 79 asks for (signal,
+rescue, pursuit) are still there. Chapter 11 is new and comes after Year 79.
+Missed chapters no longer block. Tests: check-naruto-story (new),
+check-rain-books (the last answer that doesn't hurt), check-friction (17).
+Next: Jiraiya, then a playable night in Year 76 for Sasuke.

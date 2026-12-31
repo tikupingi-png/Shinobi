@@ -26,7 +26,7 @@ const keys=names.map(n=>'canon-'+n);
 for(const key of [...keys,'canon-tsunade_senju']){
  const pack=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));
  api.registerPack(key,pack);
- assert.equal(api.getPack(key).quests.length,/konan|nagato/.test(key)?11:10);
+ assert.equal(api.getPack(key).quests.length,/konan|nagato|naruto/.test(key)?11:10);
 }
 const base=life('clan_nara',72,19,60);
 Object.assign(base,{team:null,rank:'jonin',village:'village_konoha',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},crisis:{past:{}}});
@@ -44,7 +44,7 @@ for(const last of [false,true]){
    const v=api.liveScene(d,s.quests.active[id],s);
    assert(v?.choices?.length,id+' '+v?.reason);
    assert(!/[{}]|undefined/.test(v.prompt),id+' '+v.prompt);
-   const c=v.choices.at(last?-1:0);
+   const c=last?v.choices.filter(c=>(c.bond||0)>-6).at(-1):v.choices[0]; // the ways that hurt end a friendship: check-friction walks those
    const r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);
    if(c.battle){assert(r.battle);ctx.item.combatSpec.onEnd(last?'loss':'win',{});}
   }

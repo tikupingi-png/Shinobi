@@ -1,3 +1,12 @@
+## The Front Row: Naruto's book, written anew
+- 🎨 There are a hundred people cheering for a boy of ten. He's painted them himself. You're the first one who claps.
+- 🦊 There's one sitting in the back row whom he never painted. He always turns up. He's never clapped.
+- 🌀 The story knows who's got the fox: he, you, or neither of you. If it's you, then you're the one who wakes up in the middle of all the fallen trees, and he's sitting there and says that he's fallen over.
+- 🏠 If his parents are alive, he isn't waiting for just anybody. He's waiting for his dad to come out of the meeting.
+- 🔔 Two short whistles. You practise it together at three in the morning, with two hundred people in nightshirts. You'll need it in Year 79.
+- 🍦 A new last chapter after that day: the bench is full, and there's one too many.
+- 💔 You can lose him as a friend, and you can win him back.
+
 ## Ninety-One Pots: Sasuke's book, written anew
 - 🪴 After that night nobody told the plants. A boy of nine goes round at five every morning with a watering can, from one empty house to the next. Ninety-one pots. Not from above.
 - 🌵 There's one that he doesn't water. It's in his brother's room, and it's allowed to die. It doesn't.
