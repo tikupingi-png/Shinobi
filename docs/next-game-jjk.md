@@ -10,7 +10,7 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - **Clans of our own**, invented for this game (wanted by the player). Two examples of the style, not final: Kurogane, who harden their bodies into cursed steel, and Mizuchi, who control cursed water.
 - **The look: dark red** (chosen by the player), a look of its own and not the one Shindai has. Ink black behind it is only an idea. A good layout comes before anything else gets built; the first step is a picture of the main screen for the player to judge.
 - **Quests are the heart of it** (the player: “this game should be more on quest”), more than in Shindai. The years between them are the frame, not the main thing.
-- **Six Eyes and other rare gifts** can be had, by chance (the player).
+- **Six Eyes and other rare gifts** can be had, by chance (the player). Rare in the world, but not that hard for the player to get: “The players still need to have fun.” Suggestion: credits raise the chance with every good life, and after a few good ones it’s certain, so nobody goes empty-handed for ever.
 - **Credits** (the player: “If you have a good life, then you get more credits”): a finished life pays credits, a good one more. They go into the chance of a rare gift such as the Six Eyes in the next life. Only earned by playing.
 - **A map of tiles** (the player: “tiles”): read as Japan as a map, made of a thousand tiles or more. The number still has to be confirmed.
 - **Grades from 4 up to Special Grade**, with promotions after big missions (the player). Somebody has to recommend you first, then you may take the exam.
@@ -34,3 +34,4 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - How domain expansions, and binding vows work, and how heirs inherit techniques.
 - Which quests come first: see the suggestion in the story plan.
 - What makes a life good. Suggestion: quests finished, people saved, promises kept, the grade reached and what the family thinks of you; for a curse user the same with their own measure. Whether credits buy a better chance or the gift itself.
+- In the series only one person has the Six Eyes at a time. What happens to Satoru Gojō if the player is born with them in his generation: does he go without, or do they only come up in other generations?
