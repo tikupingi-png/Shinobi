@@ -17,6 +17,8 @@ Not started. Shindai comes first. This page only collects what's been said, so n
 - **Real fights** (the player: “I want like a real war … I want a real fight”). Not the system that Shindai has.
 - **A weapon system of its own, not the one from Shindai** (the player doesn’t like that one): good-looking weapons that cost money, with moves of their own, and that make your other moves stronger.
 - **Cursed tools do something different** (the player): each one changes the fight or weakens the enemy, instead of only hitting harder. See `docs/blood-domain-story-plan.md`, Cursed tools.
+- **Every sorcerer has a different domain expansion** (the player). The known characters have theirs from the series. Suggestion for your own: it grows out of your life, from three things: your technique, the place that marked you most, and one rule that you choose yourself when it opens for the first time. So no two lives have the same one.
+- **“Insane animations” for domain expansions** (the player): every domain has an animation of its own that fills the screen. Who makes them (Codex, or generated clips as for Shindai) and in what style is open. Before the first one gets built, the player sees a sample.
 - **Real character stories**, like the quests in Shindai, and new people of our own next to the known ones.
 - **The characters of the series are in it**, and their families are what the lineages are made from (the player’s words: “the canon characters … take their lineages”).
 - **Kenjaku according to canon** (the player). The same goes for the other known characters: their bodies, dates and deaths as in the series.
