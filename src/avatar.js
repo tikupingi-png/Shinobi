@@ -134,6 +134,7 @@ function draw(p){
   const front=[h.top,...(h.over||[]),...h.side];
   let inn=`<path d="M304 170 C286 236 270 288 200 ${ch+6} L320 ${ch+10}Z" fill="${ss}" opacity=".75"/>`;
   if(!o.baby)inn+=`<g transform="translate(6 ${15+(hat?0:low)})" fill="${ss}">${(hat?['M20 150 Q200 236 380 150 V60 H20Z']:band?[h.top,...h.side]:front).map(d=>`<path d="${d}"/>`).join('')}${band?'<path d="M100 154 Q200 130 300 154 V194 Q200 170 100 194Z"/>':''}</g>`;
+  if(o.stubble&&o.man&&!o.beard)inn+=`<path d="M96 280 Q146 300 168 306 Q200 296 232 306 Q254 300 304 280 L300 350 H100Z M178 312 Q200 304 222 312 Q218 326 200 326 Q182 326 178 312Z" fill-rule="evenodd" fill="${dark(ss,.35)}" opacity=".3"/>`;
   if(o.beard)inn+=cel('M108 262 C124 290 150 292 168 288 Q200 272 232 288 C250 292 276 290 292 262 L300 350 H100Z',hc,{shade:hs,w:2.6})+`<path d="M170 296 Q200 284 230 296 Q226 318 200 318 Q174 318 170 296Z" fill="${sk}"/>`;
   s+=`<path d="${F}" fill="${sk}"/><g clip-path="url(#${fid})">${inn}</g><path d="${F}" fill="none" stroke="${INK}" stroke-width="4"/>`;
   if(o.beard)s+=cel(`M176 ${ch-8} L184 ${ch+34} L200 ${ch+18} L212 ${ch+40} L224 ${ch-8} Q200 ${ch+4} 176 ${ch-8}Z`,hc,{shade:hs});
@@ -150,7 +151,7 @@ function draw(p){
   else s+=eye(o,-1)+eye(o,1);
   if(o.veins)s+=`<g fill="none" stroke="${dark(ss,.25)}" stroke-width="3.2" stroke-linecap="round"><path d="M126 ${e-2} Q116 ${e-6} 112 ${e-18} M124 ${e+8} Q114 ${e+8} 110 ${e+2} M127 ${e+16} Q118 ${e+22} 114 ${e+34} M274 ${e-2} Q284 ${e-6} 288 ${e-18} M276 ${e+8} Q286 ${e+8} 290 ${e+2} M273 ${e+16} Q282 ${e+22} 286 ${e+34}"/></g>`;
   // hollows under the cheekbones and a crease under the eyes: a grown man's face
-  if(o.man)s+=`<path d="M118 282 L143 303 M282 282 L257 303" fill="none" stroke="${ss}" stroke-width="5" stroke-linecap="round"/>${o.old||o.lines?'':`<path d="M143 ${e+25} Q156 ${e+30} 170 ${e+24} M257 ${e+25} Q244 ${e+30} 230 ${e+24}" fill="none" stroke="${ss}" stroke-width="3.2" stroke-linecap="round"/>`}${o.stubble&&!o.beard?`<path d="M118 288 Q146 322 178 334 Q200 340 222 334 Q254 322 282 288 Q276 330 218 336 H182 Q124 330 118 288Z" fill="${dark(ss,.35)}" opacity=".45"/>`:''}`;
+  if(o.man)s+=`<path d="M118 282 L143 303 M282 282 L257 303" fill="none" stroke="${ss}" stroke-width="5" stroke-linecap="round"/>${o.old||o.lines?'':`<path d="M143 ${e+25} Q156 ${e+30} 170 ${e+24} M257 ${e+25} Q244 ${e+30} 230 ${e+24}" fill="none" stroke="${ss}" stroke-width="3.2" stroke-linecap="round"/>`}`;
   // brows, nose, mouth
   const bt=o.mood==='angry'?[14,8]:o.mood==='sad'?[-13,-2]:o.sex==='f'?[-2,0]:[4,1],th=o.sex==='f'||o.kid?.72:o.man?1.55:1;
   if(!o.baby)s+=[1,-1].map(m=>`<path transform="translate(${200-m*(200-o.ex)} ${e-(o.kid?36:o.man?26:31)+bt[1]}) scale(${m} 1) rotate(${bt[0]})" d="M-28 ${3*th} C-14 ${-9*th-2} 6 ${-8*th-1} 27 ${1} C8 ${-1} -12 ${1.5*th} -28 ${3*th}Z" fill="${dark(hc,o.old?.12:.45)}" stroke="${dark(hc,o.old?.12:.45)}" stroke-width="${2.2*th}" stroke-linejoin="round"/>`).join('');
@@ -220,7 +221,10 @@ const KNOWN={
   char_yukimi_iburi:{sex:'f',hair:'#2f3a5c',style:'long',eye:'blue'},char_hana_inuzuka:{sex:'f',hair:'#4b3024',style:'tail',outfit:'vest'},
   char_konohamaru_sarutobi:{hair:'#4b3426',style:'spiky',eye:'black'},char_yakumo_kurama:{sex:'f',hair:'#5a3d30',style:'long',eye:'brown'},
   char_araumi_funato:{hair:'#6b4a34',style:'wild',scar:'eye'},char_kiyoi_yotsuki:{sex:'f',style:'bob',hair:'#e0c67a'},char_suzumebachi_kamizuru:{sex:'f',hair:'#2a2430',style:'buns',eye:'gold'},
-  char_chino_chinoike:{sex:'f',hair:'#3a2a30',style:'long'},char_kurobachi_kamizuru:{hair:'#3a2f2a',style:'crop'},char_yashamaru:{hair:'#d9c48a',style:'bob',eye:'violet',village:'sand'}};
+  char_chino_chinoike:{sex:'f',hair:'#3a2a30',style:'long'},char_kurobachi_kamizuru:{hair:'#3a2f2a',style:'crop'},char_yashamaru:{hair:'#d9c48a',style:'bob',eye:'violet',village:'sand'},
+  bs_mukai:{sex:'m',hair:'#4a4038',style:'tail',skin:1,eye:'brown',eyeL:'byakugan',eyeR:'brown',stubble:1,lines:1}};
+// people of the events who aren't in the canon list, but have a face of their own
+const GUEST={bs_mukai:{name:'Mukai Kohinata',sex:'m',age:36,village:'village_konoha',ninja:1,rank:'jonin'}};
 const DOJ={kg_byakugan:'byakugan',kg_tenseigan:'tenseigan',kg_rinnegan:'rinnegan',kg_rinne_sharingan:'rinne',kg_ketsuryugan:'ketsuryugan'};
 const pick=(a,h,n)=>a[(h>>>n)%a.length];
 const has=f=>{try{return f();}catch(e){return undefined;}};
@@ -286,7 +290,8 @@ function html(o,x){x=x||{};const pat=[o.eye,o.eyeL,o.eyeR].some(e=>/^ms:/.test(e
 function size(x){return 'cport'+(x.size==='lg'?' cport-lg':x.size==='md'?' cport-md':'')+(x.dead?' dead':'');}
 function of(p,x){x=x||{};if(!S||!p||typeof p!=='object'||HEADLESS&&!window.SL_FACES)return '';return html(look(p,x),{alt:x.alt!=null?x.alt:p.name||'',cls:x.cls||size(x),view:x.view});}
 function me(x){return of(S,Object.assign({view:HEAD,cls:'av-me',alt:''},x));}
-function char(id,x){const c=typeof CHAR!=='undefined'&&CHAR[id];return c?of(Object.assign({cid:id},c),x):'';}
-return {draw,look,of,me,char,html,CLANS,HEAD,CARD};
+function char(id,x){const c=typeof CHAR!=='undefined'&&CHAR[id]||GUEST[id];return c?of(Object.assign({cid:id},c),x):'';}
+const guest=n=>Object.keys(GUEST).find(k=>GUEST[k].name===n);
+return {draw,look,of,me,char,guest,html,CLANS,HEAD,CARD};
 })();
 window.AVATAR=AVATAR;

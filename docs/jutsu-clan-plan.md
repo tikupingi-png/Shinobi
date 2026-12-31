@@ -65,3 +65,29 @@ Why: when somebody died, everything they could have taught was lost, even for th
 - **How:** a moment of its own when you're ready (a box from Kakashi, a seal only your blood opens). After that the notes stay in your tree.
 - **Bloodlines:** the notes help to awaken the power, if you've got the blood, and teach the strong jutsu afterwards.
 - **Learning from them:** slower than from a living teacher, but possible: a few tries over one to three years. People who knew the dead can help with a page.
+
+## Clan fights
+
+**Built for three clans:** Nara, Uchiha, Akimichi (`src/clanfight.js`, test `tools/smoke-clanfight.js`). Hyūga, the puppet users and the others are still open.
+
+- **What the player sees:** one strip right under the two fighters, at most one for you and one for the enemy. A name, a row of dots, one sentence, the buttons. The first time there are two sentences of explanation instead (`S.cf.s` remembers it).
+- **When it's on:** only in a fight you play yourself. It needs the enemy's plan (`c.plan`, `src/intent.js`), and it's off in auto-resolve, in lessons, when you're outmatched, and in headless runs unless a test sets `SL_CLANFIGHT`.
+- **Who has it:** your own clan first, then the rest of your blood. An enemy has it when they're known, or tier A or S, and belong to the clan. Ordinary enemies don't.
+- **Rules for a rule:** never "immune", strong ones only get away sooner. The enemy's version is shown at least a round before it bites and there's a way to fight back. Fight-ending jutsu (`FIGHT_END`) are never read, copied or turned round.
+- **Balance:** the test plays 240 fights for each clan against an enemy of the same level, blows evened out, with the same health or a fifth more. There, using the rule has to be worth 5 to 20 points of 100 against ignoring it, and never more than 90 wins. Against tougher ones Nara gets more out of it (about 22 to 26 points when the enemy has one and a half times to twice the health). Ordinary enemies, not evened out, are beaten over 90 times of 100 in many fights, and were before the rules.
+
+**The next clan is one entry.** `CLANFIGHT.rule('hyuga', {…})` at the end of the file, with the clan's id without `clan_`:
+
+| Field | What it does |
+|---|---|
+| `ready(c,side)` | may it start? `side` is `'p'` (you) or `'e'` (the enemy) |
+| `start(c,side)` | the state: plain data only, a fight can be saved |
+| `intro {p,e}` | the two sentences for the first time; `{n}` is the enemy's name |
+| `view(c,st)` | the strip: `t` title, `bar` (`K.dots`), `say`, `hot`, `b` buttons `{k,t,s,off,free}` |
+| `use(c,st,k)` | a button, as the action of the round. `K.lose(c)` takes the enemy's turn |
+| `free(c,st,k)` | a button that doesn't take a round |
+| `meet(c,st,f,o,act,m)` | somebody acts; return `true` when you've dealt with it |
+| `after(c,st,r)` | after the round: `r.me`, `r.foe` (move and use), `r.p`, `r.e` (damage taken) |
+| `turn`, `plan`, `text`, `foiled`, `slip`, `mark`, `bound`, `end` | change an action, the enemy's plan and its words, the chance to slip away, warn on a jutsu, block the other buttons, collect the price |
+
+Both sides use the same entry: look at `st.side`. A line that can come up every round needs at least four variants (`K.pick`). Then add the clan to `KNOW` and `EVEN` in the test.

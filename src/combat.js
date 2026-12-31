@@ -351,7 +351,7 @@ function foeFace(en){
   if(!en||HEADLESS)return '';var id=en.cid||en.id,n=String(en.name||''),u=null;
   try{u=id&&window._portraitFor?window._portraitFor(id,curYear()):null;}catch(e){}
   if(u)return '<img class="cb-av" src="'+esc(u)+'" alt="" decoding="async">';
-  if(id&&CHAR[id])return AVATAR.char(id,{cls:'cb-av',alt:''});
+  var g=AVATAR.guest(n);if(id&&CHAR[id]||g)return AVATAR.char(id&&CHAR[id]?id:g,{cls:'cb-av',alt:''});
   var p=n.split(' ')[0],f=FOE_F.indexOf(p)>=0,m=FOE_M.indexOf(p)>=0;
   if(/tails|beast|puppet|golem|clone|wolf|bear|boar|snake|toad|hound|spider|squad|party|team|patrol|guards|bandits| and |,/i.test(n)||!(f||m||en.sex||en.npc||en.clan||foeNameless(n)||/\b(bandit|chief|guard|man|woman|girl|boy|brother|sister|monk|samurai|pirate|smuggler|thief|soldier|sentry|scout|raider|elder|leader|boss|nin|ninja|rival|student|sensei|warrior|fighter|bodyguard|sailor|robber|killer)\b/i.test(n)))return '';
   var lv=[['konoha|leaf','konoha'],['suna|sand','suna'],['kiri|mist','kiri'],['kumo|cloud','kumo'],['iwa|stone','iwa'],['ame|rain','ame']].filter(function(x){return new RegExp('\\b('+x[0]+')','i').test(n);})[0];

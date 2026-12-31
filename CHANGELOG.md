@@ -1,3 +1,14 @@
+## Every clan fights by its own rules
+- 🦌 **Nara: the shadow creeps closer.** One step every round, two if you give up your blow for it. Fire, lightning and a hard hit throw it back. When it arrives, they have to do what you do: hold them, turn their own jutsu on them, or close the hand round the neck if you’re good enough.
+- 👁️ **Uchiha: you’ve seen this one.** With an active Sharingan every jutsu they throw at you is read. Once you know it, you walk straight through it and hit back, or throw the same thing at the same time. Once for each jutsu, and your eyes pay for it. Clever enemies notice and leave that jutsu alone.
+- 🍚 **Akimichi: the more you’ve eaten.** Your bowls depend on your level and your health. Three of them make you grow, all of them make one enormous blow. If you’re doing really badly there are three pills. You pay for them after the fight, in kilos and health, and the red one puts you in hospital.
+- ⚔️ **Strong enemies from these clans do the same to you.** You see it coming in the strip under the fighters, and there’s always a way out.
+- 🎮 Only in fights you play yourself. Auto-resolve and everybody without one of these clans fight as before. More clans will follow.
+
+## Mukai’s face
+- 👁️ Mukai Kohinata has a face of his own in the event and in the fight: one white eye, one brown.
+- 🧔 Stubble stays on the chin now.
+
 ## The blind side – Mukai Kohinata
 - 👁️ New frozen event in Konoha, Year 67. A man with one Byakugan sells the times of the patrols to Kiri. You go after him with Itachi and Shisui.
 - ⚔️ Mukai is a real boss. The better you know his blind side, the fairer the fight gets.

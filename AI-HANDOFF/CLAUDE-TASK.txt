@@ -766,3 +766,7 @@ In headless tests the faces are empty unless window.SL_FACES is set. Test: tools
 
 31 December, the blind side (Mukai Kohinata):
 src/crisis-blindside.js, Konoha Year 67, ends told/caught/spared/killed, sequel blindside_boy in Years 74 to 76, reasons in crisis-ways.js. tools/smoke-crisis.js now uses Year 72 as the year without an event. Tests: tools/smoke-crisis-blindside.js, tools/smoke-crisis-reasons.js. python3 tools/whats-in.py lists everything that is in the game.
+
+31 December, clan fights and Mukai's face:
+src/clanfight.js: Nara, Uchiha and Akimichi fight by their own rules, the player and strong enemies alike. The next clan is one entry, see "Clan fights" in docs/jutsu-clan-plan.md. Test: tools/smoke-clanfight.js (sets SL_CLANFIGHT).
+src/avatar.js: GUEST holds event people who aren't canon entries but have a face of their own (bs_mukai); AVATAR.char(id) and AVATAR.guest(name) find them, the event and the fight use them.

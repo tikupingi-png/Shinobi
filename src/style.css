@@ -989,6 +989,26 @@ header{gap:8px}
 .it-t small{color:var(--muted);font-size:13px}
 #mbox .it-b{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
 #mbox .it-b .btn{margin:0;padding:9px 4px;min-height:44px;font-size:13px;text-align:center;justify-content:center}
+/* every clan fights by its own rules (clanfight.js) */
+.cf{display:grid;gap:7px;margin:8px 0}
+.cf-r{padding:8px 10px;border:1px solid var(--border);border-inline-start:3px solid var(--accent2);border-radius:10px;background:var(--card);color:var(--text)}
+.cf-e{border-inline-start-color:var(--bad)}
+.cf-r.hot{border-color:var(--gold)}
+.cf-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.cf-h b{min-width:0;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.cf-w2{display:flex;align-items:center;gap:6px;min-width:0}
+.cf-w2 small{min-width:0;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.cf-d{flex:none;display:flex;gap:4px}
+.cf-d i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted)}
+.cf-d i.on{background:var(--text);border-color:var(--text)}
+.cf-r p{margin:3px 0 0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.cf-r p.cf-x{color:var(--text)}
+#mbox .cf-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-top:7px}
+#mbox .cf-b:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+#mbox .cf-b .btn{margin:0;padding:6px 5px;min-height:48px;font-size:13px;font-weight:650;line-height:1.25;text-align:center;justify-content:center}
+#mbox .cf-b .btn small{font-size:11.5px;font-weight:400;line-height:1.25;margin-top:2px}
+#mbox .fr-row em.cf-w{color:var(--bad)}
+#mbox>.cf~.cb-log{max-height:116px;overflow-y:auto}   /* the buttons stay on the screen */
 /* who stands where at a front */
 .fl summary{cursor:pointer;list-style:none;min-height:44px}
 .fl summary::-webkit-details-marker{display:none}
