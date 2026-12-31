@@ -344,8 +344,18 @@ function effChips(f){
   (f.sts||[]).forEach(function(s){h+='<span class="chip no">'+s.ic+' '+s.lab+(s.expo>1&&!f.isP?' ×'+s.expo:'')+' · '+s.t+'t</span>';});
   return h?'<div class="cb-fx">'+h+'</div>':'';
 }
-function sideHTML(f){return '<div class="cb-side'+(f.flash?' flash':'')+'"><b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
+function sideHTML(f,en){return '<div class="cb-side'+(f.flash?' flash':'')+'">'+(f.isP?AVATAR.me({cls:'cb-av'}):foeFace(en))+'<b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
   (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.impact154?'<span class="chip ok">Passive · +30% taijutsu</span>':'')+(f.isP?'':foeChips(f))+'</div>';}
+/* the face of the one opposite: a picture if there is one, a drawn face for people, nothing for beasts, puppets and groups */
+function foeFace(en){
+  if(!en||HEADLESS)return '';var id=en.cid||en.id,n=String(en.name||''),u=null;
+  try{u=id&&window._portraitFor?window._portraitFor(id,curYear()):null;}catch(e){}
+  if(u)return '<img class="cb-av" src="'+esc(u)+'" alt="" decoding="async">';
+  if(id&&CHAR[id])return AVATAR.char(id,{cls:'cb-av',alt:''});
+  var p=n.split(' ')[0],f=FOE_F.indexOf(p)>=0,m=FOE_M.indexOf(p)>=0;
+  if(/tails|beast|puppet|golem|clone|wolf|bear|boar|snake|toad|hound|spider|squad|party|team|patrol|guards|bandits| and |,/i.test(n)||!(f||m||en.sex||en.npc||en.clan||foeNameless(n)||/\b(bandit|chief|guard|man|woman|girl|boy|brother|sister|monk|samurai|pirate|smuggler|thief|soldier|sentry|scout|raider|elder|leader|boss|nin|ninja|rival|student|sensei|warrior|fighter|bodyguard|sailor|robber|killer)\b/i.test(n)))return '';
+  var lv=[['konoha|leaf','konoha'],['suna|sand','suna'],['kiri|mist','kiri'],['kumo|cloud','kumo'],['iwa|stone','iwa'],['ame|rain','ame']].filter(function(x){return new RegExp('\\b('+x[0]+')','i').test(n);})[0];
+  return AVATAR.of({name:n.replace(/ \(.*/,''),sex:en.sex||(f?'f':m?'m':undefined),clan:en.clan,village:en.village||en.v||(lv?'village_'+lv[1]:'village_none'),age:en.age,ninja:1,rogue:/missing|rogue|defector|traitor/i.test(n)?1:0,kgs:en.kg,mku:en.mku&&en.mku.set,rel:-20},{cls:'cb-av',alt:''});}
 function combatLockReason(f,m){
   if(hasSts(f,'seal'))return 'sealed';
   var mode=MD_ACT[m.id],gate=RG_TGATE[m.tid]||'';
@@ -373,7 +383,7 @@ function catDesc(m){var d=[];(m.fx||[]).forEach(function(e){if(e.k==='d')d.push(
   if(m.cat==='def')d.push('block '+Math.round((GUARD_BY_RANK[m.rank]||0.5)*100)+'%');return d.slice(0,3).join(' · ');}
 function showCombat(c){
   var h='<h3>⚔️ '+esc(c.spec.title)+'</h3>'+(c.spar?'<span class="chip">Spar — enemy pulls punches</span>':c.lethal?'<span class="chip no">Deadly</span>':'')+
-    '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(c.over?-8:-6).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
+    '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e,c.spec.enemy)+'</div><div class="cb-log">'+c.log.slice(c.over?-8:-6).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
   if(c.over){h+='<div class="card"><b>'+(c.res==='win'?'🏆 Victory':c.res==='lose'?'💀 Defeat':c.res==='flee'?'🏃 Escaped':'🤝 Stalemate')+'</b><div class="muted">'+esc(c.summary||'')+'</div></div>'+rewardsHTML(c)+'<button class="btn pri" id="cb-done">Continue</button>';}
   else{
     h+=window.Letters?.notice()||"";

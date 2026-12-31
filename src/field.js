@@ -422,7 +422,7 @@ var Field=window.Field=(function(){
      const x=b.orders[u.i]||u.intent,portrait=u.key&&window._portraitFor?.(u.key,curYear());
      const act=u.hero?(crossing?'Move':label(a)):pair?.u===u?pair.name:x.order||label(x.a);
      const target=u.hero||pair?.u===u?t:b.units[x.target];
-     return button('unit',u.i,(portrait?'<img alt="" src="'+esc(portrait)+'">':'')+
+     return button('unit',u.i,(portrait?'<img alt="" src="'+esc(portrait)+'">':u.hero?AVATAR.me({cls:'fd-av'}):AVATAR.of({name:u.m.n,cid:u.key,village:u.m.v,ninja:1},{cls:'fd-av',alt:''}))+
        '<strong>'+esc(u.hero?'You':u.m.n)+'</strong><small>'+Math.ceil(u.f.hp)+' ♥ · '+Math.floor(u.f.ch)+' ◆</small>'+
        '<i style="width:'+Math.floor(100*hp(u))+'%"></i>'+
        '<span>'+esc(act)+(target&&!selfCast(u.hero?a:x.a)&&!/guard|charge|trap/.test(u.hero?a.id:x.a.id)&&!(u.hero&&crossing)?' → '+esc(target.m.n):'')+'</span>'+

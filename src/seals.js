@@ -130,7 +130,7 @@ var _slEnd=endTurn; endTurn=function(c,f,o){_slEnd.apply(this,arguments);if(!f.c
   var cd=slSum(f,'chDrain');if(cd>0){var dc=Math.round(f.maxch*cd);f.ch=Math.max(0,f.ch-dc);}};
 var _slFin=finish; finish=function(c,res){var was=c.over,r=_slFin.apply(this,arguments);
   if(!was&&c.reaperP&&S&&S.alive&&!c.spar){c.died=true;die('Paid the Reaper\'s price: '+(c.spec&&c.spec.title||'a sealing'));}return r;};
-var _slSide=sideHTML; sideHTML=function(f){var h=_slSide(f);if(!f.crip||!f.crip.length)return h;
+var _slSide=sideHTML; sideHTML=function(f,en){var h=_slSide(f,en);if(!f.crip||!f.crip.length)return h;
   var chips=f.crip.map(function(x){return '<span class="chip no">🩸 '+esc(x.lab||'crippled')+'</span>';}).join('');var i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+chips+h.slice(i):h+chips;};
 var _slDesc=catDesc; catDesc=function(m){var d=_slDesc(m),cp=SL_CRIP[m.tid];return cp&&!FIGHT_END[m.tid]?'CRIPPLES · '+d:d;};
 (function(){

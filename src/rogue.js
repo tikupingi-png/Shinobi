@@ -126,7 +126,7 @@ function rgInjectCSS(){
   st.id = 'rg-style';
   st.textContent = [
     ':root[data-shindai-theme] header #crest.rg-crest,.crest.rg-crest{position:relative!important;background:linear-gradient(135deg,#7e1422,#240a10)!important;border:1.5px solid #ff4d6a!important;box-shadow:0 0 10px rgba(255,59,92,.55)!important}',
-    ':root[data-shindai-theme] header #crest.rg-crest::before,.crest.rg-crest::before{content:"";position:absolute;left:3px;right:3px;top:50%;height:3px;background:linear-gradient(90deg,#ff2e4c,#ff6b81,#ff2e4c);transform:translateY(-50%) rotate(-26deg);box-shadow:0 0 5px #000,0 0 8px rgba(255,46,76,.9);z-index:6;pointer-events:none;border-radius:2px}',
+    ':root[data-shindai-theme] header #crest.rg-crest::before,.crest.rg-crest::before{display:none;content:"";position:absolute;left:3px;right:3px;top:50%;height:3px;background:linear-gradient(90deg,#ff2e4c,#ff6b81,#ff2e4c);transform:translateY(-50%) rotate(-26deg);box-shadow:0 0 5px #000,0 0 8px rgba(255,46,76,.9);z-index:6;pointer-events:none;border-radius:2px}',
     '.rg-banner{border:1px solid rgba(255,77,106,.55);border-left:4px solid #ff3b5c;background:linear-gradient(155deg,#2a1218,#19121a);border-radius:12px;padding:10px 12px;margin-bottom:10px}',
     '.rg-hb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:6px;background:linear-gradient(180deg,#5b606e,#2e313a);border:1px solid #9aa1b2;position:relative;font-weight:800;font-size:14px;color:#f5f5f7;flex:none}',
     '.rg-hb.slashed::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2.5px;background:#ff2e4c;transform:rotate(-16deg);box-shadow:0 0 3px #000}',
@@ -280,6 +280,8 @@ function rgPortraitHTML(charOrId, fallbackEmoji){
   if(src){
     return '<img class="rg-port" src="' + esc(src) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';
   }
+  var own = charOrId && typeof charOrId === 'object' ? AVATAR.of(charOrId, {cls: 'rg-port', alt: ''}) : charOrId ? AVATAR.char(charOrId, {cls: 'rg-port', alt: ''}) : '';
+  if(own) return own;
   return '<div class="rg-port-ph">' + (fallbackEmoji || '🥷') + '</div>';
 }
 

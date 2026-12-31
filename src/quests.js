@@ -1714,7 +1714,7 @@
     if(url){
       return '<img class="' + (cls || 'q-port') + '" src="' + esc(url) + '" alt="" loading="lazy">';
     }
-    return '<span>📜</span>';
+    return AVATAR.char(charId, {cls: cls || 'q-port', alt: ''}) || '<span>📜</span>';
   }
 
   function regionQuestsHTML(regionId){

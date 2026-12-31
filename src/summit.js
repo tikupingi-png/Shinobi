@@ -185,7 +185,7 @@ function iron1(){
 function iron(){if(!E.manual()||!S.village||BIG.indexOf(S.village)<0||W().sm&&!W().sm.iron&&W().sm.y===curYear())return false;iron1();return true;}
 
 /* ==== the table on the screen: five faces, what they think now, and what your last sentence did ==== */
-function pic(k){var u=null;try{u=k.id&&window._portraitFor?window._portraitFor(k.id,curYear()):null;}catch(x){}return u?'<img src="'+esc(u)+'" alt="">':'<i>'+esc(VILLAGES[k.v].e)+'</i>';}
+function pic(k){var u=null;try{u=k.id&&window._portraitFor?window._portraitFor(k.id,curYear()):null;}catch(x){}return u?'<img src="'+esc(u)+'" alt="">':(k.n||k.name)&&AVATAR.of({name:k.n||k.name,cid:k.id,sex:k.sex,village:k.v,rank:'kage',age:k.age||50},{cls:'su-av',alt:''})||'<i>'+esc(VILLAGES[k.v].e)+'</i>';}
 function mood(k){return MOOD.filter(function(m){return m[0]===k.lean;})[0][1];}
 function head(){var sm=cur();if(!sm)return '';return '<div class="su-t">'+table(sm).map(function(k){return '<div class="su-k m'+(k.lean+3)+(k.d>0?' up':k.d<0?' dn':'')+'"><span class="su-p">'+pic(k)+(k.d?'<u>'+(k.d>0?'▲':'▼')+'</u>':'')+'</span><b>'+esc(up(nm(k).replace(/^the /,'')))+'</b><small>'+esc(mood(k))+'</small></div>';}).join('')+'</div>'+
    (sm.deal.length?'<div class="su-d">'+sm.deal.map(function(t){return '<span>'+term(t).icon+' '+esc(term(t).title)+'</span>';}).join('')+'</div>':'');}

@@ -225,7 +225,7 @@ var CRISIS=(function(){
   /* ---- the dashboard replaces the main screen while the event is active ---- */
   function meterHTML(k,d,v){var c=(d.good?v:100-v)>=60?'var(--good)':(d.good?v:100-v)>=30?'var(--gold)':'var(--bad)';
     return '<div class="cr-m"><span>'+esc(d.n)+'</span><b>'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+Math.round(v)+'%;background:'+c+'"></div></div></div>';}
-  function face(id){var u=null;try{u=window._portraitFor?window._portraitFor(id,curYear()):null;}catch(e){}return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<i>忍</i>';}
+  function face(id){var u=null;try{u=window._portraitFor?window._portraitFor(id,curYear()):null;}catch(e){}return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':AVATAR.char(id,{cls:'cr-av',alt:''})||'<i>忍</i>';}
   function actorsHTML(def,A,X){
     return def.actors.filter(function(a){return a.sim||WLEDGER.actorStatus(a.id).exists;}).map(function(a){
       var ws=a.sim?{available:!a.out,reason:a.out}:WLEDGER.actorStatus(a.id),hurt=A.st[a.id],up=!hurt&&ws.available;

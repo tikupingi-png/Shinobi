@@ -1411,6 +1411,7 @@ function afterModalChoice(){
 /*__NAVART__*/
 /*__SKILLART__*/
 /*__PORTRAITS__*/
+/*__AVATAR__*/
 /*__ROGUE__*/
 /*__WORLD-LEDGER__*/
 /*__FRICTION__*/

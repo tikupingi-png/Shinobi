@@ -759,3 +759,7 @@ The player has approved the fifteen cinematics of codex/other-eyes ("tell Codex 
 31 December, the Eternal Mangekyō carries two patterns (approved by the player):
 mkuMerged() in src/mkuniq.js picks mangekyo/eternal/<a>-<b>.webp from the own set and S.mk.donorSet. tools/eternal-eyes.py makes the pictures; run it after adding a Mangekyō set. Without a known donor the old picture stays. Other people's eyes: imgFor(set, ems, true).
 Test: tools/smoke-eternal.js (new).
+
+Drawn faces (src/avatar.js): AVATAR.of(person), AVATAR.me(), AVATAR.char(canon id), AVATAR.look(person), AVATAR.draw(options).
+portraitHTML falls back to them, so a new screen only needs _portraitHTML(person). Canon pictures come first and stay.
+In headless tests the faces are empty unless window.SL_FACES is set. Test: tools/smoke-avatar.js.

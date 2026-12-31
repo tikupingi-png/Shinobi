@@ -472,7 +472,11 @@
   function portraitHTML(charOrId, opts){
     opts = opts || {};
     var src = portraitFor(charOrId, opts.year);
-    if(!src) return '';
+    if(!src){ // nobody has drawn them yet: a face of their own (avatar.js)
+      if(typeof AVATAR === 'undefined') return '';
+      var ob = typeof charOrId === 'string' ? (typeof CHAR !== 'undefined' && CHAR[charOrId] ? Object.assign({cid: charOrId}, CHAR[charOrId]) : null) : charOrId;
+      return ob && (ob.name || ob.n) ? AVATAR.of(ob, {size: opts.size, dead: !!opts.dead || ob.alive === false, alt: opts.alt}) : '';
+    }
     var dead = !!opts.dead;
     if(!dead && charOrId && typeof charOrId === 'object' && charOrId.alive === false) dead = true;
     var sz = opts.size === 'lg' ? ' cport-lg' : opts.size === 'md' ? ' cport-md' : '';

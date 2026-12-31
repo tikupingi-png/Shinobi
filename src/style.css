@@ -1161,3 +1161,12 @@ header{gap:8px}
 .trp .trp-y{display:flex;gap:5px;flex:none}.trp .pa-card .trp-y .stbtn{color:var(--text);width:auto;min-width:44px;margin:0;padding:7px 8px}
 #c-tal .lw-j{font-size:14px}
 .st-top .st-pts,.st-top .st-pts span[data-a]{pointer-events:auto;cursor:pointer}
+/* drawn faces (avatar.js) */
+.crest .av-me{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}
+:root[data-shindai-theme] header #crest .av-me{width:94%;height:94%;border-radius:50%}
+:root[data-shindai-theme] header #crest>i{position:absolute;right:-5px;bottom:-4px;z-index:2;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#14131c;color:#f3e6c4;border:1px solid var(--seal-metal)}
+:root[data-shindai-theme] header #crest>i svg{width:15px;height:15px}
+.mn-who{overflow:hidden}.mn-who .mn-av{float:left;width:50px;height:60px;border-radius:10px;border:1.5px solid var(--gold2);margin-right:11px;object-fit:cover}
+#mbox .cb-side:has(>.cb-av){position:relative;padding-left:52px!important;min-height:66px}
+#mbox .cb-side>.cb-av{position:absolute;left:8px;top:9px;width:38px;height:46px;border-radius:8px;object-fit:cover;object-position:top;border:1px solid var(--border)}
+#mbox .ep-w .ep-av{width:52px;height:62px;border-radius:12px;object-fit:cover}

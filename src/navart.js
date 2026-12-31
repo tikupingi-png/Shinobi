@@ -27,7 +27,8 @@ render=function(){
   if(HEADLESS||!S||!document.querySelectorAll)return result;
   var crest=$('crest');
   if(crest){
-    crest.innerHTML='<svg viewBox="0 0 72 72" fill="currentColor" aria-hidden="true">'+sealEmblem(S.clan)+'</svg>';
+    // your own face, with the seal of the clan as a small badge
+    crest.innerHTML=AVATAR.me()+'<i><svg viewBox="0 0 72 72" fill="currentColor" aria-hidden="true">'+sealEmblem(S.clan)+'</svg></i>';
     if(crest.setAttribute)crest.setAttribute('aria-label',S.clan==='clanless'?'Clanless':cname(S.clan));
   }
   var mapButton=$('hd-map'),menuButton=$('menu-btn');
