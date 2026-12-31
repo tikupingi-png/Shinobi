@@ -73,13 +73,13 @@ var CRISIS=(function(){
   function met(id,def){if(!CHAR[id])return;var n=npc(id);n.met=n.met||1;if(!n.mt||n.mt.how==='your village')n.mt={how:def.met||def.title,y:curYear()};}
 
   /* ---- lifecycle ---- */
-  function plan(){ // which registered event, if any, belongs to this year of this life
+  function plan(id){ // which registered event, if any, belongs to this year of this life. Two in one year: the one marked `first` opens it and starts the other itself
     if(!S||!S.alive||active())return null;
-    var past=store().past,y=curYear();
-    for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||(d.village!==S.village&&!d.visiting?.()))continue;var c=d.check();if(c)return {def:d,c:c};}
-    return null;}
+    var past=store().past,y=curYear(),hit=null;
+    for(var k in DEFS){var d=DEFS[k];if(id&&k!==id||hit&&!d.first||d.year!==y||past[k]||(d.village!==S.village&&!d.visiting?.()))continue;var c=d.check();if(c)hit={def:d,c:c};}
+    return hit;}
   function start(id,own){ // own: an event that is called by its own module, not by the calendar (def.dyn)
-    var p=own&&DEFS[id]&&DEFS[id].dyn&&S&&S.alive&&!active()?{def:DEFS[id],c:{run:1}}:plan();if(!p||(id&&p.def.id!==id))return false;
+    var p=own&&DEFS[id]&&DEFS[id].dyn&&S&&S.alive&&!active()?{def:DEFS[id],c:{run:1}}:plan(id);if(!p||(id&&p.def.id!==id))return false;
     var def=p.def,A={id:def.id,y:curYear(),t:0,rng:Math.floor(R()*2147483647)|0,m:{},f:{},st:{},prog:{},took:{},cur:null,pts:0,log:[],pend:null};
     Object.keys(def.meters).forEach(function(k){A.m[k]=def.meters[k].v;});
     var X=ctx(def,A);
@@ -280,7 +280,7 @@ var CRISIS=(function(){
       if(mode==='log')y=curYear();
       var all=CANON_EV,past=store()?store().past:{},p=y===curYear()?plan():null,fates={};
       CANON_EV=all.map(function(x){
-        for(var k in DEFS){var d=DEFS[k],mine=d.year===x.y&&x.v===(d.tells||d.village);if(!mine)continue;
+        for(var k in DEFS){var d=DEFS[k],mine=!d.first&&d.year===x.y&&x.v===(d.tells||d.village);if(!mine)continue;
           if(p&&p.def===d||past[k]||active()&&active().id===k){d.fates&&d.fates.forEach(function(id){fates[id]=1;});return null;}}
         for(k in DEFS){d=DEFS[k];if(d.news&&d.year===x.y&&x.v===(d.tells||d.village)){var t=d.news(x.t,mode);return t===x.t?x:t?Object.assign({},x,{t:t}):null;}}
         return x;}).filter(Boolean);

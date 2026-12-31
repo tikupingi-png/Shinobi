@@ -1,3 +1,13 @@
+## The Right Way Up: Rock Lee has a book
+- 🙃 There's a boy walking through the market on his hands and wishing everybody a good morning. "Isn't this a friendly village?" The fishmonger's got a face like a wet cellar.
+- 🦊 Founding Day at the Academy. Lee's the back half of the Nine-Tails. Neji's the front half. He was told that it was a leading role.
+- 🥒 The clone examination, sixty gherkin jars full of failures, and a very careful reading of paragraph nine.
+- 🪟 An old woman at a window whom the children are afraid of. He thinks that she's the happiest person in Konoha.
+- 🍑 One plum. Forty-one plates.
+- 🐿️ New event in Year 75: "The squirrel". It's the third night in the Forest of Death, and Lee's standing alone in front of three people from Oto. You can stand next to him, fetch the other two, or ask those three what they've really been sent for. The Konoha Crush follows straight after it.
+- 🏥 Bed number nine, a state visit with an item three, and a note that somebody wrote into a fox's head when he was nine.
+- 🌅 The last chapter's called "Five to Six". It's different if Lee's no longer there.
+
 ## Who Lets Go First: Sasori has a book, and Chiyo's in it
 - ⏳ There's a boy sitting at the gate of Suna with a sand-glass. He's measuring how long people hug each other. He needs the number for something.
 - 🪚 There's only one big piece of wood in the whole desert, and the council's sitting at it.

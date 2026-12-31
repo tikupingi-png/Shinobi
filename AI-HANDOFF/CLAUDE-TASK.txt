@@ -569,3 +569,14 @@ SCD-W2-04 can't be started any more; VQ-SUNA-03 only from Year 58 and only if he
 left; era event w3_sasori doesn't come when the night has been played.
 Tests: tools/check-sasori-story.cjs, tools/smoke-crisis-redsand.js (both new).
 Next: Rock Lee, Hinata. No Sakura.
+
+Rock Lee's first book ("The Right Way Up") and the event of Year 75
+quests/story-rock_lee.json (new): 11 chapters, 84 choices. Chapter 6 is the
+event src/crisis-forest.js ("The squirrel", the third night in the Forest of
+Death). Ends: alone (as it was), stood, home (the three from Oto go home).
+Facts: forest.stood, forest.calm, forest.home.
+Engine: two events can share a year now. The one marked `first:1` comes first
+and starts the other one itself in after(). CRISIS.plan(id) and CRISIS.start(id)
+look at that one event only. Year 75 is forest, then crush.
+Tests: tools/check-lee-story.cjs, tools/smoke-crisis-forest.js (both new).
+Next: Hinata, then Shikamaru with Asuma. No Sakura.
