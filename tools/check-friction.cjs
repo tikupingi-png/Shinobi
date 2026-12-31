@@ -39,7 +39,7 @@ function setup(b,i,o={}){const d=b.ch[i-1],y=o.year||d.yearMin,age=o.age||(b.key
  for(let n=1;n<i;n++)s.quests.resolved[b.key+'-'+n]={status:'completed',year:y-2};
  for(const q of b.ch.slice(0,i-1))if(q.eventId&&q.yearMin===y)s.crisis.past[q.eventId]={y,end:'given',title:'t',text:['t']}; // that day is over, and the next chapter's still in the same year
  if(b.key==='canon-obito_uchiha')s.quests.resolved['canon-minato_namikaze-5']={status:'completed',year:y-2};
- if(y>=61&&b.key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};
+ if(y>=61&&b.key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(y>=66&&b.key==='canon-itachi_uchiha')s.crisis.past.procession={y:66,end:'told'};
  for(const [n,y] of [['kawarama',-18],['itama',-15]])if(b.key==='canon-'+n+'_senju'&&i>1){(s.saved??={})[b.lead]=y;const f=((s.ledger??={}).flags??={});f[n+'.alive']=f[n+'.saved']=true;s.crisis.past[n]={y,end:'saved'};} // he came home
  if(b.key==='canon-obito_uchiha'&&i>=7){(s.saved??={})[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
  return s;}
@@ -130,7 +130,7 @@ for(const b of books){
   const k=copy(s);use(k);k.family=[{charId:b.lead,rel:60,relation:'brother',alive:true}];for(let i=0;i<300;i++){k.quests.chem=i;assert(!F.of(key,k).never,place('family stays family'));}assert(F.limit(key,k)>=F.limit(key,use(f))+15,place('harder to lose'));}
  // 6. Play: with care every book can be read to the end, even with a wrong word in it; without care it breaks, and nobody is left hanging.
  const play=(choose,o={})=>{const s=setup(b,1,{age:o.age});if(o.chem!=null)s.quests.chem=o.chem;const read1=[];for(const q of ch){if(q.eventId&&(q.step<7||ch.some(d=>d.eventId&&d.step>q.step))){s.age=q.yearMin-s.by;s.crisis.past[q.eventId]={y:q.yearMin,end:'given',title:'t',text:['t']};s.quests.resolved[q.id]={status:'completed',year:q.yearMin};if(q.step<7){(s.saved??={})[b.lead]=q.yearMin;Object.assign(s.ledger.flags??={},{[q.eventId+'.alive']:true,[q.eventId+'.saved']:true});}continue;} // an event in the middle of the book
-  if(q.eventId||q.epilogue&&!ch.some(d=>d.eventId&&d.step<7))break;const y=Math.max(q.yearMin,s.by+s.age);if(y>q.yearMax)continue;s.age=y-s.by;if(y>=61&&key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(q.step>=7&&b.key==='canon-obito_uchiha'){s.saved[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
+  if(q.eventId||q.epilogue&&!ch.some(d=>d.eventId&&d.step<7))break;const y=Math.max(q.yearMin,s.by+s.age);if(y>q.yearMax)continue;s.age=y-s.by;if(y>=61&&key!=='canon-obito_uchiha')s.crisis.past.kannabi={end:'stone'};if(y>=66&&key==='canon-itachi_uchiha')s.crisis.past.procession={y:66,end:'told'};if(q.step>=7&&b.key==='canon-obito_uchiha'){s.saved[b.lead]=61;s.crisis.past.kannabi={end:'home'};}
    if(q.step%3===0){const z=copy(s);api.ensure(z);Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,z);use(s);}
    if(F.due(key,s)||F.broken(key,s)){read1.stop=q.step;break;}const g=read(b,q,s,v=>choose(v,q,s));if(g.ok)read1.push(q.step);else{assert(words(g.reason)>2);(read1.why??=[]).push(q.step+' '+g.reason);}}read1.s=s;return read1;};
  const best=v=>v.choices.filter(c=>!wrong(c)).sort((a,b)=>(b.bond||0)-(a.bond||0))[0],any=v=>{const c=v.choices.filter(c=>!wrong(c));return c[Math.floor(math.random()*c.length)];};

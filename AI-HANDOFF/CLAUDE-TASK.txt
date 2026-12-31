@@ -751,3 +751,7 @@ A plan instead of points, talent, lessons from fights, short trips, two journeys
 Boss strength: HF.train times TRAIN.best(). A character without training meets the old bosses.
 Order from the player: mechanics first (training, then clans that fight by their own rules, then S-rank jutsu), Hagoromo and the reincarnations later (docs/legends-and-suna-clans-plan.md), character quests after training.
 Tests: tools/smoke-training.js (new).
+
+31 December, the Daimyō's cat (wish of the player: Itachi's team escorts the Daimyō and Obito ambushes them):
+src/crisis-procession.js, Konoha Year 66, ends told/both, reasons in crisis-ways.js, chapter 4 of story-itachi_uchiha.json (years 66 to 67) follows it. Tests: tools/smoke-crisis-procession.js, tools/check-itachi-story.cjs.
+Not started, waiting for the player: drawn faces for the player and invented characters, merged patterns for the Eternal Mangekyō, the fifteen cinematics on codex/other-eyes.

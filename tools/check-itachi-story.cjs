@@ -29,14 +29,16 @@ const base=life('clan_nara',63,14,60);
 Object.assign(base,{team:null,rank:'jonin',village:'village_konoha',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},crisis:{past:{}},anbu:null});
 api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base);
 const copy=o=>JSON.parse(JSON.stringify(o));function use(s){ctx.input=s;ev('S=window.input');return s;}
-function setup(i,o={}){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||14);s.age=o.age||14;if(o.rank)s.rank=o.rank;
+function setup(i,o={}){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||14);s.age=o.age||14;if(o.rank)s.rank=o.rank;if(y===66)road(s,'told'); // the day on the road comes first in its year
+ 
  if(i>1&&!o.stranger){s.npc[lead]={met:true,rel:o.rel??60,mt:{how:'x',y:63},bf:{trust:32}};s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:chapters[i-2].yearMin};}return s;}
 const mem=(s,...k)=>{const m=((s.quests.stories??={})[key]??={});k.forEach(x=>m[x]=true);return s;};
+const road=(s,end,out)=>{((s.crisis??={}).past??={}).procession={y:66,end,title:'t',text:['x'],out};};
 const peace=s=>{s.arc=s.arc||{};(s.arc.f??={}).uchihaSafe=1;(s.arc.prev??={})[70]=1;};
 ev('nextModal=function(){window.spec=modalQ.shift().combatSpec};save=function(){}');
 // 1. Every memory a line or a choice asks for can already exist by then; every condition names something real.
 const kept=new Map();chapters.forEach((d,i)=>d.scenes.forEach(v=>v.choices.forEach(c=>(c.keep||[]).forEach(k=>kept.set(k,Math.min(kept.get(k)??99,i+1))))));
-const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','date','reciprocal','leader',...Object.keys(B.rules.cast),...Object.keys(B.rules.cast).map(k=>k+'Gone'),...Object.keys(B.rules.conditions),...Object.keys(B.rules.combine)]);
+const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','date','reciprocal','leader',...Object.keys(B.rules.cast),...Object.keys(B.rules.cast).map(k=>k+'Gone'),...Object.keys(B.rules.conditions),...Object.keys(B.rules.combine),...Object.keys(B.rules.events),'road.told','road.both']);
 const usedIn=k=>chapters.findIndex(d=>d.scenes.some(v=>v.prompt.includes('{'+k+'}')||v.choices.some(c=>(c.passText+c.label+(c.failText||'')).includes('{'+k+'}'))))+1;
 const real=(expr,at,where)=>{for(const t of (expr||'').split(/[|&]/).map(x=>x.replace('!','')))assert(built.has(t)||kept.get(t)<=at,where+': '+t);};
 for(const [k,rows] of Object.entries(B.rules.lines)){const at=usedIn(k);assert(at,k+' is used');assert.equal(rows.at(-1)[0],'',k+' has a last word');for(const [cond] of rows)real(cond,at,k);}
@@ -62,7 +64,7 @@ const family=[{charId:lead,name:'Itachi',role:'Older brother',rel:70,alive:true,
 const lives={
  friend:{},stranger:{o:{stranger:1}},hokage:{o:{age:40,rank:'kage'}},child:{o:{age:7,rank:'student'}},childStranger:{o:{age:6,rank:'student',stranger:1}},
  uchiha:{f:s=>{s.clan='clan_uchiha';}},sibling:{f:s=>{s.clan='clan_uchiha';s.family=copy(family);}},classmate:{f:s=>{s.npc[lead]={met:true,rel:20,classmateYear:63};}},anbu:{f:s=>{s.anbu={rank:1};}},
- remembers:{f:s=>mem(s,'word','laugh','dango')},old:{o:{late:1}},peace:{f:s=>peace(s)},saved:{f:s=>{(s.arc??={}).f={obitoSaved:1};}},
+ remembers:{f:s=>mem(s,'word','laugh','dango')},old:{o:{late:1}},road:{f:s=>road(s,'both')},roadTold:{f:s=>road(s,'told')},roadHome:{f:s=>road(s,'told',1)},peace:{f:s=>peace(s)},saved:{f:s=>{(s.arc??={}).f={obitoSaved:1};}},
  alone:{f:s=>{for(const id of [SH,MI,DA,'char_hiruzen_sarutobi'])wl.recordDeath(id,{cause:'test',killer:'world',state:s});}},
  captive:{f:s=>{for(const id of [SH,MI,DA])wl.setStatus(id,'captive',{until:80},s);}}};
 for(const d of chapters.slice(0,9)){
@@ -79,7 +81,8 @@ for(const d of chapters.slice(0,9)){
 {const s=setup(7,{age:7,rank:'student',stranger:1,year:69});for(const i of [1,2,3,4,5,6])assert(!api.accept(chapters[i-1].id,s).ok);
  assert(api.accept(chapters[6].id,s).ok);assert.match(view(s,chapters[6]).prompt,/never spoken to him/);delete s.quests.active[chapters[6].id];
  assert(!api.accept(chapters[7].id,s).ok,'but nobody can skip a chapter that is still open');}
-{const s=setup(4,{age:8,rank:'student'});assert(api.accept(chapters[3].id,s).ok);const v=view(s,chapters[3]);assert.equal(v.id,'story_wait','an Academy pupil waits at the gate');}
+{const s=setup(4,{age:8,rank:'student'});assert(api.accept(chapters[3].id,s).ok);const v=view(s,chapters[3]);assert.equal(v.id,'story_trough','one boy at the trough');}
+{const s=setup(4);road(s,'both');assert(api.accept(chapters[3].id,s).ok);assert.equal(view(s,chapters[3]).id,'story_plaster','two boys at the trough');}
 // 4. Whoever isn't there isn't on stage.
 for(const [step,who] of [[1,SA],[2,IZ],[3,FU],[5,FU],[6,FU],[8,SA],[9,SA]]){const s=setup(step);wl.recordDeath(who,{cause:'test',killer:'world',state:s});const r=api.accept(chapters[step-1].id,s);assert(!r.ok,step+' '+who);assert.match(r.reason,/isn’t here/);}
 const talk=(step,f,o={})=>{const s=setup(step,o);f(s);assert(api.accept(chapters[step-1].id,s).ok);said.clear();done.clear();walk(s,chapters[step-1],'t'+step);return [...said].join(' ');};
@@ -88,7 +91,7 @@ assert(!/Danzō/.test(talk(6,kill(DA))));assert(!/Mikoto/.test(talk(3,kill(MI)))
 {const t=talk(6,kill(SH));assert(/Shisui always cooked/.test(t)&&!/says Shisui|Shisui is sitting/.test(t));}
 {const t=talk(7,kill(SH));assert(/can’t all come any more/.test(t));}
 {const t=talk(8,kill(SH));assert(/the night that Shisui died/.test(t));}assert(/Shisui makes excuses/.test(talk(8,()=>{})));
-assert(!/single hole/.test(talk(4,s=>{(s.arc??={}).f={obitoSaved:1};})));
+{const both=talk(4,s=>road(s,'both')),told=talk(4,s=>road(s,'told'));assert(!/Tenma’s father what he said|couldn’t stand him/.test(both)&&/under the table/.test(both));assert(/A BOY IS DEAD/.test(told)&&!/under the table/.test(told));}
 // 5. The secret stays a secret: before the night nobody tells the player that there is an order, or what will happen.
 said.clear();done.clear();for(const d of chapters.slice(5,9))for(const n of ['friend','uchiha','hokage','anbu','remembers']){const s=setup(d.step,lives[n].o);lives[n].f?.(s);assert(api.accept(d.id,s).ok);walk(s,d,'s'+d.id+n);}
 assert(![...said].some(t=>/\bthe order\b|I have an order|massacre|kill (them|the clan|my)|coup/i.test(t)));

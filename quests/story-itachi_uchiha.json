@@ -14,13 +14,13 @@
    "minAge": 6,
    "theme": "A boy who can do everything except say no. You teach him the word. Then the people he loves ask him for more and more.",
    "bond": "From the stranger who holds the baby to the only person he lets himself be found by.",
-   "beats": "A screaming baby, a game nobody ended, one word and a cat, a party with a drum, a burglary the other way round, three dinners, a holiday that takes one second, a crooked wall, six pairs of shoes, the night.",
+   "beats": "A screaming baby, a game nobody ended, one word, a party with a drum, a burglary the other way round, three dinners, a holiday that takes one second, a crooked wall, six pairs of shoes, the night.",
    "principle": "What do you give somebody who never asks for anything?",
    "years": [
     63,
     63,
     64,
-    65,
+    66,
     66,
     67,
     68,
@@ -32,7 +32,7 @@
     64,
     64,
     65,
-    66,
+    67,
     67,
     68,
     69,
@@ -59,8 +59,8 @@
     ],
     [
      "Congratulations",
-     "The road to the capital",
-     "Two boys are carrying a cat. One of them’s coming back."
+     "The village gate",
+     "Two boys went out with a cat. There’s a party tonight."
     ],
     [
      "The Thief of Konoha",
@@ -639,163 +639,14 @@
     ],
     "4": [
      {
-      "id": "story_road",
-      "prompt": "The Daimyō is travelling with nine guards, eleven trunks and a cat. The cat has a sedan chair of her own.\n\nIt’s being carried by two genin. In front goes Tenma, who’s eleven and has an opinion about everything. Behind goes Itachi, who’s {age} and hasn’t. “They’ve got a genius,” says Tenma to the whole road. “And what do they use him for? CAT.”\n\nYou’re bringing up the rear. {hi4}",
-      "choices": [
-       {
-        "id": "c0",
-        "label": "“Are you two friends?”",
-        "passText": "“Me? With HIM?” says Tenma. “He gets everything right! It’s disgusting!” He shifts the pole on his shoulder, so that more of the weight is on his side. He thinks nobody has seen it.",
-        "bond": 5,
-        "nextScene": "bend",
-        "keep": [
-         "tenma"
-        ]
-       },
-       {
-        "id": "c1",
-        "label": "Take a turn with the cat.",
-        "passText": "She bites you. “She only bites people she takes seriously,” Itachi comforts you. Tenma has got eleven plasters and is unbelievably proud of them.",
-        "bond": 5,
-        "nextScene": "bend",
-        "keep": [
-         "catbite"
-        ]
-       },
-       {
-        "id": "c2",
-        "label": "“You’re quiet, Itachi.”",
-        "passText": "“There’s a bend up there,” he says. “With an oak. There ought to be birds in it.”",
-        "bond": 5,
-        "nextScene": "bend",
-        "keep": [
-         "nobirds"
-        ]
-       }
-      ],
-      "needs": "!child"
-     },
-     {
-      "id": "story_wait",
-      "prompt": "“I’ll be back at six,” Itachi said this morning. “Would you mind this for me?” It’s a stick of dango. {hi4b}\n\nHe’s gone off with the Daimyō’s procession, he and a big-mouthed boy called Tenma, who can’t stand him. They were allowed to carry the Daimyō’s cat. Tenma was offended all the way to the corner.\n\nIt’s six. You’re standing at the village gate. Here they come: the flag, the trunks, the sedan chair with the cat in it.\n\nOnly one boy is walking beside it.",
-      "choices": [
-       {
-        "id": "c0",
-        "label": "Hold the dango out to him.",
-        "passText": "He takes it. He looks at it. Then he puts it down beside the gatepost, very carefully, as if somebody else were coming to fetch it.",
-        "bond": 6,
-        "nextScene": "eyes",
-        "keep": [
-         "gatepost"
-        ]
-       },
-       {
-        "id": "c1",
-        "label": "“Where’s Tenma?”",
-        "passText": "“He jumped in front of me,” says Itachi. He looks as if he were doing a sum that won’t come out. “He didn’t even like me.”",
-        "bond": 7,
-        "nextScene": "eyes",
-        "keep": [
-         "jumped"
-        ]
-       }
-      ],
-      "entry": "child"
-     },
-     {
-      "id": "bend",
-      "prompt": "There’s nothing in the oak. The road’s quite still.\n\nThen the guards lie down. One after the other, quite gently, as if somebody were blowing out candles. The Daimyō snores in his sedan chair. Of the whole procession there are only three left standing.\n\n{ambush}",
-      "choices": [
-       {
-        "id": "c0",
-        "label": "Go for him.",
-        "passText": "You drive him back three steps. That’s three more than he had expected. “How nice,” he says. Then he walks on, straight through your next blow, and he isn’t walking towards you.",
-        "bond": 1,
-        "nextScene": "between",
-        "keep": [
-         "fought"
-        ],
-        "battle": {
-         "name": "The stranger on the road",
-         "rank": "B",
-         "win": "You drive him back three steps. That’s three more than he had expected. “How nice,” he says. Then he walks on, straight past you, towards the two boys.",
-         "loss": "You’re lying in the ditch, and the sky’s very blue. He hasn’t even hurt you properly. He has only put you to one side, like a chair. Then he walks on towards the two boys."
-        },
-        "lossScene": "between",
-        "failText": "You’re lying in the ditch."
-       },
-       {
-        "id": "c1",
-        "label": "Pull the boys behind you.",
-        "passText": "Tenma comes. Itachi doesn’t. He’s got everything ready, the stance, the hand signs, the breath. Only his legs won’t. It’s the first time that he’s ever been really afraid, and nobody has told him what you do with it.",
-        "bond": 6,
-        "nextScene": "between",
-        "keep": [
-         "shield"
-        ]
-       }
-      ]
-     },
-     {
-      "id": "between",
-      "prompt": "What happens now takes about as long as a sneeze.\n\nItachi is standing in the middle of the road and can’t move. The blade’s already on its way. And Tenma, who can’t stand him, who has told absolutely everybody so, jumps in between.\n\n“You IDIOT—” says Tenma. It isn’t clear which of the two of them he means.",
-      "choices": [
-       {
-        "id": "c0",
-        "label": "Catch Tenma.",
-        "passText": "He’s much lighter than he talks. “Ask him how he does that throw,” he says to you. “The one round the corner. I didn’t want to ask.” He’s still annoyed about it. Then he isn’t anything any more.",
-        "bond": 8,
-        "nextScene": "puddle",
-        "keep": [
-         "tenmaword"
-        ]
-       },
-       {
-        "id": "c1",
-        "label": "Hold Itachi.",
-        "passText": "You put your arms round him from behind. You can feel his heart. He doesn’t struggle. He’s looking over your arm with his eyes wide open, as if he’d been told to remember every bit of it.",
-        "bond": 8,
-        "nextScene": "puddle",
-        "keep": [
-         "heldhim"
-        ]
-       }
-      ]
-     },
-     {
-      "id": "puddle",
-      "prompt": "When the others come running, the road’s empty. The Daimyō wakes up and asks for his cat.\n\nItachi has her on his lap. He’s sitting at the edge of the ditch and combing her with his fingers, because Tenma always said that she gets knots.\n\nHe looks up. His eyes are red. In each of them there’s one black comma, turning slowly.",
-      "choices": [
-       {
-        "id": "c0",
-        "label": "“Itachi. Your eyes.”",
-        "passText": "He looks at himself in a puddle for a long time. “Oh,” he says. “So that’s what it costs.” He puts his hand into the water, and the face in it breaks up, and when it’s whole again it still looks the same.",
-        "bond": 9,
-        "nextScene": "drum",
-        "keep": [
-         "cost"
-        ]
-       },
-       {
-        "id": "c1",
-        "label": "Sit down next to him and hold the cat’s other end.",
-        "passText": "She doesn’t bite. Neither of you, all the way home. “She knows,” says Itachi. It’s the only thing he says until you can see the gate.",
-        "bond": 8,
-        "nextScene": "drum",
-        "keep": [
-         "catend"
-        ]
-       }
-      ]
-     },
-     {
-      "id": "eyes",
-      "prompt": "The sun’s low, and at first you think that’s why. But he turns out of the light, and his eyes are still red. In each of them there’s one black comma, turning slowly.\n\nHe doesn’t know. You can see that he doesn’t know. The gate guards have seen it too. One of them is already running.",
+      "id": "story_trough",
+      "needs": "!road.both",
+      "prompt": "Two of them went out this morning with the Daimyō’s cat, Itachi and a big-mouthed boy called Tenma, who couldn’t stand him.\n\nItachi’s sitting on the edge of the horse trough by the village gate. He’s got the cat’s comb in his hand. Nobody thought of taking it off him. {hi4}\n\nHis eyes are red. In each of them there’s one black comma, turning slowly. He doesn’t know. You can see that he doesn’t know. The gate guards have seen it too, and one of them is already running.",
       "choices": [
        {
         "id": "c0",
         "label": "“Something’s happened to your eyes.”",
-        "passText": "He looks at himself in the horse trough for a long time. “Oh,” he says. “So that’s what it costs.”",
+        "passText": "He looks at himself in the horse trough for a long time. “Oh,” he says. “So that’s what it costs.” He puts his hand into the water, and the face in it breaks up, and when it’s whole again it still looks the same.",
         "bond": 9,
         "nextScene": "drum",
         "keep": [
@@ -810,6 +661,43 @@
         "nextScene": "drum",
         "keep": [
          "hidden"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What was the last thing he said?”",
+        "passText": "He has to think about where to put it. “He called me an idiot,” says Itachi. “And that throw, the one round the corner. He’d wanted to know how it goes. He told them that, not me.” He turns the comb over. There are three white hairs in it. “He could have ASKED,” says Itachi. It’s the first time that you’ve ever heard him be angry with anybody.",
+        "bond": 10,
+        "nextScene": "drum",
+        "keep": [
+         "tenmaword"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "story_plaster",
+      "entry": "road.both",
+      "prompt": "There are two boys sitting on the edge of the horse trough by the village gate. They’re wet, they’re covered in mud, and they’re quarrelling.\n\n“You’ve got them because of ME,” says Tenma. “I jumped.” “I jumped as well,” says Itachi. “I jumped FIRST!”\n\nItachi’s eyes are red. In each of them there’s one black comma, turning slowly. {hi4}\n\nThe gate guards have seen it. One of them is already running. The other one’s taken off his hat, looked from one boy to the other, and put it on again. “Who’s dead?” he asks.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Nobody.”",
+        "passText": "“Nobody?” says the guard. “How’s he got them, then?” You all look at Itachi. He’s thinking it over. “I saw what it would cost,” he says. “And then I didn’t pay.” The guard doesn’t understand a word of that. He’ll be telling people about it for years.",
+        "bond": 10,
+        "nextScene": "drumtwo",
+        "keep": [
+         "nobodydied"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tenma. What do they look like?”",
+        "passText": "Tenma comes so close that their noses are nearly touching. He takes his time. “Like jam,” he says. “With a tadpole in it.” Something happens to Itachi’s shoulders. They come down. It’s the only thing anybody says to him about his eyes that day which he writes down.",
+        "bond": 10,
+        "nextScene": "drumtwo",
+        "keep": [
+         "jam"
         ]
        }
       ]
@@ -888,6 +776,69 @@
        },
        {
         "id": "c2",
+        "label": "“One day he’ll have them too.”",
+        "passText": "“No,” says Itachi. The word comes out so fast that it surprises you both. “He’ll never need them. I’ll see to that.” He’s {age}. He looks at his little brother like somebody looking at the only dry spot in the whole house.",
+        "bond": 9,
+        "keep": [
+         "neverneed"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "drumtwo",
+      "prompt": "In the evening there’s a light in every window of the Uchiha street. There’s red rice. Somebody’s brought a drum.\n\nNobody has ever had those eyes so young! “Congratulations!” They shake his hand, one after another. And then they bend down to him a little and ask quite softly: “Who was it?”\n\n“Nobody,” says Itachi. He says it forty times. You can see how they look at each other over his head. It’s never happened before that it was nobody.\n\nTenma’s sitting under the table with the rice. He says he’s only here for the rice.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Get under the table too.",
+        "passText": "It’s rather full down there. There’s Tenma, there’s the bowl, and there’s a very small brother in pyjamas who’s been here for quite a while. After ten minutes the cloth’s lifted, and Itachi crawls in. “They keep asking me who’s dead,” he says. “Tell them it was ME,” says Tenma with his mouth full. “I’ll haunt them.” Up there the drum’s going. Nobody’s noticed that there isn’t anybody at the party.",
+        "bond": 12,
+        "nextScene": "backtwo",
+        "keep": [
+         "underthetable"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Tell the old aunt that he didn’t need anybody to die for it.",
+        "passText": "“Everybody needs that,” says the old aunt. She isn’t being nasty. She’s got them, too, and she’s known for sixty years what the price was, it had freckles. She looks at that dirty boy under the table for a long time. “Give him some more rice,” she says. Then she goes out into the yard, although it’s cold, and stands there for a bit.",
+        "bond": 9,
+        "nextScene": "backtwo",
+        "keep": [
+         "freckles"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“They mean well. Smile a bit. It’s your party.”",
+        "passText": "He smiles. He does it straight away, for you, and it’s perfect. A whole street breathes out. Somebody puts the drum into his arms. Tenma’s stuck his head out from under the table and is looking at that smile as if somebody’d swapped his friend for a plate. “What’s he doing with his FACE?” asks Tenma. Later you try to catch Itachi’s eye, and he smiles at you as well. It’s the same smile.",
+        "bond": -13,
+        "nextScene": "backtwo",
+        "keep": [
+         "smileabit"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "backtwo",
+      "prompt": "Tenma’s got to go home. His father’s waiting at the corner with a lantern. He’s heard by now what was on that road, and he’s holding the lantern very tightly.\n\n“So,” says Tenma.\n\n“So,” says Itachi.\n\nOn the back step sits Sasuke in his pyjamas. “Pretty,” he says to his brother’s eyes. Itachi puts his hand over them.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Same time tomorrow? For the throw?”",
+        "passText": "“I’ve got something on,” says Tenma. He’s got nothing on. He gets as far as the corner. His father’s picked him up, although he’s eleven, and he lets him, although people are watching. “SEVEN O’CLOCK!” it comes from up there. “AND YOU’RE BRINGING THE SOUP!” Itachi’s standing there on that step. “He still can’t stand me,” he says. He’s never looked so happy about anything.",
+        "bond": 11,
+        "keep": [
+         "seveno"
+        ]
+       },
+       {
+        "id": "c1",
         "label": "“One day he’ll have them too.”",
         "passText": "“No,” says Itachi. The word comes out so fast that it surprises you both. “He’ll never need them. I’ll see to that.” He’s {age}. He looks at his little brother like somebody looking at the only dry spot in the whole house.",
         "bond": 9,
@@ -2077,7 +2028,8 @@
     "fieldFrom": 99,
     "finale": "massacre",
     "events": {
-     "fox": "kyuubi"
+     "fox": "kyuubi",
+     "road": "procession"
     },
     "cast": {
      "sasuke": "char_sasuke_uchiha",
@@ -2146,13 +2098,6 @@
       "path": "$actor.char_itachi_uchiha.sibling",
       "eq": true
      },
-     "unmasked": {
-      "path": "arc.f.obitoSaved",
-      "in": [
-       true,
-       1
-      ]
-     },
      "peace": {
       "any": [
        {
@@ -2184,6 +2129,13 @@
         "path": "villageStanding",
         "gte": 65
        }
+      ]
+     },
+     "athome": {
+      "path": "crisis.past.procession.out",
+      "in": [
+       true,
+       1
       ]
      }
     },
@@ -2306,36 +2258,20 @@
      ],
      "hi4": [
       [
-       "sibling|relative",
-       "Itachi walks as he does at home, very upright, and pretends not to know you. You’re on duty, after all."
+       "athome",
+       "You hardly know him. You were only standing nearest to the gate."
       ],
       [
-       "friend|met",
-       "Itachi looks round at you, and changes the pole to his other shoulder, so that he’s walking next to you."
+       "road.told|road.both",
+       "You were there. You walked home next to him, and he counted his steps."
       ],
-      [
-       "",
-       "The small one nods to you. “Itachi Uchiha,” he says. “I apologise in advance for the cat.”"
-      ]
-     ],
-     "hi4b": [
       [
        "sibling|relative|friend|met",
-       "You know him. He’s never late, and he never forgets a dango."
+       "You’ve been standing here since they told you. He’s never late."
       ],
       [
        "",
-       "You hardly know him. You were only standing nearest to the gate. But he’d looked at your hands, and then he’d looked at the stick, and decided that you were a person who wouldn’t eat it."
-      ]
-     ],
-     "ambush": [
-      [
-       "!unmasked",
-       "In the middle of the road stands a man in a mask. It’s got a single hole in it. “I only wanted a word with the Daimyō,” he says. “But I see there are still some children up.”"
-      ],
-      [
-       "",
-       "In the middle of the road stands a man with a cloth in front of his face. “I only wanted a word with the Daimyō,” he says. “But I see there are still some children up.”"
+       "You hardly know him. You were only standing nearest to the gate."
       ]
      ],
      "party": [

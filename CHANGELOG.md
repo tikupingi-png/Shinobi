@@ -1,3 +1,9 @@
+## The Daimyō’s cat – a new event for Itachi
+- 🐈 **Year 66, time stands still**: Itachi’s team escorts the Daimyō, and a man with a mask is standing at the bend with the oak. He can’t be beaten. Whether both boys come home is up to you.
+- 👁️ Here Itachi gets the Sharingan. How it happens depends on what you did on that road.
+- 🧭 You need a reason to be there: the escort’s duty, a dango stall, a letter, or business of your own with trunk nine.
+- 📖 **Itachi’s chapter 4** is the evening after it, in a version for each end. It waits for the event.
+
 ## Every Day, All Year – training
 - 🏋 **A plan for the year instead of points**: you pick what you’re working on, and it grows by itself. One thing as a child, two as a genin, three from jōnin on. Path, Jutsu, Body, Chakra or Nature, ten levels each. The result stands in the year’s reports on Life.
 - ✨ **Talent**: with a new life you choose one or two things you learn faster. Heirs often have what their parent had.

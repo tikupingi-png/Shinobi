@@ -77,7 +77,7 @@ let N=0;for(let i=0;i<60;i++){life({rep:10,st:80,root:i%2});start();const w=R.as
   while(C.active()&&k++<200){const o=C.routes().filter(x=>x.st==='open');const r=o.length&&Math.random()<.8?o[Math.random()*o.length|0]:null,c=r?C.choices(r.id).filter(c=>c.ok):[];if(c.length)assert(C.choose(r.id,c[Math.random()*c.length|0].id,Math.random()<.6?'win':'lose').ok);else C.wait();}
   assert(past(),'ends');assert(!/undefined|NaN|\[object/.test(text()));N++;}
 // 10. Every other personal event: who belongs, who's asked, what the third reason does, and what one hears at home.
-const EV=Object.keys(R.list).filter(k=>k!=='massacre');assert.equal(EV.length,18);const bad=/undefined|NaN|\[object|function ?\(/;let played=0;
+const EV=Object.keys(R.list).filter(k=>k!=='massacre');assert.equal(EV.length,19);const bad=/undefined|NaN|\[object|function ?\(/;let played=0;
 function person(id,o){o=o||{};const d=C.defs[id];G.newLife({name:'Test',by:d.year-(o.age||26),clan:o.clan||'clanless',village:d.village,sex:'f'});
   S=G.state();S.age=o.age||26;S.rank=o.rank||'jonin';S.health=100;S.happiness=60;S.trauma=0;S.level=55;S.rep=70;S.posts=[];S.ledger=null;S.npc={};S.family=[];S.partner=null;S.kids=o.kid?[{name:'Mio',age:8,alive:true}]:[];S.villageStanding=60;S.quests=null;
   ev('stS(); p4ensure(S)');W.ensure(S);Q.state();if(o.root)S.arc.f.root=1;if(o.danzo)W.relate(DA,{friendship:40},'x');return S;}

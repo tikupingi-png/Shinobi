@@ -98,7 +98,7 @@ t('aftermath quests match the world and can be played through',()=>{
   begin({},s=>{s.kg.kg_byakugan={stage:1,mastery:10};});go('chamber','sense');go('chamber','fight','win');assert.equal(ready().join(),['AFT-KYU-DAWN'].join());});
 t('other villages and later lives are untouched',()=>{
   life({village:'village_suna',clan:'clanless'});ev('ageUp()');assert(!A());assert(!(S.crisis&&S.crisis.past.kyuubi));
-  life();S.by=36;ev('S.age=30');assert.equal(C.plan(),null);});
+  life();S.by=37;ev('S.age=30');assert.equal(C.plan(),null);/* Year 67 has no event of its own */});
 t('300 random nights always end, with a consistent world',()=>{
   g.SL_CRISIS_MANUAL=false;const ends={};const K=['clan_uchiha','clan_uzumaki','clan_nara','clan_hyuga','clanless'],Rk=['student','genin','chunin','jonin'];
   for(let i=0;i<300;i++){const age=6+i%50;begin({age,clan:K[i%5],rank:age<12?'student':Rk[1+i%3],level:1+(i*7)%95,stat:10+(i*13)%90});assert(!A());const e=past().end;ends[e]=(ends[e]||0)+1;assert(S.alive);
