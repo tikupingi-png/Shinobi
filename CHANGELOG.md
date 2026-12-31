@@ -1,3 +1,11 @@
+## Who’s the Coldest One Here? – Mei Terumī, the Fifth Mizukage
+- 🫖 **Mei has her own story**: eleven chapters in Kiri, from the kettle without a fire (Year 54) to a knock at the bottom of a door (Year 94). There’s one warm chair in the whole village, and only one rule about who gets to sit on it.
+- 🔨 **A new event in Year 76, “A cup of tea for the Mizukage”**: the longest night of the year. Somebody else has been sitting behind Yagura’s eyes for fifteen years. Two hundred people with swords are waiting under the floor, and they’ll wait until it gets light. Three endings: first light, the sea, or a very angry small man with a duck on his bib.
+- 👁️ There’s somebody sitting on the roof. You can fight him, or you can offer him a cup of tea.
+- 🥣 A child can come along too: somebody’s got to carry the sugar.
+- 🐟 If Yagura wakes up, he lives, and he turns up again in Mei’s later chapters. If Ao comes home from the war, he goes to Konoha himself.
+- 💔 Seven choices can hurt her. She can stop putting the kettle on for you, and you can sit down in the gap behind the counter yourself.
+
 ## Please Use the Door: the Fourth Raikage has a book
 - 🧱 There's a hole in the wall of the Raikage's tower. It's got a head, two shoulders and two arms. What belongs in it is sitting in the cabbages, and it's smoking. Supper's in two hours, and Mrs Toki, the mason, has only got red bricks.
 - 🐴 Four hundred pairs of boots, and a mule called Minister who thinks about every step.

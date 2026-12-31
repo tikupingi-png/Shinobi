@@ -611,3 +611,13 @@ roof after his death) can't be played in that life.
 Chapters 4, 5, 6, 10 and 11 need A as the Raikage, so not for a player Raikage.
 Tests: tools/check-a-story.cjs, tools/smoke-crisis-keyhole.js (both new).
 Next: Mei, Onoki with Deidara, Kisame. No Sakura.
+
+Mei's book ("Who's the Coldest One Here?") and the event of Year 76
+quests/story-mei_terumi.json (new): 11 chapters, 89 choices, Kiri, Years 54-94.
+Chapter 8 is the event src/crisis-kettle.js ("A cup of tea for the Mizukage").
+Ends: swords (Yagura dies, as it was), sea (himself for a moment), woken (lives).
+Facts: kettle.played, kettle.yagura, kettle.awake, kettle.roof.
+If Obito was saved (arc.f.obitoSaved) there is nobody behind Yagura's eyes: the
+event only leaves a note, and chapters 4, 5, 7, 9 and 10 can't be played.
+Tests: tools/check-mei-story.cjs, tools/smoke-crisis-kettle.js (both new).
+Next: Onoki with Deidara, Kisame. No Sakura.

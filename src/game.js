@@ -1438,6 +1438,7 @@ function afterModalChoice(){
 /*__CRISIS-FOREST__*/
 /*__CRISIS-BOUNTY__*/
 /*__CRISIS-KEYHOLE__*/
+/*__CRISIS-KETTLE__*/
 /*__CRISIS-FRONT__*/
 /*__ENGINE__*/
 /*__ENGINE-WORLD__*/
