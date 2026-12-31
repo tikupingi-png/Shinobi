@@ -692,3 +692,17 @@ src/crisis.js asks before the event starts (A.ask, survives a reload). Without a
 First event with it: massacre (src/crisis-massacre-ways.js: eyes, root, rota; facts massacre.thief, massacre.rootgate). An event without an entry in the table is open to everybody, as before.
 Tests that drive scenes directly set SL_ANYONE; who gets in is tested in tools/smoke-crisis-reasons.js.
 Next: the same table for the other personal events.
+
+31 December, fifteen more Mangekyō cinematics (Codex, player review)
+Branch codex/other-eyes from 23c12a4. Keep release approval separate.
+View docs/fifteen-eyes.jpg, docs/inherited-eyes-preview.mp4 and
+docs/time-and-fate-preview.mp4 on that branch. No change to the story queue.
+The earlier Kagutsuchi and Gunbai batch was already merged in f286bd0.
+src/cine-legacy.js and src/cine-time.js finish cinematic coverage of all
+left and right powers. Clan → Bloodline replays owned and inherited powers.
+See docs/animation-rules.md for the two groups and outcome details.
+After merging rebuild index.html. No new fields in the saved life.
+Passed check-legacy-eyes, check-four-wishes (390 and 834 px, 42 fetched
+packs), check-wish-effects, check-arms, check-cinema and check-cinema-iii.
+Also passed smoke-msnew, smoke-ms-rework, smoke-owneyes, smoke-ms-trees,
+smoke-enton and smoke-eyefx. The videos use the Canvas fallback.
