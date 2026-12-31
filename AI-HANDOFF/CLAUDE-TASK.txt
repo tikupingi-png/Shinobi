@@ -674,3 +674,14 @@ He joins Orochimaru in every version; with blank.nono it is the price for nobody
 Chapter 10 has the clearing with Itachi's jutsu (war, Itachi dead) or without anybody's.
 Tests: tools/check-kabuto-story.cjs, tools/smoke-crisis-blank.js (both new).
 Next: Yugito, then the "After that" list. No Sakura.
+
+Yugito's book ("Ten Minutes") and the event of Year 78 in Kumo
+quests/story-yugito_nii.json (new): 11 chapters, Kumo, 55-99.
+Chapter 8 is the event src/crisis-twodoors.js ("Two Doors"), a mine under a school.
+Ends: taken (as written, she dies), out (through the loose stone), guest (they leave by the door),
+prevented (no hunt, or Hidan or Kakuzu gone). With harbour.yugito she gets out by herself.
+Hidan and Kakuzu always walk away: Konoha needs them later that year.
+Facts: twodoors.played, twodoors.alive, twodoors.school, twodoors.calm.
+Whoever carries the Two-Tails themselves can't read the book.
+Tests: tools/check-yugito-story.cjs, tools/smoke-crisis-twodoors.js (both new).
+Next: the "After that" list, starting with Iruka. No Sakura.

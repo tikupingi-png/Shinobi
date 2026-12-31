@@ -1,3 +1,12 @@
+## Ten Minutes – Yugito
+- 🔔 **Yugito Nii has her own story**: eleven chapters, Years 55 to 99. At six o’clock the gong goes in Kumo, and then a small girl’s allowed to be angry for ten minutes. She’s usually finished sooner. She lends the rest to the cat that lives in her.
+- 🚪 **A new event in Year 78, “Two Doors”**: Hidan and Kakuzu are coming for the Two-Tails. She’s got a mine, two iron doors and a chair with a cushion. There’s only one thing missing from her plan: how she gets out again.
+- 🏫 There’s a school on top of it, with twenty-six pairs of slippers in the hall. One can pull her through the wall, or one can bore two men so much that they want to go home.
+- 👞 Master Kanbei’s shoes, and why nobody was allowed to mend them.
+- 🐈 One rainy night there’s a knock at your door. All your cups fall off the shelf. It’s somebody with excellent manners.
+- 🐙 If you were in the harbour with Killer B, that counts here as well.
+- 💔 Seven choices that she swallows. They’re all still down there.
+
 ## The White Card – Kabuto
 - 🃏 **Kabuto Yakushi has his own story**: eleven chapters, Years 61 to 97. He’s got a biscuit tin with a card about everybody: what they like, what they can’t stand, where it hurts. There’s one left over at the back. It’s his, and there’s nothing on it.
 - 🕘 **A new event in Year 68, “One Minute to Nine”**: Root’s sent two people to the same inn, each with a wrong drawing of the other. One’s Kabuto, and the other one’s the woman who brought him up. You’ve got until nine o’clock, and there’s a man at the counter who mustn’t notice anything.
