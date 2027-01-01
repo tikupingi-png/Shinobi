@@ -33,7 +33,7 @@ var HEARTH=(function(){
     if(!L.length)return null;if(L.indexOf('rice')>=0)return 'rice';L=L.filter(function(i){var s=scenes().filter(function(q){return q.id===i;})[0];return E.test(s.if,E.plain(entry().id));});
     return L.length?L[Math.floor(E.roll('whn'+h.w+h.done.length)*L.length)]:null;}
   function cur(){return S&&S.en&&S.en.wh||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.cur||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.af||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.cur||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.af||e.trs||e.par));}
   function wait(h){if(TRAIN.away())return 'You’re on the road';if(S.crisis&&S.crisis.active)return 'Something bigger is going on';if(h&&!h.over&&h.l!=null&&curYear()-h.l<(String(h.w).indexOf('c:')===0?2:1))return 'It’s quiet in your street this year';return '';}
   function plan(raw){if(!home()||!E.manual()||S.age<7||!S.wh||S.wh.v!==S.village||!S.wh.w)return null;var h=wh(),id=next(h);return id&&(raw||!wait(h))?id:null;}
 

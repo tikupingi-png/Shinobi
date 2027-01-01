@@ -1236,7 +1236,7 @@ header{gap:8px}
 .mn-who .fm-go{margin:9px 0 0;min-height:44px}
 
 /* the clans of your village (affairs.js) */
-#af-card .af-row{margin-top:12px}#af-card .af-row .btn{margin-top:6px;text-align:left}#wh-card .btn{margin:10px 0 6px}#af-card .af-mk,#wh-card .af-mk{display:grid;gap:4px;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.12))}
+#af-card .af-row{margin-top:12px}#af-card .af-row .btn{margin-top:6px;text-align:left}#wh-card .btn,#pt-card .btn{margin:10px 0 6px}#af-card .af-mk,#wh-card .af-mk,#pt-card .af-mk{display:grid;gap:4px;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.12))}
 /* S-rank jutsu are few and chosen (legend.js) */
 #legend{display:block;box-sizing:border-box;width:calc(100% - 20px);min-height:44px;margin:6px 10px 0;font:inherit;font-size:14px;font-weight:700;border-radius:12px;border:1px solid var(--gold,#f0c45a);background:#f0c45a14;color:var(--text)}#lg-box p{margin:8px 0}
 #lg-box{text-align:left}.lg-p{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 6px;border-radius:10px;border:1px solid var(--line,#2a3a4c)}.lg-p i{font-style:normal;font-size:18px;width:24px;text-align:center;flex:none}.lg-p span{flex:1;min-width:0}.lg-p b{display:block;font-size:14.5px;line-height:1.25}.lg-p small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#9ab)}.lg-p.on,.lg-p.half{border-color:var(--gold,#f0c45a)}.lg-p.free{border-style:dashed}.lg-p .stbtn{width:auto;flex:none;min-height:38px;margin:0}
@@ -24194,7 +24194,7 @@ function bdCards(){return ENGINE.plan().cards.slice(0,5);}
 function bdGo(g){var p=String(g).split('|');if(modalOn)return;
   if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
   else if(p[0]==='cc')CCHILD.open();else if(p[0]==='ep'){if(p[1]==='album')EPISODE.album();else EPISODE.open();}
-  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();else if(p[0]==='iv')INVENT.open();else if(p[0]==='lg')LEGEND.open();else if(p[0]==='tr'){if(p[1]==='go')TRAIN.act();else TRAIN.open();}else if(p[0]==='ck')CLOAK.click(p[1]);else if(p[0]==='hs')HOUSE.click(p[1]);else if(p[0]==='wh')HEARTH.click(p[1]);else if(p[0]==='af')AFFAIR.click(p.slice(1).join('|'));else if(p[0]==='ln')LINEAGE.click(p[1]);else if(p[0]==='ap')APPR.click(p.slice(1).join('|'));
+  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();else if(p[0]==='iv')INVENT.open();else if(p[0]==='lg')LEGEND.open();else if(p[0]==='tr'){if(p[1]==='go')TRAIN.act();else TRAIN.open();}else if(p[0]==='ck')CLOAK.click(p[1]);else if(p[0]==='hs')HOUSE.click(p[1]);else if(p[0]==='wh')HEARTH.click(p[1]);else if(p[0]==='pt')PARLEY.click(p[1]);else if(p[0]==='af')AFFAIR.click(p.slice(1).join('|'));else if(p[0]==='ln')LINEAGE.click(p[1]);else if(p[0]==='ap')APPR.click(p.slice(1).join('|'));
   else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+
@@ -51653,7 +51653,7 @@ var ENGINE=(function(){
     v=Object.assign({id:'s'+n},v);if(v._s)delete v._s;var env=Object.assign({},c.env,{slots:Object.assign({},c.env.slots),sure:Object.assign({},c.env.sure)}),at=c.at+(c.at.slice(-1)===']'?'':'.')+v.id+'.';
     if(!/^\w+$/.test(v.id))c.bad('a scene id has only letters, digits and _');
     if(typeof v.when==='string')env.sure=surely(v.when,env.sure);
-    Object.keys(v.w||{}).forEach(function(k){role(v.w[k],v,k,{bad:function(m){c.en.bad.push({f:at+'w.'+k,m:m});},en:c.en,at:at+'w.'+k});if(/^~/.test(v.w[k])||v.w[k]&&v.w[k].maybe)env.slots[k]=1;else env.sure[k]=env.slots[k]=1;});
+    Object.keys(v.w||{}).forEach(function(k){if(/^[SV]$/.test(k))c.en.bad.push({f:at+'w.'+k,m:'{'+k+'} is '+(k==='S'?'the player':'the village')+' already, take another letter'});role(v.w[k],v,k,{bad:function(m){c.en.bad.push({f:at+'w.'+k,m:m});},en:c.en,at:at+'w.'+k});if(/^~/.test(v.w[k])||v.w[k]&&v.w[k].maybe)env.slots[k]=1;else env.sure[k]=env.slots[k]=1;});
     fields(c.en,v,Object.assign({},SCENE,KINDS[c.en.kind].scene),at,env);
     if(typeof v.b==='string')script(v,env,function(s,m){c.en.bad.push({f:at+(s||'b'),m:m});});
     return v;}
@@ -59703,7 +59703,7 @@ var TRAIN=(function(){
 
   /* ---- short trips: a few months, two actions, once a year ---- */
   function blocked(){return S.crisis&&S.crisis.active?'Not now':S.rogue&&S.rogue.active?'You’re on the run. That’s journey enough':'';}
-  function busy(){var e=S.en||{};return !!(e.wh||e.trs||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||S.ep&&S.ep.cur);}
+  function busy(){var e=S.en||{};return !!(e.wh||e.par||e.trs||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||S.ep&&S.ep.cur);}
   function tripBlock(){return S.age<8?'From age 8':away()?'You’re on the road already':busy()?'You’re in the middle of something':blocked()||(st().ty===curYear()?'You’ve been away this year':S.actions<TRIP?'Takes '+TRIP+' ⚡, you have '+S.actions:'');}
   function trip(k){var w=tripBlock();if(w||!F[k]){if(w)toast(w+'.');return false;}st().ty=curYear();S.actions-=TRIP;if(!play({st:'trip',k:k})){var L=gain(k,1);log('🎒 You were away for a few months, training. '+said(k,L),'good');toast('Back again. '+said(k,L));}save();return true;}
   function said(k,L){return F[k].n+(L.length?': '+L.join(', '):' grows')+'.';}
@@ -78511,10 +78511,10 @@ function tension(s){s=ensure(s);if(!s)return 0;var t=0;s.warGrudges.forEach(func
 
 /* ---------------- peace negotiations ---------------- */
 var TERMS={
-  borders:{status_quo:{n:'Status quo borders',d:0},return_occupied:{n:'Return occupied territory',d:12},cede_borderlands:{n:'Cede contested borderlands',d:-14},buffer_zone:{n:'Demilitarized buffer zone',d:4}},
-  reparations:{none:{n:'No reparations',d:0},modest:{n:'Modest supply indemnity',d:8},heavy:{n:'Heavy ryō and resource tribute',d:18},trade:{n:'Trade concessions',d:6}},
-  prisoners:{all_for_all:{n:'All-for-all prisoner swap',d:0},selective:{n:'Selective high-value exchange',d:3},ransom:{n:'Release for ransom',d:2},hold:{n:'Detain and hold as leverage',d:7}},
-  hostages:{none:{n:'No hostages',d:0},ward_exchange:{n:'Clan or noble ward exchange',d:3},nonaggression_seal:{n:'Mutual non-aggression seal',d:-2},kage_surety:{n:'Kage-level surety',d:6}}
+  borders:{status_quo:{n:'The border as it was before the war',d:0},return_occupied:{n:'The taken fields given back',d:12},cede_borderlands:{n:'The borderlands given up',d:-14},buffer_zone:{n:'No soldiers in the borderlands',d:4}},
+  reparations:{none:{n:'No payment',d:0},modest:{n:'Rice and timber for a year',d:8},heavy:{n:'Payment for everything that was broken',d:18},trade:{n:'Open roads for carts',d:6}},
+  prisoners:{all_for_all:{n:'All prisoners home',d:0},selective:{n:'Prisoners with a rank home first',d:3},ransom:{n:'Prisoners home for ransom',d:2},hold:{n:'No prisoners home yet',d:7}},
+  hostages:{none:{n:'Nobody vouching for it',d:0},ward_exchange:{n:'A guest from each side',d:3},nonaggression_seal:{n:'No attacks on each other',d:-2},kage_surety:{n:'Their Kage vouching for it',d:6}}
 };
 var CATS=['borders','reparations','prisoners','hostages'];
 var DEFAULT_TERMS={borders:'status_quo',reparations:'none',prisoners:'all_for_all',hostages:'none'};
@@ -78629,17 +78629,6 @@ function rogueAct(act,opts){var s=ensure();if(!s||!ROGUE_ACTS[act])return null;o
 
 /* ---------------- UI: existing modal helpers only ---------------- */
 function wpQ(m){try{if(typeof queueModal==='function')queueModal(m);}catch(e){SLERR(e,'war-peace');}}
-function termsText(t){return CATS.map(function(c){return c.charAt(0).toUpperCase()+c.slice(1)+': '+TERMS[c][t[c]].n;}).join(' · ');}
-function talksModal(){var s=ensure();if(!s)return;var t=s.warPeace.talks;if(!t||t.status!=='open')t=openTalks({});var ev=evaluate(t.terms,s);
-  var txt='Peace talks with '+wpVName(t.foe)+' ('+wpWarName(t.warId)+'). '+termsText(t.terms)+'. Your leverage '+ev.leverage+'/100 (war score '+(ev.parts.warScore>=0?'+':'')+ev.parts.warScore+', fronts '+(ev.parts.frontControl>=0?'+':'')+ev.parts.frontControl+', prisoners '+(ev.parts.prisoners>=0?'+':'')+ev.parts.prisoners+', exhaustion +'+ev.parts.exhaustion+', diplomacy '+(ev.parts.diplomacy>=0?'+':'')+ev.parts.diplomacy+', morale '+(ev.parts.morale>=0?'+':'')+ev.parts.morale+'). Your demands weigh '+ev.demand+'. '+(ev.accepts?'They would sign this.':ev.margin>=-12?'They would counter-offer.':'They would reject this.');
-  var ch=[];CATS.forEach(function(c){var keys=Object.keys(TERMS[c]),i=keys.indexOf(t.terms[c]),nx=keys[(i+1)%keys.length];
-    ch.push({text:'Change '+c+': '+TERMS[c][nx].n,fn:function(){setTerm(c,nx);talksModal();}});});
-  ch.push({text:'📜 Propose these terms',fn:function(){var r=propose();if(!r)return;
-    if(r.result==='accepted')wpQ({title:'🕊️ They accept',text:'The other side accepts your terms. '+termsText(t.terms)+'.',choices:[{text:'Sign the treaty',fn:function(){sign();}},{text:'Keep negotiating',fn:function(){talksModal();}}]});
-    else if(r.result==='counter')wpQ({title:'🤝 Counter-offer',text:'They will not sign that, but offer: '+termsText(r.counter)+'.',choices:[{text:'Accept the counter-offer',fn:function(){acceptCounter();}},{text:'Make a concession',fn:function(){concede();talksModal();}},{text:'Walk away',fn:function(){walkAway();}}]});
-    else wpQ({title:'🚫 Terms rejected',text:'They reject these terms outright. The war continues.',choices:[{text:'Soften the terms',fn:function(){concede();talksModal();}},{text:'Walk away',fn:function(){walkAway();}}]});}});
-  ch.push({text:'Walk away (war continues)',fn:function(){walkAway();}});
-  wpQ({title:'🕊️ Peace negotiations',tag:wpWarName(t.warId),text:txt,choices:ch});}
 function aftermathModal(){var s=ensure();if(!s)return;var a=s.warAftermath,mem=s.warMemorial,ts=traumaState(s);
   var txt='The '+wpWarName(a.lastWar)+' is over. Fallen remembered: '+mem.length+'. Trauma: '+ts.level+' ('+Math.round(a.trauma)+'). Village rebuilt: '+Math.round(a.rebuilt)+'%. Open grudges: '+s.warGrudges.filter(function(g){return g.active;}).length+'.';
   var ch=[];if(mem.length)ch.push({text:'🕯️ Visit the memorial stone',fn:function(){var m=mem.slice().sort(function(x,y){return x.visitedCount-y.visitedCount;})[0];recover('memorial',m.id);}});
@@ -78664,10 +78653,10 @@ try{if(typeof wtAttackEnd==='function'&&!wtAttackEnd.wp5a){var _wpAE=wtAttackEnd
     try{if(war&&war.kind==='c'){var roll=typeof R==='function'?R():1;if(res==='win'&&roll<0.35)capture('taken',{village:v,rank:out==='capital'?'jonin':'chunin',front:v,warId:war.w&&war.w.id});
       else if(res==='lose'&&roll<0.2)capture('lost',{village:wpS().village,rank:'chunin',front:v,warId:war.w&&war.w.id});}}catch(e){SLERR(e,'war-peace');}
     return out;};wtAttackEnd.wp5a=1;try{if(typeof WT!=='undefined'&&WT&&WT.attackEnd===_wpAE)WT.attackEnd=wtAttackEnd;}catch(e){SLERR(e,'war-peace');}}}catch(e){SLERR(e,'war-peace');}
-/* Kage "Negotiate peace": real multi-term talks instead of one dice roll (tests in headless keep the old path) */
+/* Kage "Negotiate peace": three days in the ferry house (parley.js) instead of one dice roll (tests in headless keep the old path) */
 try{if(typeof queueModal==='function'&&!queueModal.wp5a){var _wpQM=queueModal;queueModal=function(m){
     try{if(m&&!wpHeadless()&&Array.isArray(m.choices)&&/decision$/.test(String(m.title||''))&&typeof wIsHokage==='function'){
-      m.choices.forEach(function(c){if(c&&/^Negotiate peace/.test(String(c.text||''))){c.fn=function(){openTalks({});talksModal();};c.text='🕊️ Negotiate peace (treaty talks)';}});}}catch(e){SLERR(e,'war-peace');}
+      m.choices.forEach(function(c){if(c&&/^Negotiate peace/.test(String(c.text||''))){c.fn=function(){if(!window.PARLEY||!PARLEY.kage())toast('There’s nobody to talk to.');};c.text='🕊️ Talk peace';}});}}catch(e){SLERR(e,'war-peace');}
     return _wpQM.apply(this,arguments);};queueModal.wp5a=1;}}catch(e){SLERR(e,'war-peace');}
 /* rogue war actions: remember which action is under way so its impact can be classified */
 var wpPending=null;
@@ -78693,7 +78682,7 @@ var API={version:'5A',ensure:ensure,TERMS:TERMS,CATS:CATS,
   memorial:{remember:remember,list:function(s){s=ensure(s);return s?s.warMemorial:[];}},
   aftermath:{open:openAftermath,visit:function(id){return recover('memorial',id);},recover:recover,rebuild:rebuild,trauma:traumaState,modal:aftermathModal},
   grudges:{add:addGrudge,year:grudgeYear,tension:tension},
-  peace:{open:openTalks,setTerm:setTerm,leverage:leverage,evaluate:evaluate,propose:propose,counterOffer:counterOffer,acceptCounter:acceptCounter,concede:concede,walkAway:walkAway,sign:sign,modal:talksModal},
+  peace:{open:openTalks,setTerm:setTerm,leverage:leverage,evaluate:evaluate,propose:propose,counterOffer:counterOffer,acceptCounter:acceptCounter,concede:concede,walkAway:walkAway,sign:sign},
   rogue:{act:rogueAct,acts:Object.keys(ROGUE_ACTS)},yearly:yearly};
 if(typeof window!=='undefined')window.WAR_PEACE=API;
 })();
@@ -86679,7 +86668,7 @@ var APPR=(function(){
   function nm(en){return en.data.nm;}
   function state(id){try{var s=WLEDGER.actorStatus(id,S);return tcDead(id)||s&&s.state==='dead'?'dead':s&&!s.available?s.state||'missing':'ok';}catch(x){SLERR(x,'apprentice');if(window.SL_DEBUG)throw x;return 'ok';}}
   function foe(id){return !!(S.rogue&&S.rogue.active)||tcHostile(id);}
-  function busy(){return cur()||S.en&&(S.en.ls||S.en.iv||S.en.wh||S.en.trs);}
+  function busy(){return cur()||S.en&&(S.en.ls||S.en.iv||S.en.wh||S.en.par||S.en.trs);}
 
   /* ---- may I ask? '' or the reason ---- */
   function block(en){
@@ -87632,7 +87621,7 @@ var CLOAK=(function(){
   var IDS={};function cid(x){x=String(x).replace(/^char_/,'');if(IDS[x])return IDS[x];var c='char_'+x;if(!CHAR[c])c=Object.keys(CHAR).filter(function(k){return k.indexOf('char_'+x+'_')===0;})[0]||c;return IDS[x]=c;}
   function nm(id){return CHAR[id]?CHAR[id].name.split(' ')[0]:'somebody';}
   function cur(){return S&&S.en&&S.en.ck||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.wh||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.wh||e.par||e.trs));}
   function side(){var k=ck();return k.out||!k.side?null:k.side;}
   function clean(){Object.keys(S.en&&S.en.f||{}).forEach(function(x){if(/^(red|peace)\./.test(x))delete S.en.f[x];});}
   /* three older scenes hand out the cloak; here it becomes a membership */
@@ -88261,7 +88250,7 @@ var HOUSE=(function(){
   function gone(){var f=S.ledger&&S.ledger.flags||{},y=curYear();return S.clan==='clan_uchiha'&&y>=70&&!(f['massacre.occurred']===false||f['massacre.refuge']||S.arc&&(S.arc.prev&&S.arc.prev[70]||S.arc.f&&S.arc.f.uchihaSafe)||f['world.uchiha_accord'])||f['massacre.occurred']===true&&S.clan==='clan_uchiha';}
   function on(){return !!(S&&S.alive&&S.clan&&S.clan!=='clanless'&&CLAN[S.clan]&&!NOT.test(S.clan)&&!bjWS()&&S.village!=='village_none'&&!(S.rogue&&S.rogue.active)&&!gone());}
   function cur(){return S&&S.en&&S.en.hs||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.ln||e.wh||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.ln||e.wh||e.par||e.trs));}
   function v(k){return hs().v[k];}
   function away(k){var s=hs().split;return !!s&&s.r===k;}
   function wrong(a,b){return hs().g.some(function(x){return x.a===a&&(!b||x.b===b);});}
@@ -88988,7 +88977,7 @@ var AFFAIR=(function(){
     var a=af(),y=curYear();if(a.cur||a.y!=null&&y-a.y<PAUSE)return null;var L=E.list('affair').map(function(x){return x.id;}).filter(function(i){return !a.done[i]&&!(i==='loan'&&S.village==='village_suna');}); // no field by the river in the desert
     return L.length?L[Math.floor(E.roll('afn'+(a.gen||0)+Object.keys(a.done).length)*L.length)]:null;}
   function cur(){return S&&S.en&&S.en.af||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.wh||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.wh||e.par||e.trs));}
   function wait(){var c=af().cur;if(TRAIN.away())return 'You’re on the road';if(S.crisis&&S.crisis.active)return 'Something bigger is going on';if(c&&c.l===curYear())return 'It needs time. Come back next year';return '';}
   function plan(raw){if(!on()||!E.manual()||S.age<16||(RANK_IDX[S.rank]||0)<RANK_IDX.genin)return null;E.state();if(af().end)return null;var c=af().cur,id=c?c.id:due(),s=id&&next(id);return s&&(raw||!wait())?{id:id,s:s}:null;}
 
@@ -89418,7 +89407,7 @@ var HEARTH=(function(){
     if(!L.length)return null;if(L.indexOf('rice')>=0)return 'rice';L=L.filter(function(i){var s=scenes().filter(function(q){return q.id===i;})[0];return E.test(s.if,E.plain(entry().id));});
     return L.length?L[Math.floor(E.roll('whn'+h.w+h.done.length)*L.length)]:null;}
   function cur(){return S&&S.en&&S.en.wh||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.cur||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.af||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.cur||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.af||e.trs||e.par));}
   function wait(h){if(TRAIN.away())return 'You’re on the road';if(S.crisis&&S.crisis.active)return 'Something bigger is going on';if(h&&!h.over&&h.l!=null&&curYear()-h.l<(String(h.w).indexOf('c:')===0?2:1))return 'It’s quiet in your street this year';return '';}
   function plan(raw){if(!home()||!E.manual()||S.age<7||!S.wh||S.wh.v!==S.village||!S.wh.w)return null;var h=wh(),id=next(h);return id&&(raw||!wait(h))?id:null;}
 
@@ -89728,6 +89717,362 @@ It gets dark, and nobody goes in. At eleven everybody looks up, out of habit.
 > Stay sitting there until it’s light => [street.3:You aren’t alone. There are eleven of you, and a hen.|You’re the last one. Somebody’s left you a blanket, without a word.] -> end ; ?street.3? streetend:together ; ?!street.3&street.2? streetend:tired ; ?!street.2? streetend:bitter ; happy+3 ; streetmark:After {warname} somebody sat outside until it got light. ; log:The war’s over. You sat in the street until it got light.`}
 ]}}});
 
+/* ---------- parley.js: the peace talks ----------
+   Three days and two nights in a ferry house in the middle of a river, texts in parley-scenes.js (kind `parley`). Nobody clicks terms in a menu: what you say becomes what's on the sheet, and the envoy of the other side remembers how you said it.
+   Who sits there: a Kage who chose “Negotiate peace” in a world war (signing ends it), or in its last year a jōnin with a reason to be sent (the war ends as it's told, the sheet is yours).
+   Three envoys, one per war, and each needs something else: `list` a name on your list of prisoners, `hill` the hill where their people lie, `tired` to come home with something for once.
+   war-peace.js still owns the terms, what they weigh and the treaty. Here it's only: how the war stands minus what you demand, plus trust, plus what the envoy needs. Never a dice roll, never a number on the screen.
+   S.pt = {v, w: war id, n: its name, f: the enemy, as: kage|sent, y, kind, t: trust 0-5, e/g/o: {n,x,by} envoy, your guard, ferry house, l: day 0-4 or null, terms, tries, had:[kinds], mk:[{y,t}], old:{how the last one ended}, hill, gen}. */
+var PARLEY=(function(){
+  var E=ENGINE,EP=EPISODE,P=function(){return window.WAR_PEACE&&WAR_PEACE.peace;},
+    DAYS=['ferry','kitchen','names','barrel','paper'],AGE={list:[60,68],hill:[27,33],tired:[43,52],g:[19,22],o:[55,66]},PERS={list:'serious',hill:'fierce',tired:'witty',g:'loyal',o:'serious'},
+    M_=['Genzō','Hisashi','Morio','Sadao','Tamotsu','Yoshirō','Kansuke','Teppei'],F_=['Sumie','Chiyoko','Tomoe','Natsuko','Kazue','Setsu','Mineko','Ayako'],
+    CARD={ferry:'There’s a house in the middle of the river, and a barrel for the weapons.',kitchen:'It’s the first night. There’s a light on in the kitchen.',names:'The second day. Two lists are lying on the table.',barrel:'Somebody’s standing next to your bed with a lantern.',paper:'The third day. The sheet’s nearly full.',after:'There’s a letter. Brown paper, a bit damp.'},
+    WANT={list:['prisoners',['all_for_all'],['hold','selective']],hill:['borders',['buffer_zone','cede_borderlands'],['return_occupied']],tired:['hostages',['nonaggression_seal'],['kage_surety']]},
+    SHEET={status_quo:'The border runs where it ran before the war',return_occupied:'The fields that were taken are given back',cede_borderlands:'The hill and the fields behind it change hands',buffer_zone:'No soldiers on the hill and in the fields, from neither side',
+      all_for_all:'All prisoners go home',selective:'Prisoners with a rank go home, the others later',ransom:'Prisoners go home when they’re paid for',hold:'The prisoners stay where they are for now',
+      none:'',modest:'Rice and timber for one year',heavy:'Payment for everything that’s broken',trade:'The roads are open for carts',
+      ward_exchange:'One guest from each side lives with the other',nonaggression_seal:'Neither village attacks the other',kage_surety:'{K} vouches for all of it in person'},
+    SORE={borders:'the line about the border',prisoners:'the line about the prisoners',reparations:'the line about the money',hostages:'the line about who vouches for it'};
+  function raw(){var p=S&&S.pt;return p&&typeof p==='object'&&!Array.isArray(p)&&p.v===S.village?p:null;}
+  function pt(){var p=raw();if(!p)p=S.pt={v:S.village};p.had=Array.isArray(p.had)?p.had:[];p.mk=Array.isArray(p.mk)?p.mk:[];p.terms=p.terms&&typeof p.terms==='object'?p.terms:{};return p;}
+  function home(){return !!(S&&S.alive&&S.village&&S.village!=='village_none'&&!bjWS()&&!(S.rogue&&S.rogue.active));}
+  function war(){var w=null;try{w=wtWars().filter(function(q){return q.kind==='c'&&q.fronts.length;})[0];}catch(x){SLERR(x,'parley');}return w||null;}
+  function done(w){var r=S.wars&&S.wars[w.w.id];return !!(r&&(r.out==='prevented'||r.treaty||(r.out==='peace'||r.out==='victory')&&r.e<curYear()));}
+  function pick(L,q){return L[Math.floor(E.roll(q)*L.length)];}
+  function title(v){return (VILLAGES[v]&&VILLAGES[v].kage)||'Kage';}
+  function on(){var p=raw();return !!(p&&p.l!=null&&p.e);}
+
+  /* why it's you they send */
+  function why(f){
+    var h=S.wh;if(h&&h.v===S.village&&h.f===f&&h.kind)return 'street';
+    var n=S.npc||{};if(Object.keys(n).some(function(i){return CHAR[i]&&CHAR[i].village===f&&n[i].rel>=40&&canonAlive(i);}))return 'friend';
+    if((S.stats&&S.stats.intelligence||0)>=70)return 'head';
+    if((S.rep||0)>=150)return 'name';return '';}
+  function foe(w){var h=S.wh;if(h&&h.v===S.village&&w.fronts.indexOf(h.f)>=0)return h.f;return w.fronts.slice().sort(function(a,b){return wtStr(w,a)-wtStr(w,b);})[0];}
+  function sent(){ // the last year of the war, a jōnin with a reason, and not with a Kage's hat on
+    if(!home()||S.age<18||!(RANK_IDX[S.rank]>=5)||wIsHokage())return null;var w=war();if(!w||curYear()!==w.w.e||w.w.e<=w.w.s||done(w))return null;
+    var p=raw();if(p&&p.sw===w.w.id)return null;var f=foe(w);return why(f)?{w:w,f:f}:null;}
+  function person(k,q,used){var a=AGE[k],x=E.roll(q+'x')<.5?'m':'f',L=x==='m'?M_:F_,j=Math.floor(E.roll(q+'n')*L.length),i=0;while(used.indexOf(L[j])>=0&&i++<L.length)j=(j+1)%L.length;used.push(L[j]);return {n:L[j],x:x,by:curYear()-a[0]-Math.floor(E.roll(q+'a')*(a[1]-a[0]+1))};}
+  function begin(as){ // true when there's something to sit down for
+    if(on())return true;var w=war();if(!home()||!w||!P())return false;var p=pt(),s=as==='kage'?null:sent();if(as!=='kage'&&!s)return false;
+    var f=s?s.f:foe(w);if(!P().open({foe:f}))return false;
+    var same=p.w===w.w.id&&p.f===f&&p.e,q='pt'+w.w.id+(p.gen||0),used=[String(S.name).split(' ')[0]];
+    Object.keys(S.wh&&S.wh.p||{}).forEach(function(k){used.push(S.wh.p[k].n);});
+    if(same)p.tries=(p.tries||1)+1;else{var K=['list','hill','tired'].filter(function(k){return p.had.indexOf(k)<0;});if(!K.length)K=['list','hill','tired'];
+      p.kind=pick(K,q+'k');p.had.push(p.kind);p.tries=1;p.e=person(p.kind,q+'e',used);p.g=person('g',q+'g',used);p.o=p.o&&curYear()-p.o.by<80?p.o:person('o',q+'o',used);p.old=null;
+      var h=S.wh,L=wdRegionsOf(S.village).filter(function(r){return r[0]!==WT_CAPR[S.village];});p.hill=h&&h.v===S.village&&h.f===f&&h.town||(L.length?pick(L,q+'h')[1]:'the border');}
+    p.w=w.w.id;p.n=w.w.n;p.f=f;p.as=as==='kage'?'kage':'sent';p.y=curYear();p.t=same?clamp(p.t||1,0,3):1;p.l=0;p.terms={};p.ok=0;p.by=s?why(f):'';
+    var F=E.state().f||{};Object.keys(F).forEach(function(k){if(k.indexOf('table.')===0)delete F[k];}); // the three days start from the beginning
+    return true;}
+
+  /* ---- what the sheet weighs ---- */
+  function terms(){var p=pt(),o={};P()&&WAR_PEACE.CATS.forEach(function(c){o[c]=p.terms[c]||{borders:'status_quo',reparations:'none',prisoners:'all_for_all',hostages:'none'}[c];});return o;}
+  function wish(t){var p=pt(),w=WANT[p.kind];if(!w)return 0;return w[1].indexOf(t[w[0]])>=0?1:w[2].indexOf(t[w[0]])>=0?-1:0;}
+  function score(t){var p=pt();t=t||terms();if(!P())return 0;var w=wish(t);return lev()-45-P().evaluate(t).demand+((p.t==null?1:p.t)-1)*6+(w>0?14:w<0?-14:0);}
+  function level(){var s=score();return s>=0?'sign':s>=-16||pt().ok?'almost':'far';}
+  function sore(){var t=terms(),p=pt(),w=WANT[p.kind],T=WAR_PEACE.TERMS,b=null,d=0;if(w&&wish(t)<0)return w[0];WAR_PEACE.CATS.forEach(function(c){if(T[c][t[c]].d>d){d=T[c][t[c]].d;b=c;}});return b;}
+  function soften(){var c=sore();if(!c)return false;var t=terms(),S_={return_occupied:'buffer_zone',buffer_zone:'status_quo',heavy:'modest',modest:'trade',trade:'none',hold:'all_for_all',selective:'all_for_all',ransom:'all_for_all',kage_surety:'nonaggression_seal',ward_exchange:'none'}[t[c]];if(!S_)return false;pt().terms[c]=S_;return true;}
+  function lev(){if(!P())return 50;var l=P().leverage();return l.total-l.parts.diplomacy*.75+(l.parts.exhaustion-5)*1.6;} // rank and name count for little here, what you say does. Nobody’s tired of a war in its first year
+
+  /* ---- the engine ---- */
+  function cur(){return S&&S.en&&S.en.par||null;}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.cur||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.af||e.trs||e.wh));}
+  function wait(){if(TRAIN.away())return 'You’re on the road';if(S.crisis&&S.crisis.active)return 'Something bigger is going on';return '';}
+  function next(){ // which scene stands open, whatever else is going on
+    if(!home()||!E.manual())return null;var p=raw();if(on())return DAYS[p.l];if(sent())return 'ferry';
+    var o=p&&p.old;return o&&!o.seen&&curYear()-o.y>=4&&S.age>=12&&!fighting(o.f)?'after':null;}
+  function fighting(f){try{return wtWars().some(function(w){return w.fronts.indexOf(f)>=0;});}catch(x){SLERR(x,'parley');return false;}}
+  function plan(){return wait()?null:next();}
+  E.kind('parley',{title:'The peace talks',icon:'🕊️',order:59.95,fields:{title:'str!',icon:'str',scenes:'scenes!'},scene:{'if':'cond'},
+    scenes:function(en){return en.data.scenes;},skip:function(){return true;},block:function(){return 'comes when there’s somebody to talk to';},label:function(m){return m.en.data.title;},
+    check:function(en,bad){en.data.scenes.forEach(function(s){if(!CARD[s.id])bad('scenes','the day '+s.id+' has no line for its card');});},
+    played:function(m,e){var c=e.par,p=pt();if(!c)return;back(e,c);if(c.id==='after'){if(p.old)p.old.seen=1;return;}if(p.l==null)return;p.l++;if(p.l>=DAYS.length)off();}}); // the last day always ends in a seal or on the ferry
+  function back(e,c){e.last=c.b.last;e.kind=c.b.kind;e.mood=c.b.mood;e.par=null;if(c.b.cur)e.cur=c.b.cur;if(c.b.off)e.off=c.b.off;}
+  [['envoy','e'],['guard','g'],['ferry','o']].forEach(function(r){E.role('parley_'+r[0],function(){var p=raw();return p&&p[r[1]]?['parface:'+r[1]]:[];});});
+  var _ext=EP.EXT.person;EP.EXT.person=function(k,id,mk){
+    if(k!=='parface')return _ext?_ext.apply(this,arguments):null;var p=raw(),o=p&&p[id];if(!o)return null;
+    return mk('parface:'+id,{id:'pt_'+id+'_'+o.n,name:o.n,age:Math.max(16,curYear()-o.by),sex:o.x,pers:PERS[id==='e'?p.kind:id],alive:true,village:id==='e'?p.f:id==='o'?'village_none':S.village},'mate',{bond:50});};
+  function word(n,say,f){E.condition(n,{args:'',say:function(){return say;},fn:function(){var p=raw();return !!(p&&f(p));}});}
+  word('forlist','the envoy is looking for a name',function(p){return p.kind==='list';});word('forhill','the envoy’s people lie on the hill',function(p){return p.kind==='hill';});word('fortired','the envoy was sent to fail',function(p){return p.kind==='tired';});
+  word('sentthere','you were sent',function(p){return p.as==='sent';});word('satbefore','you’ve sat here before',function(p){return p.tries>1;});
+  word('theysign','they would sign this',function(){return level()==='sign';});word('almostthere','one line is too much',function(){return level()==='almost';});word('farapart','far too much',function(){return level()==='far';});
+  word('softline','there’s a line that could go',function(){return !!sore();});word('ahead','the war’s going well',function(){return lev()>=58;});word('behind','the war’s going badly',function(){return lev()<42;});
+  word('unsigned','nobody signed',function(p){return !!(p.old&&!p.old.s);});word('wassigned','it was signed',function(p){return !!(p.old&&p.old.s);});word('theirletter','the letter is for somebody who’s gone',function(p){return !!(p.old&&p.old.heir);});
+  ['street','friend','head','name'].forEach(function(k){word('sentby_'+k,'why they sent you: '+k,function(p){return p.by===k;});});
+  E.condition('believed',{args:'num',say:function(a){return 'the envoy believes you, from '+a[0];},check:function(a){return /^[0-5]$/.test(a[0])?'':'must be 0 to 5';},fn:function(a){var p=raw();return !!p&&(p.t==null?1:p.t)>=+a[0];}});
+  var KEYS=Object.keys(SHEET).filter(function(k){return k!=='none';});
+  E.condition('agreed',{args:'word',say:function(a){return 'on the sheet: '+a[0];},check:function(a){return KEYS.indexOf(a[0])>=0?'':'nothing like that can be on the sheet';},fn:function(a){var p=raw();if(!p)return false;var t=p.l==null&&p.old&&p.old.terms||p.terms||{};return Object.keys(t).some(function(c){return t[c]===a[0];});}});
+  E.word('foev',{fn:function(){var p=raw();return p&&p.f?vname(p.f):'the other side';}});E.word('theirkage',{fn:function(){var p=raw();return 'the '+title(p&&p.f);}});E.word('homekage',{fn:function(){return 'the '+title(S.village);}});
+  E.word('thehill',{fn:function(){var p=raw();return p&&p.hill||'the border';}});E.word('thatwar',{fn:function(){var p=raw();return 'the '+String(p&&p.n||'war').replace(/^the /i,'');}});
+  E.word('lostone',{fn:function(){var p=raw(),L=['Jun','Sōta','Riku','Kei'].filter(function(n){return n!==String(S.name).split(' ')[0];});return L[EP.hash('lost'+(p&&p.w||'')+(p&&p.e&&p.e.n||''))%L.length];}});
+  E.word('sheet',{check:function(a){return SORE[a]?'':'must be borders, prisoners, reparations or hostages';},fn:function(a){var x=SHEET[terms()[a]];return x?x.replace('{K}',up('the '+title(pt().f)))+'.':'';}});
+  E.word('soreline',{fn:function(){var c=sore();return c?SORE[c]:'the whole of it';}});
+  function up(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  E.effect('believe',{check:function(a){return /^[+-][12]$/.test(String(a||''))?'':'must look like believe:+1';},fn:function(a,C){var p=pt(),b=p.t==null?1:p.t;p.t=clamp(b+ +a,0,5);var n=p.e&&p.e.n||'The envoy';return p.t>b?'🤝 '+n+' believes you a bit more':p.t<b?'🧊 '+n+' believes you a bit less':'';}});
+  E.effect('onsheet',{check:function(a){return KEYS.indexOf(a)>=0||a==='nomoney'||a==='noward'?'':'nothing like that can be on the sheet';},fn:function(a){var p=pt();if(a==='nomoney')p.terms.reparations='none';else if(a==='noward')p.terms.hostages='none';else WAR_PEACE.CATS.forEach(function(c){if(WAR_PEACE.TERMS[c][a])p.terms[c]=a;});return a==='nomoney'||a==='noward'?'':'📜 '+SHEET[a].replace('{K}',up('the '+title(p.f)));}});
+  E.effect('crossout',{check:none,fn:function(){return soften()?'📜 One line’s gone':'';}});
+  E.effect('giveway',{check:none,fn:function(){var n=0;while(score()<0&&soften())n++;return n?'📜 '+(n>1?'Some lines are':'One line’s')+' gone':'';}});
+  E.effect('sitdown',{check:none,fn:function(){pt().ok=1;return '';}});
+  E.effect('sealit',{check:none,fn:seal});E.effect('breakoff',{check:none,fn:function(){off();return '';}});
+  E.effect('tablemark',{check:function(a){return /^(?:.|\n){10,160}$/.test(String(a||''))?'':'must be a sentence of 10 to 160 letters';},fn:function(a,C){pt().mk.push({y:curYear(),t:EP.text(String(a),C)});return '';}});
+  E.effect('coolgrudge',{check:function(a){return !a||/^\d+$/.test(a)?'':'must be a number';},fn:function(a){var p=pt();cool(p.old?p.old.f:p.f,+(a||20));return '🕊️ Somebody in '+vname(p.old?p.old.f:p.f)+' will tell it differently';}});
+  function none(){return '';}
+  function cool(f,n){(S.warGrudges||[]).forEach(function(g){if(g.holder===f&&g.against===S.village){g.heat=Math.max(0,(g.heat||0)-n);if(!g.heat)g.active=false;}});}
+
+  /* ---- how it ends ---- */
+  function seal(){
+    var p=pt(),s=S,t=s.warPeace&&s.warPeace.talks;if(!t||t.status!=='open'||t.foe!==p.f)t=P().open({foe:p.f});if(!t){off();return '';}
+    var T=terms(),rec=s.wars&&s.wars[p.w],was=rec?{e:rec.e,out:rec.out}:null,money=s.ryo;t.terms=T;t.agreedCounter=true;var r=P().sign();
+    if(!r||r.result!=='signed'){off();return '';}
+    rec=s.wars&&s.wars[p.w];if(rec){rec.kt=title(s.village);rec.vn=rec.vn||vname(s.village);rec.treaty=1;if(p.as==='sent'){rec.out=was&&was.out||'canon';}}
+    if(p.as==='sent'&&s.ryo>money)s.ryo=money+Math.round((s.ryo-money)/10); // it's the village that's paid, not you
+    if(p.t>=3)cool(p.f,15);close(1,T);return '🕊️ It’s signed';}
+  function off(){var p=pt();if(p.l==null)return;var t=S.warPeace&&S.warPeace.talks;if(t&&t.status==='open')P().walkAway();close(0,terms());}
+  function close(s,T){var p=pt();p.old={y:curYear(),f:p.f,s:s,t:p.t,terms:T,seen:0};if(p.as==='sent'||s)p.sw=p.w;p.l=null;}
+
+  /* ---- the years ---- */
+  function year(){var p=S.pt;if(!p||typeof p!=='object')return;if(p.v!==S.village){if(!cur())S.pt=null;return;}
+    if(p.l==null||p.y===curYear())return;var c=cur(),e=S.en;if(c){e.cur=null;back(e,c);}off();log('🛶 You never went back to the ferry house. The other side waited one more day, and then somebody folded up the map.','bad');}
+  var _ag=ageUp;ageUp=function(){var a=S&&S.age,r=_ag.apply(this,arguments);if(S&&S.alive&&S.age!==a)try{year();}catch(x){SLERR(x,'parley');if(window.SL_DEBUG)throw x;}return r;};
+  /* the letter from the ferry house finds the next one in the family */
+  function carry(o,n){if(!o||!o.pt||o.pt.v!==n.village)return;var p=n.pt=JSON.parse(JSON.stringify(o.pt));p.gen=(p.gen||0)+1;p.l=null;if(p.old)p.old.heir=1;}
+  var _co=continueAs;continueAs=function(){var o=S,r=_co.apply(this,arguments);if(r!==false&&S&&S!==o&&o)try{carry(o,S);save();}catch(x){SLERR(x,'parley');if(window.SL_DEBUG)throw x;}return r;};try{famAPI.continueAs=continueAs;}catch(x){SLERR(x,'parley');}
+
+  /* ---- playing ---- */
+  function go(){
+    if(busy()){toast('You’re in the middle of something.');return false;}var id=plan();if(!id)return false;if(id==='ferry'&&!on()&&!begin('sent'))return false;
+    var e=E.state(),m=E.moments().filter(function(x){return x.kind==='parley'&&x.d.id===id;})[0],c={id:id};if(!m)return false;delete e.d[m.k];
+    c.b={last:e.last==null?null:e.last,kind:e.kind||null,mood:e.mood||null,cur:e.cur||null,off:e.off||null};e.par=c;e.cur=null;if(!E.start(m.k)){back(e,c);return false;}if(!HEADLESS)E.show();save();return true;}
+  /* the Kage's choice in the war council */
+  function kage(){if(!begin('kage'))return false;if(!go())toast('They’re waiting at the ferry house. You’ll find it on the War tab.');return true;}
+  function html(){
+    if(!home()||!E.manual())return '';var p=raw(),n=next();if(!n&&!(p&&p.mk.length))return '';
+    return '<div class="card" id="pt-card"><b>🕊️ The ferry house</b>'+(p&&p.mk&&p.mk.length?'<div class="af-mk">'+p.mk.slice(-3).map(function(m){return '<small class="muted">Year '+m.y+': '+esc(m.t)+'</small>';}).join('')+'</div>':'')+
+      (cur()?'<button class="btn" data-pt="on">Go on</button>':n?'<button class="btn" data-pt="go"'+(plan()?'':' disabled')+'>'+label(n)+'</button><div class="muted">'+esc(plan()?CARD[n]:wait()+'.')+'</div>':'')+'</div>';}
+  function label(n){return n==='after'?'Open the letter':n==='ferry'?'Cross to the ferry house':'Go on with the talks';}
+  var _h=wtHTML;wtHTML=function(){var t=_h.apply(this,arguments);try{var c=html();if(c){var i=t.indexOf('</h2>');t=i<0||!next()?t+c:t.slice(0,i+5)+c+t.slice(i+5);}}catch(x){SLERR(x,'parley');if(window.SL_DEBUG)throw x;}return t;};
+  function click(g){if(g==='go')go();else if(g==='on')E.show();if(!modalOn)render();}
+  if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-pt]');if(!b||b.disabled||modalOn)return;click(b.getAttribute('data-pt'));});
+  E.source('parley',{title:'The peace talks',cards:function(){
+      if(!home()||!E.manual()||S.crisis&&S.crisis.active)return [];if(cur())return [{i:'🕊️',t:'The ferry house',d:'You are in the middle of it.',b:'Continue',p:96,g:'pt|on'}];var n=plan();
+      return n?[{i:'🕊️',t:n==='after'?'A letter from the ferry house':'The peace talks',d:CARD[n],b:n==='after'?'Open':'Go',p:n==='after'?78:on()?95:90,g:'pt|go'}]:[];},
+    rows:function(){if(!home())return [];var n=next();return [{k:'parley',id:n||'none',t:'The peace talks',s:n&&!wait()?'now':'wait',r:n?wait()||n:'no war that could end, or nobody who’d send you'}];}});
+  return {state:pt,raw:raw,plan:plan,next:next,go:go,kage:kage,begin:begin,cur:cur,year:year,carry:carry,html:html,click:click,why:why,sent:sent,score:score,level:level,terms:terms,sore:sore,DAYS:DAYS,CARD:CARD,WANT:WANT,SHEET:SHEET};
+})();
+window.PARLEY=PARLEY;
+
+/* The peace talks (kind `parley`, parley.js). N the envoy of the other side, G the young guard from your own village, O who owns the ferry house.
+   Three envoys: `forlist` has somebody on your list of prisoners, `forhill` left people lying on a hill, `fortired` was sent because it has never worked.
+   `onsheet:` writes a line of the treaty, `believe:` is what N thinks of you. At the end `theysign`, `almostthere` or `farapart`. */
+ENGINE.pack('The peace talks',{parley:{
+table:{title:'The peace talks',icon:'🕊️',scenes:[
+{id:'ferry',w:{N:'parley_envoy',G:'parley_guard',O:'parley_ferry'},t:'The Short Leg',p:'A ferry house, in the middle of the river',b:`
+# river @O
+In the middle of the river there’s a house on posts. It belongs to neither bank, and that’s why it’s the only one for miles that’s still standing.
+?!satbefore| “Your village owes me for three hundred and eleven crossings,” says {O}, who runs it. “Theirs owes me for three hundred and six. I’ve written it all down. Weapons go in the barrel.”
+?satbefore| “You again,” says {O}. “It’s three hundred and forty by now. Weapons go in the barrel.”
+?kage| You’re {homekage}. The barrel doesn’t mind.
+?sentthere&sentby_street| At home they’ve sent you because somebody in your street comes from over there, and because you once behaved decently to somebody from over there. It’s the shortest list of reasons you’ve ever been given.
+?sentthere&sentby_friend| At home they’ve sent you because you know somebody over there, and like them. Nobody said it as if it were a good thing.
+?sentthere&sentby_head| At home they’ve sent you because you read what you sign. Apparently that narrowed it down.
+?sentthere&sentby_name| At home they’ve sent you because people have heard of you, over there as well. Nobody’s told you what exactly they’ve heard.
+{^G}’s come along to look after you. {^G.he} puts {G.his} weapons in the barrel one by one, and hasn’t said a word since the bank. {^G.his} brother fell near {thehill}.
+> Put yours in as well => It takes a while. {^O} counts under {O.his} breath. “Thirty-one altogether,” {O.he} says. “I want thirty-one going out again.” -> table
+> ?kage| Put your hat in on top => {^O} takes it out again and hangs it on a nail. “That’s not a weapon,” {O.he} says. “It only gets people killed.” Somebody on the other side of the room laughs, and then pretends to have a cough. -> table ; believe:+1
+> “Is the barrel really necessary?” => “The last ones asked that as well,” says {O}, and looks at the floor. There’s a place where the boards are darker than the rest. -> table
+# table @N
+The table’s got four legs, and one of them’s too short. On the other side of it sits {N} from {foev}.
+?forlist| {^N}’s got ink on {N.his} fingers and has brought seven pencils, all of them exactly the same length. {^N.he}’s run the stores over there for thirty years. Nobody’s ever asked {N.him} to end a war before.
+?forhill| {^N}’s young for this. There’s mud on {N.his} boots that hasn’t had time to dry, and {N.he}’s got a map under {N.his} arm that {N.he} doesn’t put down.
+?fortired| {^N}’s brought {N.his} own cushion. “This is my fifth war to end,” {N.he} says. “The cushion’s from the second. None of them came to anything.”
+?satbefore| “You haven’t slept,” says {N}. “Nor have you,” you say. That’s the friendliest thing that’s been said between your villages since the last time.
+When {N} leans on the table, your side goes up. When you lean on it, {N.his} side does.
+> Fold up your speech and push it under the leg => It’s the speech that they gave you to take along. {^N} bends down, reads the first line of it upside down, and pushes {N.his} own in on top. The table stands. -> map ; believe:+1 ; keep:speeches
+> “Which side would you rather have?” => {^N} gets up, walks round the table, sits down next to you and looks out at the river for a bit. “You’ve got the better view,” {N.he} says. Then {N.he} goes back, because there are people watching from both banks. -> map ; believe:+1
+> Lean on it => So the whole first hour slopes towards {N}. Your tea gets there before you do. {^N} moves {N.his} papers, and doesn’t say anything about it, and writes something down. -> map ; believe:-1
+# map @N
+Then there’s the map. Somebody’s drawn the border on it in red, and rubbed it out, and drawn it again, so often that the paper’s as thin as an onion skin.
+“Here,” says {N}, and puts a finger down near {thehill}.
+?forlist| “I don’t mind where it goes,” {N.he} says. “I ought to. It’s number one on my list. What I’m here for is number two.”
+?forhill| The finger stays there for longer than it would have to. It isn’t on the name. It’s on the hill next to it.
+?fortired| “This is where we’ll fall out,” {N.he} says. “It’s always the map. I’ve brought a book for afterwards.”
+> “It goes back to where it was before the war.” => {^N} measures it with two fingers. “Then it was all for nothing,” {N.he} says. “Yes,” you say. That goes on the sheet too, in other words. -> dusk ; onsheet:status_quo
+> ?!behind| “You’re standing on our fields. You leave them.” => “Some of us are lying in them,” says {N}. “How do they leave?” For a while nobody writes anything. Then {N} does. -> dusk ; onsheet:return_occupied ; believe:-1
+> “Nobody gets it. No soldiers, not yours and not ours. Sheep, if you like.” => “Whose sheep?” asks {N}. You talk about sheep for an hour and a half. It’s the best hour and a half of the day. -> dusk ; onsheet:buffer_zone ; believe:+1
+> “Keep the hill. And the fields behind it.” => It’s gone very quiet. {^G}, by the door, has turned white. “Write that down quickly,” says {N}, “before one of us wakes up.” -> dusk ; onsheet:cede_borderlands ; believe:+1
+# dusk @O
+In the evening there’s one black line on the map instead of the red ones. Both sides sleep in the same room, with a paper wall down the middle. {^O} puts out the lamp.
+“Somebody over there snores,” {G} says in the dark.
+“Somebody over here as well,” says a voice from the other side of the wall.
+> Try to sleep => It works, for about an hour. -> end ; log:You sat down with {N} from {foev} in a ferry house, to talk about ending {thatwar}.`},
+
+{id:'kitchen',w:{N:'parley_envoy',O:'parley_ferry'},t:'Pickled Radish',p:'The kitchen, at night',b:`
+# stove @N
+There’s a light on in the kitchen. {^N}’s sitting there in {N.his} socks with a pot of pickled radish, eating it with {N.his} fingers. One of the socks has a hole in it.
+“If anybody asks, I’m not here,” says {N}.
+“Nor am I,” you say.
+?forlist| Next to the pot there’s a sheet with names on it. One of them’s been underlined so often that the pencil’s nearly gone through.
+?forhill| The map’s lying next to the pot. There are small crosses on the hill, in pencil, very close together.
+?fortired| Next to the pot there’s a letter, and it starts with “We regret”. “I always write it on the first night,” says {N}. “Then I’ve got the rest of the time to myself.”
+> Sit down and take a radish => It’s so sour that you’ve both got tears in your eyes. It’s very practical. You’ve both got a reason for them. -> secret ; believe:+1
+> Read the paper while {N} looks for a lid -> glance / caught ; test:intelligence|55
+> “What are you really here for?” => {^N} chews for a long time. -> secret
+# glance @N
+You only need a second. You’ve had practice.
+?forlist| The name’s {lostone}. It’s the only line on the whole sheet where the writing isn’t straight.
+?forhill| There are thirty-one crosses. Under them, very small, it says: my fault.
+?fortired| Under “We regret” there’s a second sentence, crossed out: “This time I nearly thought.”
+{^N} comes back with a lid that doesn’t fit.
+> Say nothing about it, and hold the pot => The lid belongs to another pot. You look for that one together. -> end ; keep:hasread ; keep:read_it
+> “I’ve read it. I’m sorry.” => {^N} puts the lid down on the sheet, as if that were any use now. “Then I needn’t explain it,” {N.he} says after a bit. “That’s the part I’d been dreading.” -> end ; keep:hasread ; believe:+1
+# caught @N
+“It’s the wrong way up for you,” says {N}, and turns the sheet round so that you can read it. That’s a lot worse. -> secret ; believe:-1
+> Read it, since it’s there now => You’d rather have been shouted at. -> secret ; believe:-1
+> Look at the ceiling => There’s a spider up there. It’s minding its own business. -> secret ; believe:-1
+# secret @N
+?forlist| “{lostone},” says {N}. “He’s seventeen. I’m all he’s got, and he’s all I have. Either he’s on your list or he isn’t on any. I’ve crossed out other people’s children for thirty years, with a ruler. I didn’t want to come here. I asked to.”
+?forhill| “I took them up there,” says {N}. “Thirty-one. It was the wrong hill. The right one’s the next one along, you can see it from the top. If it’s yours afterwards, somebody’s going to plough it. I’d do the same. It’s good soil.”
+?fortired| “They sent me because I’ve never once brought anything home,” says {N}. “There are people over there who’d like this to go wrong, and I’m how they make sure. Nobody’s asked me whether I’d like it to.”
+{^N.he} pushes the pot across to you.
+> Tell {N.him} about somebody you’ve lost => You say a name that you haven’t said aloud since the spring. “That isn’t in my papers,” says {N}. “No,” you say. {^N.he} moves the lamp a bit, so that it isn’t shining in your face. -> end ; keep:hasread ; believe:+1
+> “I could help you with that. If you helped me.” => {^N} stops chewing. “There it is,” {N.he} says. {^N.he} isn’t even angry. “I’d wondered which night it would be.” -> end ; keep:hasread ; keep:pressed ; believe:-1
+> Say nothing, and wash up the pot => {^N} does the drying. In the morning {O} wants to know who’s put it in the wrong cupboard. Nobody in the whole house has been in the kitchen. -> end ; keep:hasread ; believe:+1`},
+
+{id:'names',w:{N:'parley_envoy',G:'parley_guard'},t:'Two Lists',p:'The second day',b:`
+# lists @N
+On the second day there are two lists on the table, yours and theirs. Somebody’s ruled them with two different rulers. Otherwise they look just the same.
+“We’ll read them out,” says {N}. “Aloud. I always insist on that. People behave better afterwards.”
+You read the names of theirs that you’ve got. {^N} reads the names of yours. {^N.he} gets one of them wrong, and {G} says it right, from the door, without having been asked.
+?forlist&hasread| At number eleven you get to {lostone}. {^N} isn’t looking at you. {^N.he}’s looking at {N.his} pencils.
+?forlist&!hasread| At number eleven, at a name like any other, one of the seven pencils breaks.
+?forhill| {^N} reads like somebody who knows the names of {N.his} own people by heart and can’t stop doing it with yours.
+?fortired| {^N}’s put away the book that {N.he} brought for afterwards.
+?pressed| “I suppose you’ve got a price ready,” {N.he} says at the end. “From the kitchen.”
+> Put down the last page => It takes a moment until somebody breathes in. -> deal
+>* ?forlist&hasread| “{lostone}’s well. That isn’t for the sheet.” => {^N} puts the broken pencil down next to the others, so that they’re all in line again. “Does he eat?” {N.he} asks. “Like a horse,” you say. {^N} nods several times, very fast. -> lists ; believe:+1 ; keep:saidwell
+>* ?forlist&!saidwell| “There’s nobody here called {lostone}.” => “You read him out a minute ago,” says {N}. “Number eleven.” {^N.he} says it quite calmly. “I can count. It’s the one thing I can do.” -> lists ; believe:-2
+# deal @N
+Now the two lists are lying one on top of the other, and between them there’s enough room for one sentence.
+> “All of them. Yours for ours.” => “All,” repeats {N}, and writes it down. It’s the shortest word on the sheet. [forlist:Then {N.he} has to go outside for a moment. The river’s very loud out there.|By the door, {G}’s lips are moving. {^G.he}’s counting who’ll be back.] -> end ; onsheet:all_for_all ; believe:+1 ; log:You and {N} agreed that all the prisoners go home.
+> “Those with a rank first. The others when it’s calmed down.” => {^N} reads out the others once more, only their ages this time. “Seventeen. Eighteen. Seventeen.” “Write it down,” you say. {^N.he} does. {^N.he} presses quite hard. -> end ; onsheet:selective ; log:You and {N} agreed that the prisoners with a rank go home first.
+> “They’ve got their price.” => {^N} names the price of a chūnin without having to look it up. That’s how you find out that over there they’ve got a list for that, too. -> end ; onsheet:ransom ; believe:-1 ; log:You and {N} agreed on a price for the prisoners.
+> “They stay where they are until the rest of it has been kept.” => “Then so do yours,” says {N}. Two lists go back into two folders. {^G} opens the door, and stands outside in the rain until it’s dark. -> end ; onsheet:hold ; believe:-1 ; log:You and {N} left the prisoners where they were.`},
+
+{id:'barrel',w:{N:'parley_envoy',G:'parley_guard',O:'parley_ferry'},t:'Thirty',p:'The second night',b:`
+# count @O
+“Thirty,” says {O}. It’s the middle of the night, and {O.he}’s standing next to your bed with a lantern. “There were thirty-one. I’ve counted them twice. There’s a kunai gone, and it’s one of yours.”
+{^G}’s blanket is lying there, very neatly folded. {^G} isn’t under it.
+> Go and look for {G}, alone => The boards creak at every step. You know now why {O} never mends them. -> hall
+> Wake {N} first => “One of mine’s walking about with a knife,” you say through the paper wall. It’s quiet for a while. “Thank you,” says the wall. Then somebody pushes a chest of drawers in front of it. -> hall ; believe:+1 ; keep:warned
+> “You’ve counted wrong.” => {^O} holds the lantern up to your face, and then down to the dark boards. “That’s what the last ones said,” {O.he} says. Something falls over on the other side of the wall. -> cut ; believe:-1
+# hall @G
+{^G}’s standing outside {N}’s door. {^G.He}’s got the kunai in the hand that {G.he} writes with. {^G.he} isn’t crying. {^G.he}’s just breathing as if it were work.
+“My brother was nineteen,” says {G}. “And you eat radishes with them.”
+> “Give it to me. Please.” -> gave / cut ; test:willpower|55
+> Stand in front of the door and say nothing => It takes a quarter of an hour, and that’s very long. At some point {G.his} hand gets tired, before {G.he} does. -> gave
+> ?agreed.all_for_all| “There’s a whole list of people who only come home if {N} wakes up tomorrow.” => {^G} looks at the door. {^G.His} lips are moving again. {^G.he} gets as far as the fourth name. -> gave
+> Take it off {G.him} -> gave / cut ; test:taijutsu|60
+# gave @O
+The kunai drops back into the barrel. It sounds like a coin in a well. “Thirty-one,” says {O}, and goes to bed.
+{^G}’s still standing there. “What happens to me now?” {G.he} asks.
+> “Tomorrow you carry the sheet. You, and nobody else.” => {^G} thinks it’s a punishment. {^G.he}’s quite a bit older before {G.he} finds out what it was. -> end ; keep:gcarries ; log:On the second night {G} took a kunai out of the barrel, and put it back.
+> “You go to bed. At home we’ll talk about it.” => “What’ll you say?” asks {G}. “That you were out looking for the toilet,” you say. -> end ; log:On the second night {G} took a kunai out of the barrel, and put it back.
+> Tell {N} about it in the morning => “I know,” says {N}. “The walls are made of paper.” {^N.he} butters a piece of bread, slowly, and then gives it to {G}. -> end ; believe:+1 ; log:On the second night {G} took a kunai out of the barrel, and put it back.
+# cut @N
+It isn’t a big wound. It’s {N}’s left hand. {^N}’s sitting on the floor in {N.his} socks, looking at it as if it had been delivered to the wrong house. {^G}’s sitting opposite, and the kunai’s lying between them, and neither of them’s picking it up.
+> “That was one of ours. So it was me.” => {^N} lets you bandage it. You aren’t good at it. “I cut myself peeling radishes,” {N} says at last, loudly, for the wall. “In the dark. Silly of me.” -> end ; believe:+1 ; keep:covered ; log:{^N} was hurt on the second night, and told everybody that it was the radishes.
+> “It was an accident.” => “Yes,” says {N}. “It nearly always is.” {^N.he} does the bandage {N.himself}, with {N.his} teeth. -> end ; believe:-2 ; keep:bled ; log:{^N} was hurt on the second night of the talks, and you called it an accident.
+> Send {G} away, before it gets light => {^O} rows {G.him} over {O.himself}. {^G} sits in the boat with {G.his} back to you and {G.his} hands on {G.his} knees, like somebody having a photograph taken. -> end ; keep:bled ; keep:sentoff ; log:{^N} was hurt on the second night of the talks. You sent {G} home.`},
+
+{id:'paper',w:{N:'parley_envoy',G:'parley_guard',O:'parley_ferry'},t:'What It Says',p:'The third day',b:`
+# money @N
+On the third day it’s about money.
+?covered| {^N}’s holding {N.his} tea in the wrong hand. Whenever somebody looks at the bandage, {N.he} says “radishes”.
+?bled| {^N}’s bandage is white and very clean, and {N.he}’s put that hand on the table, in the middle, where everybody can see it.
+?sentoff| There’s nobody standing by the door today.
+“Who’s paying for what’s broken?” {N} reads from the sheet. Everybody looks at the table leg.
+> “Nobody. There isn’t that much money.” => {^N} looks at the sum that somebody’s given {N.him} to take along, and folds down the corner of the page that it’s on. -> ward ; onsheet:nomoney
+> “We open the roads. Let people sell each other things again.” => “What have you got that we’d want?” asks {N}. You think about it. “Pickled radish,” you say. {^N.he} writes it down. -> ward ; onsheet:trade
+> ?!behind| “You are. Rice and timber, for one year.” => {^N} does the sum in {N.his} head, and then does it again with {N.his} fingers under the table. “For one year,” {N.he} says. “It’ll be a thin one.” -> ward ; onsheet:modest
+> ?ahead| “You are. For all of it.” => {^N} writes the sum down. It’s got so many noughts that {N.he} has to turn the sheet sideways. “Somebody who hasn’t been born yet is going to pay for this,” {N.he} says. “I hope they’ve got a good memory. Or I hope they haven’t.” -> ward ; onsheet:heavy ; believe:-1
+# ward @N
+“And who vouches for it?” asks {N}. It’s the last line, and it’s the oldest one.
+> “We don’t attack each other. One sentence, and nothing underneath it in small writing.” => [fortired:{^N} reads the sentence three times. “At home they bet on this one,” {N.he} says. “That I’d never get it.” {^N.He} has to borrow a pencil, because {N.his} own has gone for a walk under the table.|{^N} looks for the catch. {^N.he} even turns the sheet over. There’s nothing on the back.] -> sheet ; onsheet:nonaggression_seal
+> “Somebody from a good family, from each side. As a guest.” => “And if somebody breaks it?” asks {N}. You both look at the word “guest”. It’s well chosen. It doesn’t help. -> sheet ; onsheet:ward_exchange
+> ?!behind| “{^theirkage} does, in person. In ink.” => {^N} looks at you as if you’d asked for the moon, and by tomorrow, and wrapped. -> sheet ; onsheet:kage_surety ; believe:-1
+> “Nobody. Either we keep it or we don’t.” => “That’s the first thing anybody’s said here that I know to be true,” says {N}. -> sheet ; onsheet:noward
+# sheet @N
+Then the sheet’s finished. {^N} reads it out, so that nobody can say later that they hadn’t heard.
+“{sheet:borders} {sheet:prisoners} {sheet:reparations} {sheet:hostages}”
+It’s taken three days, and it fits on one side.
+> Push it across the table => The table stays where it is. -> weighed
+>* ?softline| Cross out {soreline} yourself, first => You do it before {N} can say anything. {^N.he} had {N.his} finger in the air already, and now {N.he} doesn’t know what to do with it. -> sheet ; crossout ; believe:+1
+# weighed @N
+?theysign| {^N} reads it once more, without a sound. Then {N.he} takes {theirkage}’s seal out of a box that’s been lined with a sock. So that’s where the other one is. [fortired:“I’ll have to go home and say that it’s worked,” {N.he} says. “I haven’t prepared anything.”|“I’ll be shouted at,” {N.he} says. “But only for a year or two.”]
+?almostthere| {^N} gets as far as {soreline}, and puts a finger on it. “I can carry everything else home,” {N.he} says. “Not that. They’d send me straight back, and the next time they’d send somebody else.”
+?farapart| {^N} folds the sheet once, and then again, and pushes it back to you. “With this I needn’t even get off the ferry at the other end,” {N.he} says.
+> ?theysign| Put your seal next to it => The two seals overlap a bit. It looks as if they were holding on to each other. -> sealed ; sealit
+> ?almostthere| Cross it out => You cross it out. {^N} crosses something out as well, on {N.his} own piece of paper, and you’ll never find out what it was. -> sealed ; giveway ; sealit
+> ?farapart| “Sit down again. Please.” -> sat / leaves ; test:intelligence|65
+> ?!theysign| “It stays in.” => “Yes,” says {N}. “I thought so.” {^N.he} puts the cap back on the ink very carefully, as if that were the important thing now. -> leaves
+> Get up and go => You leave the sheet lying there. Nobody calls you back. You’d listened out for it. -> leaves
+# sat @N
+{^N}’s got {N.his} coat on already. {^N.he} looks at the river, at the coat, at you. Then {N.he} sits down again, with the coat on.
+“Tell me which line you’d rather have,” {N.he} says, “and I’ll tell you which one I need.”
+> Pick up the pencil => It takes until the evening. {^O} brings tea three times and writes it down each time. -> sealed ; sitdown ; giveway ; sealit
+> “They’re all lines I’d rather have.” => {^N} nods, and does up the top button. -> leaves
+# sealed @O
+“That’ll be six hundred and seventeen crossings,” says {O}, before the wax is cold. “And thirty-one weapons out of the barrel again. In that order.”
+> Pay your half => {^N} pays the other half. You’ve both counted it wrong, both of you in {O}’s favour. {^O} doesn’t correct you. -> jetty ; ryo-600
+> “Can we put that on the sheet?” => It’s point five, at the very bottom, in {O}’s own writing. Years later it’s the only one that’s been kept to the letter. -> jetty
+# jetty @N
+?speeches| The speeches are still under the table leg. “Leave them there,” says {N}. “They’ve never been so much use.”
+?forlist&agreed.all_for_all| Four days later there’s a thin boy standing on the other bank with a blanket round him. {^N} walks along the jetty. Then {N.he} isn’t walking any more. You hadn’t known that {N.he} could run.
+?forlist&!agreed.all_for_all| {^N} sharpens all seven pencils before {N.he} goes. {^N.he} doesn’t ask about number eleven again.
+?forhill&agreed.buffer_zone| “I’m going up there first,” says {N}. “I’ll tell them that nobody’s coming. Then I’ll go home.”
+?forhill&agreed.cede_borderlands| “I’m going up there first,” says {N}. “I’ll tell them they can stay.”
+?forhill&!agreed.buffer_zone&!agreed.cede_borderlands| {^N} leaves you the map. “There are thirty-one crosses on it,” {N.he} says. “If somebody has to plough there, then please not too deep.”
+?fortired| {^N} forgets {N.his} cushion. {^O} runs after {N.him} with it. “Keep it,” {N} calls from the boat. “I’m giving up.”
+?gcarries| {^G} carries the sheet off the ferry, in both hands, like something that could spill.
+> Go home => [kage:On the bank they’re standing in rows and want to know what it says. You tell them. It doesn’t take long. Then somebody at the back sits down on the ground and laughs, and can’t stop.|At home they read the sheet, and then they read it again. “What’s this about crossings?” somebody asks. You say that it’s the most important part.] -> end ; happy+10 ; tablemark:In a ferry house there’s a table that doesn’t wobble any more. ; log:You and {N} from {foev} signed a treaty at the end of {thatwar}.
+# leaves @O
+{^O} hands out the weapons, one after the other, and counts aloud. {^N}’s standing on the ferry already, with {N.his} back to the house.
+“I’ve had the barrel for twenty years,” {O} says to nobody in particular. “It’s never once been empty for longer than a winter.”
+> Go home => The sheet’s still lying on the table. In the evening {O} turns it over and writes the crossings on the back. -> end ; breakoff ; happy-6 ; tablemark:In a ferry house there’s a sheet that nobody signed. There are crossings written on the back. ; log:The talks with {N} from {foev} came to nothing.`},
+
+{id:'after',w:{N:'parley_envoy',O:'parley_ferry'},t:'Brown Paper',p:'A letter, a bit damp',b:`
+# letter @O
+It’s from {O}, from the ferry house. {^O.he} writes the way {O.he} talks.
+?theirletter| It’s addressed to somebody who doesn’t live here any more. You open it anyway. You’re the one who’s left to read it.
+?wassigned| “The table’s still standing. {^N}’s coming on the first of the month, for the radish. There’d be room in the boat. It costs the same as always.”
+?unsigned| “{^N} from {foev} fell in the autumn, near {thehill}. {^N.he}’d left something here. It’s in the way. I haven’t got anybody else I could write to.”
+> ?wassigned| Go there => The river’s lower than it was. You can see how long the posts are. -> again
+> ?unsigned| Go and fetch it => It takes two days to get there. All the way you wonder what you’d say if somebody asked you what for. -> things
+> Put the letter away => You read it again on three evenings. Then you know it by heart, and you don’t need to any more. -> end ; log:{^O} wrote to you from the ferry house. You didn’t go.
+# again @N
+{^N}’s sitting on your side of the table, because of the view. [theirletter:{^N.he} looks at you for a long time. “You’ve got the same way of leaning on a table,” {N.he} says.|{^N.he}’s grown older. You’d meant to say so, but {N.he} says it first, about you.]
+?forlist&agreed.all_for_all| {lostone}’s with {N.him}, and he carries the bags. He’s grown a moustache. It’s a very bad one. {^N} looks at it as though it were a sunrise.
+?forlist&agreed.hold| There are six pencils on the table. “He came in the second winter,” says {N}. “He’s well. He doesn’t like it when somebody reads aloud.”
+?forlist&!agreed.all_for_all&!agreed.hold| “He came with the last ones,” says {N}. “He’d counted how many were fetched before him. He told me the number. He says it quite often.”
+?forhill&agreed.buffer_zone| “There are sheep up there,” says {N}. “Nobody knows whose. They’re just there. They lie down between the stones in the evening, as if somebody had asked them to.”
+?forhill&agreed.cede_borderlands| “We’ve put a stone up,” says {N}. “On the back there’s room for yours. I’ve left it blank. I didn’t know the names. Have you got them?” You’ve got them.
+?forhill&!agreed.buffer_zone&!agreed.cede_borderlands| “They’ve ploughed it,” says {N}. “There’s barley on it now. Good barley.” {^N.he} turns {N.his} cup round. “They weren’t even your people. It was some of ours who’d bought it.”
+?fortired| “They wanted to send me to another one,” says {N}. “As the one who can do it. I said I’d only go if they brought this table.” {^N.he} knocks on it. “So now there are four strong men who hate me.”
+?agreed.heavy| “We’re still paying,” {N} says, without looking up. “My neighbour’s boy has started asking what for.”
+?agreed.ward_exchange| The guest from your village sends a letter along. Half of it’s in a dialect that you don’t understand. That’s the half with the jokes in it.
+?agreed.trade| On the bank there are eleven carts waiting for the ferry, and they’re all swearing at each other, in two dialects, about whose turn it is. {^O}’s never looked so happy.
+> Get the radishes => It’s the same pot. The lid still doesn’t fit. You sit there until you can’t see the other bank any more, and then it could be anybody’s. -> end ; happy+12 ; coolgrudge:25 ; tablemark:Once a year two people who were enemies eat pickled radish on a river. ; log:You met {N} from {foev} at the ferry house again.
+> “Does it hold?” => {^N} leans on the table with both elbows. It holds. “I don’t know about the rest,” {N.he} says. “But this does.” -> end ; happy+10 ; coolgrudge:20 ; log:You met {N} from {foev} at the ferry house again. The table still stands.
+# things @O
+?forlist| It’s the seven pencils. {^O}’s tied a string round them. They’re all still the same length.
+?forhill| It’s the map. In one corner, on the next hill along, somebody’s drawn a thirty-second cross, a bit bigger than the others, and written a question mark next to it.
+?fortired| It’s the cushion. “{^N.he} said that {N.he} wouldn’t need it any more,” says {O}. “{^N.he} meant something else by it.”
+“There was no bill open,” says {O}. “{^N.he}’d paid for both of you. I only noticed afterwards.”
+> Take it home => It’s in your house now, and you don’t quite know where to put it. So you put it where you can see it. -> end ; happy-4 ; tablemark:Something in your house belonged to somebody from {foev}. ; log:You fetched what {N} from {foev} had left at the ferry house.
+> “Leave it here. In case there’s another one.” => {^O} puts it back on the chair on the other side. “There’s always another one,” {O.he} says. Then {O.he} wipes the table, both halves. -> end ; log:You left {N}’s things at the ferry house, for the next one.`}
+]}}});
+
 /* ---------- lineage.js: what the next generation wants, and what the last one left behind ----------
    heirs.js makes children strong, kin.js gives them a temper, family-life.js visits. This gives each child a wish of its own, a decision it makes with or without you,
    and a life's work that does something every year. Heirs find what a parent promised, decided and did to other people, as far as the third generation.
@@ -89759,7 +90104,7 @@ var LINEAGE=(function(){
     Object.keys(ln().k).forEach(function(q){if(ln().k[q].w===w&&L.length>1&&k.twin&&q===k.twin)w=L[(L.indexOf(w)+1)%L.length];});return w;}
   function rec(k){if(!own(k))return null;var id=key(k),l=ln();return l.k[id]||(k.age>=STAGE.wish[0]?l.k[id]={w:wish(k),st:0,f:{},y:curYear(),n:k.name}:null);}
   function cur(){return S&&S.en&&S.en.ln||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.wh||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.wh||e.par||e.trs));}
   function kidOf(c){c=c||cur();return c&&c.kid?(S.kids||[]).filter(function(k){return k.id===c.kid;})[0]||null:null;}
   function here(k){return FamilyLife.available(k)&&!k.defected;}
   function fore(){var L=ln().an;return L[L.length-1]||null;}

@@ -155,10 +155,10 @@ function tension(s){s=ensure(s);if(!s)return 0;var t=0;s.warGrudges.forEach(func
 
 /* ---------------- peace negotiations ---------------- */
 var TERMS={
-  borders:{status_quo:{n:'Status quo borders',d:0},return_occupied:{n:'Return occupied territory',d:12},cede_borderlands:{n:'Cede contested borderlands',d:-14},buffer_zone:{n:'Demilitarized buffer zone',d:4}},
-  reparations:{none:{n:'No reparations',d:0},modest:{n:'Modest supply indemnity',d:8},heavy:{n:'Heavy ryō and resource tribute',d:18},trade:{n:'Trade concessions',d:6}},
-  prisoners:{all_for_all:{n:'All-for-all prisoner swap',d:0},selective:{n:'Selective high-value exchange',d:3},ransom:{n:'Release for ransom',d:2},hold:{n:'Detain and hold as leverage',d:7}},
-  hostages:{none:{n:'No hostages',d:0},ward_exchange:{n:'Clan or noble ward exchange',d:3},nonaggression_seal:{n:'Mutual non-aggression seal',d:-2},kage_surety:{n:'Kage-level surety',d:6}}
+  borders:{status_quo:{n:'The border as it was before the war',d:0},return_occupied:{n:'The taken fields given back',d:12},cede_borderlands:{n:'The borderlands given up',d:-14},buffer_zone:{n:'No soldiers in the borderlands',d:4}},
+  reparations:{none:{n:'No payment',d:0},modest:{n:'Rice and timber for a year',d:8},heavy:{n:'Payment for everything that was broken',d:18},trade:{n:'Open roads for carts',d:6}},
+  prisoners:{all_for_all:{n:'All prisoners home',d:0},selective:{n:'Prisoners with a rank home first',d:3},ransom:{n:'Prisoners home for ransom',d:2},hold:{n:'No prisoners home yet',d:7}},
+  hostages:{none:{n:'Nobody vouching for it',d:0},ward_exchange:{n:'A guest from each side',d:3},nonaggression_seal:{n:'No attacks on each other',d:-2},kage_surety:{n:'Their Kage vouching for it',d:6}}
 };
 var CATS=['borders','reparations','prisoners','hostages'];
 var DEFAULT_TERMS={borders:'status_quo',reparations:'none',prisoners:'all_for_all',hostages:'none'};
@@ -273,17 +273,6 @@ function rogueAct(act,opts){var s=ensure();if(!s||!ROGUE_ACTS[act])return null;o
 
 /* ---------------- UI: existing modal helpers only ---------------- */
 function wpQ(m){try{if(typeof queueModal==='function')queueModal(m);}catch(e){}}
-function termsText(t){return CATS.map(function(c){return c.charAt(0).toUpperCase()+c.slice(1)+': '+TERMS[c][t[c]].n;}).join(' · ');}
-function talksModal(){var s=ensure();if(!s)return;var t=s.warPeace.talks;if(!t||t.status!=='open')t=openTalks({});var ev=evaluate(t.terms,s);
-  var txt='Peace talks with '+wpVName(t.foe)+' ('+wpWarName(t.warId)+'). '+termsText(t.terms)+'. Your leverage '+ev.leverage+'/100 (war score '+(ev.parts.warScore>=0?'+':'')+ev.parts.warScore+', fronts '+(ev.parts.frontControl>=0?'+':'')+ev.parts.frontControl+', prisoners '+(ev.parts.prisoners>=0?'+':'')+ev.parts.prisoners+', exhaustion +'+ev.parts.exhaustion+', diplomacy '+(ev.parts.diplomacy>=0?'+':'')+ev.parts.diplomacy+', morale '+(ev.parts.morale>=0?'+':'')+ev.parts.morale+'). Your demands weigh '+ev.demand+'. '+(ev.accepts?'They would sign this.':ev.margin>=-12?'They would counter-offer.':'They would reject this.');
-  var ch=[];CATS.forEach(function(c){var keys=Object.keys(TERMS[c]),i=keys.indexOf(t.terms[c]),nx=keys[(i+1)%keys.length];
-    ch.push({text:'Change '+c+': '+TERMS[c][nx].n,fn:function(){setTerm(c,nx);talksModal();}});});
-  ch.push({text:'📜 Propose these terms',fn:function(){var r=propose();if(!r)return;
-    if(r.result==='accepted')wpQ({title:'🕊️ They accept',text:'The other side accepts your terms. '+termsText(t.terms)+'.',choices:[{text:'Sign the treaty',fn:function(){sign();}},{text:'Keep negotiating',fn:function(){talksModal();}}]});
-    else if(r.result==='counter')wpQ({title:'🤝 Counter-offer',text:'They will not sign that, but offer: '+termsText(r.counter)+'.',choices:[{text:'Accept the counter-offer',fn:function(){acceptCounter();}},{text:'Make a concession',fn:function(){concede();talksModal();}},{text:'Walk away',fn:function(){walkAway();}}]});
-    else wpQ({title:'🚫 Terms rejected',text:'They reject these terms outright. The war continues.',choices:[{text:'Soften the terms',fn:function(){concede();talksModal();}},{text:'Walk away',fn:function(){walkAway();}}]});}});
-  ch.push({text:'Walk away (war continues)',fn:function(){walkAway();}});
-  wpQ({title:'🕊️ Peace negotiations',tag:wpWarName(t.warId),text:txt,choices:ch});}
 function aftermathModal(){var s=ensure();if(!s)return;var a=s.warAftermath,mem=s.warMemorial,ts=traumaState(s);
   var txt='The '+wpWarName(a.lastWar)+' is over. Fallen remembered: '+mem.length+'. Trauma: '+ts.level+' ('+Math.round(a.trauma)+'). Village rebuilt: '+Math.round(a.rebuilt)+'%. Open grudges: '+s.warGrudges.filter(function(g){return g.active;}).length+'.';
   var ch=[];if(mem.length)ch.push({text:'🕯️ Visit the memorial stone',fn:function(){var m=mem.slice().sort(function(x,y){return x.visitedCount-y.visitedCount;})[0];recover('memorial',m.id);}});
@@ -308,10 +297,10 @@ try{if(typeof wtAttackEnd==='function'&&!wtAttackEnd.wp5a){var _wpAE=wtAttackEnd
     try{if(war&&war.kind==='c'){var roll=typeof R==='function'?R():1;if(res==='win'&&roll<0.35)capture('taken',{village:v,rank:out==='capital'?'jonin':'chunin',front:v,warId:war.w&&war.w.id});
       else if(res==='lose'&&roll<0.2)capture('lost',{village:wpS().village,rank:'chunin',front:v,warId:war.w&&war.w.id});}}catch(e){}
     return out;};wtAttackEnd.wp5a=1;try{if(typeof WT!=='undefined'&&WT&&WT.attackEnd===_wpAE)WT.attackEnd=wtAttackEnd;}catch(e){}}}catch(e){}
-/* Kage "Negotiate peace": real multi-term talks instead of one dice roll (tests in headless keep the old path) */
+/* Kage "Negotiate peace": three days in the ferry house (parley.js) instead of one dice roll (tests in headless keep the old path) */
 try{if(typeof queueModal==='function'&&!queueModal.wp5a){var _wpQM=queueModal;queueModal=function(m){
     try{if(m&&!wpHeadless()&&Array.isArray(m.choices)&&/decision$/.test(String(m.title||''))&&typeof wIsHokage==='function'){
-      m.choices.forEach(function(c){if(c&&/^Negotiate peace/.test(String(c.text||''))){c.fn=function(){openTalks({});talksModal();};c.text='🕊️ Negotiate peace (treaty talks)';}});}}catch(e){}
+      m.choices.forEach(function(c){if(c&&/^Negotiate peace/.test(String(c.text||''))){c.fn=function(){if(!window.PARLEY||!PARLEY.kage())toast('There’s nobody to talk to.');};c.text='🕊️ Talk peace';}});}}catch(e){}
     return _wpQM.apply(this,arguments);};queueModal.wp5a=1;}}catch(e){}
 /* rogue war actions: remember which action is under way so its impact can be classified */
 var wpPending=null;
@@ -337,7 +326,7 @@ var API={version:'5A',ensure:ensure,TERMS:TERMS,CATS:CATS,
   memorial:{remember:remember,list:function(s){s=ensure(s);return s?s.warMemorial:[];}},
   aftermath:{open:openAftermath,visit:function(id){return recover('memorial',id);},recover:recover,rebuild:rebuild,trauma:traumaState,modal:aftermathModal},
   grudges:{add:addGrudge,year:grudgeYear,tension:tension},
-  peace:{open:openTalks,setTerm:setTerm,leverage:leverage,evaluate:evaluate,propose:propose,counterOffer:counterOffer,acceptCounter:acceptCounter,concede:concede,walkAway:walkAway,sign:sign,modal:talksModal},
+  peace:{open:openTalks,setTerm:setTerm,leverage:leverage,evaluate:evaluate,propose:propose,counterOffer:counterOffer,acceptCounter:acceptCounter,concede:concede,walkAway:walkAway,sign:sign},
   rogue:{act:rogueAct,acts:Object.keys(ROGUE_ACTS)},yearly:yearly};
 if(typeof window!=='undefined')window.WAR_PEACE=API;
 })();

@@ -132,7 +132,7 @@ var ENGINE=(function(){
     v=Object.assign({id:'s'+n},v);if(v._s)delete v._s;var env=Object.assign({},c.env,{slots:Object.assign({},c.env.slots),sure:Object.assign({},c.env.sure)}),at=c.at+(c.at.slice(-1)===']'?'':'.')+v.id+'.';
     if(!/^\w+$/.test(v.id))c.bad('a scene id has only letters, digits and _');
     if(typeof v.when==='string')env.sure=surely(v.when,env.sure);
-    Object.keys(v.w||{}).forEach(function(k){role(v.w[k],v,k,{bad:function(m){c.en.bad.push({f:at+'w.'+k,m:m});},en:c.en,at:at+'w.'+k});if(/^~/.test(v.w[k])||v.w[k]&&v.w[k].maybe)env.slots[k]=1;else env.sure[k]=env.slots[k]=1;});
+    Object.keys(v.w||{}).forEach(function(k){if(/^[SV]$/.test(k))c.en.bad.push({f:at+'w.'+k,m:'{'+k+'} is '+(k==='S'?'the player':'the village')+' already, take another letter'});role(v.w[k],v,k,{bad:function(m){c.en.bad.push({f:at+'w.'+k,m:m});},en:c.en,at:at+'w.'+k});if(/^~/.test(v.w[k])||v.w[k]&&v.w[k].maybe)env.slots[k]=1;else env.sure[k]=env.slots[k]=1;});
     fields(c.en,v,Object.assign({},SCENE,KINDS[c.en.kind].scene),at,env);
     if(typeof v.b==='string')script(v,env,function(s,m){c.en.bad.push({f:at+(s||'b'),m:m});});
     return v;}

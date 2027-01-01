@@ -46,7 +46,7 @@ var AFFAIR=(function(){
     var a=af(),y=curYear();if(a.cur||a.y!=null&&y-a.y<PAUSE)return null;var L=E.list('affair').map(function(x){return x.id;}).filter(function(i){return !a.done[i]&&!(i==='loan'&&S.village==='village_suna');}); // no field by the river in the desert
     return L.length?L[Math.floor(E.roll('afn'+(a.gen||0)+Object.keys(a.done).length)*L.length)]:null;}
   function cur(){return S&&S.en&&S.en.af||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.wh||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.wh||e.par||e.trs));}
   function wait(){var c=af().cur;if(TRAIN.away())return 'You’re on the road';if(S.crisis&&S.crisis.active)return 'Something bigger is going on';if(c&&c.l===curYear())return 'It needs time. Come back next year';return '';}
   function plan(raw){if(!on()||!E.manual()||S.age<16||(RANK_IDX[S.rank]||0)<RANK_IDX.genin)return null;E.state();if(af().end)return null;var c=af().cur,id=c?c.id:due(),s=id&&next(id);return s&&(raw||!wait())?{id:id,s:s}:null;}
 

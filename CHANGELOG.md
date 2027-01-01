@@ -1,3 +1,11 @@
+## Peace talks in a ferry house
+- 🕊️ “Negotiate peace” used to be a menu where you clicked terms back and forth. Now it's three days and two nights in a house in the middle of a river, with a table that wobbles and a barrel for the weapons.
+- Somebody's sitting on the other side who needs something: one's looking for a name on your list of prisoners, one left people lying on a hill, one was sent because it has never worked. You can find out which, and be decent about it, or use it.
+- What you say is what's on the sheet: the border, the prisoners, the money, who vouches for it. Whether they sign depends on how the war stands, on what you demand and on whether they believe you. No dice, no percentages.
+- On the second night a kunai's missing from the barrel, and it's one of yours.
+- Not only for the Kage: in the last year of a world war a jōnin can be sent, if there's a reason to send you.
+- If it goes wrong, you can try again, and they remember you. Years later there's a letter, for your child too if you're no longer there.
+
 ## The war comes home
 - 🏠 While your village is at war, there's one evening in the street where you live, every second year: nine bags of rice for twelve people, a cart with a door on it, a light in a window at eleven, a letter with a black string, a boy on a brick. Nine evenings, and the last one is when the tables are put out.
 - The same people through the whole war, and what you did is still there at the end: who stays, who comes back, whether the bell rings.

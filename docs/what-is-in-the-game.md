@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- Peace talks in a ferry house
 - The war comes home
 - S-rank jutsu are something big
 - Nobody seals you away while you're still standing
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.131 — Warring States Village Founding Timing
 - v0.5.130 — Warring States Era Bug Fixes
 - v0.5.129 — Tile wars, part 1: clan wars over real map tiles
-- v0.5.128 — Warring States fix

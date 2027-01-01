@@ -29,7 +29,7 @@ var LINEAGE=(function(){
     Object.keys(ln().k).forEach(function(q){if(ln().k[q].w===w&&L.length>1&&k.twin&&q===k.twin)w=L[(L.indexOf(w)+1)%L.length];});return w;}
   function rec(k){if(!own(k))return null;var id=key(k),l=ln();return l.k[id]||(k.age>=STAGE.wish[0]?l.k[id]={w:wish(k),st:0,f:{},y:curYear(),n:k.name}:null);}
   function cur(){return S&&S.en&&S.en.ln||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.wh||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.wh||e.par||e.trs));}
   function kidOf(c){c=c||cur();return c&&c.kid?(S.kids||[]).filter(function(k){return k.id===c.kid;})[0]||null:null;}
   function here(k){return FamilyLife.available(k)&&!k.defected;}
   function fore(){var L=ln().an;return L[L.length-1]||null;}

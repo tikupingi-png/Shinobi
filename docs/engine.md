@@ -551,6 +551,14 @@ Conditions: `street.3` `larder.3` (0 to 4, how the street gets on, how much ther
 
 A new evening needs a line in `CARD`. Every year supply and morale of your fronts move by 3 for each step away from the middle. Test: `tools/smoke-warhome.js`.
 
+### parley
+
+The peace talks (`src/parley.js`, texts in `src/parley-scenes.js`): three days and two nights in a ferry house. A Kage gets there through the war council (signing ends the war), a jōnin in the last year of a world war if there's a reason to send them (`why()`; the war ends as it's told). `ferry` `kitchen` `names` `barrel` `paper` on five clicks of one year, `after` a letter four years later, for an heir too. Roles: `parley_envoy` `parley_guard` `parley_ferry`.
+
+Three envoys, each needs something else on the sheet: `forlist` `forhill` `fortired` (table `WANT`). Conditions: `theysign` `almostthere` `farapart` `softline` `ahead` `behind` `believed.3` `satbefore` `sentthere` `sentby_street` (or `_friend` `_head` `_name`) `agreed.buffer_zone` (any line of `SHEET`) `wassigned` `unsigned` `theirletter`. Effects: `onsheet:trade` (also `nomoney` `noward`) `believe:+1` `crossout` `giveway` (until they'd sign) `sitdown` `sealit` `breakoff` `tablemark:a sentence` `coolgrudge:20`. Words: `{foev}` `{theirkage}` `{homekage}` `{thehill}` `{thatwar}` `{lostone}` `{soreline}` `{sheet:borders}`.
+
+`score()` decides, without dice: how the war stands, minus what you demand, plus trust, plus what the envoy needs. The terms themselves and the treaty stay in `war-peace.js`. Test: `tools/smoke-parley.js`.
+
 ### house
 
 Evenings in the clan hall (`src/house.js`), at most every second year, or the year after for a scene with `hot: true`. Two entries: `table` (one life) and `later` (what an heir finds). `if` is the condition that makes a scene the next one, and `keep:` marks it as told. Slots: `seat_el` `seat_main` `seat_br` `seat_yt` are the four who speak for the elders, the main family, the branch and the young ones; `seat_rebel` would leave, `seat_stays` would not.
