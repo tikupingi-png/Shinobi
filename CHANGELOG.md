@@ -1,3 +1,9 @@
+## Three more affairs between the clans
+- 💍 **Two Chests:** two clans have been promising each other a wedding for nineteen years. One of the two wedding chests is very heavy, and it says “ow”.
+- 📜 **Page Eleven:** a girl of eleven can do a step that belongs to another clan. Stolen, given, or found out alone? Somebody in the hall knows.
+- 🪦 **Who Ran:** two graves, two families, and for twenty years each of them has said that the other one ran away. Squads have three people in them.
+- They come like the others: every few years, in your village, with clans that are drawn for each life. What you decide stays in the village, and your heirs inherit it.
+
 ## Peace talks in a ferry house
 - 🕊️ “Negotiate peace” used to be a menu where you clicked terms back and forth. Now it's three days and two nights in a house in the middle of a river, with a table that wobbles and a barrel for the weapons.
 - Somebody's sitting on the other side who needs something: one's looking for a name on your list of prisoners, one left people lying on a hill, one was sent because it has never worked. You can find out which, and be decent about it, or use it.

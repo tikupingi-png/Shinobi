@@ -14,8 +14,8 @@ var AFFAIR=(function(){
       sabaku:'they’re afraid of one of their own children',hozuki:'they can’t cross the desert, any of them, and they’d never say so',terumi:'they burned something down, long ago, and it wasn’t an accident',hoshigaki:'they’re proud of every child that learns to laugh with its mouth shut',yotsuki:'the quiet ones among them hide it',kamizuru:'they still set a place for the ones who didn’t come back from Konoha'},
     WANT_=['be on the list when the great names are read out','keep what their grandparents built','have a grave with a view, all of them, side by side','marry one of their own into a famous house'],
     HIDE_=['their great secret jutsu has been lost for two generations','the founder of the clan was a cook','they only came to the village because of a lost bet','half of the family can’t stand the other half'],
-    CARD={well:'Somebody’s carrying two buckets to your door.',chair:'There’s a free chair in the council, and there’s a knock at your door.',loan:'There’s a helmet in the pawnbroker’s window, and you know it.'},
-    ALONE={well:'AA and BB have argued about their well for so long that each side has dug one of its own. They don’t say good morning any more.',chair:'The free chair in the council has been drawn by lot. AA have got it. BB want to see the straw.',loan:'AA have sold their land by the river, to BB. Nobody knows why.'};
+    CARD={well:'Somebody’s carrying two buckets to your door.',chair:'There’s a free chair in the council, and there’s a knock at your door.',loan:'There’s a helmet in the pawnbroker’s window, and you know it.',betrothed:'There are two wedding chests standing in the street, and one of them’s very heavy.',page:'A child’s done a step that belongs to another clan. Everybody saw it.',stones:'Somebody’s scratched a word into a gravestone.'},
+    ALONE={well:'AA and BB have argued about their well for so long that each side has dug one of its own. They don’t say good morning any more.',chair:'The free chair in the council has been drawn by lot. AA have got it. BB want to see the straw.',loan:'AA have sold their land by the river, to BB. Nobody knows why.',betrothed:'There’s been a wedding between AA and BB. The bride and the groom were very polite to each other.',page:'AA have put a lock on their scroll, and then one on the lock. A child of BB isn’t allowed on the training ground any more.',stones:'Somebody’s scratched a word into the gravestone of BB, and then somebody did the same to the one next to it, which belongs to AA.'};
   function key(c){return String(c).replace('clan_','');}
   function pick(L,q){return L[Math.floor(E.roll(q)*L.length)];}
   function want(c){return WANT[key(c)]||pick(WANT_,'afw'+c);}
@@ -43,7 +43,7 @@ var AFFAIR=(function(){
     var a=af(),L=clans(),out=[],q='afc'+id+(a.gen||0);while(out.length<3){var c=L[Math.floor(E.roll(q+out.length)*L.length)];L=L.filter(function(x){return x!==c;});out.push(c);}
     return {id:id,A:out[0],B:out[1],C:out[2]};}
   function due(){ // the affair that would begin now
-    var a=af(),y=curYear();if(a.cur||a.y!=null&&y-a.y<PAUSE)return null;var L=E.list('affair').map(function(x){return x.id;}).filter(function(i){return !a.done[i]&&!(i==='loan'&&S.village==='village_suna');}); // no field by the river in the desert
+    var a=af(),y=curYear();if(a.cur||a.y!=null&&y-a.y<PAUSE)return null;var L=E.list('affair').map(function(x){return x.id;}).filter(function(i){return !a.done[i]&&!(i==='loan'&&S.village==='village_suna')&&!((i==='stones'||i==='betrothed')&&y<22);}); // no field by the river in the desert, and nothing that happened here twenty years ago in a village that's younger
     return L.length?L[Math.floor(E.roll('afn'+(a.gen||0)+Object.keys(a.done).length)*L.length)]:null;}
   function cur(){return S&&S.en&&S.en.af||null;}
   function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||e.wh||e.par||e.trs));}

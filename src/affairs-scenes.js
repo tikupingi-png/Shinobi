@@ -297,5 +297,273 @@ On the way out {B} leaves the paper lying under the bowl. It’s been torn in tw
 {^B}’s standing there with a field that {B.he} won’t be able to sleep in front of.
 > Go with {A.him} from stone to stone => It takes until dark. You learn a lot of names. -> end ; clanbond:a+8 ; clanbond:b-3 ; trauma+2 ; villagemark:AA have to ask at the gate when they want to visit their dead. BB always say yes. It doesn’t get any better by that. ; affairends:lost
 > Go home => The next day the helmet’s gone from the window. A collector took it. He thought it was pretty. -> end ; clansore:a|the day by the river ; villagemark:AA have to ask at the gate when they want to visit their dead. BB always say yes. It doesn’t get any better by that. ; affairends:lost`}
+]},
+
+betrothed:{title:'Two Chests',icon:'💍',scenes:[
+{id:'chest',if:'!saidchest',w:{A:'clan_a',B:'clan_b'},t:'The Heavy One',p:'In the street, between two houses',b:`
+# street @A
+There are two wedding chests standing in the middle of the street. One of them belongs to the {clanA}, and one of them belongs to the {clanB}. {^A} and {B} are standing next to them and can’t agree which one goes in first.
+“In eleven days Haruka’s marrying Sōsuke,” says {A}. “Since they were two.”
+“They’ve been looking forward to it ever since,” says {B}. Nobody in the street believes that, and that includes the chests.
+They need somebody to carry who doesn’t belong to either house. So both of them are looking at you.
+> Take the front end of one => It’s a lot heavier than linen. -> lid
+> “Which one’s lighter?” => “Ours,” they both say, and it sounds like an insult from both sides. The one that you lift isn’t light at all. -> lid
+# lid
+You get as far as the storehouse. Then you put it down a bit too hard, and the chest says “ow”.
+Under two tablecloths there’s a man of twenty-two with a bag, a loaf of bread and a ticket for the coast road.
+“It was supposed to go on the cart tonight,” says Sōsuke of the {clanB}. “With me in it. It was Haruka’s idea. She’s got the better ideas.”
+> “And what’s she going to do?” -> haruka
+> Shut the lid again and sit on it => “I can hear that you’re thinking,” says the chest after a while. -> haruka
+# haruka
+Haruka’s sitting on the roof beam. She’s twenty-one, and has been there the whole time. “I’ve passed the exam for the hospital,” she says. “Nobody at home knows. They’d be proud of me, and then they’d say: after the wedding.”
+“He’s nice,” she says, and points at the chest. “We’ve known each other for nineteen years. It’s like being in love with a cupboard.”
+“Likewise,” says Sōsuke.
+Before the two of them were promised to each other, the {clanA} and the {clanB} fought in this street for eleven days. Then two grandmothers sat down, each with a child of two on her lap, and wrote one sentence. Since then nobody’s drawn a knife here.
+“If we don’t do it,” says Haruka, “somebody’ll have to think of another reason.”
+> Put the chest on the cart => At midnight it goes out through the gate, and the guard says that it’s heavy for linen. “It’s good linen,” you say. -> end ; keep:saidchest ; keep:fled ; log:You put a wedding chest on the cart to the coast, with a groom in it.
+> “Then say it to them. I’ll stand next to you.” -> spoke / swallowed ; test:willpower|48
+> “Has anybody ever read that sentence?” => They look at each other. Nobody has. It’s in a frame, in the dark, behind the big cupboard of the {clanA}, and everybody knows what it says. -> end ; keep:saidchest ; keep:paperhint ; clanbond:a+2
+> “Nineteen years of peace are worth a cupboard.” => Haruka climbs down very slowly. “That’s what I say to myself in the evenings as well,” she says. -> end ; keep:saidchest ; keep:talkedinto
+> Go and tell {A} and {B} => They’re polite. They thank you. The next day there’s a guard standing outside two bedrooms. -> end ; keep:saidchest ; keep:guarded ; clanbond:a+5 ; clanbond:b+5 ; happy-3
+# spoke
+It’s the loudest silence that you’ve ever stood in. Then {A} says: “The hospital?” {^A.he} says it three times, each time a bit differently. The third time it nearly sounds like something nice.
+“Eleven days,” says {B}. “You weren’t there. We were.”
+The wedding’s been put off for a year. That’s not a no, and it isn’t anything else either.
+> Carry the two chests back => Each of them to its own house. They’re both lighter now. -> end ; keep:saidchest ; keep:spokeup ; clanbond:a+3 ; clanbond:b+3 ; happy+4
+# swallowed
+The four of them are standing in front of each other. Haruka opens her mouth. “We’d like,” she says, “blue lanterns.”
+“Blue’s lovely,” says {A}.
+> Look at your feet => Sōsuke is looking at them too. They’re quite ordinary feet. -> end ; keep:saidchest ; keep:talkedinto`},
+
+{id:'feast',if:'saidchest',w:{A:'clan_a',B:'clan_b'},t:'The Seating Plan',p:'A yard with a hundred and forty cushions',b:`
+# yard @B
+A hundred and forty cushions, two sorts of rice wine, and down the middle a path that nobody crosses. On the left are the {clanA}, and on the right are the {clanB}.
+[fled:At the front there’s a cushion that nobody’s sitting on. Haruka’s sitting next to it, very straight, and is the only one in the yard who isn’t surprised|spokeup:It’s a year later. At the front Haruka’s sitting in a hospital coat, because she’s come straight from there, and Sōsuke’s asleep|guarded:At the front Haruka and Sōsuke are sitting next to each other like two candles. There’s a guard behind each of them|At the front Haruka and Sōsuke are sitting next to each other. They’re both smiling the way people smile when somebody’s standing on their foot].
+?fled| “Where is he?” asks {B}, and you can see all eleven days in {B.his} face.
+?!fled| “Well,” says {B}, “shall we?”
+On the left somebody’s put a hand inside their sleeve. On the right somebody’s seen it.
+At the side there are two people who aren’t listening at all. Tome of the {clanA}, sixty-one, and Gosuke of the {clanB}, sixty-six, have been quarrelling about the seating plan for three months. They’re still at it.
+> Fetch the frame from behind the cupboard -> sentence
+> Watch the two with the seating plan -> plan
+> ?!fled| Let it take its course => Nobody asks whether anybody minds. They forgot that bit last time as well. -> vows
+> ?fled| “He’s gone. He was in the chest.” => A hundred and forty people turn round to look at a chest. -> row
+# sentence
+It’s behind the big cupboard, and there’s nineteen years’ worth of dust on it. You blow. You read it out.
+“As long as one of ours and one of yours sit at one table every evening and neither of them gets up before the other’s finished, nobody in this street shall draw a knife.”
+It doesn’t say anything about a wedding. It doesn’t even say who.
+“They were two years old,” says {A} slowly. “It was the only way to get them to eat.”
+> “One of each, every evening. It’ll do if they take turns.” => There’s a list by nightfall. There are arguments about it, because it turns out that some people would like to be on it twice. -> end ; clanpact:a+b ; clanbond:a+6 ; clanbond:b+6 ; happy+6 ; clanowes:a|one sentence behind a cupboard ; villagemark:AA and BB have got a table in the street. Every evening one of each sits down at it, and neither gets up before the other’s finished. ; affairends:table ; log:You read out the sentence that had kept the peace between two clans. It was about supper.
+> “Ask those two at the side. They’ve been sitting there for three months anyway.” -> plan
+# plan @A
+“Your aunt snores,” Gosuke’s saying. “She sits by the gate.” “I’m the aunt,” says Tome. “I know,” says Gosuke.
+She crosses something out in his plan. He fills up her cup without looking, and it’s exactly the right amount. Nobody’s noticed. Haruka has, and she’s put a hand over her mouth.
+> “Has anybody ever said which two it has to be?” => It gets so quiet that you can hear the lanterns. Tome’s turned red right up to her white hair. “I’ve got a cat,” she says sternly. “I know,” says Gosuke. “Its name’s Mochi.” -> old
+> Say nothing. It isn’t your secret => A lantern goes out, and somebody lights it again. When you look round, {B}’s standing up. -> row
+# old
+They’re married the same evening, since everything’s been paid for. Gosuke’s sash is too short, and Tome’s laughing so much that she has to start her sentence three times.
+[fled:In the spring there’s a card from the coast. There’s a fish drawn on it. It’s a bad fish|Haruka carries Sōsuke’s chest to the gate, with him at the other end. They shake hands like two people who’ve won a war].
+> Sit down on the free cushion => You’ve got a {clanA} on your left and a {clanB} on your right, and somebody hands a bowl across you without asking who it’s for. -> end ; clanpact:a+b ; clanowes:b|the seating plan ; clanbond:a+6 ; happy+8 ; villagemark:Tome of AA and Gosuke of BB got married, both of them over sixty. They’re still arguing about who sits where. ; affairends:swapped ; log:There was a wedding between the {clanA} and the {clanB}. It was only a different one.
+# vows
+They say their sentences. They say them well. They’ve had nineteen years to practise. On both sides people breathe out.
+Later you find the two of them in the kitchen, sharing what’s left of the cake. “I’ve got night shift on Tuesdays,” says Haruka. “I’ve got a ticket,” says Sōsuke. “It’s good for two years.” Then they both look at you.
+> “It’s a big house. It could do with a second door.” => He puts it in himself. He’s quite good at it. -> end ; clanbond:a+5 ; clanbond:b+5 ; villagemark:AA and BB are one family now. The house has got two front doors, and on feast days both of them are open. ; affairends:married ; log:Haruka and Sōsuke got married, and were good friends ever after.
+> “I didn’t hear that.” => “You’re very good at that,” says Haruka. She doesn’t say it in an unfriendly way. It stays with you all the same. -> end ; clanbond:a+6 ; clanbond:b+6 ; happy-4 ; villagemark:AA and BB are one family now. Two people eat supper together every evening and are very polite. ; affairends:married ; log:Haruka and Sōsuke got married. You’d known what you knew.
+# row
+Then it’s all on its feet. The path down the middle’s gone. Somebody’s standing on the rice. You see three knives, and it’s been nineteen years.
+> Stand in the middle of it -> middle / cutarm ; test:willpower|50
+> Put out the lanterns => A hundred and forty people in the dark don’t know any more who belongs to whom. It’s quiet for a moment. “That’s my foot,” says Tome. “I know,” says Gosuke. Somebody starts to laugh, and it can’t be stopped. -> end ; clanbond:a+3 ; clanbond:b+3 ; villagemark:AA and BB aren’t family after all. But they’ve laughed in the same dark yard, and nobody’s found out who started it. ; affairends:dark ; log:You put out the lanterns at a wedding, and so there was no fight.
+# middle
+You haven’t got a speech. You’ve just got two arms, and you hold them out. It looks a bit as if you wanted to dance.
+“We were eleven days at it then,” says {B} at last, and looks at {B.his} knife as if it belonged to somebody else. “I can’t even tell you what it was about.”
+“A cart,” says {A}. “It was standing in the way.”
+> Ask who’s going to eat all that rice => All of them, in the end. It takes until three in the morning. -> end ; clanbond:a+5 ; clanbond:b+5 ; rep+3 ; villagemark:The wedding of AA and BB didn’t take place. The feast did. ; affairends:feast ; log:You stood between the {clanA} and the {clanB} with your arms out.
+# cutarm
+It isn’t meant for you. That doesn’t make it any better. Then there’s blood on the good cushions, and it’s yours, and everybody stops, because that hadn’t been on the plan.
+> “Is that enough now?” => It’s enough. They go home by two different gates. The cushions stay outside for three days, in the rain. -> end ; hp-14 ; clanbond:a-3 ; clanbond:b-3 ; villagemark:AA and BB have gone back to walking on different sides of the street. ; affairends:broken ; log:You were hurt at a wedding that didn’t take place.`}
+]},
+
+page:{title:'Page Eleven',icon:'📜',scenes:[
+{id:'yard',if:'!saidyard',w:{A:'clan_a',B:'clan_b'},t:'The Eleventh Step',p:'The training ground, a lot of people',b:`
+# throw @A
+It’s only a step. Left foot behind the right, a turn, and then the other one’s lying on the ground and wondering. The {clanA} have been teaching it to their children for two hundred years, and to nobody else.
+This morning it was done by Nao. Nao’s eleven and belongs to the {clanB}.
+“That’s ours,” says {A}. “It’s on page eleven of our scroll. And since yesterday page eleven’s been missing.”
+“She worked it out by herself,” says {B}. “She’s gifted.”
+Nao’s standing between them, looking at her left foot as though it had told on her.
+> Kneel down next to Nao -> nao
+> “I’d like to see the scroll.” -> scroll
+> “Show me the step.” => She shows you. You’re lying on your back before you’ve finished nodding. It’s very well done. It’s too well done: nobody works that out from looking. -> nao
+# nao
+“I didn’t steal it,” says Nao. She says it to the foot. “I can’t say. I promised.”
+“Promised who?”
+She presses her lips together. There’s a crumb on her collar. It’s from the sort of cake that only old people buy.
+> “You don’t have to say. Who bakes that cake?” -> bench / nothing ; test:perception|40
+> “All right. Then I’ll look for myself.” -> scroll
+> “If you don’t say, you’re a thief.” => She doesn’t say. She’s crying, and she doesn’t say, and you find out that you’d rather have been thrown on your back again. -> end ; keep:saidyard ; clanbond:b-6 ; happy-3
+# scroll
+The scroll lives in a box, and the box lives in a box. Page eleven’s gone. But it hasn’t been torn out. It’s been cut, along a ruler, by somebody who loved the scroll. And on page ten there’s a ring from a teacup.
+> Put your nose to the teacup ring => Barley, and a bit of medicine. -> bench
+> “A thief with a ruler?” => {^A} looks at the edge for a long time. “We’ll see at the hearing,” {A.he} says. {^A.he} shuts both of the boxes. -> end ; keep:saidyard ; keep:ruler ; clanbond:a+2
+# nothing
+“From the shop,” says Nao. That’s probably even true.
+> Let her go => She runs off. Left foot, right foot, a turn. She can’t help it. -> end ; keep:saidyard
+# bench
+Behind the garden of the {clanA} there’s a fence, and in the fence there’s a gap as wide as a child. On the other side there’s a bench. Heizō of the {clanA} is sitting on it. He’s eighty-three, he’s got two cups out, and he’s looking at the gap.
+“You’re not Nao,” he says.
+His eyes have gone. So she reads him the scroll, and he tells her what the letters leave out. He cut the page out so that she could hold it nearer to the lamp. “I’ve got nine grandchildren,” says Heizō. “They’re all very busy.”
+Whoever gives away something from the scroll loses his name. It’s on a board in the hall of the {clanA}. It’s their oldest rule, and he wrote it out fair himself.
+> Sit down. There’s a second cup => “Left foot first,” says Heizō. “They always want to start with the right one. That’s because nobody listens to the end.” -> end ; keep:saidyard ; keep:foundhim ; clansecret:a ; happy+3
+> “You have to tell them.” => “I do,” says Heizō. “I’d only like to get as far as page fourteen first.” -> end ; keep:saidyard ; keep:foundhim ; clansecret:a
+> Take the page back to {A}, without a word about where it was => {^A} holds it up to the light. “The ring’s from a teacup,” says {A} slowly. Then {A.he} puts the page away very quickly, as if {A.he} hadn’t seen anything. -> end ; keep:saidyard ; keep:foundhim ; keep:pageback ; clanbond:a+6`},
+
+{id:'hearing',if:'saidyard',w:{A:'clan_a',B:'clan_b',C:'clan_c'},t:'Left Foot',p:'The hall of the {clanA}',b:`
+# hall @C
+It’s taken them a year to agree on who sits where. {^C} of the {clanC} is sitting in the middle, because {C.he}’s got nothing to do with it, and would like it to be known.
+On the wall there’s the board with the names. In the first row sits Heizō, in his good jacket. Somebody’s buttoned it up wrong for him.
+“Did she steal it, was it given to her, or did she find it out by herself?” asks {C}. “For the second one there’s a rule. For the first one there’s a worse one.”
+?pageback| Page eleven’s back in the scroll. {^A} hasn’t told anybody since when.
+?ruler| {^A} hasn’t said anything about the ruler. {^A.he}’s only looked at all the rulers in the house.
+Nao’s twelve now. She’s looking at nobody.
+[foundhim:You know the answer, and so you’ve got a stomach ache|You don’t know the answer. You’ve only got the feeling that somebody in this hall does].
+> “Let her show it once more.” -> show
+> ?foundhim| “She had the best teacher in this hall.” -> teacher
+> ?foundhim| “She worked it out by herself. I was there.” -> lie / caughtlie ; test:intelligence|46
+> “Burn the page. Then nobody’s got it.” => It’s a just suggestion. It’s only a pity that it’s such a stupid one. -> burn
+# show @B
+Nao stands in the middle of the hall. Left foot behind the right one. She’s nervous, and she starts with the wrong foot.
+“Left, Nao,” says somebody in the first row. “You never listen to the end.”
+Nobody says anything after that. Heizō turns his head from side to side. “Is it Thursday?” he asks. “Have I missed it?”
+> “It’s Thursday. You’re just in time.” -> teacher
+> Sit down next to him and button his jacket up properly => It’s five buttons. It takes as long as it takes. When you look up, {A}’s looking at you, and there’s something in {A.his} face that hadn’t been there before. -> teacher ; clanbond:a+6
+# teacher @A
+“He broke the rule,” says {A}. {^A.His} voice isn’t working quite right. “He wrote the rule.”
+“Nine grandchildren,” says Heizō cheerfully to everybody. “All very busy.”
+In the second row somebody of about thirty is looking hard at the floor. Then somebody next to them starts as well.
+> “Then change the rule. Who still knows what it was for?” -> changed / kept ; test:intelligence|44
+> “Leave the board alone. He’s forgotten it anyway. You won’t.” => {^A} goes to the board and stands in front of it for a long time. Then {A.he} wipes a bit of dust off one of the names, and sits down again. That’s all that’s ever said about it. -> end ; clanowes:a|one name on a board ; clanbond:b+4 ; villagemark:In the hall of AA one name’s a bit cleaner than the others. ; affairends:spared ; log:You spoke up for Heizō of the {clanA}, who’d given a page away.
+> “A rule’s a rule.” => {^C} nods, because somebody has to. They take down the little board with his name on it. Heizō thinks that it’s a present, and says thank you. -> end ; clanbond:a-4 ; happy-6 ; villagemark:There’s a gap in the board of AA. Every Thursday a girl from BB climbs through the fence with a cake, and nobody’s seen anything. ; affairends:struck ; log:Heizō’s name was taken down. He said thank you for it.
+# changed @A
+“So that the others wouldn’t be able to do it,” says {A}. “When we still fought them.”
+“When was that?” asks {C}. They have to count.
+Heizō’s got to page fourteen by now. He’s explaining it to the whole of the first row, and Nao’s holding his sleeve, so that he doesn’t turn round too far.
+> “Thursdays, then. On the bench. For anybody who listens to the end.” => By the third Thursday they need a second bench. Four of the nine are sitting on it. -> end ; clanpact:a+b ; clanowes:b|Nao’s Thursdays ; clanbond:a+8 ; happy+7 ; villagemark:Every Thursday an old man of AA teaches a step that starts with the left foot. Children of BB come as well. They’ve taken the fence down. ; affairends:taught ; log:Heizō of the {clanA} was allowed to teach again.
+# kept @A
+“What it’s for?” says {A}. “It’s for being kept.” You can see that {A.he} doesn’t like the answer either.
+They leave him his name, and they mend the fence. Somebody means it well and does it thoroughly.
+> Look at the fence for a while, on a Thursday => There’s a knothole in it at the height of a child. Somebody’s reading aloud on the other side. -> end ; clanbond:a+2 ; clanbond:b+2 ; villagemark:There’s a knothole in the fence of AA. On Thursdays somebody reads aloud through it. ; affairends:knothole ; log:They mended the fence between Nao and Heizō. They overlooked a knothole.
+# lie @B
+You say it, and you say it well. {^C} writes it down with relief. “Gifted,” {C.he} says.
+Nao’s looking at you as if you’d taken something away from her. Heizō claps. He doesn’t know what for. He just likes it when somebody’s praised.
+> Look away => From now on everybody expects her to work out the other steps by herself as well. She does. She gets them all from page twelve to fourteen right. -> end ; clanowes:b|a good lie ; clanbond:a+3 ; villagemark:BB have got a girl who works out other people’s secrets all by herself. AA have started hiding their cake. ; affairends:gifted ; log:You swore that Nao had found out the step by herself.
+# caughtlie @C
+“You were there,” says {C}. “On which day was it?”
+You say a day. Nao says another one, at the same moment.
+“I see,” says {C}, and crosses something out.
+> “It was given to her. By somebody who didn’t mean any harm.” -> teacher ; clanbond:b-3
+# burn @A
+{^A} holds the page over the candle. It’s old paper, and it burns as if it had been waiting for it. Nao doesn’t make a sound.
+“What was on it?” asks Heizō, and lifts his nose. “Something’s burning.”
+“Nothing,” says {A}.
+“Left foot first,” says Heizō.
+> Go outside => There are eleven children in the yard, from five clans, and they’re all doing the step. They’ve been watching through the window. -> end ; clanbond:a-3 ; clanbond:b-3 ; villagemark:AA burned page eleven of their scroll. Since then every child in the village has known what was on it. ; affairends:burned ; log:They burned page eleven. It didn’t help.`}
+]},
+
+stones:{title:'Who Ran',icon:'🪦',scenes:[
+{id:'word',if:'!saidword',w:{A:'clan_a',B:'clan_b'},t:'Three Letters',p:'Two graves, side by side',b:`
+# stone @A
+Two gravestones are standing next to each other at the top of the hill. Shirō of the {clanA} and Mitsuo of the {clanB}. It’s the same day on both of them, twenty years ago. They held a bridge, and neither of them came back from it.
+Since last night there’s been a word scratched into one of them. RAN.
+“We’ve always known it,” says {A}. “Mitsuo ran, and then Shirō was alone.”
+“It’s Mitsuo’s stone that they’ve scratched,” says {B}. “It was Shirō who ran. My father said so until he died. He said it at every meal.”
+They’ve each got somebody they loved lying there, and for twenty years they’ve been coming on different days.
+> Look at the word => It’s been done with a nail, by somebody with a lot of anger and not much practice. The N’s the wrong way round. -> flowers
+> “Who told you that?” => “Everybody knows it,” says {A}. “Everybody knows it,” says {B}. It’s the only thing they’ve agreed on for twenty years. -> flowers
+# flowers @B
+There are flowers lying on both of the stones. They’re fresh, and they’re the same ones.
+“Those are ours,” says {A}, “from Tuesday.” {^B} says nothing, because {B.he}’d thought that they were theirs.
+> Look at how they’ve been tied -> knot / noknot ; test:perception|40
+> Go to the archive and ask for the report -> report
+> Clean the stone => It takes you until the evening, with sand and a wet cloth. You can still feel the word with your finger afterwards. But only if you know it’s there. -> end ; keep:saidword ; keep:cleaned ; clanbond:b+6
+# knot
+It’s the same knot on both, and it’s a funny one. You’ve seen it before. It’s the knot that the {clanC} use to tie up their parcels.
+> Keep it to yourself => It’s only a knot. You take it home with you all the same. -> end ; keep:saidword ; keep:knotseen ; log:There were flowers on two graves, tied with a knot of the {clanC}.
+# noknot
+It’s string. You’ve never been good with string.
+> Go to the archive instead -> report
+# report
+The report’s one page long. “Bridge held until dawn. Shirō, Mitsuo: fallen.” Underneath there’s a third line, and somebody’s put ink over it. It must have been a whole bottle.
+“That was there when I took over,” says the woman from the archive. “Squads have three people in them, don’t they?” she says. “I’ve always thought that was odd.”
+> Hold it up against the light => You can’t read the name. But you can see how long it is, and that the last thing in the line is a sign that means: came back. -> end ; keep:saidword ; keep:thirdman ; log:There was a third person at the bridge, and somebody’s put ink over the name.
+> Put it back => Some things are black for a reason, you tell yourself. You don’t quite believe it on the stairs. -> end ; keep:saidword`},
+
+{id:'night',if:'saidword&!saidnight',w:{C:'clan_c'},t:'Two Bunches of Flowers',p:'The top of the hill, at night',b:`
+# hill @C
+[knotseen:You’ve followed a knot. That’s why you’re sitting behind a hedge in the middle of the night, feeling foolish.|thirdman:Somebody came back from that bridge. That’s why you’re sitting behind a hedge in the middle of the night, feeling foolish.|There’s been a note under your door. “You’ve been asking,” it says. “Come up after dark.”]
+{^C} of the {clanC} comes up the hill without a lamp. {^C.he} doesn’t need one. {^C.he} puts a bunch of flowers on the one stone and a bunch on the other, and moves them about until they’re lying exactly the same.
+“I was the youngest,” {C.he} says, without turning round. “I was the third.”
+> Sit down in the grass -> bridge
+> “So it was you who ran.” => {^C} nods at once. It’s the nod of somebody who’s been waiting twenty years to be asked. -> bridge
+# bridge
+“There were too many of them. Everybody could see that. Shirō looked at Mitsuo, and then they both looked at me. ‘Somebody’s got to take the message,’ Shirō said. Mitsuo said: ‘Run, you idiot.’”
+“There wasn’t any message. I noticed halfway. I’d got a folded piece of paper in my hand, and it was the shopping list.”
+“When I got home, the two families were already shouting at each other. I thought: tomorrow. I’ll say it tomorrow. And then it was a week, and then you can’t say that it’s been a week.”
+> “What was on the list?” => {^C} doesn’t need to think about it. “Tofu,” {C.he} says. “Lamp oil. Something for Mitsuo’s mother.” {^C.he}’s still got it. {^C.he} shows you. It’s nearly come apart along the folds. -> ask ; clanbond:c+5
+> “They’ve hated each other for twenty years because of you.” => “Yes,” says {C}. “I’ve kept count.” -> ask ; clanbond:c-3
+# ask
+Down in the village a dog’s barking. Soon it’ll be the day again. Both of the families will come up here, one from the left and one from the right, like every year.
+> “Tell them. I’ll stand next to you.” -> willtell / cannot ; test:willpower|48
+> ?friendof.c| “They told you to run. So go on, run. Up the hill, this time.” => {^C} laughs, and it goes wrong in the middle. “You sound like Mitsuo,” {C.he} says. That settles it. -> willtell
+> “I’ll keep it to myself.” => “You don’t have to,” says {C}. And then, after a while: “Thank you.” {^C.he} looks smaller than before. You wonder whether you’ve given {C.him} something or taken it away. -> end ; keep:saidnight ; keep:silent ; clansecret:c ; clanowes:c|your silence
+> “If you don’t say it, I shall.” => “Then do,” says {C}, and it sounds nearly hopeful. -> end ; keep:saidnight ; keep:threatened ; clansecret:c ; clanbond:c-4
+# willtell
+“What does one wear for something like that?” asks {C}.
+> “Something you can stand in for a long time.” => {^C} ties the flowers again, although there’s nothing wrong with them. -> end ; keep:saidnight ; keep:willspeak ; clansecret:c ; clanbond:c+6
+# cannot
+{^C} opens {C.his} mouth, and you can see that it isn’t going to work. It’s too big. It’s been in there for too long, and it’s grown.
+> Walk down the hill with {C.him} => You talk about tofu. -> end ; keep:saidnight ; keep:triedtalk ; clansecret:c ; clanbond:c+3`},
+
+{id:'day',if:'saidnight',w:{A:'clan_a',B:'clan_b',C:'clan_c'},t:'What He Said',p:'The top of the hill, on the day',b:`
+# crowd @B
+The {clanA} are coming up from the left. The {clanB} are coming up from the right. Between the two stones there’s a strip of grass that nobody’s walked on for twenty years. It’s the greenest on the whole hill.
+Mitsuo’s mother’s there. She’s eighty-six, and they’ve carried her up on a chair.
+?cleaned| The word’s gone from the stone. You have to know where it was.
+?silent| You haven’t told anybody. It’s heavier than you’d have thought, and you’ve only been carrying it since the last time.
+?threatened| {^C} looks across at you the way people look at the sky before a storm.
+?triedtalk| You’ve talked about tofu four times since then. {^C.he}’s got a bit further every time.
+{^C} of the {clanC} is standing at the back, [willspeak:in {C.his} best jacket, and is as white as a sheet|by the hedge, where {C.he} always stands. Nobody’s ever wondered why].
+> ?willspeak| Nod to {C.him} -> speaks
+> ?!willspeak| Look at {C.him} until {C.he} looks back -> speaks / looksdown ; test:willpower|50
+> ?!willspeak| “There were three of them.” => Everybody turns round. You’ve got twenty years in your mouth, and they aren’t even yours. -> told
+> “Nobody ran.” -> nobody
+> Put your own flowers down and go => Halfway down the hill you hear the shouting start. It sounds as if they knew it by heart. -> end ; clanbond:a-2 ; clanbond:b-2 ; happy-4 ; villagemark:AA and BB go up the hill on the same day every year, and come down on different sides. Somebody puts flowers on both of the graves. ; affairends:silence ; log:You knew who’d been on the bridge, and you didn’t say so.
+# speaks @C
+{^C} walks forward, onto the strip of grass. There’s nowhere else to stand.
+“I was the third,” {C.he} says. Then {C.he} tells it. {^C.he} doesn’t leave anything out. Not the paper, not the week.
+When {C.he}’s finished, nobody says a word. {^A} has lifted a hand, and doesn’t know what for. The wind’s the only thing that’s moving.
+“What did he say?” asks Mitsuo’s mother from her chair. “At the end. My boy.”
+“Run, you idiot,” says {C}.
+The old woman starts to shake, and everybody reaches for her, and then they see that she’s laughing. “That’s him,” she says. “That’s him. That’s what he always said to the cat.”
+> Hold the chair => She’s as light as a bird. {^A}’s on the other side, holding it too. {^B}’s in front. Nobody’s noticed who belongs to whom. -> list
+# list @C
+{^C} has taken the piece of paper out of {C.his} pocket. “That’s yours,” {C.he} says to Mitsuo’s mother. “There’s something on it for you. He never said what.”
+She holds it a long way away from her eyes. “Needles,” she says. “I’d asked him for needles.”
+The next morning there are forty packets of them lying outside her door. The whole village must be out of needles.
+> Go home with them => Down the middle, over the green strip. By the autumn there’s a path there. -> end ; clanpact:a+b ; clanowes:c|the day on the hill ; clanbond:a+8 ; clanbond:b+8 ; happy+8 ; villagemark:Between two graves of AA and BB there’s a path now. Somebody of CC sits up there on Sundays, and isn’t alone. ; affairends:spoken ; log:{^C} of the {clanC} told them who’d been on the bridge.
+# looksdown @C
+{^C} looks back. Then {C.he} looks at {C.his} shoes. The moment’s there, and then it’s gone past, like a cart.
+> “Nobody ran.” -> nobody
+> “There were three of them.” -> told
+# told @A
+You tell it. You do it as well as you can. But it isn’t your story, and everybody can hear that. By the end they’re all looking at {C}, and {C}’s looking at the grass.
+“Twenty years,” says {A}. “Every month I saw you in the street. You always asked how we were.”
+“I wanted to know,” says {C}.
+> Stay standing next to {C.him} => It takes a long time until the first person goes home. It’s {B}. {^B.he} stops in front of {C}, and straightens {C.his} collar, rather hard, and goes on. -> end ; clanpact:a+b ; clansore:c|what you said on the hill ; clanbond:a+5 ; clanbond:b+5 ; villagemark:AA and BB greet each other again. CC have sent somebody to live with an aunt in the country. ; affairends:told ; log:You told them who’d been on the bridge, because {C} couldn’t.
+> Go as well => You’ve done the right thing. You tell yourself so all the way down. -> end ; clanpact:a+b ; clansore:c|what you said on the hill ; clanbond:a+4 ; clanbond:b+4 ; happy-5 ; villagemark:AA and BB greet each other again. Nobody puts flowers on both of the graves any more. ; affairends:told ; log:You told them who’d been on the bridge, and then you left.
+# nobody @B
+“They both stayed,” you say. “Both of them, until the morning. I know it from somebody who was there.”
+“From who?” asks {A}.
+“From somebody who was there,” you say. By the hedge somebody’s holding on to a branch.
+It’s quiet for a long time. Then {B} looks at the stone, at the place where you can still feel the word. “So we could have come on the same day,” {B.he} says. “All those years.”
+> “You’re here on the same day now.” => They stay a bit longer than they usually do. It’s not much. It’s about as long as a cup of tea. -> end ; clanbond:a+7 ; clanbond:b+7 ; clanowes:c|the name you didn’t say ; happy+4 ; villagemark:On both stones of AA and BB it says the same thing now: stayed. Somebody paid the mason, and didn’t give a name. ; affairends:stayed ; log:You told them that nobody had run, and you didn’t tell them how you knew.`}
 ]}
 }});

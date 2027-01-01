@@ -5,7 +5,7 @@ const path=require('path'),T=require('./engine-play.js'),c=T.load(path.join(__di
 const ev=c.__ev,E=c.ENGINE,G=c.ShinobiLife,A=c.AFFAIR,S=()=>G.state();let n=0;c.SL_EN_MANUAL=true;
 function ok(x,m){n++;if(!x)throw Error('FAIL: '+m);}
 ok(!E.problems().length,'left out: '+E.problems().map(p=>E.say(p)).join('; '));
-let N=0;const IDS=['well','chair','loan'];
+let N=0;const IDS=['well','chair','loan','betrothed','page','stones'];
 function life(o={}){G.newLife({name:'Rin'+(++N),sex:N%2?'m':'f',clan:o.clan||'clan_nara',by:(o.y||60)-26,village:o.v||'village_konoha'});
   ev(`(function(){S.age=26;S.rank=${JSON.stringify(o.rank||'jonin')};S.level=60;S.ryo=${o.ryo==null?90000:o.ryo};Object.keys(S.stats).forEach(function(k){S.stats[k]=80;});stS();modalQ=[];modalOn=false;S.crisis=null;S.jin=null;S.partner=null;S.kids=[];p4ensure(S);})()`);
   E.state();if(o.only)IDS.forEach(i=>{if(i!==o.only)A.state().done[i]='x';});return S();}
@@ -58,7 +58,17 @@ life({only:'well'});af().fav.push({c:A.clans()[0],w:'the well',y:60});ok(!A.call
 /* 11. every village with clans, and many lives through everything */
 let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
 for(const [v,k] of [['village_konoha','clanless'],['village_suna','clan_chikamatsu'],['village_kumo','clan_yotsuki'],['village_kiri','clan_hozuki'],['village_iwa','clan_kamizuru'],['village_konoha','clan_uchiha']]){life({v,clan:k});const p=A.plan();if(A.clans().length<3){ok(!p,'too few clans in '+v);continue;}ok(p,'something’s going on in '+v);}
-let affairs=0;for(let i=0;i<260;i++){const id=IDS[i%3];life({only:id,clan:i%5?'clan_nara':'clanless',rank:i%7===0?'genin':i%11===0?'kage':'jonin',v:i%4===3?'village_kumo':'village_konoha',ryo:i%3?90000:100});if(S().clan==='clan_nara'&&S().village==='village_kumo')S().clan='clan_yotsuki';
+/* the betrothed: what keeps the peace isn't a wedding */
+life({only:'betrothed'});go('betrothed.chest',['front end','going to do','ever read']);next();go('betrothed.feast',['Fetch the frame','One of each']);ok(af().done.betrothed==='table'&&af().pal.length===1,'supper: '+af().done.betrothed);
+life({only:'betrothed'});go('betrothed.chest',['front end','going to do','on the cart']);next();{const t=go('betrothed.feast',['Watch the two','Has anybody','Sit down']);ok(/Where is he/.test(t)&&/card from the coast/.test(t)&&!/shall we/.test(t)&&af().done.betrothed==='swapped','Tome and Gosuke');}
+life({only:'betrothed'});go('betrothed.chest',['front end','going to do','Nineteen years']);next();{const t=go('betrothed.feast',['Let it take','second door']);ok(/shall we/.test(t)&&!/Where is he/.test(t)&&af().done.betrothed==='married','two front doors');}
+/* the page: whoever found Heizō knows the answer */
+life({only:'page'});go('page.yard',['see the scroll','Put your nose','second cup']);ok(af().c[af().cur.A].k===1,'you know what they hide');next();{const t=go('page.hearing',['best teacher','Then change','Thursdays']);ok(/stomach ache/.test(t)&&af().done.page==='taught'&&af().pal.length===1,'Thursdays');}
+life({only:'page'});go('page.yard',['see the scroll','thief with']);next();{const t=go('page.hearing',['show it once','It’s Thursday','A rule']);ok(/You don’t know the answer/.test(t)&&!/best teacher/.test(t)&&af().done.page==='struck','he gives himself away');}
+/* the two stones: the third one on the bridge */
+life({only:'stones'});go('stones.word',['Look at the word','archive','Hold it']);next();go('stones.night',['Sit down','on the list','Tell them']);next();{const t=go('stones.day',['Nod to','Hold the chair','Go home with']);ok(/shopping|needles/i.test(t)&&af().done.stones==='spoken'&&A.owed(af().cur.C).length===1,'he says it');}
+life({only:'stones'});go('stones.word',['Look at the word','Clean the stone']);next();ok(/note under your door/.test(go('stones.night',['Sit down','on the list','keep it to myself'])),'a note');next();go('stones.day',['Nobody ran','same day now']);ok(af().done.stones==='stayed'&&A.owed(af().cur.C).length===2,'no name');
+let affairs=0;for(let i=0;i<960;i++){const id=IDS[i%6];life({only:id,clan:i%5?'clan_nara':'clanless',rank:i%7===0?'genin':i%11===0?'kage':'jonin',v:i%4===3?'village_kumo':'village_konoha',ryo:i%3?90000:100});if(S().clan==='clan_nara'&&S().village==='village_kumo')S().clan='clan_yotsuki';
   if(i%2)A.clans().forEach(k=>{A.face(k).t=30+Math.floor(rnd()*60);});
   for(let y=0;y<4&&!af().done[id];y++){if(A.plan()){ok(A.go(),'it starts');scene(null,()=>rnd()<.5?'win':'lose',rnd);}next();}ok(af().done[id]&&af().done[id]!=='alone'&&af().mk.length===1,'every way ends with a trace: '+id);affairs++;ok(!/undefined|NaN|\bAA\b/.test(A.html()),'the page is whole');}
 {const miss=[],mc=[];Object.keys(scripts).forEach(k=>Object.keys(scripts[k].s).forEach(s=>{if(!seen.has(k+'#'+s))miss.push(k+'#'+s);scripts[k].s[s].c.forEach((x,i)=>{if(!picked.has(k+'#'+s+'#'+i))mc.push(k+'#'+s+'#'+i);});}));ok(!miss.length,'never seen: '+miss.join(', '));ok(!mc.length,'never taken: '+mc.join(', '));}

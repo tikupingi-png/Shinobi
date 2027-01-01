@@ -799,3 +799,5 @@ src/warhome.js + src/warhome-scenes.js (engine kind `hearth`, state S.wh, nine e
 
 1 January, better wars, second part (the peace talks):
 src/parley.js + src/parley-scenes.js (engine kind `parley`, state S.pt, docs/engine.md "parley") replace talksModal in war-peace.js, which still owns the terms and the treaty. The border wars on the world map (worldmap.js, "Negotiate peace") are a different thing and stay as they are. engine.js refuses the letters S and V for a person in a scene: they're the player and the village. Test: tools/smoke-parley.js. That completes release 4 of docs/villages-plan.md.
+
+1 January, clan politics, second release: affairs `betrothed`, `page`, `stones` in src/affairs-scenes.js (cards and endings without you in affairs.js). Next: affairs 6 (police) and 8 (the child with the wrong eyes), and the blocs in the vote for the Kage. Test: tools/smoke-affairs.js.
