@@ -1,3 +1,8 @@
+## Hyūga and puppet users fight by their own rules
+- ☯️ **Hyūga:** you close chakra points by touch. Two, four, eight, up to sixty-four. Each step makes the enemy weaker, for a few of them their arm goes to sleep for a round, and at sixty-four come the **Sixty-Four Palms**.
+- 🎎 **Puppet users** (Chikamatsu, and the Kazekage's family if they've learnt it): your puppet fights as well, every round. It strikes, stands in front of you, or wears your face for once. It breaks, it hates fire, and you can tie it together again.
+- Strong enemies can do it too: a Hyūga closes *your* points, and with Chiyo or Sasori the puppet opens its chest. You see it coming, and there's always a way out.
+
 ## The clans choose a Kage
 - 🗳️ The vote for the Kage shows **where every clan stands, and why**. You can call in what they owe you before the vote. Clans that stand together follow each other, and whoever holds something against you votes for somebody else.
 - 🏮 **The Lamp Across the Street** (Konoha, while the Uchiha are the police): two notebooks, and a third one that nobody knows anything about.

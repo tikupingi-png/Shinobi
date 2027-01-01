@@ -78,7 +78,7 @@ Why: when somebody died, everything they could have taught was lost, even for th
 
 ## Clan fights
 
-**Built for three clans:** Nara, Uchiha, Akimichi (`src/clanfight.js`, test `tools/smoke-clanfight.js`). Hyūga, the puppet users and the others are still open.
+**Built:** Nara, Uchiha, Akimichi, and since 1 January the Hyūga (chakra points, sixty-four palms) and the puppet users (`src/clanfight.js`, test `tools/smoke-clanfight.js`). Puppets have got one rule under two ids: `chikamatsu`, and `sabaku` for a player of the Kazekage's family who has learnt them. Chiyo, Sasori and Kankurō have them as enemies. The other clans are still open.
 
 - **What the player sees:** one strip right under the two fighters, at most one for you and one for the enemy. A name, a row of dots, one sentence, the buttons. The first time there are two sentences of explanation instead (`S.cf.s` remembers it).
 - **When it's on:** only in a fight you play yourself. It needs the enemy's plan (`c.plan`, `src/intent.js`), and it's off in auto-resolve, in lessons, when you're outmatched, and in headless runs unless a test sets `SL_CLANFIGHT`.

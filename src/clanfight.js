@@ -29,6 +29,7 @@ var CLANFIGHT=(function(){
 
   /* ---- who has which rule ---- */
   function foeClan(c){var en=c.spec.enemy||{},p=CHAR[en.cid||en.id],k=p?p.clan:en.clan||en.wsClan;
+    if(/^(char|kc)_(kankuro|chiyo|sasori|shamon)/.test(en.cid||en.id||'')||/akasuna/.test(k||''))return 'chikamatsu';   // puppets aren't in the blood: these people simply have them
     if(!k&&c.spec.kind==='feud'){var m=/\((\w+) shinobi\)/.exec(en.name||'');if(m)k='clan_'+m[1].toLowerCase();}
     return String(k||'').replace(/^clan_/,'');}
   function foeStrong(c){var en=c.spec.enemy||{},id=en.cid||en.id,p=CHAR[id];if(en.beast)return false;
@@ -250,4 +251,110 @@ var CLANFIGHT=(function(){
   function can(c,st,q){var p=c.p,i=PILL.indexOf(q);return !c.spar&&!st.pill[q.k]&&p.hp<p.maxhp*q.below&&(!i||st.pill[PILL[i-1].k]||p.hp<p.maxhp*q.below*.75);}
   CLANFIGHT.meal=meal;CLANFIGHT.PILL=PILL;
 })(CLANFIGHT.kit);
+/* ==== Hyūga: two points, four, eight, and nothing moves any more ==== */
+(function(K){
+  var P=[0,2,4,8,16,32,64],MAX=6,WEAK=2,DRY=1,COST={palms:.1,open:.12};                                  // per step: blows −2%, 1% of their chakra a round
+  function palm(f){return f.moves.filter(function(m){return /^tq_(tr_)?hyuga_(gf_stance|chakra_strike|two_palm|air_palm|tenketsu|sealed_palm|trigrams|palms|network|thousand_palm|perfect_form)/.test(m.tid||'');});}
+  function many(f){return palm(f).some(function(m){return /trigrams_64|palms_128|thousand_palm/.test(m.tid);});}
+  function touch(f,x){return !!x&&(x.act==='basic'||!!x.m&&x.m.cat==='off'&&(palm(f).indexOf(x.m)>=0||(x.m.fx||[]).some(function(e){return e.k==='d'&&e.s==='taijutsu';})));}
+  function need(c){return K.tough(c)?4:3;}
+  function cost(p,k){return Math.max(1,Math.round(p.maxch*COST[k]));}
+  function show(c,st){var f=st.side==='p'?c.e:c.p;f.mods=f.mods.filter(function(m){return m.n!=='Closed points';});if(st.n>0)addMod(f,'atk',-WEAK*st.n,3,'Closed points');}
+  function set(c,st,n){var a=st.n;st.n=clamp(n,0,MAX);show(c,st);return st.n-a;}
+  var CLOSE=['A tap, no louder than on a door. {x} points are closed.','It doesn’t look like anything. {n} looks at their own arm, and it doesn’t answer. {x} points closed.','Two fingers, exactly there. {x} points.','You don’t hit hard. You only hit right. {x} points.'],
+    HIT=['That one threw you back, and {n} shakes a few points open again.','You have to let go of the rhythm. {n} gets some air back. Still closed: {x}.','From over there you can’t reach anything. {n} opens what you’ve closed. Still closed: {x}.'],
+    AIR=['{n} breathes in, deep down, and something opens again. Still closed: {x}.','{n} stands still and pushes chakra through. You can see every single point that opens. Still closed: {x}.'],
+    ARM=['You tap the shoulder on the way past. The seal comes apart in {n}’s hand: {d}.','{n} lifts an arm. Only it stays where it is: {d}.','The jutsu starts in the stomach, and you’re standing in the way at the elbow: {d}.'],
+    THEIRS=['It hardly hurt. But your hand’s gone to sleep: {x} points closed.','Two fingers, and your arm’s heavy. {x} points closed.','{n} wasn’t aiming at you, only at something inside you. {x} points closed.'],
+    FREE=['You push. It’s like blowing through a blocked straw, and then it goes. Still closed: {x}.','It burns right down to your fingertips, and they belong to you again. Still closed: {x}.'];
+  function tell(c,L,st){K.say(c,'☯️',K.pick(c,L).replace('{x}',st.n?String(P[st.n]):'none'));}
+  CLANFIGHT.rule('hyuga',{
+    ready:function(c,s){return s==='e'||S.age>=6&&!S.blind&&palm(c.p).length>0;},
+    start:function(c,s){return s==='p'?{n:0}:{n:0,next:'',op:-1};},
+    intro:{p:'You see every chakra point {n} has. Close them by touch: two, four, eight, up to sixty-four. Each step makes {n} weaker, and for a few of them a whole arm goes to sleep.',
+      e:'{n} is a Hyūga and closes your chakra points with every blow that lands. Don’t let them touch you, push the points open again, and watch out at sixty-four.'},
+    use:function(c,st,k){if(st.side!=='p')return;var p=c.p,e=c.e,h;
+      if(k==='two'){st.two=1;p.guard=Math.max(p.guard||0,.3);h=K.sureHit(c,p,e,basePow(p.lv),'taijutsu');set(c,st,st.n+2);tell(c,CLOSE,st);}
+      else if(k==='arm'&&st.n>=need(c)){st.two=1;K.lose(c);h=K.sureHit(c,p,e,basePow(p.lv)*1.3,'taijutsu');set(c,st,st.n-2);K.say(c,'☯️',K.pick(c,ARM).replace('{d}',h.dmg));}
+      else if(k==='palms'&&st.n>=MAX&&many(p)&&p.ch>=cost(p,'palms')){st.two=1;p.ch-=cost(p,'palms');K.lose(c);h=K.sureHit(c,p,e,basePow(p.lv)*3.6,'taijutsu');e.ch=Math.max(0,Math.round(e.ch-e.maxch*.35));set(c,st,2);
+        K.say(c,'☯️','Two. Four. Eight. Sixteen. Thirty-two. Sixty-four. {n} is still standing when you’ve finished counting, and then isn’t sure why: '+h.dmg+'.');}},
+    free:function(c,st,k){var p=c.p,q=cost(p,'open');if(st.side!=='e'||k!=='open'||st.op===c.turn||p.ch<q||!st.n)return;p.ch-=q;st.op=c.turn;set(c,st,st.n-2);if(st.n<MAX)st.next='';tell(c,FREE,st);},
+    foiled:function(c,st){if(st.side==='e'&&st.next==='palms'){st.next='';set(c,st,3);K.say(c,'☯️','{n} gets as far as sixteen, and then you aren’t there any more.');}},
+    meet:function(c,st,f,o){if(st.side!=='e'||f.isP||st.next!=='palms'||!c.plan||c.plan.cf!=='palms')return false;
+      var h=K.sureHit(c,f,o,basePow(f.lv)*1.9*(c.frTake>0?c.frTake:1),'taijutsu');st.next='';st.did=1;o.ch=Math.max(0,Math.round(o.ch-o.maxch*.25));set(c,st,2);
+      K.say(c,'☯️','“Two. Four. Eight.” You don’t hear the rest: '+h.dmg+'. Your chakra’s gone quiet.');return true;},
+    plan:function(c,st,P_){if(st.side==='e'&&st.next==='palms'){K.replan(c,P_,null);P_.kind=P_.show='heavy';P_.cf='palms';}},
+    text:function(c,st,T){return c.plan&&c.plan.cf==='palms'?{i:'☯️',t:K.nm(c)+' lowers one hand and lifts the other.',d:'You’re standing inside the circle: sixty-four palms. Guard, slip away, or get there first.'}:T;},
+    after:function(c,st,r){
+      if(st.side==='p'){var F=r.foe,air=F&&(F.act==='charge'||F.act==='guard');
+        if(!st.two&&touch(c.p,r.me)&&r.e>0){set(c,st,st.n+1);tell(c,CLOSE,st);}
+        if(st.n&&K.hurt(c,'p',r)){set(c,st,st.n-1);tell(c,HIT,st);}else if(st.n&&air){set(c,st,st.n-1);tell(c,AIR,st);}
+        else if(st.n&&K.tough(c)&&c.turn%3===0){set(c,st,st.n-1);tell(c,AIR,st);}
+        st.two=0;if(st.n)c.e.ch=Math.max(0,Math.round(c.e.ch-c.e.maxch*DRY/100*st.n));show(c,st);return;}
+      if(st.did){st.did=0;show(c,st);return;}
+      if(r.me&&r.me.act==='charge'&&st.n){set(c,st,st.n-2);tell(c,FREE,st);}
+      else if(r.p>0&&r.foe){set(c,st,st.n+1);tell(c,THEIRS,st);}
+      if(st.n>=MAX)st.next='palms';show(c,st);},
+    view:function(c,st){var p=c.p,x=P[st.n],bar=K.dots(st.n,MAX,(x||'no')+' points closed');
+      if(st.side==='e'){var q=cost(p,'open'),b=st.n?[{k:'open',free:1,t:'🌬️ Push them open',s:q+' chakra · two steps back',off:st.op===c.turn?'once a round':p.ch<q?'too little chakra':''}]:[];
+        return {t:'☯️ {n} closes your points',hot:st.next==='palms',bar:bar,say:st.next==='palms'?'All sixty-four, next. Guard, slip away, interrupt, or push them open.':st.n?x+' closed: your blows −'+WEAK*st.n+'%. Every blow that lands closes more.':'Nothing’s closed yet. What doesn’t touch you doesn’t close anything.',b:b};}
+      var w=need(c),pc=cost(p,'palms'),B=[{k:'two',t:'☯️ Two fingers',s:'a light blow · closes two steps · −30% damage',off:st.n>=MAX?'there’s nothing left to close':''},{k:'arm',t:'💤 The arm',s:'a blow, and their turn is gone · opens two steps',off:st.n<w?'from '+P[w]+' points':''}];
+      if(st.n>=MAX&&many(p))B=[{k:'palms',t:'☯️ Sixty-four palms',s:pc+' chakra · one enormous blow, their turn and their chakra are gone',off:p.ch<pc?'too little chakra':''},B[1]];
+      return {t:'☯️ Chakra points',hot:st.n>=MAX,bar:bar,say:st.n>=MAX?'Sixty-four. {n} is standing in the middle of your circle.':st.n?x+' closed: {n}’s blows −'+WEAK*st.n+'%, and the chakra’s running out.':'All open. Touch {n}, and it begins.',b:B};}});
+})(CLANFIGHT.kit);
+
+/* ==== Puppet users: there are two of you ==== */
+(function(K){
+  var MAX=5,COST={thread:.015},TRICK=3;
+  function dolls(f){return f.moves.filter(function(m){return /puppet|marionette|dancing doll|thread flick|clockwork court/i.test(m.name||'');});}
+  function el(x,e){return !!(x&&x.m&&x.m.el===e);}
+  var CLAW=['Your puppet comes from the other side, with all four arms: {d}.','A click, and a blade that hadn’t been there a moment ago: {d}.','{n} looks at you. That’s the mistake, the puppet says: {d}.','You lift your ring finger. Two yards further on an elbow goes through the air: {d}.'],
+    WOOD=['Splinters. That was the puppet’s arm, and not yours.','The puppet takes it. It doesn’t even say “ow”.','It cracks. Wood’s patient, but it isn’t stone.'],
+    FIRE=['Wood and fire have never been friends. The puppet smells like a campfire.','Its sleeve’s burning. You shake the threads until it goes out.'],
+    TRICK_=['{n} hits you right in the heart. It’s made of cedar. You’re standing behind {n}: {d}.','You fall over, and your head rolls off. Only then does {n} see the hinge: {d}.','“Got you,” says {n}, to a puppet with your hair. {d}.'],
+    MEND=['A screw, two knots, a bit of spit. It stands up again.','You pull at a thread, and an arm clicks back into its shoulder.','You crouch behind the puppet and tie together what belongs together.'],
+    THEIRS=['{n} moves a finger, and the puppet’s at your back: {d}.','You’ve got two enemies, and one of them doesn’t breathe: {d}.','A wooden mouth opens, and there are needles in it: {d}.'],
+    CUT=['You hit the thing instead of the hand. An arm flies into the grass.','Two threads tear with a noise like a plucked string. The puppet limps.','You kick it where it’s got a knee. Had.'];
+  function rule(only){return {
+    ready:function(c,s){return s==='e'?!only:S.age>=6&&dolls(c.p).length>0;},
+    start:function(c,s){return s==='p'?{h:MAX,o:'claw',tr:0}:{h:c.hard?5:4,next:'',box:0,down:0};},
+    intro:{p:'You don’t fight alone: your puppet moves with you every round. Let it strike, or stand in front of you. It breaks, it hates fire, and you can tie it together again.',
+      e:'{n} fights with a puppet: it attacks as well, every round. Break it, best of all with fire, and {n} is suddenly quite alone. When its chest opens, get out of the way.'},
+    free:function(c,st,k){if(st.side==='p'&&(k==='claw'||k==='wall'))st.o=k;},
+    use:function(c,st,k){var p=c.p,e=c.e,h;st.act=1;
+      if(st.side==='e'){if(k==='cut'&&st.h>0){h=K.sureHit(c,p,e,basePow(p.lv)*.3);dent(c,st,2);p.guard=Math.max(p.guard||0,.2);K.say(c,'🎎',K.pick(c,CUT));if(st.h<=0)broke(c,st);}return;}
+      if(k==='mend'&&st.h<MAX){st.h=Math.min(MAX,st.h+3);p.guard=Math.max(p.guard||0,.4);K.say(c,'🎎',K.pick(c,MEND));}
+      else if(k==='trick'&&!st.tr&&st.h>=TRICK){st.tr=1;st.h-=2;K.lose(c);h=K.sureHit(c,p,e,basePow(p.lv)*2.3);K.say(c,'🎎',K.pick(c,TRICK_).replace('{d}',h.dmg));}},
+    foiled:function(c,st){if(st.side==='e'&&st.next==='box'){st.next='';K.say(c,'🎎','The chest snaps shut. There’s a bit of your sleeve in it, and nothing else.');}},
+    meet:function(c,st,f,o,act){var h;
+      if(st.side==='p'){
+        if(f.isP){if(st.h>0&&st.o==='claw'&&act!=='charge'&&!(st.act)){var q=Math.round(f.maxch*COST.thread);if(f.ch>=q){f.ch-=q;h=K.sureHit(c,f,o,basePow(f.lv)*.3);K.say(c,'🎎',K.pick(c,CLAW).replace('{d}',h.dmg));}}}
+        else if(st.h>0&&st.o==='wall')o.guard=Math.max(o.guard||0,.45);
+        return false;}
+      if(f.isP||st.h<=0)return false;
+      if(st.next==='box'&&c.plan&&c.plan.cf==='box'){st.next='';h=K.sureHit(c,f,o,basePow(f.lv)*2*(c.frTake>0?c.frTake:1));K.say(c,'🎎','It’s dark, and it smells of oil. Then come the blades, from every side: '+h.dmg+'.');return true;}
+      h=K.sureHit(c,f,o,basePow(f.lv)*.22*(c.frTake>0?c.frTake:1));K.say(c,'🎎',K.pick(c,THEIRS).replace('{d}',h.dmg));return false;},
+    plan:function(c,st,P){if(st.side==='e'&&st.next==='box'&&st.h>0){K.replan(c,P,null);P.kind=P.show='heavy';P.cf='box';}},
+    text:function(c,st,T){return c.plan&&c.plan.cf==='box'?{i:'🎎',t:'The puppet opens its chest. It’s empty in there, and about your size.',d:'Guard, slip away, interrupt, or break it before it closes.'}:T;},
+    after:function(c,st,r){
+      if(st.side==='p'){var n=0;
+        if(st.h>0&&r.p>0){if(st.o==='wall'){n=K.hurt(c,'p',r)?2:1;K.say(c,'🎎',K.pick(c,WOOD));}if(el(r.foe,'fire')){n++;K.say(c,'🔥',K.pick(c,FIRE));}}
+        if(n){st.h=Math.max(0,st.h-n);if(st.h<=0)K.say(c,'🎎','The threads are slack. There’s a heap of wood lying there that had a name this morning.');}st.act=0;return;}
+      var was=st.h;if(st.h>0&&r.e>0&&!st.act){if(el(r.me,'fire'))dent(c,st,2);else if(K.hurt(c,'e',r))dent(c,st,1);if(was>0&&st.h<=0)broke(c,st);}
+      st.act=0;
+      if(st.h<=0){if(st.down&&--st.down<=0&&!st.again){st.again=1;st.h=2;c.e.mods=c.e.mods.filter(function(m){return m.n!=='No puppet';});K.say(c,'🎎','{n} unrolls a second scroll. There’s another one in it, an older one. It squeaks.');}return;}
+      if(!st.next&&c.turn-st.box>=5&&c.e.hp<c.e.maxhp*.8){st.next='box';st.box=c.turn;}},
+    view:function(c,st){var bar=K.dots(st.h,Math.max(MAX,st.h),st.h+' joints whole'),p=c.p;
+      if(st.side==='e')return st.h<=0?{t:'🎎 {n}’s puppet is broken',bar:bar,say:st.again?'{n} has only got two hands left. Blows −15%.':'{n} stands there alone: blows −15%. There’s a second scroll on that belt, though.'}:
+        {t:'🎎 {n}’s puppet',hot:st.next==='box',bar:bar,say:st.next==='box'?'Its chest is open, and it’s looking at you. Get out of the way, or break it.':'It attacks as well, every round. Fire breaks it fastest, a hard hit helps.',b:[{k:'cut',t:'✂️ At the puppet',s:'two joints · only a light blow for {n}'}]};
+      if(st.h<=0)return {t:'🎎 Your puppet',hot:1,bar:bar,say:'A heap of wood. You can tie it together, if {n} lets you.',b:[{k:'mend',t:'🧵 Tie it together',s:'three joints, no blow · −40% damage'}]};
+      var b=[{k:'claw',free:1,t:(st.o==='claw'?'✅':'⚔️')+' It strikes',s:'a blow of its own, every round',off:st.o==='claw'?'that’s what it’s doing':''},{k:'wall',free:1,t:(st.o==='wall'?'✅':'🛡️')+' It stands in front',s:'−45% damage, costs it joints',off:st.o==='wall'?'that’s what it’s doing':''}];
+      if(!st.tr)b.push({k:'trick',t:'🎭 It wears your face',s:'once: they hit the puppet, you hit them · two joints',off:st.h<TRICK?'it’s too broken for that':''});
+      if(st.h<=2)b.push({k:'mend',t:'🧵 Tie it together',s:'three joints, no blow · −40% damage'});
+      return {t:'🎎 Your puppet',bar:bar,say:st.h<=2?'It’s hanging by its threads. So are you, a bit.':st.o==='wall'?'It’s standing in front of you, arms wide.':'It moves when you move your fingers, and {n} can only look at one of you.',b:b};}};}
+  function dent(c,st,n){st.h=Math.max(0,st.h-n);}
+  function broke(c,st){st.next='';st.down=5;addMod(c.e,'atk',-15,99,'No puppet');K.say(c,'🎎','The puppet falls apart. {n} looks at ten threads with nothing on them.');}
+  CLANFIGHT.rule('chikamatsu',rule());CLANFIGHT.rule('sabaku',rule(1));
+})(CLANFIGHT.kit);
+
 window.CLANFIGHT=CLANFIGHT;

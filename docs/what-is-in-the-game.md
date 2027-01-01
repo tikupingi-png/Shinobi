@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- Hyūga and puppet users fight by their own rules
 - The clans choose a Kage
 - Three more affairs between the clans
 - Peace talks in a ferry house
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.134 — Tile wars, part 2: terrain, seasons, supply lines, battle scars, tile history
 - v0.5.133 — Founding era map polish & founded-village territory rendering
 - v0.5.132 — Island Clans Can Conquer the Mainland
-- v0.5.131 — Warring States Village Founding Timing

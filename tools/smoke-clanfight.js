@@ -4,7 +4,7 @@
 const T=require('./engine-play.js'),assert=require('assert');const c=T.load(process.argv[2]||'index.html'),ev=c.__ev,G=c.ShinobiLife,CF=c.CLANFIGHT,I=c.INTENT;c.SL_DEBUG=true;
 const dice=n=>{let a=n|0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};};
 const step=ev('step'),ai=ev('aiPick'),newCombat=ev('newCombat'),auto=ev('autoResolve'),finish=ev('finish'),basePow=ev('basePow'),S=()=>G.state();
-const KNOW={nara:['shadow_play','shadow_imitation','shadow_neck_bind','shadow_possession_wave','plan_ahead','deer_tonic'],uchiha:['ember_spark','great_fireball','phoenix_sage_fire','dragon_fire','great_fire_annihilation','sharingan_hypnosis'],akimichi:['boulder_roll','partial_expansion','human_boulder','spiked_boulder','giant_roll','padded_guard']};
+const KNOW={sabaku:['puppet_basics','puppet_strings','puppet_squad','puppet_army','sand_coffin','wind_slash'],nara:['shadow_play','shadow_imitation','shadow_neck_bind','shadow_possession_wave','plan_ahead','deer_tonic'],uchiha:['ember_spark','great_fireball','phoenix_sage_fire','dragon_fire','great_fire_annihilation','sharingan_hypnosis'],hyuga:['gf_stance','footwork','chakra_strike','two_palm','air_palm','tenketsu_seal','trigrams_64','rotation'],akimichi:['boulder_roll','partial_expansion','human_boulder','spiked_boulder','giant_roll','padded_guard']};
 let checks=0;const ok=(b,m)=>{checks++;assert(b,m);},eq=(a,b,m)=>{checks++;assert.equal(a,b,m);};
 function life(clan,lv=50,tomoe=3){c.Math.random=dice(3);G.newLife({name:'Aki',clan:clan==='clanless'?clan:'clan_'+clan,village:'village_konoha',sex:'m',by:40});const s=S();s.age=24;s.rank='jonin';s.level=lv;s.blood={};Object.keys(s.stats).forEach(k=>s.stats[k]=62);
   if(clan==='uchiha'&&tomoe)s.kg.kg_sharingan={stage:tomoe,mastery:50};(KNOW[clan]||[]).forEach(x=>s.learned['st_'+clan+'_'+x]=1);return s;}
@@ -20,11 +20,12 @@ const me=(x,id)=>CF.find(x,id,'p'),foe=(x,id)=>CF.find(x,id,'e'),view=(x,st)=>CF
 const clean=x=>{const h=CF.html(x);assert(!/undefined|NaN|null|\[object|\{\w\}|\*/.test(h+x.log.join('\n')),h+x.log.slice(-6));(h.match(/<button[^>]*>/g)||[]).forEach(b=>assert(/aria-label="[^"]{5,}"/.test(b),b));return h;};
 
 /* 1. nobody else sees anything, and neither does a fight you don't play */
-{for(const cl of ['hyuga','senju','clanless']){life(cl);const x=duel();eq(x.cf.length,0,cl);round(x,'basic',beam);eq(CF.html(x),'');}
+{for(const cl of ['aburame','senju','clanless']){life(cl);const x=duel();eq(x.cf.length,0,cl);round(x,'basic',beam);eq(CF.html(x),'');}
  life('nara');c.SL_CLANFIGHT=false;let x=newCombat({kind:'mission',title:'T',enemy:{name:'Daichi',tier:'B',lv:35,base:50,techs:[],kg:[]}});CF.begin(x);ok(!x.cf,'headless');I.plan(x);step(x,'basic');ok(!x.cf);
  x=duel();I.plan(x);auto(x);ok(x.over&&!x.log.some(l=>/shadow (creeps|slides)|Caught/.test(l)),'auto-resolve plays by the rules');
  x=duel();x.outmatched=true;eq(CF.html(x),'','outmatched');
  life('nara').learned={};eq(duel().cf.length,0,'a Nara without a shadow jutsu');
+ life('hyuga').learned={};eq(duel().cf.length,0,'a Hyūga who hasn’t learnt to touch');life('hyuga').blind=true;eq(duel().cf.length,0,'points that nobody sees');
  life('uchiha',50,0);eq(duel().cf.length,0,'no Sharingan');life('uchiha').blind=true;eq(duel().cf.length,0,'blind');}
 
 /* 2. Nara, yours */
@@ -104,15 +105,38 @@ const UCHI={name:'Ren Uchiha (jōnin)',tier:'A',lv:50,clan:'clan_uchiha',kg:['kg
  const take=a=>{last();const h=x.p.hp;round(x,a);return h-x.p.hp;};const full=take('basic'),grd=take('guard');ok(full>0&&grd<full*.6,'a guard helps: '+grd+' of '+full);eq(st.b,0);ok(st.next!=='all');
  let way={};for(let i=0;i<40;i++){last();c.Math.random=dice(i);const h=x.p.hp,a=i%2?'it:int':'it:dod';round(x,a);if(x.p.hp===h){way[a]=1;eq(st.b,0,'the rice comes back');}}ok(way['it:int']&&way['it:dod'],'no way out: '+Object.keys(way));}
 
+/* 7b. Hyūga, yours and theirs */
+{life('hyuga');let x=duel(),st=me(x,'hyuga');ok(st&&st.n===0&&btn(x,st,'arm').off,'an arm for nothing');round(x,'basic',beam);eq(st.n,1,'a touch closes two points');clean(x);ok(x.e.mods.some(m=>m.n==='Closed points'&&m.v<0));
+ round(x,'cf:hyuga:p:two',beam);eq(st.n,3);eq(x.e.mods.filter(m=>m.n==='Closed points').length,1);round(x,'cf:hyuga:p:two','guard');eq(st.n,4,'they breathe, and one opens');let h=x.p.hp;round(x,'cf:hyuga:p:arm',beam);eq(x.p.hp,h,'the arm still works');eq(st.n,2);
+ const all=o=>{const y=duel(o);me(y,'hyuga').n=6;y.plan=null;I.plan(y);return y;};x=all();st=me(x,'hyuga');clean(x);ok(btn(x,st,'palms')&&!btn(x,st,'two'),'no sixty-four palms');let eh=x.e.hp,ch=x.e.ch;round(x,'cf:hyuga:p:palms',beam);ok(eh-x.e.hp>basePow(50)*1.5&&x.e.ch<ch-300&&st.n===2,'sixty-four: '+(eh-x.e.hp)+', '+st.n);eh=x.e.hp;round(x,'cf:hyuga:p:palms',beam);eq(x.e.hp,eh,'twice');
+ x=all({hard:2});me(x,'hyuga').n=3;ok(/from 16/.test(btn(x,me(x,'hyuga'),'arm').off),'a boss needs more');delete S().learned.st_hyuga_trigrams_64;x=all();ok(!btn(x,me(x,'hyuga'),'palms'),'palms that nobody taught you');
+ x=duel();st=me(x,'hyuga');st.n=3;x.p.maxhp=x.p.hp=2000;round(x,'charge',M({name:'Hammer',fx:[{k:'d',p:900,s:'ninjutsu'}]}));ok(x.over||st.n===2,'a hard hit opens one');
+ life('senju');const HY={name:'Kō Hyūga (jōnin)',tier:'A',lv:50,clan:'clan_hyuga'};x=duel({enemy:HY});st=foe(x,'hyuga');round(x,'basic',beam);eq(st.n,1,'theirs');clean(x);round(x,'charge',beam);eq(st.n,0,'breathing opens them');
+ st.n=5;round(x,'basic',beam);eq(st.next,'palms');x.keep=1;x.plan=null;I.plan(x);ok(x.plan.cf==='palms'&&/sixty-four palms/.test(I.text(x).d)&&view(x,st).hot,'without a warning');clean(x);ch=x.p.ch;CF.press(x,'cf:hyuga:e:open',1);ok(st.n===4&&!st.next&&x.p.ch<ch,'pushed open');ok(btn(x,st,'open').off,'twice a round');
+ const last=()=>{x=duel({enemy:HY});st=foe(x,'hyuga');st.n=6;st.next='palms';x.keep=1;x.plan=null;I.plan(x);};const take=a=>{last();const h0=x.p.hp;round(x,a);return h0-x.p.hp;};const full=take('basic'),g=take('guard');ok(full>0&&g<full*.6,'a guard helps: '+g+' of '+full);eq(st.n,2);
+ let way={};for(let i=0;i<40;i++){last();c.Math.random=dice(i);const h0=x.p.hp,a=i%2?'it:int':'it:dod';round(x,a);if(x.p.hp===h0){way[a]=1;ok(!st.next);}}ok(way['it:int']&&way['it:dod'],'no way out: '+Object.keys(way));}
+
+/* 7c. puppets: yours, and theirs */
+{life('sabaku');let x=duel(),st=me(x,'sabaku');ok(st&&st.h===5,'no puppet');let h=x.e.hp;round(x,'guard',beam);ok(x.e.hp<h,'it strikes while you guard');clean(x);eq(st.h,5);h=x.turn;CF.press(x,'cf:sabaku:p:wall',1);eq(x.turn,h,'an order takes no time');eq(st.o,'wall');
+ const hit=o=>{let m=0;for(let i=0;i<20;i++){const y=duel();me(y,'sabaku').o=o;const q=y.p.hp;round(y,'charge',beam);m+=q-y.p.hp;}return m;};const a=hit('claw'),b=hit('wall');ok(b<a*.7,'it stands in front: '+b+' of '+a);
+ round(x,'charge',beam);eq(st.h,4,'wood splinters');st.o='claw';round(x,'charge',fire);eq(st.h,3,'wood burns');h=x.p.hp;let eh=x.e.hp;round(x,'cf:sabaku:p:trick',beam);ok(x.p.hp===h&&eh-x.e.hp>basePow(50)&&st.h===1&&st.tr,'they hit the puppet');ok(!btn(x,st,'trick')&&btn(x,st,'mend'),'twice');round(x,'charge',fire);eq(st.h,0);eh=x.e.hp;round(x,'charge',beam);eq(x.e.hp,eh,'a heap of wood doesn’t strike');clean(x);round(x,'cf:sabaku:p:mend',beam);eq(st.h,3);
+ life('sabaku').learned={};eq(duel().cf.length,0,'a Sabaku without a puppet');
+ life('senju');for(const id of ['char_chiyo','char_sasori'])ok(foe(duel({enemy:{name:'X',tier:'S',lv:50,id,cid:id}}),'chikamatsu'),id+' without a puppet');ok(!duel({enemy:{name:'X',tier:'S',lv:50,cid:'char_temari_kazekage'}}).cf.length,'Temari has a fan');
+ const PU={name:'Ren Chikamatsu (jōnin)',tier:'A',lv:50,clan:'clan_chikamatsu'};x=duel({enemy:PU});st=foe(x,'chikamatsu');const n0=st.h;h=x.p.hp;round(x,'basic','guard');ok(x.p.hp<h,'theirs strikes as well');clean(x);round(x,'cf:chikamatsu:e:cut','guard');eq(st.h,n0-2);x.p.moves.push(fire);round(x,fire.id,'guard');ok(st.h<=0&&x.e.mods.some(m=>m.n==='No puppet'),'fire breaks it');clean(x);h=x.p.hp;round(x,'guard','guard');eq(x.p.hp,h,'broken and still strikes');for(let i=0;i<6;i++)round(x,'guard','guard');eq(st.h,2,'the second scroll');
+ const box=()=>{x=duel({enemy:PU});st=foe(x,'chikamatsu');st.next='box';x.keep=1;x.plan=null;I.plan(x);};box();ok(x.plan.cf==='box'&&/opens its chest/.test(I.text(x).t)&&view(x,st).hot,'without a warning');clean(x);const take=q=>{box();const g=x.p.hp;round(x,q);return g-x.p.hp;};const full=take('basic'),g=take('guard');ok(full>0&&g<full*.6,'a guard helps');
+ let way={};for(let i=0;i<40;i++){box();c.Math.random=dice(i);round(x,i%2?'it:int':'it:dod');if(/snaps shut/.test(x.last5))way[i%2]=1;}ok(way[0]&&way[1],'no way out of the box');box();st.h=2;round(x,'cf:chikamatsu:e:cut');ok(!/smells of oil/.test(x.last5),'broken, and it still closes');}
+
 /* 8. saves */
 {const s=life('nara');for(const bad of [undefined,null,7,'x',[],{s:null},{s:4,w:'q'}]){s.cf=bad;const x=duel();ok(x.cf.length===1&&S().cf.s.nara===1,'an odd save');}
  const back=JSON.parse(JSON.stringify(s));assert.deepEqual(back.cf,JSON.parse(JSON.stringify(s.cf)));const x=duel();round(x,'basic',beam);const y=JSON.parse(JSON.stringify(x.cf));assert.deepEqual(y,JSON.parse(JSON.stringify(x.cf)));ok(y.every(q=>q.id&&q.side),'the state is plain data');}
 
 /* 9. balance: the same level, health and blows evened out (once exactly, once with a fifth more health for them), 240 seeds each, every fight from the same life. Whoever uses the rule against whoever has it and ignores it */
-{const EVEN={nara:[[1,1],[1.2,1]],uchiha:[[1,1],[1.2,1]],akimichi:[[1,1],[1.2,1]]},out=[];
+{const EVEN={nara:[[1,1],[1.2,1]],uchiha:[[1,1],[1.2,1]],akimichi:[[1,1],[1.2,1]],hyuga:[[1,1],[1.2,1]],sabaku:[[1,1],[1.2,1]]},out=[];
  const smart=(cl,x)=>{const st=me(x,cl),h=k=>(view(x,st).b||[]).find(b=>b.k===k&&!b.off);if(x.p.skip>0)return null;
   if(cl==='nara'){if(st.held){const m=x.e.moves.find(q=>q.id===x.plan.act);return h('neck')?'neck':m&&m.cat==='off'?'turn':h('hold')?'hold':'turn';}return x.plan.show==='guard'||x.p.ch<x.p.maxch*.15?'run':null;}
   if(cl==='uchiha')return h('thru')?'thru':null;
+  if(cl==='hyuga')return h('palms')?'palms':h('arm')&&x.plan.show==='heavy'?'arm':h('two')?'two':null;
+  if(cl==='sabaku'){const o=x.plan.show==='heavy'&&st.h>2?'wall':'claw';if(st.h&&st.o!==o)CF.press(x,'cf:sabaku:p:'+o,1);return h('trick')&&x.plan.show==='heavy'?'trick':h('mend')&&st.h<=0?'mend':null;}
   const q=(view(x,st).b||[]).find(b=>b.free);if(q)CF.press(x,'cf:akimichi:p:'+q.k,1);return h('all')&&(x.e.hp<x.e.maxhp*.3||st.b<6&&!st.big)?'all':h('grow')&&!st.big?'grow':null;};
  for(const cl of Object.keys(EVEN)){const s=life(cl);s.pa={m:[],p:{}};KNOW[cl].forEach(x=>s.pa.p['tq_'+cl+'_'+x]=8);const L=JSON.stringify(s),N=120,win={on:0,off:0};c.SL_CLANFIGHT=true;
   for(const k of EVEN[cl])for(const mode of ['on','off'])for(let i=0;i<N;i++){c.Math.random=dice(i*7+1);for(const q in s)delete s[q];Object.assign(s,JSON.parse(L));

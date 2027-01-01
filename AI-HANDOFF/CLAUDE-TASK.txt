@@ -803,3 +803,5 @@ src/parley.js + src/parley-scenes.js (engine kind `parley`, state S.pt, docs/eng
 1 January, clan politics, second release: affairs `betrothed`, `page`, `stones` in src/affairs-scenes.js (cards and endings without you in affairs.js). Test: tools/smoke-affairs.js.
 
 1 January, clan politics, third release, which completes docs/clan-politics-plan.md: affairs `police` (A is always the Uchiha: table ONLY in affairs.js) and `basket` (A needs a line in SHOW), and the clans in the vote for the Kage (village-vote.js: choice(), stands(); affairs.js: lean(), allies()). Test: tools/smoke-affairs.js.
+
+1 January, clan fights, second release: Hyūga and puppet users in src/clanfight.js (rules `hyuga`, `chikamatsu`, `sabaku`). foeClan() knows the puppet people by name, because their clan is empty in the data. Test: tools/smoke-clanfight.js (balance: using the rule is worth about 11 and 6 points of 100).
