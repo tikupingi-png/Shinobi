@@ -81,7 +81,7 @@
   ];
   def.routes=def.routes.concat(add);
 
-  var res=def.resolve;def.resolve=function(X){
+  var res=def.resolve;def.told=(def.told||'')+String(res);def.resolve=function(X){
     var o=res.call(this,X),f=X.f,T=o.text,done=!(o.id==='accord');
     if(X.A.out)return o;
     if(f.jars&&done&&typeof eyJarAdd==='function'){

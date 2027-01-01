@@ -25,7 +25,7 @@
         return {id:c.id,t:c.t,stat:c.stat,dc:c.dc,
           ok:function(X){X.f.own=c.id;c.fx(X);return c.ok;},
           bad:c.bad?function(X){X.f.own=c.id+'_not';c.bfx(X);return c.bad;}:undefined};})}]}]);
-    var res=def.resolve;def.resolve=function(X){
+    var res=def.resolve;def.told=(def.told||'')+String(res);def.resolve=function(X){
       var o=res.call(this,X),k=X.f.own;if(!k||X.A.out)return o;
       WLEDGER.setFlag(id+'.own',k);
       var c=own.ch.filter(function(c){return c.id===k||c.id+'_not'===k;})[0],t=c&&(k===c.id?c.after:c.badAfter||c.after);

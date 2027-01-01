@@ -7,7 +7,7 @@
 var LW=(function(){
   var E=ENGINE,EP=EPISODE,RAW=learn,NTH=['','first','second','third'];
   var LIMIT=4,FREE=6;                                          // lessons a year; without a clan nobody tells you whom you may ask
-  var NEED={B:{age:12,st:30},A:{age:16,st:45},S:{age:20,st:55}}; // what the elders want to see
+  var NEED={B:{age:12,st:30},A:{age:16,st:45},S:{age:20,st:65}}; // what the elders want to see
   /* who has a hand for what, beyond the jutsu the game already lists for them: [arts, best rank]. Spread over the open jutsu, a few each */
   var EXPERT={might_guy:['gates tai','S'],rock_lee:['gates tai','A'],asuma_sarutobi:['wind fire','A'],kurenai_yuhi:['gen','S'],kakashi_hatake:['lightning water earth clone','A'],hiruzen_sarutobi:['fire earth water','S'],
     jiraiya:['fire','A'],tsunade_senju:['tai heal','A'],sakura_haruno:['heal tai','A'],rin_nohara:['heal','B'],yamato:['earth water','A'],anko_mitarashi:['fire gen','A'],sakumo_hatake:['sword lightning','S'],danzo_shimura:['wind','S'],fugaku_uchiha:['fire','A'],
@@ -41,7 +41,7 @@ var LW=(function(){
   /* does this one have to come from somebody? Not: basics, what an eye, a beast, a blade or a mode gives by itself, and the rest of a signature tree once you have its first jutsu */
   function strong(n){
     if(!n||n.type!=='technique'||'BAS'.indexOf(n.rank)<0||n.sw||n.md||n.bj||n.rg||n.en||(n.branch||'').indexOf('mangekyo')===0||seeing(n))return false;
-    if(n.sg&&sgOpen(SG_BY_NODE[n.id])&&!tcForbidden(tid(n)))return false;return true;}
+    if(n.sg&&sgOpen(SG_BY_NODE[n.id])&&!tcForbidden(tid(n))&&(n.rank!=='S'||LEGEND.has(n)))return false;return true;}
   /* the experts get their jutsu once, when everything is loaded; TC_KNOW is the list "Ask to learn" uses, too */
   function spread(){
     var L=OPEN_NODES.filter(function(n){return n.type==='technique'&&'BAS'.indexOf(n.rank)>=0&&!n.tc&&!n.adapt&&!n.sw&&!n.bj&&!n.md&&!n.rg&&!n.nk&&!n.en;});
@@ -122,11 +122,11 @@ var LW=(function(){
     var sat=S.inv&&(S.inv.scrolls||[]).indexOf(t)>=0;if(sat&&!(S.lib&&S.lib[n.id]&&n.open))add('scroll','Read the scroll in your satchel',tqBlock(n,true)||'',{sat:1});
     /* alone, from what you already know */
     if(n.nk)add('alone','Nobody can show you: work it out yourself','',{});
-    else if(r!=='S'&&!n.tc){var k=mtTrack(n),have=practised(k),want=r==='B'?10:20;
+    else if(r==='S'?n.sg&&sgOpen(SG_BY_NODE[n.id]):!n.tc){var k=mtTrack(n),have=practised(k),want=r==='B'?10:r==='A'?20:30;
       add('alone','Work it out yourself',have<want?'Practise '+mtName(k).replace(/^\S+ /,'').replace(/([^u])$/,'$1 jutsu')+' '+(want-have)+' more times':used('alone')?'One riddle a year':'',{});}
     try{if(hasKG('kg_sharingan')&&!S.blind&&tcCopyable(t))L.push({k:'copy',x:'Your Sharingan',why:'Can take it from an enemy who uses it on you',ok:false});}catch(_){}
     return L;}
-  function price(r){return r==='S'?20000:r==='A'?6000:2500;}
+  function price(r){return r==='S'?40000:r==='A'?6000:2500;}
   /* the best way that is open, or the closed one that is nearest */
   var ORDER={pupil:-2,notes:-1,scroll:0,head:1,person:2,sensei:3,family:4,box:5,elder:6,place:7,shelf:8,abroad:9,hunt:10,alone:11,copy:12};
   function best(L){return L.slice().sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];})[0]||null;}
@@ -159,7 +159,7 @@ var LW=(function(){
   function node(){var ls=now(),n=ls&&findNode(ls.n);return n||null;}
   E.kind('lesson',{title:'A lesson',icon:'📜',order:59,
     fields:{title:'str!',icon:'str',way:'list:str!',by:'list:person',scenes:'scenes!'},
-    check:function(en,bad){(en.data.way||[]).forEach(function(k){if(!LINE[k]&&k!=='half'&&k!=='no')bad('way','no such way: '+k);});},
+    check:function(en,bad){(en.data.way||[]).forEach(function(k){if(!LINE[k]&&k!=='half'&&k!=='no'&&k!=='first')bad('way','no such way: '+k);});},
     scenes:function(en){return en.data.scenes;},skip:function(){return true;},block:function(){return 'comes when you go and learn something';},label:function(m){return m.en.data.title;},
     played:function(m,e,y,half){var ls=e.ls;if(!ls)return;e.last=ls.b.last;e.kind=ls.b.kind;e.mood=ls.b.mood;e.ls=null;if(!ls.no&&!ls.half&&!ls.bad&&!ls.done)done(ls,0);if(ls.b.cur)e.cur=ls.b.cur;if(ls.b.off)e.off=ls.b.off;}});
   E.condition('art',{args:'word',fn:function(a){var n=node();return !!n&&arts(n).indexOf(a[0])>=0;},say:function(a){return 'a jutsu of the kind '+a[0];}});
@@ -179,11 +179,11 @@ var LW=(function(){
     if(ls.k==='person')tcDone(ls.cid,ls.t,ls.sec);else grant(n,'');if(p&&S.learned[n.id]){S.prac=S.prac||{};S.prac[n.id]=Math.min(10,(S.prac[n.id]||0)+p);}return '🌀 New: '+nice(n);}
   var AGAIN=12; // years before you see the same lesson again; if there is nothing else, you learn it without a scene
   function choice(ls){ // the scene for this lesson: written for this person first, then what you haven't seen yet
-    var e=E.state(),old=e.ls,y=curYear(),L=[],k=ls.no?'no':ls.half?'half':ls.k,who=ls.cid||ls.ref&&(EP.person(ls.ref)||{}).cid;e.ls=ls;
+    var e=E.state(),old=e.ls,y=curYear(),L=[],k=ls.no?'no':ls.half?/^(person|family|sensei|elder)$/.test(ls.k)?'half':'first':ls.k,who=ls.cid||ls.ref&&(EP.person(ls.ref)||{}).cid;e.ls=ls;
     try{E.moments().forEach(function(m){
       if(m.kind!=='lesson')return;var d=m.en.data,by=(d.by||[]).map(function(p){return E.full('person',p);}),s=m.d,w,at;if(by.length?by.indexOf(who)<0:d.way.indexOf(k)<0)return;if(by.length&&(ls.no||ls.half)&&d.way.indexOf(k)<0)return;
       if(s.a&&(S.age<s.a[0]||S.age>s.a[1])||s.yr&&(y<s.yr[0]||y>s.yr[1]))return;at=e.d[m.k];if(at!=null&&y-at<AGAIN)return;w=E.cast(s);if(!w)return;var C=E.plain(m.en.id,w);if(s.when&&!E.test(s.when,C))return;
-      L.push([(at==null?0:1000+at)+(by.length&&at==null?-500:0)+(s.when?-20:0)+(s.pr?-s.pr:0)+E.roll('ls'+y+m.k+ls.n)*19,m.k]);});}
+      L.push([(at==null?0:1000+at)+(by.length&&at==null?-500:0)+(s.when?-20:0)+(/jrank\.S/.test(s.when||'')?-300:0)+(s.pr?-s.pr:0)+E.roll('ls'+y+m.k+ls.n)*19,m.k]);});}
     finally{e.ls=old||null;}
     return L.length?L.sort(function(a,b){return a[0]-b[0];})[0][1]:null;}
   function play(ls){ // true: a scene is on the screen
@@ -195,7 +195,8 @@ var LW=(function(){
   function earn(n,w){var ls=Object.assign({n:n.id,t:tid(n)},w);if(play(ls))return true;log('📜 '+line(ls),'good');return grant(n,'');}
   /* you go there */
   function go(n,w){
-    if(!w||S.learned[n.id])return false;var ls={n:n.id,t:tid(n),k:w.k,ref:w.ref,cid:w.cid,v:w.v,cl:w.cl,pay:w.pay},p,no='';
+    if(!w||S.learned[n.id])return false;var big=LEGEND.gate(n);if(big==='ask')return LEGEND.ask(n,function(){go(n,ways(n).filter(function(x){return key(x)===key(w);})[0]);});if(big==='story'){LEGEND.open();return false;}if(big){toast(big+'.');return false;}
+    var ls={n:n.id,t:tid(n),k:w.k,ref:w.ref,cid:w.cid,v:w.v,cl:w.cl,pay:w.pay},p,no='';
     if(now()||S.en&&S.en.trs){toast('You’re in the middle of something.');return false;}var b=_nb(n);if(w.k!=='person'&&b&&!(n.open&&!libOwned(n)&&w.k!=='alone')){toast('Not yet: '+b);return false;}
     if(w.k!=='person'){var mb=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n);if(mb){toast('Not yet: '+mb);return false;}}
     if(!w.ok){if(!canNag(w)){toast(w.why);return false;}no=w.k==='elder'?w.nay:/different sides/.test(w.why)?'foe':'bond';}
@@ -203,7 +204,8 @@ var LW=(function(){
     if(w.k==='person'){if(tcAskedThisYear(w.cid))return false;tcS().y[w.cid]=curYear();}
     if(!no&&(w.k==='elder'||w.k==='sensei')){p=w.k==='sensei'?.85:clamp(.65+(S.clanStanding-NEED[n.rank].st)/60,.4,.95);if(E.roll('ask|'+curYear()+n.id+w.k)>=p)no=w.k==='elder'?'vote':'busy';}
     if(no){ls.no=no;if(w.k==='elder')use('elder');else if(w.k==='sensei')use('sen');else if(w.k==='family')use('family');if(!play(ls))toast(w.why||'Not this year.');render();return true;}
-    mark(n,w);if(!play(ls)){log('📜 '+line(ls),'good');grant(n,'');toast(line(ls));render();}return true;}
+    mark(n,w);if(LEGEND.first(n,w)){ls.half=1;LEGEND.had(n);if(!play(ls))toast('That was the first lesson. Next year the second one.');save();render();return true;}
+    if(!play(ls)){log('📜 '+line(ls),'good');grant(n,'');toast(line(ls));render();}return true;}
   function canNag(w){return !w.ok&&left()>0&&(w.k==='elder'&&!!w.nay&&!used('elder')||w.k==='family'&&/^Bond/.test(w.why)&&!used('family')||w.k==='sensei'&&/^Bond/.test(w.why)&&!used('sen')||w.k==='person'&&w.met&&!tcAskedThisYear(w.cid)&&(/^Bond/.test(w.why)||/different sides/.test(w.why)));}
   var _tca=tcAsk;tcAsk=function(cid,t){if(manual()&&'BAS'.indexOf(tcRank(t))>=0&&left()<=0){toast('You’ve had '+limit()+' lessons this year. Next year again');return false;}return _tca.apply(this,arguments);};
   /* teach.js calls these three */

@@ -43,6 +43,16 @@ Wanted: conflicts between villages that feel real, Kage summits, better wars. St
 
 **Done in 0.5.225:** inventing your own jutsu over several years (`src/invent.js`, `src/invent-scenes.js`). Still open: clan powers as material, with the clan updates.
 
+## S-rank jutsu (built 24 December, live since 1 January)
+
+`src/legend.js` (rules and screen), `src/legend-scenes.js` (sixteen stories, 113 scenes), the kind `legend` in `docs/engine.md`, test `tools/smoke-srank2.js`. State: `S.few`.
+
+- **Places:** one as a jōnin, a second from age 26 with reputation 300, three as Kage or from age 34 with reputation 700. Eyes, tailed beasts, named swords and modes don't need one.
+- **With a story:** why, somebody who can do it, the price, the test, afterwards. One chapter a year; the test can fail. **All others:** two lessons in two different years, level 45.
+- **In a fight:** 50% stronger and ready a round sooner. Strong enemies grow with it (`HF.legend`): with three of them a boss fight takes about as long as before (12 rounds then, 13 now).
+- **Old lives** keep everything they know. Whoever has more than three gets a smaller bonus for each, and can't choose a new one.
+- **No side doors:** gifts, scrolls, the Sharingan and the notes of the dead (`src/legacy-notes.js`) respect the places. The S-rank art of an apprenticeship fills one.
+
 ## Training: the new system (interview, 24 December)
 
 **Done, 31 December:** `src/training.js`, `src/training-scenes.js`, the kind `training` in `docs/engine.md`. Levels need `l*(l+1)*.45` points; the last one comes after about forty years. S-rank enemies and bosses grow with the three best trainings (`HF.train` in `src/hardfoe.js`), so they stay about as hard as before.

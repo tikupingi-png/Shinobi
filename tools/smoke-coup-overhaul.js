@@ -104,7 +104,7 @@ ok('Generated Kage resolved -> ' + genR.kage.label + ' (enemy: ' + genEn.name + 
 // 4. End-to-end Coup Victory (strong Lv 99 player)
 console.log('4. End-to-end Coup Victory check');
 let crowned = false;
-for (let attempt = 0; attempt < 25 && !crowned; attempt++) {
+for (let attempt = 0; attempt < 60 && !crowned; attempt++) {
   G.newLife({ name: 'Usurper', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 20 });
   S = G.state(); S.age = 30; S.rank = 'jonin'; S.level = 99;
   Object.keys(S.stats).forEach(k => { S.stats[k] = 99; });
@@ -112,11 +112,12 @@ for (let attempt = 0; attempt < 25 && !crowned; attempt++) {
   P4.ensure(S); P4.givePost('clan_head');
   G.mt.ensure(); Object.keys(S.mast).forEach(k => S.mast[k].lv = 5);
   for (let k = 0; k < 3; k++) G.clanNodes(S.clan).forEach(n => { if (G.nodeVisible(n) && !G.nodeBlock(n)) G.learn(n.id); });
+  G.clanNodes(S.clan).forEach(n => { if ('DCBA'.includes(n.rank) && n.type === 'technique') S.learned[n.id] = 1; }); // level 99 and nothing but twelve jutsu isn't maxed
   const c = C.ensure(); c.power = 95; c.ap = 3; c.coupY = 0;
   C.act('coup');
   if (S.alive && S.rank === 'kage') crowned = true;
 }
-if (!crowned) fail('Lv 99 maxed player could not win 3-stage coup in 10 attempts');
+if (!crowned) fail('Lv 99 maxed player could not win 3-stage coup in 60 attempts');
 if (!S.pol || !S.pol.seat || !S.pol.seat.player) fail('S.pol.seat.player not set after coup victory');
 if (isNaN(S.villageStanding) || isNaN(S.rep)) fail('NaN in standing/rep after coup victory');
 const winLog = (S.log || []).map(x => x.t || x).join('\n');

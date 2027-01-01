@@ -55,7 +55,7 @@ var CHK={year:span(-60,400,'year'),age:span(0,200,'age'),
  ['hurt','',function(){return S.injuries.length>0;},function(){return 'an injury';}]
 ].forEach(function(c){E.condition(c[0],{args:c[1],fn:c[2],say:c[3],check:CHK[c[0]]&&function(a,env){return E.args(c[1],a,env)||CHK[c[0]](a)||'';}});});
 /* the endings of a historical event: resolve() names them */
-E.ending=function(id,end){var d=CRISIS.defs[id];return end==='prevented'||!!d&&new RegExp("['\"]"+end+"['\"]").test(String(d.resolve)+(d.ends?d.ends():''));};
+E.ending=function(id,end){var d=CRISIS.defs[id];return end==='prevented'||!!d&&new RegExp("['\"]"+end+"['\"]").test(String(d.resolve)+(d.told||'')+(d.ends?d.ends():''));};
 
 /* ==== effects ==== */
 function eq(a){var i=a.indexOf('=');return [a.slice(0,i),a.slice(i+1)];}

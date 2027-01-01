@@ -92,7 +92,9 @@ var _cbNC=newCombat; newCombat=function(spec){
   return c;};
 // damage and shields follow each fighter's scale
 var _cbDD=dealDamage; dealDamage=function(c,att,def,power,scale,noDodge){var g=def.guard;if(def.holdG)def.guard=0.88;var r=_cbDD(c,att,def,power*(att.dmgK||1),scale,noDodge);if(def.holdG)def.guard=g;return r;};
-/* fight-ending jutsu: a sealing hit ends the fight unless the target is extremely powerful */
+/* fight-ending jutsu: a sealing hit ends the fight unless the target is extremely powerful.
+   Against you it only takes hold once you're badly hurt (FE_HURT), you can see it coming (itText in hardfoe.js), and a guard helps. */
+var FE_HURT=.45,FE_GUARD=.35;
 var FIGHT_END={tq_uzumaki_four_symbols_seal:0.85,tq_uzumaki_eight_trigrams_seal:0.9,tq_uzumaki_reaper_death_seal:0.97,tq_sarutobi_reaper_pact:0.95,tq_shimura_cursed_seal_of_sealing:0.8,tq_uzumaki_uzumaki_sealing_method:0.7};
 var FIGHT_END_COST={tq_uzumaki_reaper_death_seal:1,tq_sarutobi_reaper_pact:1};
 var _cbDo=doAction; doAction=function(c,f,o,act){
@@ -101,9 +103,10 @@ var _cbDo=doAction; doAction=function(c,f,o,act){
   if(f.shield>sh0&&f.dmgK&&f.dmgK!==1)f.shield=Math.round(sh0+(f.shield-sh0)*f.dmgK);
   if(fe&&(f.ch<ch0||(f.cds[act]||0)>cd0)&&o.hp>0){
     var nm=(D.techs[tid]||{}).n||'the seal',huge=o.maxhp>=f.maxhp*2.2||(o===c.e&&cbIsKage(c.spec.enemy)&&c.ratio>=1.5);
-    if(huge){var d=Math.round(o.maxhp*0.22);o.hp=Math.max(1,o.hp-d);c.log.push('🔒 '+(o.isP?'You are':o.name+' is')+' far too powerful to seal — '+nm+' only tears away '+d+' HP.');}
+    if(o.isP&&o.hp>o.maxhp*FE_HURT){c.log.push('🔒 '+nm+' slides off you. You’ve still got too much fight in you.');}
+    else if(huge){var d=Math.round(o.maxhp*0.22);o.hp=Math.max(1,o.hp-d);c.log.push('🔒 '+(o.isP?'You are':o.name+' is')+' far too powerful to seal — '+nm+' only tears away '+d+' HP.');}
     else if(f.feTried&&!f.isP)c.log.push('🔒 '+nm+' fails to take hold a second time.');
-    else if((f.feTried=1)&&R()<fe*clamp(Math.pow(f.maxhp/Math.max(1,o.maxhp),1.5),0.15,1)*(o.isP?0.55:1)){o.hp=0;c.sealed=o.isP?'p':'e';c.log.push('🔒 '+nm+'! '+(o.isP?'You are':o.name+' is')+' sealed away. The fight is over.');}
+    else if((f.feTried=1)&&R()<fe*clamp(Math.pow(f.maxhp/Math.max(1,o.maxhp),1.5),0.15,1)*(o.isP?0.55*(o.guard>0?FE_GUARD:1):1)){o.hp=0;c.sealed=o.isP?'p':'e';c.log.push('🔒 '+nm+'! '+(o.isP?'You are':o.name+' is')+' sealed away. The fight is over.');}
     else c.log.push('🔒 '+(o.isP?'You break':o.name+' breaks')+' free of '+nm+' at the last moment.');
     if(FIGHT_END_COST[tid]&&f.hp>0){f.hp=Math.max(1,Math.round(f.hp*0.15));c.log.push('💀 The Reaper takes its price: '+(f.isP?'your':f.name+'\'s')+' life force drains away.');}
   }

@@ -20,11 +20,15 @@ if(!/Mark first/.test(TC.block(TOB,FTG)||''))fail('FTG needs the mark first: '+T
 const MARK='tq_sg_ftg_mark';S.tc.tr={};lucky(()=>TC.ask(TOB,MARK));if(S.learned.sg_ftg_mark)fail('trial should come first');
 S.tc.tr[TOB+'|ftg']=1;S.tc.y[TOB]=0;lucky(()=>TC.ask(TOB,MARK));if(!S.learned.sg_ftg_mark)fail('mark not learned');
 if(!S.lib.sg_ftg_yellow)fail('whole tree should show after the first node');S.tc.y[TOB]=0;
-if(TC.block(TOB,FTG))fail('should be askable: '+TC.block(TOB,FTG));
-if(TC.lessons(FTG)!==2)fail('S-rank = 2 lessons');
-lucky(()=>TC.ask(TOB,FTG));if(!S.tc.p[TOB+'|'+FTG]||S.tc.p[TOB+'|'+FTG].n!==1)fail('lesson 1 not recorded '+JSON.stringify(S.tc));
-if(TC.ask(TOB,FTG))fail('second ask in the same year must fail');
-S.tc.y[TOB]=29;S.tp=5;lucky(()=>TC.ask(TOB,FTG));if(!S.learned[n.id])fail('FTG not learned after 2 lessons');
+/* the Flying Thunder God itself has a story of its own now (tools/smoke-srank2.js): Tobirama says so; the two lessons are tried with another S-rank jutsu of his */
+if(!/story of its own/.test(TC.block(TOB,FTG)||''))fail('FTG is a story: '+TC.block(TOB,FTG));
+Object.keys(S.stats).forEach(k=>S.stats[k]=80);S.nat={list:['water','fire']};const WF='tq_lib_water_great_waterfall',wn=TC.target(WF);S.tc.paid[TOB+'|'+WF]=1;
+if(TC.block(TOB,WF))fail('should be askable: '+TC.block(TOB,WF));
+if(TC.lessons(WF)!==2)fail('S-rank = 2 lessons');
+lucky(()=>TC.ask(TOB,WF));if(!S.tc.p[TOB+'|'+WF]||S.tc.p[TOB+'|'+WF].n!==1)fail('lesson 1 not recorded '+JSON.stringify(S.tc));
+if(TC.ask(TOB,WF))fail('second ask in the same year must fail');
+S.tc.y[TOB]=29;S.tp=5;lucky(()=>TC.ask(TOB,WF));if(!S.learned[wn.id])fail('not learned after 2 lessons');
+S.few={gone:{},top:3};S.learned[n.id]=1;
 const CB=G.combat;const c=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});if(!CB.legal(c,c.p).some(x=>x.id==='t:'+FTG))fail('FTG not usable in combat');
 // refusal costs bond
 S.tc.y[TOB]=0;const MSC='tq_senju_multi_shadow_clone';S.tc.tr[TOB+'|clone']=1;S.learned.sg_clone_basic=1;if(!TC.forbidden(MSC))fail('multi shadow clone is forbidden');

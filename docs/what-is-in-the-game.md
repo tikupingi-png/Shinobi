@@ -58,7 +58,10 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- S-rank jutsu are something big
+- Nobody seals you away while you're still standing
 - The clans of your village
+- The finals weren't over before they'd begun
 - Three memories that got mixed up
 - Make your own face
 - Every clan fights by its own rules
@@ -205,6 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.129 — Tile wars, part 1: clan wars over real map tiles
 - v0.5.128 — Warring States fix
 - v0.5.127 — Founding the villages + Hokage election
-- v0.5.126 — Warring States era core
-- v0.5.125 — Tailed beasts, part 4: hunts, beasts that remember you, Six Paths legend, Ten-Tails
-- v0.5.124 — Clan diplomacy: feuds, blood-oath truces, political marriages, vassals, fusions

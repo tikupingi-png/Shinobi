@@ -48,7 +48,7 @@ function tbAct(kind,id){
   save();render();
 }
 function tbTeach(){ // v0.3.0: the sensei teaches one of THEIR OWN jutsu when you can use it (else a fitting jutsu)
-  try{var se=S.team.sensei,n=mtSenseiPick(se);if(!n)return false;
+  try{var se=S.team.sensei,n=mtSenseiPick(se);if(!n||LEGEND.stop(n))return false;
     if(LW.strong(n)&&LW.manual())return LW.earn(n,{k:'sensei',ref:'sen:'+se.id});log('📜 '+se.name+' teaches you '+n.name+' ('+n.rank+'-rank).','good');return mtLearn(n.id,{hint:se.name,free:true})!==false;}catch(e){return false;}
 }
 function tbBtn(kind,id,label,left){return '<button class="btn" style="min-height:44px;min-width:44px;padding:6px 10px;margin:3px 3px 0 0;font-size:13px'+(left?'':';opacity:.45')+'" data-tb="'+kind+'" data-id="'+esc(id)+'"'+(left?'':' disabled')+'>'+label+'</button>';}

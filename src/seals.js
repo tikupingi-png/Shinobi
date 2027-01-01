@@ -111,7 +111,8 @@ function slBlocked(f,x){var m=x.move;if(f.feUsed&&m&&FIGHT_END[m.tid])return tru
   if(slHas(f,'noSeals')&&/ninjutsu|genjutsu|fuinjutsu|kekkei_genkai/.test(t||''))return true;
   if(slHas(f,'noMode')&&((typeof MD_ACT!=='undefined'&&MD_ACT[x.id])||/^t:tq_mode_|summon/i.test(x.id+' '+(m.name||''))))return true;
   return false;}
-var _slLegal=legal; legal=function(c,f){var L=_slLegal.apply(this,arguments);if(!f.feUsed&&(!f.crip||!f.crip.length))return L;return L.filter(function(x){return !slBlocked(f,x);});};
+var _slLegal=legal; legal=function(c,f){var L=_slLegal.apply(this,arguments);if(f&&!f.isP&&c.p&&c.p.hp>c.p.maxhp*FE_HURT)L=L.filter(function(x){return !(x.move&&FIGHT_END[x.move.tid]);}); // nobody seals you away while you're still standing straight
+  if(!f.feUsed&&(!f.crip||!f.crip.length))return L;return L.filter(function(x){return !slBlocked(f,x);});};
 var _slCat=catItems; catItems=function(c){var g=_slCat(c);Object.keys(g).forEach(function(k){g[k].forEach(function(it){if(!it.ok&&it.x&&slBlocked(c.p,it.x))it.why=c.p.feUsed&&it.x.move&&FIGHT_END[it.x.move.tid]?'fight-ender used':'crippled';});});return g;};
 var _slAI=aiPick; aiPick=function(c,f,o,allowFlee){var a=_slAI.apply(this,arguments);
   if(typeof a==='string'&&a.indexOf('t:')===0&&SL_REAPER[a.slice(2)]&&(f.isP||f.hp/f.maxhp>0.25))a='basic'; // nobody pays the Reaper lightly; auto-resolve never does it for you

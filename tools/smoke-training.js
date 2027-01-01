@@ -22,7 +22,7 @@ life({tal:['body','nature']});ok(T.talent('body')>1&&T.talent('body')<1.6,'two a
 
 /* 3. nothing wants stars or levels: a jutsu wants the one before it, and its age */
 for(const cl of ['clan_uchiha','clan_nara','clan_hyuga','clan_inuzuka','clan_kaguya'])if(ev('!!CLAN["'+cl+'"]')){const v=ev('CLAN["'+cl+'"].villages[0].id');c.SL_EN_MANUAL=true;G.newLife({name:'T',clan:cl,village:v,sex:'m',by:30});const s=S();s.age=30;s.level=1;s.clanStanding=100;s.rank='jonin';ev('mtEnsure();MT_KEYS.forEach(function(k){mtGet(k).lv=1})');
-  G.clanNodes(cl).concat(G.openNodes).forEach(q=>{const sv=s.learned;s.learned={};(q.requires||[]).forEach(r=>s.learned[r]=1);const w=(G.nodeBlock(q)||'').replace(/^First: .*/,'');ok(!/mastery|level|star/i.test(w),cl+' '+q.name+' wants '+w);s.learned=sv;});}
+  G.clanNodes(cl).concat(G.openNodes).filter(q=>!(q.rank==='S'&&G.legend.counts(q))).forEach(q=>{const sv=s.learned;s.learned={};(q.requires||[]).forEach(r=>s.learned[r]=1);const w=(G.nodeBlock(q)||'').replace(/^First: .*/,'');ok(!/mastery|level|star/i.test(w),cl+' '+q.name+' wants '+w);s.learned=sv;});}
 const Sr=G.openNodes.find(q=>q.rank==='S'&&q.type==='technique'&&!q.md);S().age=ev('MT_AGE.S')-1;ok(/^From age/.test(ev('mtBlock(findNode('+JSON.stringify(Sr.id)+'))')),'an S wants its age');
 
 /* 4. the plan feeds the three levels of a jutsu, the one you picked most of all */

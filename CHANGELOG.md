@@ -1,3 +1,15 @@
+## S-rank jutsu are something big
+- ✴️ You don't pick up S-rank jutsu along the way any more. **You choose them, and there are only a few in a life:** one as a jōnin, a second when people know your name, three as Kage or as a legend. Eyes, tailed beasts and swords with a name don't count.
+- 📖 **Sixteen of them have a story of their own:** Kirin, the Flying Thunder God, the Strength of a Hundred Seal, the Reaper Death Seal, Edo Tensei, the Rasenshuriken, the seventh gate, three for the Nara, three for the Uchiha and more. You see why you want it, you find somebody who can do it, you pay the price, and then there's the test. It can go wrong. Next year you try again, and it's a little easier.
+- 🎓 All the others take two lessons in two different years.
+- 💥 The ones you've chosen are half as strong again in a fight and ready a round sooner. Strong enemies and bosses have got tougher to match.
+- 🧓 **Old lives keep everything they can do.** If you've got more than three, each of them gets a smaller share of the bonus. You can let go of one to make room, but that's for good.
+- 📍 You find it under Skills → ✴️ S-rank.
+
+## Nobody seals you away while you're still standing
+- 🔒 A seal that ends the fight (Danzō's, for example, or the Reaper's) used to finish you even at full health, by pure chance. Now it only holds once you're badly hurt, you can see it coming, and a guard helps.
+- 👑 In a coup in a small village you don't fight the same clan head twice any more.
+
 ## The clans of your village
 - 🏘️ **Clans now have something to do with each other.** Every few years two or three clans of your village get into one concrete thing, and they come to you, because you're not one of them. It takes a year or two, and it ends for good. Do nothing, and it ends without you.
 - 🪣 **Whose Water:** one well, two families, a lock on the lid, and somebody who comes at night.

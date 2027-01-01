@@ -104,6 +104,7 @@ var LEGACY_NOTES=(function(){
     if(r==='S'&&(S.stats.intelligence||0)<60)return 'Intelligence 60';
     if(n.sg){var reqBlock=sgReqBlock(n);if(reqBlock)return reqBlock;}
     else for(var pre of n.requires||[])if(!S.learned[pre])return (findNode(pre)?.name||'Previous technique')+' first';
+    if(window.LEGEND&&LEGEND.counts(n)&&!LEGEND.has(n)&&!d.work[t]){var full=LEGEND.lock(n);if(full)return full;} // an S-rank jutsu needs a place, whoever wrote it down
     return clanStandBlock(n)||famBlock(n)||mtBlock(n)||(trainLeft()<1?'No training left':'');
   }
   function study(id,t){

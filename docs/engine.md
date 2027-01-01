@@ -132,6 +132,7 @@ The grass is softer than it looks. Not by much.
 | `art.fire` `jrank.A` `from.suna` `from.uchiha` `nay.young` | only in a `lesson`: the kind and the rank of the jutsu you’re learning, the village or clan it comes from, and why the answer is no: `young` `standing` `vote` (elders), `bond` `foe` `dice` (people), `busy` (sensei) |
 | `idea.fire` `idea.blade` `idea.hit` `idea.B` `idea.left` `idea.hurt` `tries.3` | only in an `invention`: what it’s made of (`fire` `water` `wind` `earth` `lightning` `chakra` `body` `mind`), what it looks like (`blade` `ball` `wave` `thread` `animal` `rain` `flash`), what it’s for (`hit` `hold` `guard` `mend` `spur`), its rank, somebody else began it, it went wrong last time; and years of work on it |
 | `focus.body` `gifted.nature` `guided.kakashi_hatake` `roadyear.2` `clicked.fight` | only in a `training`: what is being trained (`path` `jutsu` `body` `chakra` `nature`), a talent the player was born with, the master on the road, at least this year of the journey, and whether something clicked after a hard `fight` or after `year`s of the same |
+| `flop` | only in a `legend`: the test has failed before |
 | `M` `M.close` `M.cold` `M.f` `M.kid` `M.teen` `M.adult` `M.old` … | the person is there; about the person (`EPISODE.PROP`, and section 5) |
 | `she` `kage` `student` `genin` `ninja` `chunin` `jonin` `clan` `home` `war` `rich` `orphan` `mourning` `a12` `v_suna` … | short words of the episodes (`EPISODE.BASE`) |
 
@@ -165,6 +166,7 @@ Wherever a person of the series can stand in a condition or an effect, a slot (`
 | `work:2` `slip:1` | only in an `invention`: it moves on by so much, or it goes wrong and is thrown back |
 | `grow:2` | only in a `training`: 1 is half a year’s worth of it, 2 a whole year, 3 one and a half |
 | `turnback` `letterhome` | only on the road: you go home now, or somebody at home hears from you |
+| `learnt` `flunk` | only in the test of a `legend`: you have the S-rank jutsu now, or next year again |
 | `act:NAME M` | an effect of your own (section 9) |
 | `end:word` `do:hook` | ending of the story (flag `end_word`), a hook in code |
 | `die:cause` | you die |
@@ -603,6 +605,44 @@ Each string pulls in another direction. “There’s only ONE wind,” says the 
 ```
 
 Who takes the player along comes from the bonds: people of tier A or S they’ve met, at least six years older. What a master is good at is `WHAT` in `src/training.js`, and the years in which the series needs them somewhere else are `ELSE`.
+
+### legend
+The story of an S-rank jutsu (`src/legend.js`). A life has few places for them: one as a jōnin, a second from age 26 with reputation 300, three as Kage or from age 34 with reputation 700. The player chooses, then plays one chapter a year. It never comes by itself. `techs`: the jutsu (the first one is the one you learn; they share one place). `text` says what it is, `who` who can do it. `only`: whom it’s for at all, everybody else never sees it. `when`: what you need before you begin, and `lack` says so in words. `toll`: what the price costs in lives nobody plays.
+
+`stage` (needed) is the chapter: `why` (why you want it), `who` (somebody who can do it), `price`, `test`, and `after` (what comes of it; may be left out). Every chapter needs at least one scene that always fits: no `when`, `w`, `yr` or `a`. Scenes with people, years and conditions are preferred when they fit. Every `test` needs one way out with `learnt` (you can do it) and one with `flunk` (next year again, and a little easier). `flop` is true when a test has failed before.
+
+An S-rank jutsu without a story takes two lessons in two different years. The first one is a `lesson` with `way: ['first']`: it’s only a beginning, so it needs neither `teach:` nor `botch:`. The second one is an ordinary lesson; `when: 'jrank.S'` makes one for these alone, and its tests are harder by themselves. To give a jutsu a story, define a `legend` for it; nothing else has to change.
+
+```js
+ENGINE.define('legend', 'old_wind', {title: 'The Wind’s Own Name', icon: '🎐', techs: ['lib_wind_vacuum_sphere'], text: 'The wind has a name. If you call it, it comes.', who: 'Riku’s grandmother, on good days', only: 'village.konoha', when: 'stat.perception.40', lack: 'you need perception 40', toll: ['happy-4'], scenes: [
+  {id: 'hat', stage: 'why', t: 'The Hat', d: 'It’s gone.', b: `
+# hill
+The wind has taken your hat. You shout after it, and you notice that you don’t know what it’s called.
+> Run after the hat => It’s in the next country by now. -> end ; happy-1`},
+  {id: 'granny', stage: 'who', t: 'On Good Days', d: 'Today is one.', b: `
+# porch
+“I’m not telling you,” says the old woman. “But I can hum it.”
+> Hum along => A shutter opens by itself. -> end ; happy+2`},
+  {id: 'quiet', stage: 'price', t: 'Very Quiet', d: 'It wants something in return.', b: `
+# room
+It takes your whistle. You purse your lips, and there’s only air.
+> Let it have it => You’ll never whistle again. It can now. -> end ; happy-4`},
+  {id: 'call', stage: 'test', t: 'Call It', d: 'Once, and loudly.', b: `
+# hill
+[flop:It’s the same hill as last year.|A hill, no trees.] You take a breath.
+> Call -> comes / still ; test:willpower|60
+# comes
+It comes, and it’s wearing your hat.
+> Say thank you => It bows. The hill is a bit shorter now. -> end ; learnt
+# still
+Not a leaf moves.
+> Go home => You had the second half wrong. -> end ; flunk ; happy-1`}]});
+ENGINE.define('lesson', 'tanuma_first', {title: 'Only the string', way: ['first'], scenes: [
+  {id: 'string', t: 'Only the String', d: 'The kite comes next year.', b: `
+# yard
+You get the string. {^jutsu}, they say, begins with the knot.
+> Tie it => Three hundred knots by winter, and one of them’s right. -> end ; happy+1`}]});
+```
 
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.

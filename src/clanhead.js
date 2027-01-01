@@ -174,7 +174,7 @@ var KH_COUP_KAGE={
   village_konoha:[
     ['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju',['water','earth']],
     ['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju',['water']],
-    ['Third Hokage',63,75,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Third Hokage',33,60,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
     ['Fourth Hokage',61,62,'Minato Namikaze','char_minato_namikaze',['wind','lightning']],
     ['Third Hokage',63,75,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
     ['Fifth Hokage',76,79,'Tsunade','char_tsunade_senju',['earth','lightning']],
@@ -351,7 +351,7 @@ function khCoupClanHeadFallback(v,usedNames,roleSuffix){
   if(!list.length)list=[['clanless',vname(v)+' Guard Captain',['earth']]];
   var pref=list.filter(function(x){return x[0]!==S.clan&&!usedNames[x[1]];});
   if(!pref.length)pref=list.filter(function(x){return !usedNames[x[1]];});
-  var pick=pref[0]||list[0];
+  var pick=pref[0];if(!pick){pick=list[0].slice();pick[1]=String(pick[1]).replace(/ Clan Head$/,'')+' Deputy';} // a village with one big clan: the second one in your way is the deputy
   usedNames[pick[1]]=1;
   return {id:'chf_'+pick[0],cid:null,name:pick[1],v:v,role:roleSuffix||'Village Clan Head',tier:'A',nat:pick[2]||['earth'],clan:pick[0],quote:'The old clans of '+vname(v)+' will not hand the tower over to a usurper.',canon:0,clanHeadFallback:1};
 }

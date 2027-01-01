@@ -21,7 +21,7 @@ var HR_KGB=null;function hrKgNode(n){if(!HR_KGB){HR_KGB={};Object.keys(D.kgs||{}
 function hrPool(k){var cl=CLAN[k.clan]?k.clan:'clanless',nodes=[];try{nodes=clanNodes(cl);}catch(e){nodes=OPEN_NODES.slice();}
   var nat=({fire:'Fire',water:'Water',wind:'Wind',earth:'Earth',lightning:'Lightning'})[k.nature]||'';
   return nodes.filter(function(n){if(!n||n.type!=='technique'||k.jutsu.indexOf(n.id)>=0)return false;var r=n.requirements||{};if(r.kekkei_genkai&&r.kekkei_genkai.length)return false;if(hrKgNode(n))return false;
-    if((HR_RORD[n.rank]||9)>hrMaxRank(k))return false;if(nodeLv(n)>k.lv+2)return false;if(/Release/.test(n.name)&&nat&&n.name.indexOf(nat+' Release')<0)return false;return true;});}
+    if((HR_RORD[n.rank]||9)>hrMaxRank(k)||LEGEND.counts(n))return false;if(nodeLv(n)>k.lv+2)return false;if(/Release/.test(n.name)&&nat&&n.name.indexOf(nat+' Release')<0)return false;return true;});}
 function hrLearn(k){var P=hrPool(k);if(!P.length)return null;P.sort(function(a,b){return (HR_RORD[b.rank]||0)-(HR_RORD[a.rank]||0);});var n=pickA(P.slice(0,Math.min(6,P.length)));k.jutsu.push(n.id);return n;}
 function hrLevel(k,n){var st=Object.keys(k.stats);for(var i=0;i<n;i++){k.lv++;var s=pickA(st);k.stats[s]=clamp(k.stats[s]+ri(1,2),0,100);}}
 /* promotion ages by potential (Tiku: prodigies can match Kakashi: Genin 5, Chūnin 6, Jōnin 12) */
@@ -39,7 +39,7 @@ function hrYear(k){hrEnsure(k);if(!k.alive)return;if(k.age<hrGate(k).start){if(k
 function hrKeep(f){var b={};(S.kids||[]).forEach(function(k){b[k.id]=JSON.parse(JSON.stringify(k.stats||{}));});var r=f();(S.kids||[]).forEach(function(k){var o=b[k.id];if(o)Object.keys(o).forEach(function(s){if(k.stats[s]<o[s])k.stats[s]=o[s];});});return r;} // the old code clamps kid stats at 70
 var _hrKA=kidAct;kidAct=function(){var a=arguments,t=this;return hrKeep(function(){return _hrKA.apply(t,a);});};
 var _hrFY=famYear;famYear=function(){var a=arguments,t=this;var r=hrKeep(function(){return _hrFY.apply(t,a);});try{(S.kids||[]).forEach(function(k){if(k.alive)hrYear(k);});}catch(e){if(window.SL_DEBUG)throw e;}return r;};
-function hrMine(k){return Object.keys(S.learned||{}).map(findNode).filter(function(n){if(!n||n.type!=='technique'||k.jutsu.indexOf(n.id)>=0||hrKgNode(n))return false;var r=n.requirements||{};if(r.kekkei_genkai&&r.kekkei_genkai.some(function(x){return !(k.blood&&Object.keys(k.blood).length&&k.destiny&&k.destiny[x]);}))return false;return (HR_RORD[n.rank]||9)<=hrMaxRank(k)+1;});}
+function hrMine(k){return Object.keys(S.learned||{}).map(findNode).filter(function(n){if(!n||n.type!=='technique'||k.jutsu.indexOf(n.id)>=0||hrKgNode(n)||LEGEND.counts(n)&&!n.iv)return false;var r=n.requirements||{};if(r.kekkei_genkai&&r.kekkei_genkai.some(function(x){return !(k.blood&&Object.keys(k.blood).length&&k.destiny&&k.destiny[x]);}))return false;return (HR_RORD[n.rank]||9)<=hrMaxRank(k)+1;});}
 function hrTrain(id){var k=(S.kids||[]).filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!FamilyLife.available(k)||S.crisis?.active)return;hrEnsure(k);if(k.age<4){toast('Too young to train (4+).');return;}if(!useTrain())return;
   if(k.age>=6&&Growth.practice(k))FamilyLife.settle(k,"train");
   var nm=k.name.split(' ')[0],g=k.pot>=1.6?2:1;hrLevel(k,g);k.rel=clamp(k.rel+ri(2,5),0,100);var msg='You trained '+nm+' (+'+g+' level'+(g>1?'s':'')+', now LV '+k.lv+').';

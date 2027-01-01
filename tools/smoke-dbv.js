@@ -46,9 +46,9 @@ life();
   c.e.nat=['lightning'];const w2=hit(c,c.p,c.e,'wind').dmg/base;if(Math.abs(w2-1.4)>0.02)fail('Weak to Wind (lightning enemy) x'+w2);
   console.log('dbv nature damage: OK (weak x'+rw.toFixed(2)+', resisted x'+rr.toFixed(2)+', same x'+rs.toFixed(2)+'; lightning foe weak to Wind x'+w2.toFixed(2)+')');}finally{unrnd();}
  // KG + archetype
- rnd(0.99);try{c.e.nat=[];c.e.kgs=['kg_mokuton'];const base=hit(c,c.p,c.e,null).dmg,k=hit(c,c.p,c.e,'fire').dmg/base;if(Math.abs(k-1.3)>0.02)fail('mokuton fire x'+k);
+ rnd(0.99);try{c.e.nat=[];c.e.kgs=['kg_ice_release'];const base=hit(c,c.p,c.e,null).dmg,k=hit(c,c.p,c.e,'fire').dmg/base;if(Math.abs(k-1.3)>0.02)fail('ice fire x'+k);
   c.e.kgs=[];c.e.arch=null;const bn=hit(c,c.p,c.e,null,'ninjutsu').dmg,bg=hit(c,c.p,c.e,null,'genjutsu').dmg;c.e.arch='taijutsu';const a=hit(c,c.p,c.e,null,'ninjutsu').dmg/bn,b=hit(c,c.p,c.e,null,'genjutsu').dmg/bg;if(Math.abs(a-1.12)>0.02||Math.abs(b-0.92)>0.02)fail('archetype '+a+' '+b);
-  console.log('dbv kg/archetype: OK (Mokuton weak to Fire x'+k.toFixed(2)+'; ninjutsu vs taijutsu x'+a.toFixed(2)+', genjutsu x'+b.toFixed(2)+')');}finally{unrnd();}}
+  console.log('dbv kg/archetype: OK (Ice weak to Fire x'+k.toFixed(2)+'; ninjutsu vs taijutsu x'+a.toFixed(2)+', genjutsu x'+b.toFixed(2)+')');}finally{unrnd();}}
 
 // 3. every debuff applies, ticks and expires
 const NAMES=Object.keys(D.techs).reduce((a,id)=>{(D.techs[id].e||[]).forEach(e=>{if(e.k==='t'&&a.indexOf(e.s)<0)a.push(e.s);});return a;},[]);
