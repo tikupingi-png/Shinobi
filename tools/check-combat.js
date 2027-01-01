@@ -35,9 +35,12 @@ c.channel154=4;
 assert.equal(test("return catItems(c).off.find(t=>t.x.move).x.cost"),4*baseCost);
 assert.notEqual(first,test("return ampDescription154(c,p.moves[0])"));
 c.p.ch=baseCost;
-assert.equal(test("return catItems(c).off.find(t=>t.x.move).ok"),false);
+// a charge that cannot be paid falls back to the plain jutsu at its plain price
+assert.equal(test("return catItems(c).off.find(t=>t.x.move).ok"),true);
+assert.equal(test("return catItems(c).off.find(t=>t.x.move).x.cost"),baseCost);
 test("doAction(c,p,e,p.moves[0].id)");
-assert.equal(c.p.ch,baseCost);
+assert.equal(c.p.ch,0);
+c.channel154=4;
 c.p.ch=500;
 test("doAction(c,p,e,p.moves[0].id)");
 assert.equal(c.p.ch,500-4*baseCost);

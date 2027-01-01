@@ -78,6 +78,9 @@ var CRISIS=(function(){
     var past=store().past,y=curYear(),hit=null;
     for(var k in DEFS){var d=DEFS[k];if(id&&k!==id||hit&&!d.first||d.year!==y||past[k]||(d.village!==S.village&&!d.visiting?.()))continue;var c=d.check();if(c)hit={def:d,c:c};}
     return hit;}
+  function next(d){ // the events that the one marked `first` still has to start this year: they belong to this life already, although it's not their turn yet
+    if(!d||!d.first)return [];var past=store().past;
+    return Object.keys(DEFS).map(function(k){return DEFS[k];}).filter(function(x){if(x===d||x.first||x.year!==d.year||past[x.id]||x.village!==S.village&&!x.visiting?.())return false;var c=x.check();return !!(c&&c.run);});}
   function start(id,own){ // own: an event that is called by its own module, not by the calendar (def.dyn)
     var p=own&&DEFS[id]&&DEFS[id].dyn&&S&&S.alive&&!active()?{def:DEFS[id],c:{run:1}}:plan(id);if(!p||(id&&p.def.id!==id))return false;
     var def=p.def,A={id:def.id,y:curYear(),t:0,rng:Math.floor(R()*2147483647)|0,m:{},f:{},st:{},prog:{},took:{},cur:null,pts:0,log:[],pend:null};
@@ -302,10 +305,10 @@ var CRISIS=(function(){
     function told(fn,mode){return function(y){
       if(!S)return fn.apply(this,arguments);
       if(mode==='log')y=curYear();
-      var all=CANON_EV,past=store()?store().past:{},p=y===curYear()?plan():null,fates={};
+      var all=CANON_EV,past=store()?store().past:{},p=y===curYear()?plan():null,now=y===curYear()?next(p?p.def:active()?DEFS[active().id]:null):[],fates={};
       CANON_EV=all.map(function(x){
         for(var k in DEFS){var d=DEFS[k],mine=!d.first&&d.year===x.y&&x.v===(d.tells||d.village);if(!mine)continue;
-          if(p&&p.def===d||past[k]||active()&&active().id===k){d.fates&&d.fates.forEach(function(id){fates[id]=1;});return null;}}
+          if(p&&p.def===d||now.indexOf(d)>=0||past[k]||active()&&active().id===k){d.fates&&d.fates.forEach(function(id){fates[id]=1;});return null;}}
         for(k in DEFS){d=DEFS[k];if(d.news&&d.year===x.y&&x.v===(d.tells||d.village)){var t=d.news(x.t,mode);return t===x.t?x:t?Object.assign({},x,{t:t}):null;}}
         return x;}).filter(Boolean);
       try{var L=fn.apply(this,arguments);}finally{CANON_EV=all;}
@@ -322,7 +325,7 @@ var CRISIS=(function(){
       if(modalQ.length>1&&modalQ[0]&&modalQ[0].crIntro)modalQ.push(modalQ.shift());
       return nm.apply(this,arguments);};
     // a relative whose fate the coming event decides does not die off stage in the same week
-    var fd=famDeath;famDeath=function(f){var p=f&&f.charId&&plan();if(p&&(p.def.fates||[]).indexOf(f.charId)>=0)return;return fd.apply(this,arguments);};
+    var fd=famDeath;famDeath=function(f){var p=f&&f.charId&&plan();if(p&&[p.def].concat(next(p.def)).some(function(d){return (d.fates||[]).indexOf(f.charId)>=0;}))return;return fd.apply(this,arguments);};
     yearEvents=told(yearEvents,'log');
     worldLines=told(worldLines,'world');
     var au=ageUp;ageUp=function(){

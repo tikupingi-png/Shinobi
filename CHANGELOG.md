@@ -7,6 +7,9 @@
 - 🪨 **Broken promises stay as well.** That clan is against you in the council, and it remembers your name with your children, too.
 - 🤫 Every clan would like something and hides something. You find out by talking to them. It's all in the **Clan** tab, for people without a clan as well.
 
+## The finals weren't over before they'd begun
+- 📰 If you were in the Forest of Death and then at the Chūnin Exam finals in the same year, the news told you the end of the finals before you'd got there. Now it waits for you. The same goes for news of deaths that you can still prevent.
+
 ## Three memories that got mixed up
 - 🧠 Three childhood stories kept something under a word that later got a second meaning. A child of Madara who grew up to lead the clan was given a memory they never had. Each story has its own word again.
 

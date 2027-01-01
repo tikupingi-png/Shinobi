@@ -535,7 +535,7 @@ Conditions: `open.kisame` (available for this), `mate.kisame`, `matehere`, `mate
 
 ### affair
 
-What the clans of a village have with each other (`src/affairs.js`, texts in `src/affairs-scenes.js`). One scene a year, `if` makes a scene the next one (`keep:said…` marks it as over), three years of rest after an affair. Three clans are drawn for each: `w: {A: 'clan_a', B: 'clan_b', C: 'clan_c'}`, words `{clanA}` `{wantA}` `{hideA}` (`B` `C` as well) and `{chairname}` (who got the free chair).
+What the clans of a village have with each other (`src/affairs.js`, texts in `src/affairs-scenes.js`). One scene a year, `if` makes a scene the next one (`keep:said…` marks it as over), three years of rest after an affair. Three clans are drawn for each: `w: {A: 'clan_a', B: 'clan_b', C: 'clan_c'}`, words `{clanA}` `{clanB}` `{clanC}`, `{wantA}` `{wantB}` `{wantC}`, `{hideA}` `{hideB}` `{hideC}` and `{chairname}` (who got the free chair).
 
 `-> won / lost ; vote:chaira` counts hands (`chaira` `chairb` `chairosen`, explained by `AFFAIR.count(matter)`). Conditions: `friendof.a` `askround` (time for another visit). Effects: `clanbond:a+6` `clanowes:a|the well` (a favour) `clansore:b|your broken word` (a grudge, and favours of theirs are gone) `clansecret:c` `clanpact:a+b` `chairfor:a` (or `none`: Osen) `visited` `handwon:old` (`old` `sold` `kage` `a` `b` `c`) `villagemark:AA and BB …` (what stays in the village) `affairends:shared`: needed in every way out of the last scene.
 

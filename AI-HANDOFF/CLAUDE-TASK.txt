@@ -780,3 +780,10 @@ smoke-canonchild (31 December): stopped by its own time limit twice (18 and 22 l
 
 31 December, clan politics, first release:
 src/affairs.js + src/affairs-scenes.js (engine kind `affair`): three affairs between clans of the player's village, favours, grudges, pacts, a chair in the council (wraps cvTie and cvEnsure), S.af, inherited through continueAs. Words, conditions and effects: docs/engine.md, "affair". Next: affairs 2, 3 and 5 of docs/clan-politics-plan.md. Test: tools/smoke-affairs.js.
+
+1 January, release of clan politics, and all old tests once (always with -r ./tools/smoke-shim.js):
+Played in Chromium at 390 and 834: all three affairs, a favour, the council vote, the Clan page; no errors, nothing too wide. Not tested on a real iPhone.
+Real and fixed: two events in one year (the Forest and the finals, 75): the headline and the obituaries of the second one came too early (crisis.js, next()).
+Tests brought up to date: check-events-once, check-combat (a charge that can't be paid is a plain jutsu), check-izanagi (over http, because a page opened as a file forgets its save in a reload; the one breath can save you first), the guide of the engine (the beast example can only be read). check-four-wishes and check-friend-letters need a server: APP_URL=http://127.0.0.1:PORT/.
+Chance, the same on the release before: smoke-rogue, smoke-wslife, smoke-eras, smoke-founding, smoke-crisis-itama (in some lives the story itself keeps Itama home).
+Everything else that fails also fails on the release before, and most of it dates from December 20 to 24. Worth a look for real bugs: smoke-hardfoe (a boss gets up again, 1 of 40), smoke-tilewar, smoke-worldmap, smoke-cleanup (someone is dating), smoke-coup-overhaul (the same opponent twice), smoke-war-visual-qa, smoke-modes, smoke-wfoe, smoke-sengoku, smoke-warstory. Too slow for 170 seconds: smoke-anbu3, -canonchild, -charquests1, -learn, -senju, -uzu, -npcsim.

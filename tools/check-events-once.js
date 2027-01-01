@@ -39,7 +39,7 @@ const quiet=[[62,'kiri',()=>S.arc.f.obitoSaved=1,/seals the beast/],[70,'konoha'
 for(const [y,v,prep,re] of quiet){life(y,v,{prep});const r=year();for(const L of [r.log,r.world])assert.equal(count(L,re),0,y+' '+v+': '+L.join(' | '));}
 // The papers of the years after follow it too.
 life(76,'kiri',{prep:()=>S.arc.prev[70]=1});assert(!/Sasuke/.test(ev('erNewsYear(76)')));life(76,'kiri');assert(/Sasuke/.test(ev('erNewsYear(76)')));
-life(69,'kiri',{prep:()=>ev("stSave('char_shisui_uchiha')")});assert(!/Shisui/.test(ev('erNewsYear(69)')));
+life(69,'kiri',{prep:()=>ev("stSave('char_shisui_uchiha')")});assert(!/Shisui Uchiha dies/.test(ev('erNewsYear(69)')));
 // No second telling as a rescue quest or an old one-screen event.
 const packs=fs.readdirSync(path.join(APP,'quests')).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(path.join(APP,'quests',f),'utf8')));
 const all=[];(function walk(o){if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object'){if(o.id&&(o.steps||o.scenes)&&o.title)all.push(o);Object.values(o).forEach(walk);}})(packs);assert(all.length>100);

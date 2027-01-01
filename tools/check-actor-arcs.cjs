@@ -75,7 +75,8 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
   if(k==='canon-minato_namikaze'&&i===8){assert(!api.accept(k+"-8",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kannabi"));assert(ctx.CRISIS.past("kannabi"));}
   if(k==='canon-fugaku_uchiha'&&i===5){ // the morning after the fox: the night itself comes first, however it ends for this life
     assert(!api.accept(k+'-5',s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start('kyuubi'));s.crisis.past.kyuubi.end='fourth';}
-  const id=k+'-'+i,gate=api.accept(id,s);
+  const id=k+'-'+i;let gate=api.accept(id,s);
+  if(!gate.ok&&gate.reason==='Finish the historical event first.'){ev('p4ensure(S)');const due=ctx.CRISIS.plan().def.id;assert(ctx.CRISIS.start(due));assert(ctx.CRISIS.past(due),due);s.health=100;gate=api.accept(id,s);} // what the year brings comes before the chapter about it
   if(a.eventId&&i===(a.eventStep||a.chapters.length)){ // told by the event itself, which also closes the book
     assert(!gate.ok);assert.match(gate.reason,/^This chapter is the event of year/);
     ev('p4ensure(S)');assert(ctx.CRISIS.start(a.eventId));assert(ctx.CRISIS.past(a.eventId));api.ensure(s);assert.equal(s.quests.resolved[id].status,'completed');continue;}
