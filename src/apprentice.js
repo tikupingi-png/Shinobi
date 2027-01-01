@@ -15,7 +15,7 @@ var APPR=(function(){
   function nm(en){return en.data.nm;}
   function state(id){try{var s=WLEDGER.actorStatus(id,S);return tcDead(id)||s&&s.state==='dead'?'dead':s&&!s.available?s.state||'missing':'ok';}catch(x){if(window.SL_DEBUG)throw x;return 'ok';}}
   function foe(id){return !!(S.rogue&&S.rogue.active)||tcHostile(id);}
-  function busy(){return cur()||S.en&&(S.en.ls||S.en.iv||S.en.trs);}
+  function busy(){return cur()||S.en&&(S.en.ls||S.en.iv||S.en.wh||S.en.trs);}
 
   /* ---- may I ask? '' or the reason ---- */
   function block(en){

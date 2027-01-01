@@ -543,6 +543,14 @@ What the clans of a village have with each other (`src/affairs.js`, texts in `sr
 
 A new affair needs its entry, a line in `CARD` (for the card) and one in `ALONE` (how it ends when nobody goes). Test: `tools/smoke-affairs.js`.
 
+### hearth
+
+The war at home (`src/warhome.js`, texts in `src/warhome-scenes.js`): one street behind the front. One evening every second year of a world war (every year in a short one), `rice` first, `home` when the war's over, the others in any order and never twice in a life. Roles: `street_r` (the rice shop) `street_p` (brings the letters) `street_u` (next door) `street_b` (their boy, 11) `street_f` (born in the enemy's village) `street_k` (the child from the cart).
+
+Conditions: `street.3` `larder.3` (0 to 4, how the street gets on, how much there is to eat) `thiswar.cart` (this evening was in this war) `anotherwar` `lampreal` `returns`, and what became of it: the names in `FACT`, such as `cart_stayed` `bell_saved` `brick_back`. Effects: `street:+1` `larder:-1` `streetmark:a sentence` (stays on the War tab, heirs read it too) `streetend:together` (or `tired` `bitter`) `lessgrudge`. Words: `{enemyv}` `{town}` `{warname}` `{umbrella}`.
+
+A new evening needs a line in `CARD`. Every year supply and morale of your fronts move by 3 for each step away from the middle. Test: `tools/smoke-warhome.js`.
+
 ### house
 
 Evenings in the clan hall (`src/house.js`), at most every second year, or the year after for a scene with `hot: true`. Two entries: `table` (one life) and `later` (what an heir finds). `if` is the condition that makes a scene the next one, and `keep:` marks it as told. Slots: `seat_el` `seat_main` `seat_br` `seat_yt` are the four who speak for the elders, the main family, the branch and the young ones; `seat_rebel` would leave, `seat_stays` would not.

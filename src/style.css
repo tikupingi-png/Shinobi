@@ -1221,7 +1221,7 @@ header{gap:8px}
 .mn-who .fm-go{margin:9px 0 0;min-height:44px}
 
 /* the clans of your village (affairs.js) */
-#af-card .af-row{margin-top:12px}#af-card .af-row .btn{margin-top:6px;text-align:left}#af-card .af-mk{display:grid;gap:4px;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.12))}
+#af-card .af-row{margin-top:12px}#af-card .af-row .btn{margin-top:6px;text-align:left}#wh-card .btn{margin:10px 0 6px}#af-card .af-mk,#wh-card .af-mk{display:grid;gap:4px;margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.12))}
 /* S-rank jutsu are few and chosen (legend.js) */
 #legend{display:block;box-sizing:border-box;width:calc(100% - 20px);min-height:44px;margin:6px 10px 0;font:inherit;font-size:14px;font-weight:700;border-radius:12px;border:1px solid var(--gold,#f0c45a);background:#f0c45a14;color:var(--text)}#lg-box p{margin:8px 0}
 #lg-box{text-align:left}.lg-p{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 6px;border-radius:10px;border:1px solid var(--line,#2a3a4c)}.lg-p i{font-style:normal;font-size:18px;width:24px;text-align:center;flex:none}.lg-p span{flex:1;min-width:0}.lg-p b{display:block;font-size:14.5px;line-height:1.25}.lg-p small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#9ab)}.lg-p.on,.lg-p.half{border-color:var(--gold,#f0c45a)}.lg-p.free{border-style:dashed}.lg-p .stbtn{width:auto;flex:none;min-height:38px;margin:0}

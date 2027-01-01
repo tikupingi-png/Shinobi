@@ -13,7 +13,7 @@ var CLOAK=(function(){
   var IDS={};function cid(x){x=String(x).replace(/^char_/,'');if(IDS[x])return IDS[x];var c='char_'+x;if(!CHAR[c])c=Object.keys(CHAR).filter(function(k){return k.indexOf('char_'+x+'_')===0;})[0]||c;return IDS[x]=c;}
   function nm(id){return CHAR[id]?CHAR[id].name.split(' ')[0]:'somebody';}
   function cur(){return S&&S.en&&S.en.ck||null;}
-  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.trs));}
+  function busy(){var e=S.en;return !!(cur()||e&&(e.ls||e.iv||e.ap||e.wh||e.trs));}
   function side(){var k=ck();return k.out||!k.side?null:k.side;}
   function clean(){Object.keys(S.en&&S.en.f||{}).forEach(function(x){if(/^(red|peace)\./.test(x))delete S.en.f[x];});}
   /* three older scenes hand out the cloak; here it becomes a membership */

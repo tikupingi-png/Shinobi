@@ -108,7 +108,7 @@ var TRAIN=(function(){
 
   /* ---- short trips: a few months, two actions, once a year ---- */
   function blocked(){return S.crisis&&S.crisis.active?'Not now':S.rogue&&S.rogue.active?'You’re on the run. That’s journey enough':'';}
-  function busy(){var e=S.en||{};return !!(e.trs||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||S.ep&&S.ep.cur);}
+  function busy(){var e=S.en||{};return !!(e.wh||e.trs||e.ls||e.iv||e.ap||e.ck||e.hs||e.ln||S.ep&&S.ep.cur);}
   function tripBlock(){return S.age<8?'From age 8':away()?'You’re on the road already':busy()?'You’re in the middle of something':blocked()||(st().ty===curYear()?'You’ve been away this year':S.actions<TRIP?'Takes '+TRIP+' ⚡, you have '+S.actions:'');}
   function trip(k){var w=tripBlock();if(w||!F[k]){if(w)toast(w+'.');return false;}st().ty=curYear();S.actions-=TRIP;if(!play({st:'trip',k:k})){var L=gain(k,1);log('🎒 You were away for a few months, training. '+said(k,L),'good');toast('Back again. '+said(k,L));}save();return true;}
   function said(k,L){return F[k].n+(L.length?': '+L.join(', '):' grows')+'.';}

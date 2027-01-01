@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- The war comes home
 - S-rank jutsu are something big
 - Nobody seals you away while you're still standing
 - The clans of your village
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.130 — Warring States Era Bug Fixes
 - v0.5.129 — Tile wars, part 1: clan wars over real map tiles
 - v0.5.128 — Warring States fix
-- v0.5.127 — Founding the villages + Hokage election

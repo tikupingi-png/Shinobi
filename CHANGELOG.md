@@ -1,3 +1,9 @@
+## The war comes home
+- 🏠 While your village is at war, there's one evening in the street where you live, every second year: nine bags of rice for twelve people, a cart with a door on it, a light in a window at eleven, a letter with a black string, a boy on a brick. Nine evenings, and the last one is when the tables are put out.
+- The same people through the whole war, and what you did is still there at the end: who stays, who comes back, whether the bell rings.
+- The front feels it. If the street has enough to eat and sticks together, your fronts get a bit more supply and morale every year. If it doesn't, less.
+- Children can play it too, from the age of seven. A Kage has answers of their own. Heirs grow up in the same street.
+
 ## S-rank jutsu are something big
 - ✴️ You don't pick up S-rank jutsu along the way any more. **You choose them, and there are only a few in a life:** one as a jōnin, a second when people know your name, three as Kage or as a legend. Eyes, tailed beasts and swords with a name don't count.
 - 📖 **Sixteen of them have a story of their own:** Kirin, the Flying Thunder God, the Strength of a Hundred Seal, the Reaper Death Seal, Edo Tensei, the Rasenshuriken, the seventh gate, three for the Nara, three for the Uchiha and more. You see why you want it, you find somebody who can do it, you pay the price, and then there's the test. It can go wrong. Next year you try again, and it's a little easier.
