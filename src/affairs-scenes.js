@@ -565,5 +565,143 @@ You tell it. You do it as well as you can. But it isn’t your story, and everyb
 “From somebody who was there,” you say. By the hedge somebody’s holding on to a branch.
 It’s quiet for a long time. Then {B} looks at the stone, at the place where you can still feel the word. “So we could have come on the same day,” {B.he} says. “All those years.”
 > “You’re here on the same day now.” => They stay a bit longer than they usually do. It’s not much. It’s about as long as a cup of tea. -> end ; clanbond:a+7 ; clanbond:b+7 ; clanowes:c|the name you didn’t say ; happy+4 ; villagemark:On both stones of AA and BB it says the same thing now: stayed. Somebody paid the mason, and didn’t give a name. ; affairends:stayed ; log:You told them that nobody had run, and you didn’t tell them how you knew.`}
+]},
+
+police:{title:'The Lamp Across the Street',icon:'🏮',scenes:[
+{id:'lamp',if:'!saidlamp',w:{A:'clan_a',B:'clan_b'},t:'Two Notebooks',p:'In front of the new police post',b:`
+# post @B
+The {clanA} are the police. They’ve put up a new post, two chairs and a lamp, and it’s standing exactly opposite the gate of the {clanB}. The lamp burns all night.
+“It shines right into my bed,” says {B}. “Who do they think we are?”
+Last night somebody threw a stone through the window. It wasn’t a big one. The lamp’s still burning.
+“We sit where we’re told to sit,” says {A}, and sweeps up the glass. “Do you think that we asked for this spot?”
+> Look at the stone -> stone
+> “What do you do in there all night?” -> book
+> “Who told you to sit here?” => “There was a paper,” says {A}. “There’s always a paper.” It’s got a stamp on it, and no name. -> book ; keep:lampstamp
+# stone
+It’s from the garden of the {clanB}. There’s even a bit of moss on it that only grows there. {^A} has seen it too. {^A.he}’s put the stone on the windowsill and has written nothing down.
+“If I write it down, somebody has to go over there,” {A.he} says. “With handcuffs. Then it’s something else.”
+> “That’s decent of you.” => “It’s less work,” says {A}. -> book ; clanbond:a+4
+> Take the stone and put it back in the garden => Grandmother Shizu of the {clanB} is standing behind the gate in her nightdress. “There’s a gap there,” she says sternly, and points. You put it in the gap. -> book ; clanbond:b+4
+# book @A
+On the table there’s a notebook. In it is everything that the {clanB} have done since spring.
+“19:40, grandmother puts cat out. 19:45, grandmother lets cat in. 19:50, cat out.” It goes on like that for eighty pages. The guard at night is called Benjirō. He’s twenty-four, he’s got beautiful handwriting, and nobody’s said a word to him at that window since he started.
+Across the street Grandmother Shizu has got a notebook too. “19:41, he waves to the cat,” it says. “20:10, he’s eating rice without anything again.”
+> Swap the two notebooks => You do it at noon, when both of them are asleep. In the evening it’s very quiet in the street for a long time. Then you hear somebody laughing, on both sides. At 20:10 there’s a bowl with something in it standing under the window. -> end ; keep:saidlamp ; keep:swapped ; clanbond:a+4 ; clanbond:b+4 ; happy+3
+> “Turn the lamp round.” -> turned / notturned ; test:willpower|46
+> “Somebody threw a stone. Write it down.” => {^A} writes it down. {^A.he} presses so hard that you can read it on the next three pages as well. -> end ; keep:saidlamp ; keep:reported ; clanbond:b-8 ; clansore:b|the line about the stone
+> It’s only a lamp => It’s only a lamp. You see it from your own window, if you lean out far enough. -> end ; keep:saidlamp
+# turned
+{^A} looks at the lamp, and at the gate. Then {A.he} turns it round, so that it’s shining on the post, and on {A.him}. “Then they can see what we do,” {A.he} says. “Nothing, mostly.”
+> Hold the ladder => From across the street you hear a shutter open. -> end ; keep:saidlamp ; keep:lampround ; clanbond:b+6 ; clanbond:a+2
+# notturned
+“I can’t,” says {A}. “They’d ask why it’s dark there.” “Who’d ask?” you say. {^A} doesn’t answer, and looks up at the roofs for a moment. Only for a moment.
+> Look up as well => There’s nothing there. Nothing’s what you’d see. -> end ; keep:saidlamp ; keep:roofs`},
+
+{id:'third',if:'saidlamp',w:{A:'clan_a',B:'clan_b'},t:'The Third Notebook',p:'The attic above the bakery',b:`
+# attic @B
+The baker’s had his roof mended, and there was a notebook lying under the tiles. He’s brought it to you, because you talk to everybody. It’s bound in grey. There’s no name on it.
+“19:40, grandmother puts cat out. 19:41, police guard waves to cat.”
+Somebody’s been sitting up here for a year, watching both of them.
+{^A} and {B} are standing next to each other under the sloping ceiling. They’ve never stood so close together. {^B} turns a page, and then {B.he} turns it back again.
+[swapped:“20:10, bowl,” {B} reads. “They’ve underlined the bowl.”|reported:“Stone reported,” {B} reads. “Progress,” it says next to it. {^B.he} reads it out again, very slowly|lampround:“Lamp turned round,” {B} reads. “Cause unclear. Dangerous.”|“No contact,” {B} reads. “No contact. No contact.” Next to it somebody’s ticked it off every day]
+> Turn to the last page -> last
+> “So that’s why the post is standing there.” => “So that we’d be angry with you,” says {B}. “So that you would be,” says {A}. They look at each other like two people who’ve been pushed into the same pond. -> last
+# last
+On the last page there’s only one entry. It’s about you.
+“Talks to both sides. Friendly. Keep an eye on.”
+“So that’s how it feels,” says {A} quietly. {^A.he} has closed {A.his} own notebook. {^A.he}’d had it in {A.his} hand all the time.
+> “Put all three on the table of the council.” -> council / nobody ; test:intelligence|48
+> “Burn it. And then have supper together, by the window, with the lamp on.” => “So that they’ve got something to write,” says {B}, and for the first time {B.he} smiles. -> supper
+> Put it back under the tiles => You’ve only changed one line. Now it says: “Talks to everybody. Snores.” It’s safer that way, you say to yourself. Nobody contradicts you, and that’s the worst thing about it. -> end ; clanbond:a-3 ; clanbond:b-3 ; happy-4 ; villagemark:The lamp across the street from BB is still burning. AA have stopped asking who told them to light it. ; affairends:tiles ; log:You found a third notebook and put it back.
+> “You could write one about them.” -> fourth
+# supper
+They’ve carried the table out into the street, exactly between the gate and the post. Benjirō’s eating something with something on it. Grandmother Shizu’s telling him that he’s holding his chopsticks like a prisoner.
+At nine {A} lifts {A.his} cup towards the roofs. Everybody does. It’s a clear night. Somewhere up there a tile clicks.
+[reported:{^A} has torn a page out of the book on the way here. It was the one with the stone|The cat goes out, and comes in, and goes out].
+> Lift your cup as well => “21:04,” says Grandmother Shizu. “We’re all waving.” -> end ; clanpact:a+b ; clanowes:a|supper in the street ; clanowes:b|supper in the street ; clanbond:a+6 ; clanbond:b+6 ; happy+7 ; villagemark:Once a month there’s a table standing between the police post and the gate of BB. Everybody lifts their cup to the roofs. ; affairends:supper ; log:The {clanA} and the {clanB} had supper in the street, and waved.
+# council
+Three notebooks are lying on the long table. Nobody at the long table knows whose the grey one is. They don’t know it very quickly, and all at the same moment.
+“Then it’ll do no harm if the post goes away,” you say. “If nobody wanted it.”
+It’s gone by Friday. The papers say that it was the damp.
+> Fetch Benjirō’s chair => He’s carried it over the street himself. On Thursdays he’s off duty. He’s teaching the cat to wave, and it isn’t getting anywhere. -> end ; clanowes:a|three notebooks ; clanbond:a+6 ; clanbond:b+8 ; rep+4 ; villagemark:The police post of AA opposite the gate of BB is gone. There’s a cat that waits there every evening at 19:41. ; affairends:gone ; log:You put three notebooks on the council’s table.
+# nobody
+“What grey notebook?” somebody asks. You look at the table. There are two notebooks lying on it.
+Nobody’s stood up, nobody’s coughed. Afterwards you can’t even say who was sitting nearest.
+> “There were three.” => “Of course,” says somebody kindly. {^A} and {B} walk home with you. They don’t let you walk on the outside. -> end ; clanpact:a+b ; clanbond:a+5 ; clanbond:b+5 ; trauma+1 ; villagemark:AA and BB greet each other, every day, loudly, so that it can be heard on the roofs. ; affairends:vanished ; log:There was a third notebook. Then there wasn’t.
+# fourth
+It takes the two clans a month. Then they’ve got a notebook of their own. It’s bound in yellow, and they’ve put it up there under the tiles.
+“23:15, somebody’s lying on the roof. 23:40, he’s got a cough. 02:00, he’s very young.”
+Underneath, in Grandmother Shizu’s writing, it says: “There’s ginger by the chimney.”
+> Climb up in the morning => The ginger’s gone. In the yellow notebook there’s a word that hadn’t been there. It’s in very small letters, and it’s “thanks”. -> end ; clanpact:a+b ; clanowes:b|the yellow notebook ; clanbond:a+6 ; clanbond:b+6 ; happy+5 ; villagemark:There’s ginger lying by the chimney of the bakery. AA and BB take turns, and say that they’ve got no idea why. ; affairends:ginger ; log:The {clanA} and the {clanB} wrote a notebook about whoever was writing one about them.`}
+]},
+
+basket:{title:'Three Seconds',icon:'🧺',scenes:[
+{id:'street',if:'!saidstreet',w:{A:'clan_a',B:'clan_b'},t:'Nothing, a Draught',p:'The market, at noon',b:`
+# stall @B
+It takes three seconds. Botan’s five, he belongs to the {clanB}, and somebody’s just dropped a stack of pans behind him. He jumps, and {showA}.
+Then it’s over. Botan starts to cry because of the pans.
+Everybody in the market saw it, and everybody in the market knows who can do that. The {clanA} can. Nobody else can.
+“That was a draught,” says {B}.
+“That was one of ours,” says {A}.
+> Pick up the pans -> sayo
+> “How can that be?” => Forty people suddenly find the radishes very interesting. -> sayo
+> “Could he do it again?” => {^A} claps {A.his} hands right behind his ear. Nothing happens, except that Botan’s crying louder. “Don’t,” you say, and feel ashamed, because it was your question. -> sayo ; keep:clapped
+# sayo
+His mother’s got him on her hip already. Sayo’s twenty-four. The boy’s father was a {clanB} and fell two winters ago. She looks at {A}, and at {B}, and last of all at you.
+“I don’t know why,” she says. “I swear it. I’ve never so much as had tea with one of them.”
+“A gift like that needs somebody who knows it,” says {A}. “He’ll have to come and live with us. It’s the rule.”
+“He’s got my brother’s ears,” says {B}. “He isn’t going anywhere.”
+> “Nobody’s going anywhere today.” -> today / pulled ; test:willpower|44
+> “Ask Botan.” -> ask
+> “{^A}’s right. It’s dangerous without a teacher.” => Sayo takes a step back. You hadn’t thought that one step could be so long. -> end ; keep:saidstreet ; keep:forteacher ; clanbond:a+5 ; clanbond:b-4
+# ask
+Botan thinks about it. He does it with his whole face. “I’d like to be a postman,” he says.
+> “That’s settled, then.” => For a while nobody knows how to go on arguing after that. It lasts until the evening. -> end ; keep:saidstreet ; keep:postman ; clanbond:b+3 ; happy+3
+# today
+They leave. {^A} goes last, and turns round twice. It isn’t the boy that {A.he}’s looking at. It’s his mother.
+> Remember that -> end ; keep:saidstreet ; keep:sawlook ; clanbond:b+4
+# pulled
+They’ve each got hold of a sleeve. It isn’t even hard, they’re both being careful. It’s only that Botan’s standing in between, and {showA}, for a whole minute this time, because he’s so frightened.
+> Take his hands out of both of the sleeves => He’s holding on to your trousers and doesn’t let go until it’s dark. They’ve learnt something: it comes when he’s frightened. You don’t like it that they’ve learnt that. -> end ; keep:saidstreet ; keep:frightened ; clanbond:a-2 ; clanbond:b-2`},
+
+{id:'night',if:'saidstreet',w:{A:'clan_a',B:'clan_b'},t:'Forty-One',p:'The kitchen of Sayo of the {clanB}',b:`
+# kitchen @B
+For a year they’ve been coming on alternate days. The {clanA} bring books. The {clanB} bring cake, and stay in the doorway for as long as the {clanA} are there.
+[postman:Botan’s six, and has got a bag. He’s delivering letters that he’s written himself. They all say BOTAN|Botan’s six. He doesn’t play in the market any more. He says that the pans are looking at him].
+?frightened| Somebody’s been slamming doors on purpose. Nobody admits it.
+Tonight the chest is standing open, because Sayo’s looking for a warm blanket for him. She pulls one out from right at the bottom. It’s small, and blue, and has got a border of little waves.
+{^A} drops a cup.
+> Pick up the pieces -> blanket
+> “You know that blanket.” -> blanket
+# blanket @A
+“Where did you get that?” asks {A}.
+“I was lying in it,” says Sayo. “In the year of the great water. I came floating down in a basket, and got caught on the gate of the {clanB}. They kept me. I’ve always known that.” She looks at {B}. “Only not that they’d never told anybody.”
+“We did ask,” says {B}. “We asked a bit quietly.”
+{^A} has sat down on the floor, among the pieces.
+“There were forty-one of us in the boat,” {A.he} says. “I was the eldest of the children. I was supposed to be holding the basket. On the other side they counted us, and there were forty. My mother asked where it was. I said I didn’t know. I did know. I’d let go of it, because I was cold.”
+> Sit down on the floor as well => It’s a while before anybody says anything. Botan gets up, goes round the table in his nightshirt, and gives {A} a letter. It says BOTAN. -> whose ; clansecret:a
+> “You were a child.” => “So was she,” says {A}. -> whose ; clansecret:a
+# whose
+So it’s not the boy. It’s Sayo who’s been living on the wrong side of the street all her life, or on the right one.
+{^B} has gone quite white. “We’ve set a place for her for twenty-five years,” {B.he} says. “That counts.”
+Sayo folds the blanket. She folds it very small. They’re all waiting for somebody to say a sentence, and they’re all looking at you.
+> “She’s got two. That’s one more than most people.” -> two
+> “That’s for Sayo to say.” -> hers
+> “A rule’s a rule. She’s a {clanA}, and so’s he.” -> rule
+> ?friendof.a| “You let go of it once. You can come and hold it now.” => {^A} gives a sort of laugh. Then {A.he} holds out both of {A.his} hands, as if somebody were going to put something in them. Sayo does. It’s the blanket. -> two ; clanbond:a+6
+# two
+“And where does he sleep?” asks {B}.
+“Here,” says Sayo. “And on rest days there.” She’s already got the voice of somebody who’s going to be head of something one day.
+They find the basket as well. It’s been hanging in the shed of the {clanB} all this time, with onions in it. It’s the {clanB} who put it in the doorway, and the {clanA} who put a cushion in it. The cat takes it.
+> Teach Botan what a postman does when he gets a fright => He breathes out, and counts to three, and then it’s over, and nothing’s happened. “Three seconds,” he says, very pleased. “That’s nothing.” -> end ; clanpact:a+b ; clanowes:a|the basket ; clanbond:a+6 ; clanbond:b+6 ; happy+8 ; villagemark:There’s a basket standing in a doorway of BB, with a cushion from AA. A small postman carries letters to and fro between them. ; affairends:both ; log:Sayo of the {clanB} came floating down in a basket, and the {clanA} had been one short ever since.
+# hers
+Sayo’s looking at the blanket for a long time.
+“I’m a {clanB},” she says. “I learnt to walk in this kitchen.” {^B} has to turn to the wall for a moment. “But somebody’s got to show him how it’s done,” she says to {A}. “So you’ll come on Tuesdays. Not because of the rule. Because you’re the one who knows who was sitting in that boat, and I want to hear all forty.”
+> “Forty-one.” => “Forty-one,” says {A}. {^A.he} starts with the ones at the front. It takes until morning, and nobody goes home. -> end ; clanowes:b|one sentence in a kitchen ; clanowes:a|one sentence in a kitchen ; clanbond:a+5 ; clanbond:b+7 ; happy+6 ; villagemark:Every Tuesday somebody from AA sits in a kitchen of BB and tells who was sitting in the boat. ; affairends:tuesdays ; log:Sayo decided for herself which clan she belongs to, and had the other one come on Tuesdays.
+# rule @B
+It’s true, and it’s in the book, and somebody’s read it out. They pack a small bag for him. There’s a room in the house of the {clanA}, with books.
+In the third night he’s standing outside the gate of the {clanB} in his nightshirt, and in the fourth as well. He’s got the blanket with him.
+> “Leave the gate open.” => They leave it open. In the morning {A} comes and sits down on the step, and waits until he’s finished breakfast. After a month there’s a cushion on the step. -> end ; clanbond:a-2 ; clanbond:b-4 ; villagemark:The gate of BB isn’t locked at night. Somebody from AA sits on the step in the mornings, and waits until a boy’s finished his breakfast. ; affairends:gate ; log:Botan had to go to the {clanA}. He came back every night.
+> Take him back by the hand => He doesn’t cry. He asks how many nights there are. -> end ; clansore:b|a boy in his nightshirt ; clanbond:a+6 ; happy-8 ; villagemark:AA have got one more, and BB have got one less. They’ve both counted. ; affairends:taken ; log:You took Botan back to the {clanA}, in the fourth night.`}
 ]}
 }});

@@ -1,3 +1,10 @@
+## The clans choose a Kage
+- 🗳️ The vote for the Kage shows **where every clan stands, and why**. You can call in what they owe you before the vote. Clans that stand together follow each other, and whoever holds something against you votes for somebody else.
+- 🏮 **The Lamp Across the Street** (Konoha, while the Uchiha are the police): two notebooks, and a third one that nobody knows anything about.
+- 🧺 **Three Seconds:** a boy of five does something at the market that only another clan can do. His mother has got a small blue blanket, and no idea where it comes from.
+- If one of the clans is wiped out in the middle of an affair, nobody of them goes on talking.
+- Fixed: two clans could have a speaker with the same name, and then their card did nothing. Jiraiya, Orochimaru and others no longer sit in the council for a clan that isn't theirs.
+
 ## Three more affairs between the clans
 - 💍 **Two Chests:** two clans have been promising each other a wedding for nineteen years. One of the two wedding chests is very heavy, and it says “ow”.
 - 📜 **Page Eleven:** a girl of eleven can do a step that belongs to another clan. Stolen, given, or found out alone? Somebody in the hall knows.

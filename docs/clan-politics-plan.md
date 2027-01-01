@@ -33,4 +33,6 @@ Every two or three years two clans of your village get into an **affair**: one c
 ## Order
 1. **Done (31 December, live since 1 January):** faces, wishes, secrets, favours, grudges, pacts and the first three affairs (1, 4, 7), a page in the Clan tab (`src/affairs.js`, `src/affairs-scenes.js`, `tools/smoke-affairs.js`). The famous heads are named on the page, but somebody of their own clan with a drawn face comes to talk, so that nobody from the series says things they never would.
 2. **Done (1 January):** affairs 2 (`betrothed`, what keeps the peace isn't a wedding), 3 (`page`, an old man who gives a secret away on Thursdays) and 5 (`stones`, there was a third one on the bridge).
-3. Affairs 6 and 8, and the blocs in the vote for the Kage.
+3. **Done (1 January):** affairs 6 (`police`, the Uchiha in Konoha only, and a third notebook) and 8 (`basket`, clans with a gift that one can see, table `SHOW`), and the clans in the vote for the Kage: the vote shows where each of them stands and why (`Vote` asks `AFFAIR.lean` and `AFFAIR.allies`). A favour that's called in is their word, clans that stand together follow each other, and a grudge costs you their vote. If a clan is gone in the middle of an affair, the affair is over (`lost`).
+
+That completes this plan.

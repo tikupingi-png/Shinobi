@@ -55,7 +55,7 @@ function cvMkMember(role,v,clan,usedIds){var sx=R()<0.5?'m':'f',cl=clan||pickA(k
     }
     if(cc){
       if(Array.isArray(usedIds))usedIds.push(cc.id);
-      return {n:cc.name,cid:cc.id,canon:1,role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:(cc.clan&&CLAN[cc.clan])?cc.clan:cl,y:curYear()};
+      return {n:cc.name,cid:cc.id,canon:1,role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:(cc.clan&&CLAN[cc.clan])?cc.clan:role==='clan_head'?cl:'clanless',y:curYear()};
     }
   }
   var nm=role==='kage'?((S.pol&&S.pol.kage)||((VILLAGES[v]||{}).kage||'Kage')):(nameFor(sx)+(cl&&cl!=='clanless'?' '+cname(cl):''));
@@ -64,6 +64,7 @@ function cvEnsure(){if(!S||!S.village||S.village==='village_none')return null;va
   if(!c||typeof c!=='object'||c.v!==S.village||!Array.isArray(c.m)){c=S.cv={v:S.village,m:[],fac:{hawk:50,dove:50,clan:50,trad:50},log:[],owe:null,peY:-1,act:{}};}
   if(!c.fac||typeof c.fac!=='object')c.fac={hawk:50,dove:50,clan:50,trad:50};Object.keys(CV_FAC).forEach(function(f){c.fac[f]=clamp(Math.round(cvNum(c.fac[f],50)),0,100);});
   if(!Array.isArray(c.log))c.log=[];if(!c.act||typeof c.act!=='object')c.act={};c.peY=cvNum(c.peY,-1);
+  c.m.forEach(function(m){var k=m&&m.cid&&m.role!=='clan_head'&&CHAR[m.cid];if(k)m.cl=k.clan&&CLAN[k.clan]?k.clan:'clanless';}); // nobody we know sits there for a clan that isn't theirs
   c.m=c.m.filter(function(m){return m&&CV_ROLE[m.role]&&CV_FAC[m.f]&&!(m.cid&&window.VLEAD&&VLEAD.isDisplacedCanonKage(m.cid,S.village));});
   var _cvSeenCid={},_cvSeenNR={};
   c.m=c.m.filter(function(m){

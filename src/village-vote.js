@@ -97,6 +97,11 @@ var Vote=window.Vote=(function(){
           if(t.offer)action('Promise Intelligence to '+t.offer.n+' if elected · replace its head',()=>u.deals.push('post'));
         }
       }
+      // what the clans owe you: as many as you like, each of them once
+      if(t.stand||p4playerWeight(S))[...new Set(t.members.map(m=>m.clan))].forEach(k=>{
+        const i=S.af&&AFFAIR.on()?S.af.fav.findIndex(f=>f.c===k):-1;
+        if(i>=0&&S.af.vt[k]!==curYear())action('🎗️ Call in what the '+cname(k)+' owe you · they vote as you do',()=>AFFAIR.call(i,'vote'));
+      });
       if(p4playerWeight(S))t.cands.forEach(c=>action(c.me?'Vote for yourself':'Vote for '+c.n,()=>finish(c)));
       action('Let the council decide',()=>finish(null));
     }
@@ -104,9 +109,44 @@ var Vote=window.Vote=(function(){
       text:t.old.n+' '+t.verb+'. Candidates: '+t.cands.map(c=>c.n).join(', ')+'. Your vote carries '+p4playerWeight(S)+'.'+
         (t.appeal?' Itachi: '+t.appeal:t.crow?' Itachi campaigns on his record in command.':'')+
         (u.camp?' Campaign: '+(u.camp===1?'speech':'repairs')+'.':'')+(u.deals.length?' Deal: '+u.deals[0]+'.':''),
-      html:'<style>#mbox:has([data-succession-view]) .btn{min-height:44px;white-space:normal;overflow-wrap:anywhere}</style><div data-succession-view></div>',choices};
+      html:'<style>#mbox:has([data-succession-view]) .btn{min-height:44px;white-space:normal;overflow-wrap:anywhere}</style><div data-succession-view>'+stands(t,u)+'</div>',choices};
   }
   function open(){const m=view();if(m)queueModal(m);}
+  // who stands where, and why: shown before you decide
+  function stands(t,u){
+    const me=t.cands.find(c=>c.me)||null,L=(t.members||[]).filter(m=>m.clan&&m.clan!=='clanless'&&CLAN[m.clan]);
+    if(!L.length)return '';
+    return '<div class="card" style="margin-top:10px"><b>Where the clans stand</b>'+L.map(m=>{
+      const x=choice(t,m,me,u);
+      return '<p style="margin:6px 0;overflow-wrap:anywhere">'+esc(cname(m.clan))+' · '+esc(m.name)+' → <b>'+esc(x.winner.me?'you':x.winner.n)+'</b> <small class="muted">'+esc(x.reason)+'</small></p>';
+    }).join('')+'</div>';
+  }
+  // one member, one choice. Nothing is rolled here: the leanings were drawn when the seat fell free
+  function choice(t,m,pick,u){
+    const deals=u?u.deals:[];
+    let best=-Infinity,winner,reason,grudge=false;
+      t.cands.forEach((c,i)=>{
+        const same=m.clan&&m.clan!=='clanless'&&m.clan===(c.me?S.clan:CHAR[c.id]?.clan);
+        let score=(m.roll[i]||0)+(c.canon?(t.crow||t.stand||pick&&!pick.canon?15:45):0);
+        let why=c.canon?'continuity':'service record';
+        if(c.id===IT){score+=18;why='ANBU command record';}
+        if(same){score+=7;why='clan ties';}
+        if(c.me){
+          score=m.trust+(m.op-50)*.3+(S.villageStanding-80)*.35+(S.rep-80)*.15+(p4lead(S)?4:0)+(same?7:0)+(window.KP?.voteMod?.(S)||0)*100;
+          why='standing';
+          if(t.endorsed&&!deals.length){score+=12;why='Itachi’s endorsement';}
+          if(u&&u.camp){score+=u.camp===1?8:12;why=u.camp===1?'speech':'repairs';}
+          if((same&&deals.includes('clan'))||(deals.includes('favour')&&m.f===u.f)||(deals.includes('post')&&m.f==='hawk')){score+=35;why='deal';}
+          const l=AFFAIR.lean(m.clan,pick&&!pick.me?2:1);if(l){score+=l.n;if(l.n>=8)why=l.why;grudge=l.n<=-8;}
+        }else{
+          if(c===pick){score+=8;why='your backing';const l=AFFAIR.lean(m.clan);if(l){score+=l.n;why=l.why;}}
+          if(!same&&AFFAIR.allies(m.clan,CHAR[c.id]?.clan)){score+=7;if(why==='service record')why='allied clans';}
+        }
+        if(score>best){best=score;winner=c;reason=why;}
+      });
+    if(grudge&&!winner.me)reason='an old grudge against you';
+    return {winner,reason};
+  }
   function tally(t,pick){
     const u=state();
     if(!t.members)snapshot(t);
@@ -123,23 +163,8 @@ var Vote=window.Vote=(function(){
       }
     }
     for(const m of t.members){
-      let best=-Infinity,winner,reason;
-      t.cands.forEach((c,i)=>{
-        const same=m.clan&&m.clan!=='clanless'&&m.clan===(c.me?S.clan:CHAR[c.id]?.clan);
-        let score=(m.roll[i]||0)+(c.canon?(t.crow||t.stand||pick&&!pick.canon?15:45):0);
-        let why=c.canon?'continuity':'service record';
-        if(c.id===IT){score+=18;why='ANBU command record';}
-        if(same){score+=7;why='clan ties';}
-        if(c.me){
-          score=m.trust+(m.op-50)*.3+(S.villageStanding-80)*.35+(S.rep-80)*.15+(p4lead(S)?4:0)+(same?7:0)+(window.KP?.voteMod?.(S)||0)*100;
-          why='standing';
-          if(t.endorsed&&!deals.length){score+=12;why='Itachi’s endorsement';}
-          if(active&&u.camp){score+=u.camp===1?8:12;why=u.camp===1?'speech':'repairs';}
-          if((same&&deals.includes('clan'))||(deals.includes('favour')&&m.f===u.f)||(deals.includes('post')&&m.f==='hawk')){score+=35;why='deal';}
-        }else if(c===pick){score+=8;why='your backing';}
-        if(score>best){best=score;winner=c;reason=why;}
-      });
-      add(m.name,m.w,winner,m.role+(m.legend?' + legend':'')+' · '+reason);
+      const x=choice(t,m,pick,active?u:null);
+      add(m.name,m.w,x.winner,m.role+(m.legend?' + legend':'')+' · '+x.reason);
     }
     if(pick&&S.alive&&p4playerWeight(S)&&t.cands.includes(pick))add('You',p4playerWeight(S),pick,'ballot');
     u.rows=rows;u.result=p4tallyText(t.cands);u.y=t.y;u.open=0;u.done=1;delete u.ballot;

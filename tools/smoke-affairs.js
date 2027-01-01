@@ -5,7 +5,7 @@ const path=require('path'),T=require('./engine-play.js'),c=T.load(path.join(__di
 const ev=c.__ev,E=c.ENGINE,G=c.ShinobiLife,A=c.AFFAIR,S=()=>G.state();let n=0;c.SL_EN_MANUAL=true;
 function ok(x,m){n++;if(!x)throw Error('FAIL: '+m);}
 ok(!E.problems().length,'left out: '+E.problems().map(p=>E.say(p)).join('; '));
-let N=0;const IDS=['well','chair','loan','betrothed','page','stones'];
+let N=0;const IDS=['well','chair','loan','betrothed','page','stones','police','basket'];
 function life(o={}){G.newLife({name:'Rin'+(++N),sex:N%2?'m':'f',clan:o.clan||'clan_nara',by:(o.y||60)-26,village:o.v||'village_konoha'});
   ev(`(function(){S.age=26;S.rank=${JSON.stringify(o.rank||'jonin')};S.level=60;S.ryo=${o.ryo==null?90000:o.ryo};Object.keys(S.stats).forEach(function(k){S.stats[k]=80;});stS();modalQ=[];modalOn=false;S.crisis=null;S.jin=null;S.partner=null;S.kids=[];p4ensure(S);})()`);
   E.state();if(o.only)IDS.forEach(i=>{if(i!==o.only)A.state().done[i]='x';});return S();}
@@ -21,7 +21,7 @@ function scene(pick,res,rnd){let g=0,v,out=[];while((v=E.scene())&&g++<60){
 function go(id,pick,res,rnd){const p=A.plan();ok(p&&p.id+'.'+p.s.id===id,'expected '+id+', got '+(p?p.id+'.'+p.s.id:'nothing'));ok(A.go(),'it starts');return scene(pick,res,rnd);}
 const af=()=>A.state();
 /* 1. who is there: real clans of this village, no dead ones, each with one face, one wish, one secret */
-life();ok(A.clans().length>=3&&!A.clans().includes('clan_nara'),'other clans, not your own');A.clans().forEach(k=>{const f=A.face(k);ok(f.n&&A.want(k)&&A.hide(k),'a face, a wish, a secret: '+k);ok(ev('curYear()')-f.by>=34,'old enough');});ok(new Set(A.clans().map(k=>A.face(k).n)).size>=Math.min(20,A.clans().length),'names are not used twice');ok(A.html().indexOf('🤫')<0,'a secret isn’t shown before you’ve heard it');
+life();ok(A.clans().length>=3&&!A.clans().includes('clan_nara'),'other clans, not your own');A.clans().forEach(k=>{const f=A.face(k);ok(f.n&&A.want(k)&&A.hide(k),'a face, a wish, a secret: '+k);ok(ev('curYear()')-f.by>=34,'old enough');});ok(new Set(A.clans().map(k=>A.face(k).n)).size===A.clans().length,'names are not used twice');ok(A.html().indexOf('🤫')<0,'a secret isn’t shown before you’ve heard it');
 life({y:80});ok(!A.clans().includes('clan_uchiha')&&!A.clans().includes('clan_senju'),'nobody of a clan that’s gone sits in your kitchen');life({y:60});ok(A.clans().includes('clan_uchiha'),'the Uchiha are there in 60');
 {const x=life();x.rank='student';ok(!A.plan(),'not for a student');x.rank='jonin';const v=x.village;x.village='village_none';ok(!A.plan(),'not without a village');x.village=v;}
 /* 2. the well, shared: the same thing twice, a third clan, a trace, and then a pause */
@@ -65,11 +65,29 @@ life({only:'betrothed'});go('betrothed.chest',['front end','going to do','Ninete
 /* the page: whoever found Heizō knows the answer */
 life({only:'page'});go('page.yard',['see the scroll','Put your nose','second cup']);ok(af().c[af().cur.A].k===1,'you know what they hide');next();{const t=go('page.hearing',['best teacher','Then change','Thursdays']);ok(/stomach ache/.test(t)&&af().done.page==='taught'&&af().pal.length===1,'Thursdays');}
 life({only:'page'});go('page.yard',['see the scroll','thief with']);next();{const t=go('page.hearing',['show it once','It’s Thursday','A rule']);ok(/You don’t know the answer/.test(t)&&!/best teacher/.test(t)&&af().done.page==='struck','he gives himself away');}
+/* the police are the Uchiha, in Konoha, while they're there; the boy's gift is one you can see */
+life({only:'police'});ok(A.plan()&&A.cast('police').A==='clan_uchiha','the police are the Uchiha');go('police.lamp',['What do you do','Swap the two']);next();{const t=go('police.third',['last page','Burn it','Lift your']);ok(/underlined the bowl/.test(t)&&af().done.police==='supper'&&A.owed().length===2,'supper in the street');}
+life({only:'police',v:'village_kumo'});ok(!A.plan(),'no such police in Kumo');life({only:'police',clan:'clan_uchiha'});ok(!A.plan(),'your own clan isn’t one of the others');life({only:'police',y:80});ok(!A.plan(),'not when they’re gone');
+life({only:'basket'});ok(A.SHOW[A.cast('basket').A.replace('clan_','')],'a gift that one can see');go('basket.street',['Pick up','Ask Botan','settled']);next();{const t=go('basket.night',['You know that','You were a child','to say','Forty-one']);ok(/BOTAN/.test(t)&&af().done.basket==='tuesdays','forty-one');}
+/* a clan that's gone doesn't go on arguing */
+life({only:'police',y:67});go('police.lamp',['What do you do','only a lamp']);next(1);ok(af().cur,'still there in 68');next(1);ok(!af().cur&&af().done.police==='gone'&&/nobody left/.test(af().mk[0].t)&&!A.plan(),'nobody of a dead clan speaks');
 /* the two stones: the third one on the bridge */
 life({only:'stones'});go('stones.word',['Look at the word','archive','Hold it']);next();go('stones.night',['Sit down','on the list','Tell them']);next();{const t=go('stones.day',['Nod to','Hold the chair','Go home with']);ok(/shopping|needles/i.test(t)&&af().done.stones==='spoken'&&A.owed(af().cur.C).length===1,'he says it');}
 life({only:'stones'});go('stones.word',['Look at the word','Clean the stone']);next();ok(/note under your door/.test(go('stones.night',['Sit down','on the list','keep it to myself'])),'a note');next();go('stones.day',['Nobody ran','same day now']);ok(af().done.stones==='stayed'&&A.owed(af().cur.C).length===2,'no name');
-let affairs=0;for(let i=0;i<960;i++){const id=IDS[i%6];life({only:id,clan:i%5?'clan_nara':'clanless',rank:i%7===0?'genin':i%11===0?'kage':'jonin',v:i%4===3?'village_kumo':'village_konoha',ryo:i%3?90000:100});if(S().clan==='clan_nara'&&S().village==='village_kumo')S().clan='clan_yotsuki';
-  if(i%2)A.clans().forEach(k=>{A.face(k).t=30+Math.floor(rnd()*60);});
+let affairs=0;for(let i=0;i<1280;i++){const id=IDS[i%8];life({only:id,clan:i%5?'clan_nara':'clanless',rank:i%7===0?'genin':i%11===0?'kage':'jonin',v:i%9===3?'village_kumo':'village_konoha',ryo:i%3?90000:100});if(S().clan==='clan_nara'&&S().village==='village_kumo')S().clan='clan_yotsuki';
+  if(i%2){A.clans().forEach(k=>{A.face(k).t=30+Math.floor(rnd()*60);});ok(new Set(A.clans().map(k=>A.face(k).n)).size===A.clans().length,'two clans speak with one name, and then no scene starts');}
+  if(!A.plan()&&(id==='police'||id==='basket')&&S().village==='village_kumo')continue;
   for(let y=0;y<4&&!af().done[id];y++){if(A.plan()){ok(A.go(),'it starts');scene(null,()=>rnd()<.5?'win':'lose',rnd);}next();}ok(af().done[id]&&af().done[id]!=='alone'&&af().mk.length===1,'every way ends with a trace: '+id);affairs++;ok(!/undefined|NaN|\bAA\b/.test(A.html()),'the page is whole');}
 {const miss=[],mc=[];Object.keys(scripts).forEach(k=>Object.keys(scripts[k].s).forEach(s=>{if(!seen.has(k+'#'+s))miss.push(k+'#'+s);scripts[k].s[s].c.forEach((x,i)=>{if(!picked.has(k+'#'+s+'#'+i))mc.push(k+'#'+s+'#'+i);});}));ok(!miss.length,'never seen: '+miss.join(', '));ok(!mc.length,'never taken: '+mc.join(', '));}
+/* the vote for the Kage: a grudge, a favour, a word, and friends of friends */
+{life({only:'well',rank:'jonin'});S().villageStanding=90;S().rep=90;c.SL_VOTE_MANUAL=true;const [k,o,p]=A.clans();ev('p4canKage=function(){return {ok:true};}');
+  const t=ev(`(function(){var t={y:curYear(),K:'Hokage',verb:'died',old:{id:null,n:'Nobody',t:'Hokage'},cands:[{id:null,n:'Isao',t:'Hokage',v:0}]};Vote.begin(t);return t;})()`);
+  const mem=(x,role)=>({name:x,role:role||'elder',w:1,clan:x,f:'dove',op:50,roll:[20],trust:10});t.members=[mem(k),mem(o),mem(p),mem('clanless')];
+  const stand=()=>c.__ev('Vote.view()').html,line=x=>new RegExp(ev("cname('"+x+"')")+' · '+x+' → <b>([^<]+)</b> <small class="muted">([^<]+)').exec(stand()).slice(1).join('|');
+  ev('Vote.view()').choices.find(x=>/Stand as/.test(x.text)).fn();ok(line(k)==='Isao|service record','nobody owes you anything: '+line(k));
+  const a=af();a.fav.push({c:k,w:'the well',y:60});a.pal.push([k,o].sort().join('+'));const b=ev('Vote.view()').choices.find(x=>/Call in what/.test(x.text));ok(b,'the favour can be called in');b.fn();ok(!a.fav.length&&!ev('Vote.view()').choices.some(x=>/Call in what/.test(x.text)),'once');
+  ok(line(k)==='you|their word'&&line(o)==='you|their friends stand with you'&&/^Isao/.test(line(p)),'their word, and their friends: '+[k,o,p].map(line).join(' / '));
+  a.sore.push({c:p,w:'a word',y:60});ok(/an old grudge against you/.test(line(p))&&A.lean(p,1).n<0&&!A.lean(p)&&A.lean(k,2)===null,'a grudge counts against you, not against whom you back');
+  ev('Vote.view()').choices.find(x=>/Vote for yourself|Let the council/.test(x.text)).fn();ok(/their word/.test(S().vlead.succ.rows.join()),'the result says why: '+S().vlead.succ.rows.join(' / '));c.SL_VOTE_MANUAL=false;}
+life({y:57});ok(ev("cvEnsure().m.every(function(m){var k=m.cid&&m.role!=='clan_head'&&CHAR[m.cid];return !k||m.cl===(k.clan&&CLAN[k.clan]?k.clan:'clanless');})"),'nobody we know sits in the council for somebody else’s clan');
 console.log('AFFAIRS_OK '+n+' checks, '+affairs+' whole affairs, '+picked.size+' choices taken');
