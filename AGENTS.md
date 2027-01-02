@@ -2,6 +2,8 @@
 
 Read [Quest and frozen-time design](docs/quest-standard.md) before changing stories, events, or character history. The file records player decisions and release checks. Keep the approved design separate from the record of what has shipped.
 
+**The player's rules for working together:** always give your honest opinion, also when it isn't what they hoped for. After every release send the link, a short summary and what comes next. No filler: fewer things, and each of them with an idea of its own. Show pictures before they're used for something big.
+
 When a system decision affects future work, update its short design note under docs/ and link it here in the same change. Record what the player should experience, which state owns it, the exceptions and a playable acceptance case. Label proposals clearly. Never treat a planning request as permission to ship a change.
 
 Edit source, rebuild the published game, and test the resulting page and fetched story packs. Preserve saved lives and prior choices.

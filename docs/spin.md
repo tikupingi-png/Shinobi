@@ -17,7 +17,7 @@ The player, 2 January: "introduce the same spin system as Blood Domain", "same c
 
 **Who owns what.** `src/spin.js`. Outside a life: localStorage `shindaiSpin_v1` = `{god, earned, draw:{clan, kin, inner, left, base}}`. Inside a life: `S.spun = {left, god, inner, paper}`. Weights are `CLANS`, `KIN` and `INNER` at the top of the file. A new pair of famous parents needs a weight in `KIN`.
 
-**Animation.** The plain reel can be replaced by `window.SPINFX = {play(o)}` with `o = {kind, host, items, result, done}`. `items` and `result` are `{id, name, kanji, tier}`, tier is common, uncommon, rare or legendary. The result is already decided, the animation only shows it, and calls `done()` once. `false` or an error starts the plain reel. With reduced motion nothing is played. The prompt for Codex is in `docs/codex-spin-prompt.md`.
+**Animation.** The plain reel can be replaced by `window.SPINFX = {play(o)}` with `o = {kind, host, items, result, done}`. `items` and `result` are `{id, name, kanji, tier}`, tier is common, uncommon, rare or legendary. The result is already decided, the animation only shows it, and calls `done()` once. `false` or an error starts the plain reel. With reduced motion nothing is played. Built by Codex; the prompt is in the history of the repository.
 
 **Try it.** New life: spin the clan, spin the parents until somebody comes, keep one spin, be born, and turn three. Then the code.
 

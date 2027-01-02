@@ -111,6 +111,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   | 5 | **Naruto and Sasuke together**, and Kaguya |
   | 10 | **Hagoromo**, the Sage of Six Paths himself |
   | 25 and more | only others of the clan, with as many fruits as you |
+- **World invasions are a priority for the player** (2 January): this part comes before the small things once the fruits are in.
 - **Raiding the Earth, and the great enemies (the player: "the enemies are going to be Prime Naruto, [Ha]goromo even", "I mean if you raid the planet").** The Earth is one of the planets a wanderer can raid, and the best defended of them all. Who lives there quietly isn't attacked by anybody: they only stand up when somebody comes to take the world.
   - **A raid in five steps:** you choose the world and the time, you land, you plant the tree, you hold it until the fruit's ripe, and you take the fruit. The defenders come in waves while it's growing: first scouts, then armies, then the great names of that time. Your partner holds one side, you hold the other.
   - **You can stop at every step:** pull the tree out again, make peace, or leave without the fruit.

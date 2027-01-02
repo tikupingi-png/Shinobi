@@ -1,52 +1,53 @@
-# Tasks for Codex (round 4): animations
+# Prompt for Codex: the eyes of the Ōtsutsuki
 
-**The player has seen your fifteen eye animations and says: it's good.** They are merged (`codex/other-eyes`). This list replaces round 3; the stories are with Claude now.
+This is the only open job for Codex. Older job lists are in the history of this file.
 
-## Ground rules
-- Start from the newest `main`. Branch: `codex/animations-4`. One commit per job below, push after each. No pull request, no push to `main` or a `claude/` branch, no force-push.
-- Don't commit `index.html`. Claude rebuilds it when merging.
-- Follow `docs/animation-rules.md`: first cast in full, repeats in 1.35 seconds, a tap skips, sound and reduced motion are respected. Combat owns costs and results; a scene only shows them.
-- **Pictures first.** For each job, put one still per technique into a contact sheet and a short preview video into `docs/`. The player looks at them before anything is merged.
-- Nothing modern anywhere: no screens, buttons, neon lines, scanning effects. No arrows or signs that look like a rewind button. Ink, paper, wood, fire, cloth, weather, animals.
-- One technique, one idea. If two scenes would look alike with the colours swapped, think of another picture for one of them.
-- Look a technique up in `data.js` (`tq_` + the name below) and draw what its text says.
+Repository: tikupingi-png/Shinobi. Read AGENTS.md, docs/animation-rules.md and docs/otsutsuki-eyes.md first. Start from the latest `main` on a new branch `codex/god-eyes`. Push there only. No merge, no pull request, no force-push, no paid workflow. The player looks at a preview first.
 
-## 1. The awakening of the Eternal Mangekyō (first)
-There are 105 patterns, one for every pair of eyes, but this is **one scene for all of them**.
-- Both eyes against black, the player's own pattern (`mkuImgFor(set)`). It turns, slows down and stops.
-- The donor's pattern (`S.mk.donorSet`) comes up from behind like a face from deep water. Show whose eyes they were: the name, quietly, and for a relative one short memory (two hands, a doorway, a lamp going out).
-- The two patterns turn against each other and lock into the merged one (`mkuImgFor(set, true)`, `mangekyo/eternal/<a>-<b>.webp`). At that moment everything's in focus: the strain is gone, the red veins fade, the world is sharp again.
-- Without a known donor (old saves): only the own pattern, which closes and opens anew.
-- About 6 seconds, once, when the transplant takes. In fights keep the present short change of patterns.
+## What the player wants
+The Ōtsutsuki are far above any Mangekyō, and it has to look like it. Big, calm and frightening: the world obeys, and the person hardly moves. **No filler.** If two scenes would look alike with the colours swapped, find another picture for one of them.
 
-## 2. The first tomoe
-A child's first Sharingan. No fight pose. A black eye, something reflected in it, one blink, one tomoe that turns half a circle and stays there. 3 seconds. Then the second and third tomoe, 1.5 seconds each: the new one splits off from the last.
+## Where it goes
+- New file `src/cine-gods.js`, with the scenes in `CineScenes` like in `src/cine-wishes.js`, added to `tools/bundle.py` and with its marker in `src/game.js`.
+- In `src/godeyes.js` only one line may change: in the rule `otsutsuki`, at the end of `use:function(c,st,k)`, call your own `Cinematic.godCast(c, st.e, k, st)`. `st.e` is the eye, `k` the button: `a`, `d` or `g`. `k==='k'` (Take it back) returns earlier, so it needs its own call there. `free` with `k==='h'` is the forebear.
+- The fight owns damage, costs and results. You only show them. Nothing new in the saved life.
+- Patterns: `godeyes/<id>.webp`, 256 by 256 pixels. Don't draw new ones. Only ONE of the two eyes has the pattern, the other one is a white Byakugan.
 
-## 3. The great clan jutsu
-Rank S, one at a time, in this order. Three first: these clans get their own rules in fights next.
-| Technique | What has to be seen |
-| --- | --- |
-| `nara_living_shadow_court` | Shadows get up from the ground and take their seats. The enemy is standing in the middle of a court. |
-| `akimichi_titan_form` | House-high. We only see him in pieces: a hand on a roof, a foot in a river. |
-| `hyuga_thousand_palm` | Strikes so fast that only the points stay visible, going out one after the other like lamps in a street. |
-| `aburame_hive_burial` | A living mound closes. At the end one single beetle comes out. |
-| `inuzuka_three_headed_wolf` | One person and two dogs jump, and one animal lands. |
-| `yamanaka_thousand_petals` | A storm of petals, beautiful until the first one cuts. |
-| `hatake_white_fang_unbound` | One white line across a dark field. Then nothing. |
-| `sabaku_great_desert_burial` | The desert closes like a hand and is smooth again afterwards. |
-| `yuki_ice_age` | Frost runs over the field; breath stops in the air. |
-| `hozuki_flood_dominion` | Water up to the knees, and it has eyes. |
-| `yotsuki_storm_sovereign` | Lightning that walks. |
-| `terumi_volcano_form` | Every step leaves glowing prints. |
-| `hoshigaki_shark_sovereign` | A fin, a shadow, teeth. |
-| `fuma_storm_of_a_thousand_blades` | A sky full of blades hanging on wires, and one finger. |
-| `senju_true_thousand_hands` | The colossal wooden Buddha. Take your time with the size. |
-| `namikaze_yellow_flash` | We're always too late: only the kunai still trembling. |
-| `senju_strength_of_hundred` | The mark on the forehead opens and runs over the skin like ink. |
-| `uzumaki_eight_trigrams_seal` | An altar, candles, two seals laid over one another. |
+## How long
+| | First time in a fight | After that |
+| --- | --- | --- |
+| The eye opens (first button of the fight) | 1.5 seconds, before the technique | never again in that fight |
+| `a` and `d` | 2.5 seconds | 0.8 seconds |
+| `g` | 5 seconds | 1.35 seconds |
 
-## 4. The bend with the oak
-For the event `procession` (Konoha, Year 66): time stops. The banner, the cat in the sedan chair and a leaf hang in the air, and one person goes on walking. 3 seconds, once.
+These buttons get pressed almost every round, so the short versions matter most. A tap skips. Respect sound off, animations off, reduced motion and automatic fights.
 
-## When something's done
-A few lines in `AI-HANDOFF/CLAUDE-TASK.txt`: branch, files, tests, where the preview is. Nothing long.
+## The scenes
+| Eye (`id`) | `a` | `d` | `g` |
+| --- | --- | --- | --- |
+| Shinjugan, God Tree (`shinju`) | **Root.** It comes up under them and drinks; light runs down it into you. | **Bark** closes over your arms and swallows a jutsu. | **Lightning** comes UP out of the ground, through the roots. Bigger the fuller `st.store` was. |
+| Jikūgan, space and time (`jiku`) | **Swap.** A stone stands where you stood. You're behind them. | **One step.** Their blow hits your footprint. | **Slow.** Rain hangs in the air. Only you walk through it. |
+| Nichiringan, sun (`nichirin`) | **Spark.** One look at a sleeve, and it's burning. | **Flash.** White, then only shadows on a wall. | **Blade of light.** A quiet thin line. Then everything behind it slides apart. |
+| Kokugan, big and small (`kokugan`) | **Drop.** A pebble leaves your finger and arrives as a mountain. | **Shrink.** Seen from your size: their foot is as big as a house. | **Keep.** A jutsu becomes a grain of rice in your hand. If you throw back (`st.kept` was more than 0), it all comes out at once. |
+| Sōzōgan, creation (`sozo`) | **Make.** An anvil, a wall, a spear or a temple bell is drawn in ink and becomes real while it falls. | **Sand.** Their jutsu comes apart into grains. | **Animal.** The ground gets up and shakes itself: a dog with bad ears. With `st.pets` at 2 an ox as well. |
+| Tengokugan, gravity (`tengoku`) | **Heavy.** The floor bends under their feet. | **Push.** Dust, stones and they fly outwards; your sleeve doesn't move. | **Gravity well.** The horizon bends into a hole. Not a copy of Chibaku Tensei: nothing rises, everything sinks. |
+| Jōgan (`jogan`) | **Weak point.** The whole world goes dark but for one small light in them. Two fingers. | **Rift.** The air's pulled open like a curtain. | **Floor.** A hole with sky in it opens under them. They come back from above. |
+| Senrigan (`senri`) | **Seen before.** You see the same blow three times, in three different years. | **They can't.** Their weapon sinks. No hearts, no pink, no flirting: it's eerie. | **Two rounds ahead.** Your footprints are there before you are. |
+| Kagan, flowers (`kagan`) | **Pollen.** Yellow dust, a yawn. | **Petals.** They strike, and it's only petals. | none |
+
+And two for everybody of the main family (Shūkon):
+- **A forebear** (`h`): a tall still figure behind you, no face. Its hand comes over your shoulder, and your pattern changes into the borrowed one (`st.e`). 4 seconds, once in a fight.
+- **Take it back** (`k`): you hold out your hand, and the light goes out of them like a lamp being carried away. 3 seconds.
+
+## Style
+Ink, paper, gold, night blue, wood, water, weather. Nothing modern: no neon, screens, grids, scanning lines or rewind arrows. No blood fountains. Nothing may look like a Mangekyō.
+
+## Checks
+- `tools/check-god-eyes.js`: every button of every eye at 390 and 834 px, first and repeated, skip, a fight that ends in the middle, animations off. Nothing is left behind, and damage and chakra are the same with and without animations.
+- `node -r ./tools/smoke-shim.js tools/smoke-godeyes.js`, `node tools/check-cinema.js` and `node tools/check-wish-effects.js` must still pass.
+- Rebuild locally with `python3 -B tools/bundle.py`, but don't commit `index.html`.
+
+## When it's done
+One contact sheet with a still of every scene (`docs/god-eyes.jpg`) and one preview video (`docs/god-eyes-preview.mp4`). Add a few lines to docs/animation-rules.md and AI-HANDOFF/CLAUDE-TASK.txt, push, and tell the player the name of the branch.
+
+If it's too much for one go: `shinju`, `jiku`, `nichirin`, `kokugan` and `sozo` first. Push those, then the rest.
