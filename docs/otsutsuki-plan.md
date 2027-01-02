@@ -101,6 +101,15 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 - **There's no upper limit (the player: Shibai ate about fifty, and ascended).** From the fourth on every fruit still makes you stronger, and takes something that makes you a person: you stop sleeping, food has no taste, you don't feel the cold, you forget a name.
   Which fruit opens what is in the table of the ten levels below. With 50 **you can ascend, as Shibai did:** you put your body down like a coat. It's an ending of its own, the rarest in the game. Your heirs find the coat.
 - **Fifty don't fit into one ordinary life**, and that's the point. You only get there by wandering, with the slow time at the black star, and with fifty stars you've emptied. The game counts them, and remembers each by name.
+- **One fruit makes you stronger than any Kage (decided by the player, 2 January).** Any Kage, Hashirama included, with any eye, even a small one. The rest is measured from there (suggestion):
+  | Fruits | Who can still stand up to you |
+  |---|---|
+  | 0 | a strong jōnin, later a Kage |
+  | 1 | no Kage alone any more. All five together can. |
+  | 2 | all five Kage together can't. A perfect jinchūriki can. |
+  | 3 | all nine tailed beasts together |
+  | 5 | Kaguya |
+  | 10 and more | only others of the clan, with as many fruits as you |
 - **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
 - **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
@@ -157,7 +166,7 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 | 2 | childhood, a first time that scares you | the **attack**, small | a spark of light that burns | small things shrink: a kunai, a stone |
 | 3 | from about fifteen, training | the **defence** | a flash that blinds them, and you're gone | shrink yourself, and the blow goes over you |
 | 4 | a real fight, or a loss | all three at double strength. The most you can reach without a fruit. | a blade of light | shrink a fireball in mid-air |
-| 5 | 1st fruit | the **great one**. Stronger than any Mangekyō. | a small sun | **Daikokuten:** what you've shrunk waits in a place without time, and falls down full size |
+| 5 | 1st fruit | the **great one**. Stronger than any Kage and any Mangekyō. | a small sun | **Daikokuten:** what you've shrunk waits in a place without time, and falls down full size |
 | 6 | 2nd fruit | a **chakra mode** of its own | a golden cloak, and you fly | black rods and cubes, wherever you look |
 | 7 | 3rd fruit | the third eye on the forehead, and a **joint jutsu** with the second eye | sun and moon at once: an eclipse | a door to your own world, and you take the enemy along |
 | 8 | 5th fruit | **the full Shinjutsu**: attack and defence every round, without a limit | it doesn't get dark where you are | shrink and drop every round, as many as you like |
