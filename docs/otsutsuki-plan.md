@@ -358,6 +358,23 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 | **By respect** | pass the test they give their own sages, and lose something on the way | a contract, like with the toads. They teach you senjutsu, and they also tell you when you're wrong. |
 | **By the eye** | force your will on them | it's quick, and they fight without thinking. Whoever gets free first tells all the others. |
 
+**They're your summons then, and insanely powerful (the player)**
+
+- **The measure:** an ordinary one is as strong as Gamabunta. The **elder** of each world is stronger than the Nine-Tails, and grows with your fruits. Nobody on the Earth has ever seen anything like them.
+- **No blood and no contract scroll:** you open a door, and it's standing there. The ground knows it before you do.
+- The elder fights beside you for the whole fight, with moves of its own, and you can ride it. In a war it decides a battle on its own.
+
+| World | The elder (names of our own) | In a fight | The great one, once |
+|---|---|---|---|
+| Mars | **Suna-Ō**, the scorpion nobody's seen the end of | a sting that goes through every armour and shield; digs itself in and comes up under them | **Red Night:** the whole land is a sandstorm for three rounds. Only you can see. |
+| Jupiter | **Omoi**, the tortoise with a mountain on its back | takes every blow for your whole side; each step throws everybody down | **The Mountain Gets Up:** it drops what it's been carrying for ten thousand years |
+| Saturn | **Shirohime**, the mother of the pack | her wolves strike as often as there are enemies; frozen chakra can't be used | **The Ring Falls:** the ice of the ring comes down out of the sky |
+| Venus | **Amagumo**, a ray as wide as a town | nobody on the ground can reach you; acid rain eats armour, walls and barriers | **Yellow Sky:** everything that's been built by hands is gone |
+| Mercury | **Kagerō**, the salamander that lives on both sides | burns in the light, freezes in the dark, every round the other way round | **Noon at Midnight:** both at the same time, everywhere |
+
+- **All together:** who holds all five can call them at once, one time in a life. The *Parade of the Stars* is meant for Hagoromo, or for another Ōtsutsuki with as many fruits as you.
+- **They have a will.** An elder won by respect speaks with you, comes unasked when you're dying, and may say no once. One won by force does everything, and turns on you in the first fight you're losing.
+
 - **Once they've submitted,** the sages of that world have nobody to teach them any more, and the defence falls apart. Your farm is safe, until somebody learns it secretly.
 - They fight next to you as summons, on every star. One contract per world, all of them can be held at once.
 - **On the Earth** it's harder: the toads' elder has seen you coming in a dream, the snakes want to know what you're paying, and the slug is in so many places that she's never quite beaten.
