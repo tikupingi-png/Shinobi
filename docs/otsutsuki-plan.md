@@ -1,6 +1,6 @@
 # The Ōtsutsuki: a plan for the rework
 
-Status: **proposal, 2 January. Nothing of it is built.** The player: "We need to rework the otsutsuki", "Plan it first".
+Status: **proposal, 2 January. **Part 1 approved by the player, 2 January; being built.**** The player: "We need to rework the otsutsuki", "Plan it first".
 A draft of the Sage's quest (step 1) exists in `src/twocups-scenes.js`. It isn't in the bundle, so it isn't in the game.
 
 ## What's wrong today
@@ -291,6 +291,20 @@ All of them are ours, with their own names, faces and stories. Nobody's a prize:
 | **Shirogane** | wandering | Was the lower one of a pair, and ran. Sleeps with one eye open, cooks terribly. | Somebody's been sent to bring them back. It may be your partner. |
 | **Lady Kasa** | the black hole | High rank, second fruit, hasn't laughed for three hundred years of other people's time. You make her laugh by mistake. | Every evening with her costs a year on the Earth. |
 | **Your partner** | always with you | The one you were sent out with. Dealt at birth: name, face and character. | One of you is meant to feed the tree. Courting only if you meet as adults; if you grew up together, they're family. |
+
+**More of the clan (the player finds the pictures).** In the story the clan's names come from fairy tales (Momoshiki from Momotarō, Isshiki from Issun-bōshi), so ours do, too. If a player is born with somebody's eye, that person gets another one.
+
+| Name | From the tale of | Who | Eye | Look |
+|---|---|---|---|---|
+| **Okinashiki** | the bamboo cutter (Okina) | head of the clan. Calm, polite, never had to raise his voice. | Shūkon | old, long white beard, horns like a crown, white and gold |
+| **Hanashiki** | the old man who made dead trees bloom | gardens lovingly, and the garden eats people | Shinjugan | about 30, pale pink hair, horns like branches |
+| **Jakushiki** | the Amanojaku, who says the opposite | the rival. Says no to everything, also to orders. | Higan | about 25, short black hair, one broken horn |
+| **Orishiki** and **Hikoshiki** | Tanabata, the weaver and the herdsman | a couple, sent to two ends of the sky. They see each other one night a year, and you can help or report them. | Engan, Jikūgan | silver hair and threads; dark skin, white hair, cloak of stars |
+| **Onishiki** | the oni of Momotarō | the clan's fighter. Loves strong enemies, won't kill weak ones. | Tengokugan | a giant, red-brown, two thick horns, scars |
+| **Suzushiki** | the sparrow with the cut tongue | somebody took her voice. Talks with her hands, and knows everybody's name. | Mumeigan | about 22, brown hair, feathers, a scarf over the mouth |
+| **Miyuki** | a suitor of Princess Kaguya | the moon's last guard. Strict, and terribly bad at lying. | Kotsugan | about 28, white ponytail, armour, spear |
+
+Looks of the others: Tsukihime long white hair, pale blue eyes, small horns, white and blue kimono. Akane tanned, red-brown hair, headscarf, no horns. Hoshimaru messy dark blue hair, gold earrings, horns like a fork. Shirogane short silver hair, a scar over one eye, horns filed down. Lady Kasa about 30, wide hat with a veil, violet robe, third eye.
 
 - **Everybody here can be courted by any player**, men and women alike, and every one of them can also just be a friend, a rival or an enemy.
 - **Rule of the game:** they're all grown-ups, in looks and in years, and can only be courted by a grown-up. It fades to black.
