@@ -21,6 +21,6 @@ The player, 2 January: "introduce the same spin system as Blood Domain", "same c
 
 **Try it.** New life: spin the clan, spin the parents until somebody comes, keep one spin, be born, and turn three. Then the code.
 
-**Still to come (not built).** The soul of Indra or Ashura as the rarest thing that can sleep in you. It comes together with the Hagoromo quest, so that nobody spins for something that does nothing yet. See `docs/legends-and-suna-clans-plan.md`.
+**Still to come (not built).** The soul of Indra or Ashura as the rarest thing that can sleep in you, only for their descendants (Indra: Uchiha; Ashura: Senju, Uzumaki). It comes together with the Hagoromo quest, so that nobody spins for something that does nothing yet. See `docs/legends-and-suna-clans-plan.md`.
 
 Tests: `node -r ./tools/smoke-shim.js tools/smoke-spin.js`. Browser tests that pick a clan from the list switch "god" on first.

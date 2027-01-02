@@ -7,7 +7,7 @@ Status: ideas only, nothing is built. The player's order: "we need to make the m
 - Secret jutsu come from legendary shinobi, not from random events.
 - No visits to the era of Indra and Ashura and no life there. The player only wants to be able to get the abilities.
 - The way there is one huge quest that leads to Hagoromo.
-- The player can also be the reincarnation (of Indra or of Ashura).
+- The player can also be the reincarnation (of Indra or of Ashura), but only from a descendant clan: Uchiha for Indra, Senju or Uzumaki for Ashura.
 
 ## Open
 

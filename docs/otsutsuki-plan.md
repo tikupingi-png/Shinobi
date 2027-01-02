@@ -36,11 +36,18 @@ A clan rule of their own, like the ones other clans have in `src/clanfight.js`.
 
 Invented fillers go, and so does the Missile Barrage. Nobody loses anything learnt: older lives keep what they have.
 
+## Who can be a reincarnation (decided by the player, 2 January)
+
+- Only somebody from a descendant clan. **Indra: Uchiha. Ashura: Senju or Uzumaki.**
+- It's decided at birth, by the spin. For any other clan the two souls aren't in the list of chances at all. Spinning another clan afterwards loses the soul.
+- The quest to the Sage stays open to every clan. Whoever isn't a reincarnation can still be given the cup of one of the brothers, but never becomes him.
+- An Ōtsutsuki isn't a descendant of the brothers: they come from Hamura's side. They're family, not a reincarnation.
+
 ## The steps, each one a release
 
 | Step | What | Size |
 |---|---|---|
-| 1 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin. A gift you can use once a year. An Ōtsutsuki gets lines of their own: he's family. | big, text is drafted |
+| 1 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. An Ōtsutsuki gets lines of their own: he's family. | big, text is drafted |
 | 2 | **The clan.** Childhood in hiding, the new history, "Thirst", the three branches, the headband that slips. | big |
 | 3 | **Hamura's road.** Several chapters up to the moon replace the pop-up: the empty castle, puppets that still lay the table, the war between two families. The Tenseigan at the end. Toneri only in the years when he's alive. | medium |
 | 4 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
