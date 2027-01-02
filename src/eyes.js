@@ -188,10 +188,10 @@ var _eyY1=eyYear;eyYear=function(){_eyY1();if(S.alive)eyRinnePath();};
 /* 8. Tenseigan story path: no random roll any more. A Byakugan at stage 4+ may hear Hamura's call (4% a year, 8% for Hyūga / Ōtsutsuki);
    win the trial on the moon and the Byakugan becomes the Tenseigan. */
 KG_REQ.kg_tenseigan=function(){return !!(S.ey&&S.ey.moon)&&kgStage('kg_byakugan')>=3;};
-function eyMoon(){var e=eyS();if(hasKG('kg_tenseigan')||kgStage('kg_byakugan')<3||e.moon||(e.moonY&&curYear()-e.moonY<3))return;
+function eyMoon(){var e=eyS();if(hasKG('kg_tenseigan')||kgStage('kg_byakugan')<3||e.moon||S.ot&&S.ot.b==='sky'||(e.moonY&&curYear()-e.moonY<3))return;
   var p=(S.clan==='clan_hyuga'||S.clan==='clan_otsutsuki')?0.08:0.04;if(R()>=p)return;e.moonY=curYear();
   queueModal({title:'🌕 Hamura’s call',text:'Your Byakugan sees a light no one else sees, high above the moon. A voice, old as the Sage, asks if you are worthy of what Hamura left behind.',choices:[
-    {text:'🌕 Answer the call (a trial on the moon)',fn:function(){var mr=rankOfLevel(Math.min(99,S.level+5)),en=(CHAR.char_toneri_otsutsuki&&typeof stEnemy==='function')?stEnemy('Toneri Ōtsutsuki','char_toneri_otsutsuki',mr):genEnemy(mr,{generic:1});if(!en.canon)en.name='Toneri Ōtsutsuki';
+    {text:'🌕 Answer the call (a trial on the moon)',fn:function(){var mr=rankOfLevel(Math.min(99,S.level+5)),en=genEnemy(mr,{generic:1});en.name=curYear()>=76?'Toneri Ōtsutsuki':'The guard of the moon';
       fight({kind:'moon',rank:mr,title:'🌕 The trial on the moon',enemy:en,lethal:false,onEnd:function(res){if(!S.alive)return;
         if(res==='win')eyMoonWin();
         else log('🌕 The moon guardian sent you back. The light will call again in a few years.','info');}});}},

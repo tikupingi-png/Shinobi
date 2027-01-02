@@ -204,7 +204,7 @@ function famOnDeath(){syncTree();}
 function continueAs(kidId,clanId){
   var old=S,k=old.kids.filter(function(x){return x.id===kidId;})[0]; if(!k||!k.alive||WLEDGER.isDead(k,curYear()))return false;
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
-  var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
+  var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'||clanId==='clan_otsutsuki'?old.village:cl.villages[0].id;
   var N=baseState(k.name,clanId,vil);if(old.ws&&old.ws.on)N.ws=JSON.parse(JSON.stringify(old.ws));else if(wsDiverged(old))N.ws={on:1,endless:true};
   N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=normalizeBlood(k.blood);N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;

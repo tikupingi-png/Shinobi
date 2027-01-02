@@ -1,3 +1,12 @@
+## The Ōtsutsuki: an eye of your own
+- 👁️ **Every Ōtsutsuki is born with a dōjutsu nobody else has.** Six of them so far: **Shinjugan** (the God Tree), **Jikūgan** (time and space), **Nichiringan** (the sun), **Kokugan** (big and small), **Tengokugan** (gravity) and **Kagan** (flowers). The patterns are the player's.
+- Each has ten levels and its own tree on the Skills page. Four of them belong to an ordinary life: birth, childhood, fifteen, and a fight that mattered. At the fourth you choose one of two paths. The other six need chakra fruits, which aren't in the game yet.
+- ⚔️ In a fight the eye has buttons of its own: steal chakra and turn it into lightning, take back a wound, catch a fireball and throw it back later, pin somebody down in a gravity well. No eye makes you blind.
+- 🪨 **Found in a village.** You can now grow up in Konoha, Suna, Kiri, Kumo or Iwa: a baby in a hollow stone, without any family, and nobody knows what you are. You find out bit by bit, in eight different ways, and then you decide what to make of it.
+- 🕯️ **The Shūkon.** One foundling in five comes from the main family. The dead of the clan lend you one of their eyes in a fight, and you choose neither who nor which.
+- 🌙🌌 Two families: the moon's people can get a Tenseigan, the sky's people a Rinnegan. Lives you've already begun are asked where they come from.
+- 🔧 Toneri no longer stands on the moon before he's grown up. Before Year 76 it's the guard of the moon.
+
 ## A small repair
 - 🔧 Lives begun yesterday with the spin: two old events could damage the record of what you were born with. Fixed, and your life is put right when it loads.
 - Three rewards still promised “skill points”, which the game hasn’t had for a long time, so they gave nothing. Now they make your best kind of jutsu better.

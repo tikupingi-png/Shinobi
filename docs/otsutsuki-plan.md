@@ -1,6 +1,6 @@
 # The Ōtsutsuki: a plan for the rework
 
-Status: **proposal, 2 January. **Part 1 approved by the player, 2 January; being built.**** The player: "We need to rework the otsutsuki", "Plan it first".
+Status: **proposal, 2 January. Part 1 approved by the player the same day. Of part 1 the eyes, the foundling life and the Shūkon are in the game (`src/godeyes.js`); the two ways to fight, hidden horns, childhoods with the family and the land in the Warring States are next. The rest isn't approved.** The player: "We need to rework the otsutsuki", "Plan it first".
 A draft of the Sage's quest (step 1) exists in `src/twocups-scenes.js`. It isn't in the bundle, so it isn't in the game.
 
 ## What's wrong today
@@ -303,8 +303,9 @@ All of them are ours, with their own names, faces and stories. Nobody's a prize:
 | **Onishiki** | the oni of Momotarō | the clan's fighter. Loves strong enemies, won't kill weak ones. | Tengokugan | a giant, red-brown, two thick horns, scars |
 | **Suzushiki** | the sparrow with the cut tongue | somebody took her voice. Talks with her hands, and knows everybody's name. | Mumeigan | about 22, brown hair, feathers, a scarf over the mouth |
 | **Miyuki** | a suitor of Princess Kaguya | the moon's last guard. Strict, and terribly bad at lying. | Kotsugan | about 28, white ponytail, armour, spear |
+| **Tama** (a suggestion) | Tamausagi, the rabbit in the moon | a girl of 15 from the moon family who was found in a village, like the player. Headband, very long white hair, pale violet eyes. **Never courtable: she's a friend, a team-mate or a little sister.** | a small one | the player's picture, `portraits/otsu-tama.webp` (the sheet says 15–16 years, so she can't be Tsukihime). Her crest, a crescent with an eye, would suit the moon family |
 
-Looks of the others: Tsukihime long white hair, pale blue eyes, small horns, white and blue kimono. Akane tanned, red-brown hair, headscarf, no horns. Hoshimaru messy dark blue hair, gold earrings, horns like a fork. Shirogane short silver hair, a scar over one eye, horns filed down. Lady Kasa about 30, wide hat with a veil, violet robe, third eye.
+Looks of the others: Tsukihime long white hair, pale blue eyes, small horns, white and blue kimono. Akane tanned, red-brown hair, headscarf, no horns. Hoshimaru messy dark blue hair, gold earrings, horns like a fork. Shirogane short silver hair, a scar over one eye, horns filed down. Lady Kasa about 30, pale blue hair tied back, two brown horns, a red third eye, white robe with a violet sash (the player's picture, `portraits/otsu-kasa.webp`).
 
 - **Everybody here can be courted by any player**, men and women alike, and every one of them can also just be a friend, a rival or an enemy.
 - **Rule of the game:** they're all grown-ups, in looks and in years, and can only be courted by a grown-up. It fades to black.
@@ -427,3 +428,13 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 ## Playable acceptance
 
 Be born an Ōtsutsuki, once for each branch and each way. Two lives that reach the top in different ways end with different divine techniques. Keep it secret until a friend sees the horns. Drink three jutsu in one fight (sky), or win one with three puppets (moon), and come to the big question. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
+
+## What's built (2 January)
+
+`src/godeyes.js`, state `S.ot` (see the head of the file), test `tools/smoke-godeyes.js` (also measures the balance: `HP=2` is an equal with twice the health).
+
+- **With the family or found.** No village: you grow up with the clan. One of the five villages: you're a foundling without any family (the player: "you can be stranded from the main family, though", "then maybe through different stuff he or she finds out about it"). Nobody says the word Ōtsutsuki to you before the truth.
+- **Clues** (`CLUES`): eight, from different places. Three of them, at least two years apart, the third from twelve on; the truth from fourteen on. A new clue is one entry.
+- **Shūkon** only for foundlings (one in five) and their heirs, beside the eye, not instead of it.
+- **An eye** is one entry in `EYES` (texts, grade, weight, paths), `BTN`, `USE` and `SIGHT`, and a picture `godeyes/<id>.webp`.
+- **Playable:** choose Ōtsutsuki and Konoha, play to fourteen, read the stone, win a fight against somebody stronger from sixteen on, choose a path, use all the buttons, reload, go on as an heir.

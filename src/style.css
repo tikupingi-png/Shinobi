@@ -1244,3 +1244,28 @@ header{gap:8px}
 .spn-o{display:grid;grid-template-columns:1fr auto;gap:3px 14px}.spn-o b{font-variant-numeric:tabular-nums}
 .spn-f{display:flex;gap:8px}.spn-f input{flex:1;min-width:0;margin:0}.spn-f .btn{width:auto;margin:0;padding:0 18px}
 @media (prefers-reduced-motion:reduce){.spn-c.flip{animation:none}}
+/* An eye of your own (godeyes.js) */
+.ge-i{width:64px;height:64px;flex:none;display:block}
+.ge-m{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
+.ge-m .ge-i{width:96px;height:96px}
+.ge-m p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.ge-n{margin:10px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--border);border-inline-start:3px solid var(--gold);background:var(--card);font-size:14px;line-height:1.45}
+.ge-b{display:flex;align-items:center;gap:12px;width:calc(100% - 20px);margin:10px;padding:9px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--card);color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.ge-b .ge-i{width:46px;height:46px}
+.ge-b b,.ge-t b,.ge-p b{display:block}
+.ge-b small,.ge-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ge-t{list-style:none;margin:10px 0;padding:0;position:relative}
+.ge-t li{display:flex;gap:11px;padding:0 0 14px;position:relative}
+.ge-t li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:28px;bottom:0;width:2px;background:var(--border)}
+.ge-t li.on:not(:last-child)::before{background:var(--gold)}
+.ge-t li>div{min-width:0;flex:1;padding-top:3px;line-height:1.4}
+.ge-t li b{font-weight:600}
+.ge-k{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);background:var(--bg);color:var(--muted);font-weight:700;font-size:13px;position:relative;z-index:1}
+.ge-t li.on .ge-k{border-color:var(--gold);color:var(--text)}
+.ge-t li.next .ge-k{border-style:dashed;border-color:var(--gold)}
+.ge-t li.far>div>b{color:var(--muted);font-weight:500}
+.ge-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:8px}
+.ge-p>div{padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.ge-p>div.on{border-color:var(--gold)}
+.ge-p>div.no b{color:var(--muted)}
+.ge-h{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}

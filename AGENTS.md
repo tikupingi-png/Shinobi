@@ -48,6 +48,6 @@ For the spin at the start of a life, the chakra paper, the code and the hook for
 
 **Before suggesting anything new** (an event, a story, a feature), check whether it exists: read [What is in the game](docs/what-is-in-the-game.md) and run `python3 tools/whats-in.py word`. The player has asked for this. Rewrite the list with `python3 tools/whats-in.py` in every release.
 
-For the planned rework of the Ōtsutsuki (a proposal, nothing built yet), read [The Ōtsutsuki](docs/otsutsuki-plan.md).
+For the rework of the Ōtsutsuki, read [The Ōtsutsuki](docs/otsutsuki-plan.md) and [their eyes](docs/otsutsuki-eyes.md). The eyes, the foundling life and the Shūkon are built (src/godeyes.js); the last section says what, the rest is a proposal.
 
 For what happens to a clan that is absorbed (a proposal, nothing built yet), read [Absorbed clans](docs/absorbed-clans-plan.md).
