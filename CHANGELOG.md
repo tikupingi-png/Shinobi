@@ -1,3 +1,8 @@
+## The spin has its animation
+- 🎴 **Paper cards over a moonlit valley** (made by Codex): they shoot past, get slower, and one lands. The rarer it is, the bigger the moment: a flash, a blue ring, purple light, and for the rarest the card tears open in gold.
+- Tap to skip. Spin again straight away and you get a short version. With “reduced motion” switched on it just shows the result, and it follows the sound setting of the opening film.
+- 🔧 The Senju’s description had a working note in it. Gone.
+
 ## Two eyes from the story
 - 👁️ **Jōgan, the pure eye.** Light blue with black round it. You see where somebody's weak, and every weak point you find makes the next one easier. Blows go into a rift in the air, and the ground opens under their feet. When you're nearly beaten, it wakes up by itself.
 - 🔭 **Senrigan, a thousand miles** (the one Ada has). You see every place and everybody's past. The longer you've watched somebody, the harder you hit. Nobody really wants to hurt you, not even your enemies, and that isn't always nice: seven small scenes for the two of them.
