@@ -10,6 +10,13 @@ let n=0;for(const sex of ['m','f'])for(const style of A.styles)for(const age of 
   s=life({sex});s.rank='chunin';s.av=Object.assign({style,hair:'#123456',skin:4,eye:'gold',shirt:'#654321'},extra);const o=A.look(s,{age});n++;
   assert.deepEqual([o.style,o.hair,o.skin,o.eye,o.shirt],[style,'#123456',4,'gold','#654321']);good(s,{age});
   if(extra.beard)assert.equal(!!o.beard,sex==='m'&&age>=18&&extra.beard==='full');if(age<17)assert(!o.stubble&&!o.beard);if(extra.band===0)assert(!o.band);if(extra.mask)assert.equal(!!o.mask,age>=5);}
+// a second colour shows on everybody but babies, the old and the shaved, and only in the two ways there are
+for(const sex of ['m','f'])for(const style of A.styles)for(const dye of ['streak','tips'])for(const age of [1,8,25,70]){s=life({sex});s.av={style,hair:'#1f1d2b'};const plain=good(s,{age});s.av={style,hair:'#1f1d2b',dye,hair2:'#4aa0d8'};const two=good(s,{age});n++;
+  assert.equal(two.includes('#4aa0d8'),age>=3&&age<60&&style!=='buzz',[style,dye,age].join());assert(!plain.includes('#4aa0d8'));}
+assert.deepEqual(R(A.chosen({dye:'all',hair2:'red'})),{});assert.equal(A.styles.length,25);
+// people in an older life keep their hair; in a new one there's more of it, and an heir's world stays as it was
+{const ppl=[];for(const clan of Object.keys(A.CLANS).concat('clan_none'))for(const sex of ['m','f'])for(let i=0;i<12;i++)ppl.push({name:'Nin'+i+' X',clan,sex,village:'village_kumo',age:20});
+ s=life();assert.equal(s.hv,1);const now=new Set(ppl.map(p=>A.look(p).style));assert(now.size>=22,'only '+now.size);delete s.hv;const old=new Set(ppl.map(p=>A.look(p).style));assert.deepEqual([...old].sort(),['bob','buns','crop','duck','long','side','spiky','tail','wild']);}
 // rubbish out of a save doesn't get into the picture
 for(const av of [null,7,'x',[],{style:'constructor'},{style:'baby'},{style:'__proto__',hair:'"/><script>',skin:99,eye:'toString',shirt:'url(x)',marks:{},scar:'<b>',beard:1,mask:'1',tone:['#fff',2]},{tone:['"','"']}]){
   s=life();s.av=av;const g=good(s);assert(!/script|<b>|url\(x\)/.test(g));assert.deepEqual(R(A.chosen(av)),{},JSON.stringify(av));}

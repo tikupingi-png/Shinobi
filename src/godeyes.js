@@ -207,15 +207,15 @@ var GODEYES=(function(){
       d:function(c){K.say(c,'☀️','You open the eye all the way. For a moment there’s nothing but white.');},
       g:function(c){var d=hit(c,2.5,'',true);K.say(c,'🗡️','A line of light, quite quiet. {n} had a guard up. It’s got two halves now: '+d+'.');}},
     kokugan:{
-      a:function(c){var d=hit(c,path(0,c)?1.65:1.35);K.say(c,'🪨',K.pick(c,['You flick a pebble. It arrives as a boulder: ','Something tiny comes down over {n}. It isn’t tiny any more: ','A grain of sand, a wink, and a rock as big as a cart: '])+d+'.');},
+      a:function(c){var d=hit(c,path(0,c)?1.75:1.6);K.say(c,'🪨',K.pick(c,['You flick a pebble. It arrives as a boulder: ','Something tiny comes down over {n}. It isn’t tiny any more: ','A grain of sand, a wink, and a rock as big as a cart: '])+d+'.');},
       d:function(c,st){st.sly=1;K.say(c,'🐜','You’re suddenly as big as a thumb.');},
-      g:function(c,st){if(st.kept>0){var k=st.kept,d=hit(c,1.5+1.25*k);st.kept=0;K.say(c,'🍚','You undo the button of your pocket. Everything {n} has thrown comes back at once: '+d+'.');}else{K.say(c,'🍚','You hold your hand open and wait for something to fly.');st.cd.g=0;c.p.ch=Math.min(c.p.maxch,c.p.ch+Math.round(c.p.maxch*COST.g*.7));}}},
+      g:function(c,st){if(st.kept>0){var k=st.kept,d=hit(c,1.6+1.35*k);st.kept=0;K.say(c,'🍚','You undo the button of your pocket. Everything {n} has thrown comes back at once: '+d+'.');}else{K.say(c,'🍚','You hold your hand open and wait for something to fly.');st.cd.g=0;c.p.ch=Math.min(c.p.maxch,c.p.ch+Math.round(c.p.maxch*COST.g*.7));}}},
     tengoku:{
-      a:function(c,st){st.press=2;var d=hit(c,1.05);K.say(c,'⚓','{n} suddenly weighs as much as a house: '+d+'. Lifting an arm takes a while now.');},
+      a:function(c,st){st.press=2;var d=hit(c,.95);K.say(c,'⚓','{n} suddenly weighs as much as a house: '+d+'. Lifting an arm takes a while now.');},
       d:function(c){var d=hit(c,.55);K.say(c,'💨','You push, and everything goes: dust, stones, {n}. '+d+'.');},
       g:function(c,st){st.well=K.tough(c)?1:2;var d=hit(c,path(0,c)?1.7:1);K.say(c,'🕳️','The ground under {n} turns into a hole that isn’t one. Everything falls into it, and stays: '+d+'.');}},
     kagan:{
-      a:function(c,st){var d=hit(c,.75);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
+      a:function(c,st){var d=hit(c,.64);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
       d:function(c){K.say(c,'🌸','There are petals in the air, more and more of them.');}}
   };
   var SIGHT={
@@ -265,7 +265,7 @@ var GODEYES=(function(){
     after:function(c,st,r){
       Object.keys(st.cd).forEach(function(k){if(st.cd[k]>0)st.cd[k]--;});st.last=Math.round(r.p||0);
       if(st.slow>0){st.slow--;st.beat++;}if(st.well>0)st.well--;if(st.press>0)st.press--;
-      if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=.9;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
+      if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=1.3;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
         if(st.e==='nichirin'&&path(1,c)){var w=heal(c,.022);if(w)K.say(c,'☀️','The warmth does you good: +'+w+'.');}}
       if(st.e==='kagan'&&S.ot.l>=4){var h=heal(c,path(0,c)?.03:.015);if(h)K.say(c,'🌸','Something’s in blossom under your skin: +'+h+'.');}
       st.now='';st.soft=1;st.miss=0;st.grab=0;},

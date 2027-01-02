@@ -1,3 +1,9 @@
+## More hair
+- 💇 **25 hairstyles instead of 9**, the ones from Blood Domain: messy, curls, afro, locs, top knot, half up, waves, straight fringe, two tails, one or two plaits, a crest, shaved sides and more.
+- 🎨 22 colours instead of 14, and **a second colour**: as a streak or at the tips.
+- People without a picture of their own have them too, in new lives, and matching their clan. In a life you've already begun everybody keeps their hair, and you can change your own at any time: tap on your face at the top.
+- ⚖️ Ōtsutsuki eyes: Kokugan is stronger, Kagan is the small eye it was meant to be.
+
 ## The Ōtsutsuki: an eye of your own
 - 👁️ **Every Ōtsutsuki is born with a dōjutsu nobody else has.** Six of them so far: **Shinjugan** (the God Tree), **Jikūgan** (time and space), **Nichiringan** (the sun), **Kokugan** (big and small), **Tengokugan** (gravity) and **Kagan** (flowers). The patterns are the player's.
 - Each has ten levels and its own tree on the Skills page. Four of them belong to an ordinary life: birth, childhood, fifteen, and a fight that mattered. At the fourth you choose one of two paths. The other six need chakra fruits, which aren't in the game yet.

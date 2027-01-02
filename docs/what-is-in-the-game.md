@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- More hair
 - The Ōtsutsuki: an eye of your own
 - A small repair
 - Spin for what you're born with
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.139 — Fixes: founding a clan, half-bloods, village choice at the end of the Warring States
 - v0.5.138 — Siege spoils
 - v0.5.137 — Clan compounds and sieges
-- v0.5.136 — Tile wars, part 4: compound economy, spy network, battlefield names

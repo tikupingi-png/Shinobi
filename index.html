@@ -33301,6 +33301,39 @@ const H={
   crop:{back:[],top:'M100 206 C88 156 94 108 122 78 L116 66 L142 66 L150 46 L174 58 L196 36 L212 54 L242 40 L248 62 L278 60 L276 80 C306 108 312 156 300 206 C299 186 294 168 286 156 L274 160 L262 138 L246 154 L230 130 L212 150 L196 128 L180 150 L162 132 L150 154 L134 140 L122 158 C108 168 102 186 100 206 Z',over:[],
     side:['M101 190 C97 214 102 232 109 242 C115 226 115 210 113 192 Z','M299 190 C303 214 298 232 291 242 C285 226 285 210 287 192 Z'],in:'M150 128 Q158 100 172 78 M196 122 Q202 96 214 72 M240 126 Q246 104 256 84'},
   baby:{back:[],top:'M108 172 C98 116 140 74 200 74 C260 74 302 116 292 172 C284 144 262 118 232 112 C238 122 238 130 232 138 C222 122 206 114 190 114 C194 124 192 132 184 138 C178 126 166 120 154 124 C130 134 114 150 108 172 Z',over:[],side:['M186 82 C176 52 190 28 218 34 C206 38 204 46 210 50 C222 44 234 50 236 62 C226 60 220 64 220 70 C226 74 228 80 226 86 Z']}};
+/* more hair: curls, locs and braids are put together out of small round pieces, the rest is cut by hand */
+/* an edge made of bumps: pts on an ellipse, every bump an arc that bulges outwards */
+function cloud(cx,cy,rx,ry,n,a0=0,a1=360){let d='';for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180,w=i%2?1.03:.97,x=cx+Math.cos(a)*rx*w,y=cy+Math.sin(a)*ry*w,r=(rx+ry)*Math.PI*Math.abs(a1-a0)/360/n*.56;d+=i?` A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`:`M${x.toFixed(1)} ${y.toFixed(1)}`;}return d;}
+const curl=(L)=>L.map(([x,y,r])=>`M${x-r} ${y} a${r} ${r*.8} 0 1 1 ${r} ${r*.7}`).join(' ');
+/* a strand with a round end that hangs from x,y down to x2,y2 */
+const loc=(x,y,x2,y2,w=9)=>`M${x-w} ${y} C${x-w-2} ${(y+y2)/2} ${x2-w-3} ${(y+y2)/2} ${x2-w} ${y2} Q${x2} ${y2+w*1.5} ${x2+w} ${y2} C${x2+w+3} ${(y+y2)/2} ${x+w+2} ${(y+y2)/2} ${x+w} ${y}Z`;
+/* a plait: n pieces that get smaller, and a tuft */
+const plait=(x,y,x2,y2,n,w)=>{let l=`M${x-w*.6} ${y}`,r='',t=i=>i/n;const P=i=>[x+(x2-x)*t(i)+Math.sin(t(i)*3)*6,y+(y2-y)*t(i),w*(1-t(i)*.35)];for(let i=0;i<n;i++){const [a,b,c]=P(i+.5),[d,e,f]=P(i+1);l+=` Q${(a-c*1.5).toFixed(1)} ${b.toFixed(1)} ${(d-f*.6).toFixed(1)} ${e.toFixed(1)}`;r=` Q${(a+c*1.5).toFixed(1)} ${b.toFixed(1)} ${(P(i)[0]+P(i)[2]*.6).toFixed(1)} ${P(i)[1].toFixed(1)}`+r;}const [a,b,c]=P(n);return l+` L${a-c} ${b+20} L${a} ${b+40} L${a+c} ${b+22} L${a+c*.6} ${b}`+r+'Z';};
+const plin=(x,y,x2,y2,n,w)=>Array.from({length:n},(_,i)=>{const t=(i+.15)/n,u=(i+.95)/n,X=q=>x+(x2-x)*q+Math.sin(q*3)*6,Y=q=>y+(y2-y)*q,m=i%2?1:-1;return `M${X(t)-m*w*.8} ${Y(t)} Q${X(t)} ${Y(u)} ${X(u)+m*w*.5} ${Y(u)}`;}).join(' ');
+const PART=CAP+'C294 168 276 132 206 92 L200 76 L194 92 C124 132 106 168 100 206 Z',BACK=CAP+'C296 168 276 134 240 126 Q200 116 160 126 C124 134 104 168 100 206 Z';
+const BLUNT='M104 206 C100 150 120 96 200 90 C280 96 300 150 296 206 L278 202 L270 196 L248 201 L240 194 L222 201 L214 194 L200 201 L186 194 L178 201 L160 194 L152 201 L130 196 L122 202 Z';
+Object.assign(H,{
+  buzz:{back:[],top:CAP+'C297 184 292 160 284 146 L268 140 Q200 122 132 140 L116 146 C108 160 103 184 100 206 Z',over:[],side:[],flat:1},
+  slick:{back:[],top:BACK,over:[],side:['M101 192 C98 214 102 232 109 242 C115 226 115 210 113 190 Z','M299 192 C302 214 298 232 291 242 C285 226 285 210 287 190 Z'],in:'M128 150 Q140 92 176 60 M156 130 Q166 84 190 54 M184 122 Q188 84 198 50 M216 122 Q212 84 206 50 M244 130 Q234 84 212 54 M272 150 Q260 92 226 60'},
+  undercut:{back:[],top:'M112 150 C96 92 130 34 196 30 C262 22 318 62 312 128 C308 152 302 170 290 186 C292 166 288 150 278 138 C256 168 214 176 168 158 C148 152 128 148 112 150 Z',over:['M176 50 C236 46 292 84 300 150 C304 186 296 214 280 234 C282 200 272 170 246 150 C222 132 196 104 176 50 Z'],side:[],cut:1,in:'M140 136 Q150 76 208 46 M176 152 Q176 92 228 52'},
+  mohawk:{back:[fan([[166,110],[126,84,-.1],[158,70,.05],[128,34,-.12],[170,40,.05],[162,4,-.1],[196,26,.05],[212,-2,-.12],[222,30,.05],[264,14,-.14],[244,58,.05],[280,64,-.1],[236,112]])],top:'M162 166 C150 110 160 52 200 40 C242 50 252 110 238 166 L226 146 L216 176 L204 148 L192 180 L182 148 L172 172 Z',over:[],side:[],cut:1},
+  bowl:{back:['M100 150 C84 190 88 232 100 252 L300 252 C312 232 316 190 300 150 Z'],top:CAP+'L286 190 L114 190 Z',over:['M200 60 C132 64 102 120 104 192 L118 184 L126 194 L140 183 L152 193 L166 182 L180 192 L194 182 L208 192 L222 182 L236 193 L250 183 L264 194 L276 184 L296 192 C298 120 268 64 200 60 Z'],side:['M106 130 C90 170 88 214 98 250 L122 244 C118 220 118 200 124 180 Z','M294 130 C310 170 312 214 302 250 L278 244 C282 220 282 200 276 180 Z'],lines:'M200 62 C176 96 168 130 166 172 M200 62 C224 96 232 130 234 172 M200 62 C146 84 128 130 128 176 M200 62 C254 84 272 130 272 176'},
+  messy:{back:[fan([[104,262],[74,262,-.1],[94,228,.08],[56,214,-.12],[88,188,.06],[50,156,-.14],[92,140,.05],[62,92,-.14],[116,98,.05],[110,40,-.12],[156,64,.05],[170,16,-.12],[204,50,.05],[238,12,-.14],[246,58,.05],[296,42,-.18],[286,96,.05],[342,94,-.16],[308,140,.05],[350,158,-.14],[312,190,.05],[344,216,-.12],[306,228,.05],[326,262,-.1],[294,264]])],
+    top:CAP+'L292 168 L272 190 L262 160 L246 196 L230 156 L212 200 L196 158 L176 202 L164 160 L146 196 L136 164 L120 192 L110 172 Z',over:['M214 62 C170 76 138 112 126 176 C124 192 126 204 132 214 C140 192 150 178 164 168 C164 184 168 198 178 212 C186 178 200 148 226 126 C228 150 236 176 252 200 C262 166 258 112 214 62 Z'],
+    side:['M110 134 C92 176 90 226 102 274 C108 254 112 240 118 226 C122 240 126 248 134 256 C126 214 128 176 138 142 Z','M290 134 C308 176 310 226 298 274 C292 254 288 240 282 226 C278 240 274 248 266 256 C274 214 272 176 262 142 Z']},
+  curls:{back:[cloud(200,150,128,124,17)+'Z'],top:cloud(200,146,106,96,11,150,390)+' L286 176 '+'A18 18 0 0 1 256 186 A18 18 0 0 1 226 178 A18 18 0 0 1 196 184 A18 18 0 0 1 166 178 A18 18 0 0 1 138 186 A16 16 0 0 1 112 190 Z',over:[],side:[],in:curl([[140,110,13],[180,82,13],[226,84,13],[264,112,13],[158,146,12],[204,128,13],[246,150,12],[122,152,10],[282,154,10]])},
+  afro:{back:[cloud(200,142,166,158,26)+'Z'],top:cloud(200,142,110,96,13,152,388)+' L288 160 A20 20 0 0 1 250 158 A20 20 0 0 1 212 154 A20 20 0 0 1 174 154 A20 20 0 0 1 138 160 A18 18 0 0 1 108 178 Z',over:[],side:[],in:curl([[150,94,10],[196,76,10],[244,92,10],[170,124,9],[222,122,9],[272,128,9],[126,132,9]])},
+  locs:{back:[[100,150,76,372],[124,150,104,396],[300,150,324,372],[276,150,296,396],[146,150,134,390],[254,150,266,390]].map(a=>loc(...a,13)),top:CAP+'C292 166 272 134 210 104 L196 90 L184 104 C130 132 108 166 100 206 Z',over:[loc(176,92,140,214,9),loc(194,86,172,196,8),loc(214,88,238,202,9),loc(236,98,264,222,9)],side:[loc(112,140,92,330,10),loc(130,124,112,300,9),loc(288,140,308,330,10),loc(270,124,288,300,9)]},
+  braid:{back:[],top:PART,over:['M204 78 C240 92 276 124 288 196 C262 184 238 150 196 92 Z','M196 78 C160 92 124 124 112 196 C138 184 162 150 204 92 Z'],side:['M101 180 C96 214 100 244 110 262 C116 238 118 214 114 184 Z',plait(292,206,300,404,7,20)],lines:plin(292,206,300,404,7,20)},
+  braids:{back:[],top:PART,over:['M204 78 C240 92 276 124 288 196 C262 184 238 150 196 92 Z','M196 78 C160 92 124 124 112 196 C138 184 162 150 204 92 Z'],side:[plait(296,200,314,396,7,18),plait(104,200,86,396,7,18)],lines:plin(296,200,314,396,7,18)+' '+plin(104,200,86,396,7,18)},
+  twin:{back:[fan([[92,120],[40,110,-.16],[10,190,-.14],[4,300,-.08],[24,396,.06],[36,350,.05],[56,412,.06],[62,350,.05],[84,372,.05],[80,290,.08],[98,220,.06],[112,150,.1]]),fan([[308,120],[360,110,.16],[390,190,.14],[396,300,.08],[376,396,-.06],[364,350,-.05],[344,412,-.06],[338,350,-.05],[316,372,-.05],[320,290,-.08],[302,220,-.06],[288,150,-.1]])],top:CAP+'L286 190 L114 190 Z',over:[FR2()],side:['M108 140 C96 190 96 240 106 290 C112 262 116 230 124 190 Z','M292 140 C304 190 304 240 294 290 C288 262 284 230 276 190 Z'],knots:1},
+  knot:{back:['M150 44 C132 2 162 -34 200 -34 C238 -34 268 2 250 44 C236 64 164 64 150 44 Z'],top:BACK,over:[],side:['M102 186 C97 216 102 244 112 268 C112 240 118 214 114 188 Z','M298 186 C303 216 298 244 288 268 C288 240 282 214 286 188 Z'],in:'M134 148 Q150 86 186 48 M168 126 Q176 84 194 48 M232 126 Q224 84 206 48 M266 148 Q250 86 214 48'},
+  hime:{back:['M100 150 C86 230 88 340 84 446 L316 446 C312 340 314 230 300 150 Z'],top:CAP+'L286 190 L114 190 Z',over:[BLUNT],side:['M108 126 C88 180 84 250 88 318 L130 318 C124 268 120 226 126 190 Z','M292 126 C312 180 316 250 312 318 L270 318 C276 268 280 226 274 190 Z'],lines:'M152 112 Q146 152 148 190 M200 100 V192 M248 112 Q254 152 252 190 M106 220 V308 M294 220 V308'},
+  half:{back:['M100 150 C82 230 88 330 78 424 C100 440 122 434 136 422 L264 422 C278 434 300 440 322 424 C312 330 318 230 300 150 Z','M156 46 C138 14 164 -18 200 -16 C236 -18 262 14 244 46 C228 62 172 62 156 46 Z'],top:BACK,over:['M204 82 C166 92 132 124 126 186 C122 220 126 240 134 256 C138 206 160 150 210 104 Z','M208 84 C236 96 256 118 264 156 C244 146 224 128 202 100 Z'],side:['M106 168 C92 220 92 290 104 344 C112 300 116 250 120 192 Z','M294 168 C308 220 308 290 296 344 C288 300 284 250 280 192 Z'],in:'M168 122 Q178 84 196 50 M232 126 Q224 84 204 50'},
+  waves:{back:['M100 150 C64 190 96 220 74 258 C52 296 92 320 70 360 C56 396 84 416 74 442 C100 452 120 440 134 430 L266 430 C280 440 300 452 326 442 C316 416 344 396 330 360 C308 320 348 296 326 258 C304 220 336 190 300 150 Z'],top:PART,over:['M200 78 C160 88 126 124 116 176 C108 204 120 214 112 240 C138 222 128 196 146 172 C162 148 190 124 208 92 Z','M200 78 C240 88 274 124 284 176 C292 204 280 214 288 240 C262 222 272 196 254 172 C238 148 210 124 192 92 Z'],side:['M110 160 C86 200 112 230 92 266 C78 300 104 324 96 356 C122 330 106 300 120 270 C132 236 112 214 126 184 Z','M290 160 C314 200 288 230 308 266 C322 300 296 324 304 356 C278 330 294 300 280 270 C268 236 288 214 274 184 Z']}
+});
+function FR2(){return 'M112 128 C104 156 104 182 110 208 L128 198 L136 212 L154 200 L166 214 L184 202 L198 216 L212 202 L230 214 L242 200 L262 212 L270 198 L290 208 C296 182 296 156 288 128 Q200 84 112 128 Z';}
+const LONG=/^(long|waves|hime|half|locs|twin)$/; // falls down the back, so it shows under a Kage's hat as well
 let N=0;const uid=()=>'av'+(++N);
 /* one filled shape with cel shading: the lower right edge stays in shadow */
 function cel(d,c,o={}){const id=uid(),s=o.shade||dark(c,.28),dx=o.dx??-7,dy=o.dy??-9;return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${s}"/><g clip-path="url(#${id})"><path d="${d}" transform="translate(${dx} ${dy})" fill="${c}"/>${o.in||''}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="${o.w||3.6}" stroke-linejoin="round" stroke-linecap="round"/>`;}
@@ -33365,10 +33398,10 @@ function draw(p){
   o.V=VIL[o.village];o.sk=o.skinTone||SKIN[o.skin];o.baby=o.age<3;o.kid=o.age<12;o.old=o.age>=60;o.man=o.sex!=='f'&&o.age>=16&&!o.wide;o.ey=o.baby?256:o.kid?246:234;o.ex=o.baby?145:o.kid?150:157;if(o.baby)o.outfit='bib';
   const hc=o.age>=68?'#e4e2e8':o.old?'#aaa6b0':o.hair,h=o.style==='long'&&o.sex==='f'&&!o.baby?{...H.long,over:[FRINGE]}:H[o.baby?'baby':o.style],F=face(o),ch=o.baby?331:o.kid?322:o.sex==='f'?326:o.man?338:334,[sk,ss]=o.sk,fid=uid(),bg=uid(),hat=o.hat,band=o.band&&!hat;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o.view||'0 0 400 480'}" preserveAspectRatio="xMidYMid slice"${o.cls?` class="${o.cls}"`:''}${o.alt!=null?` role="img" aria-label="${o.alt}"`:' aria-hidden="true"'}><defs><radialGradient id="${bg}" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="${(o.bg||o.V.bg)[0]}"/><stop offset="1" stop-color="${(o.bg||o.V.bg)[1]}"/></radialGradient><clipPath id="${fid}"><path d="${F}"/></clipPath></defs><rect width="400" height="480" fill="url(#${bg})"/>`;
-  const hs=dark(hc,o.age>=60?.2:.38),hair=(d,x)=>cel(d,hc,Object.assign({shade:hs,dx:-8,dy:-11},x)),low=o.baby?14:o.style==='bob'?(band?14:6):band?14:20,ky=o.baby?'translate(-22 40) scale(1.11 1.05)':o.kid?`translate(-10 ${low+4}) scale(1.05 1.02)`:`translate(0 ${low})`; // the hairline sits low: about a third of the face above the eyes
+  const hs=dark(hc,o.age>=60?.2:.38),h2=!o.baby&&!o.old&&o.dye&&o.hair2?o.hair2:0,dye=!h2?'':o.dye==='streak'?`<path d="M128 -40 C150 40 138 100 116 160 C100 230 96 320 84 480 L128 480 C130 330 134 240 150 176 C168 110 178 50 172 -40Z" fill="${h2}"/>`:`<path d="${/^(spiky|duck|wild|mohawk|messy|tail|knot)$/.test(o.style)?'M-20 -60 H420 V300 L352 250 L330 200 L340 130 L300 90 L290 52 L250 56 L236 30 L204 40 L180 24 L160 48 L120 50 L110 90 L62 128 L72 200 L48 250 L-20 300Z':/^(long|half|waves|hime|locs|braid|braids|twin|side)$/.test(o.style)?'M-20 300 L60 322 L90 296 L120 326 L150 300 L250 300 L280 326 L310 296 L340 322 L420 300 V520 H-20Z':'M-20 176 L110 190 L140 168 L170 190 L200 168 L230 190 L260 168 L290 190 L420 176 V520 H-20Z'}" fill="${h2}"/>`,hair=(d,x)=>cel(d,hc,Object.assign({shade:hs,dx:-8,dy:-11},x,{in:dye+(x&&x.in||'')})),low=o.baby?14:o.style==='bob'?(band?14:6):band?14:20,ky=o.baby?'translate(-22 40) scale(1.11 1.05)':o.kid?`translate(-10 ${low+4}) scale(1.05 1.02)`:`translate(0 ${low})`; // the hairline sits low: about a third of the face above the eyes
   
   if(hat)s+=cel('M66 150 C48 260 46 360 30 500 H370 C354 360 352 260 334 150Z','#f1eef0',{shade:'#c6c0cc'});
-  if(!hat||o.style==='long')s+=`<g transform="${ky}">${h.back.map(d=>cel(d,dark(hc,.16),{shade:dark(hc,.42),dx:-8,dy:-12})).join('')}</g>`;
+  if(!hat||LONG.test(o.style))s+=`<g transform="${ky}">${h.back.map(d=>cel(d,dark(hc,.16),{shade:dark(hc,.42),dx:-8,dy:-12,in:dye})).join('')}</g>`;
   const [b1,b2]=body(o),nw=o.baby?24:o.kid?29:o.sex==='f'?30:o.man?50:41;
   // neck
   s+=`<path d="M${200-nw} 290 V368 Q${200-nw-4} 384 ${200-nw-26} 390 L200 440 L${200+nw+26} 390 Q${200+nw+4} 384 ${200+nw} 368 V290Z" fill="${sk}" stroke="${INK}" stroke-width="3.4"/><path d="M${200-nw+2} 300 H${200+nw-2} V${ch+22} Q200 ${ch+48} ${200-nw+2} ${ch+14}Z" fill="${ss}"/>`;
@@ -33417,7 +33450,9 @@ function draw(p){
   const ln=d=>d?`<path d="${d}" fill="none" stroke="${dark(hc,.5)}" stroke-width="3" stroke-linecap="round" opacity=".75"/>`:'';
   const gl=o.baby||o.kid&&!h.top?'':`<path d="M118 120 C146 88 254 88 282 120 L272 116 L268 128 L256 110 L250 122 L236 104 L228 116 L212 101 L202 114 L190 101 L178 116 L166 104 L156 122 L146 110 L136 128 L130 116 Z" fill="${light(hc,o.old?.55:.26)}" opacity=".55"/>`;
   s+=`<g transform="${ky}">`;
-  if(!hat)s+=hair(h.top,{in:gl+ln(h.in)});
+  if(h.flat&&!hat)s+=`<path d="${H.buzz.top}" fill="${mix(hc,sk,.3)}" stroke="${mix(hc,sk,.15)}" stroke-width="3"/><path d="M100 200 C84 104 132 46 200 46 C268 46 316 104 300 200" fill="none" stroke="${INK}" stroke-width="4"/><path d="M120 110 C146 70 254 70 280 110 L274 124 C250 92 150 92 126 124Z" fill="${light(mix(hc,sk,.3),.2)}" opacity=".5"/>`;
+  if(h.cut&&!hat)s+=`<path d="${H.buzz.top}" fill="${mix(hc,sk,.45)}" stroke="${INK}" stroke-width="3"/>`;
+  if(!hat&&!h.flat)s+=hair(h.top,{in:gl+ln(h.in)});
   if(band)s+=cel('M99 150 Q200 122 301 150 L302 194 Q200 168 98 194Z',o.V.cloth)+cel('M136 141 Q200 129 264 141 Q269 142 269 147 L269 178 Q268 182 263 181 Q200 169 137 181 Q132 182 131 178 L131 147 Q131 142 136 141Z','#d3d8e0',{shade:'#8f97a6',dx:-3,dy:-6})+`<g fill="${INK}">${[[140,151],[140,171],[260,151],[260,171]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6"/>`).join('')}</g><g transform="translate(200 155)" fill="none" stroke="#2c313d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${SIGN[o.village]}</g>${o.rogue?`<path d="M124 170 L276 148" stroke="${INK}" stroke-width="6.5"/><path d="M124 167 L276 145" stroke="#f4f6fa" stroke-width="1.8"/>`:''}`;
   if(!hat&&!band)s+=(h.over||[]).map(d=>hair(d)).join('');
   if(!hat||!o.baby)s+=h.side.map(d=>hair(d)).join('')+(hat||band&&o.style==='bob'?'':ln(h.lines));
@@ -33429,6 +33464,14 @@ function draw(p){
 }
 /* ---- who looks like what ---- */
 const M=['spiky','duck','crop','wild','tail'],F=['long','bob','side','buns','tail'];
+/* more hair for people without a picture, in lives begun since there is more of it (S.hv); everybody in an older life keeps theirs */
+const M2=['messy','slick','undercut','bowl','half','curls','knot','buzz'],F2=['waves','half','twin','hime','braid','braids','curls'],MORE={
+  clan_uchiha:[['messy','half'],['hime','half']],clan_senju:[['half','messy'],['hime','waves','braid']],clan_uzumaki:[['messy','curls'],['waves','twin','braids']],clan_hyuga:[['half','slick'],['hime','half']],clan_nara:[['knot','half'],['half']],
+  clan_akimichi:[['curls','messy'],['twin','curls']],clan_yamanaka:[['half','slick'],['half','waves','braid']],clan_inuzuka:[['messy','mohawk'],['messy','curls']],clan_aburame:[['messy','bowl','afro'],['hime','curls']],clan_sarutobi:[['messy','buzz'],['braid','messy']],
+  clan_hatake:[['messy','slick'],['messy','waves']],clan_shimura:[['slick','knot'],['hime','half']],clan_kurama:[['half','bowl'],['waves','braid']],clan_fuma:[['mohawk','messy','undercut'],['twin','braid']],clan_namikaze:[['messy'],['waves','twin']],
+  clan_yuhi:[['messy','curls'],['waves','curls']],clan_sabaku:[['messy','undercut'],['twin','braids']],clan_hoshigaki:[['mohawk','slick'],['waves']],clan_hozuki:[['half','slick'],['hime','waves']],clan_yuki:[['half','knot'],['hime','braid','half']],
+  clan_terumi:[['messy','slick'],['waves','half']],clan_kaguya:[['half','braid'],['hime','braids']],clan_yotsuki:[['locs','buzz','mohawk','afro','undercut'],['locs','braids','afro','curls']],clan_kamizuru:[['messy','mohawk'],['twin','hime']],
+  clan_chinoike:[['half','slick'],['hime','waves']],clan_funato:[['locs','messy','knot'],['braid','waves','locs']],clan_iburi:[['half','slick'],['hime','waves']],clan_otsutsuki:[['hime','half','knot'],['hime','half','waves']]};
 const DARK=['#2a2430','#3a2a26','#4b3024','#262338'],ANY=['#2a2430','#3a2a26','#5a3b2c','#8a5a34','#c9a25a','#6b4a3a','#a5432f','#d9d4dc','#3b3a5c','#4a5a44'];
 const CLANS={
   clan_uchiha:{hair:['#262338','#1f1d2b','#2b2730'],m:['duck','spiky','long','wild'],f:['long','side','bob','long'],eye:'black',skin:[0,0,1],fit:'uchiha',cloth:['#2c3a66','#232c4e','#3a3348']},
@@ -33492,14 +33535,15 @@ function base(p){ // everything that never changes: from who somebody is
   const name=String(p.name||p.n||p.id||'x'),clan=p.clan&&CLANS[p.clan]?p.clan:Object.keys(CLANS).find(k=>new RegExp(' '+k.slice(5)+'$','i').test(name))||null,c=CLANS[clan]||{};
   const h=faceHash([p===S?'':p.growthId||p.cid||p.charId||'',name.split(' ')[0],clan||'',p.sex||'',p===S?S.face||0:p.face||0].join('|')),sex=p.sex==='f'?'f':p.sex==='m'?'m':(h>>>4&1)?'f':'m';
   const land=LAND[p.village||p.vil]||(p.village==='village_none'?'none':LAND[S&&S.village]||'none'),fam=mine(p)?faceHash((S.lineage||'')+'|'+(S.name||'').split(' ').slice(1).join(' ')+S.clan):h;
-  const o={h,sex,village:land,style:pick(c[sex]||(sex==='f'?F:M),h,2),hair:pick(c.hair||(land==='cloud'?ANY.concat(['#efe6c8','#e0c67a']):(h>>>21)%3?DARK:ANY),h,6),shirt:pick(c.cloth||['#2f3c60','#5a4a3c','#4a5a44','#6e3a3a','#4a4458','#3f5a68'],h,9),eye:c.eye||pick(['brown','black','brown','grey','green','blue'],h,12)};
+  const few=c[sex]||(sex==='f'?F:M),q=sex==='f'?1:0,styles=p.hv||S&&S.hv?few.concat(MORE[clan]?MORE[clan][q]:(q?F2:M2).concat(land==='cloud'?['locs','afro','braids']:[])):few;
+  const o={h,sex,village:land,style:pick(styles,h,2),hair:pick(c.hair||(land==='cloud'?ANY.concat(['#efe6c8','#e0c67a']):(h>>>21)%3?DARK:ANY),h,6),shirt:pick(c.cloth||['#2f3c60','#5a4a3c','#4a5a44','#6e3a3a','#4a4458','#3f5a68'],h,9),eye:c.eye||pick(['brown','black','brown','grey','green','blue'],h,12)};
   if(c.tone)o.skinTone=pick(c.tone,fam,3);else o.skin=pick(c.skin||LSKIN[land]||[0,0,1,1,2,3],fam,3);
   if(c.wide)o.wide=1;if(c.marks)o.marks=c.marks;if(c.fang)o.fang=1;if(c.glasses)o.glasses=1;o.fit=c.fit;o.hairy=c.beard;return o;}
 /* a look somebody chose for themselves (facemaker.js): p.av. It comes out of a save, so only what's known gets through */
-const HEX=/^#[0-9a-f]{6}$/i,PICKS={beard:['none','stubble','full'],marks:['none','swirl','fangs','dots','whisk','gills'],scar:['none','cheek','nose','eye']};
+const HEX=/^#[0-9a-f]{6}$/i,PICKS={dye:['none','streak','tips'],beard:['none','stubble','full'],marks:['none','swirl','fangs','dots','whisk','gills'],scar:['none','cheek','nose','eye']};
 function chosen(av){const a={};if(!av||typeof av!=='object')return a;
   const own=(o,k)=>(typeof k==='string'||typeof k==='number')&&Object.prototype.hasOwnProperty.call(o,k);
-  if(own(H,av.style)&&av.style!=='baby')a.style=av.style;for(const k of ['hair','shirt'])if(HEX.test(av[k]))a[k]=av[k];
+  if(own(H,av.style)&&av.style!=='baby')a.style=av.style;for(const k of ['hair','hair2','shirt'])if(HEX.test(av[k]))a[k]=av[k];
   if(own(SKIN,av.skin)&&SKIN[+av.skin])a.skin=+av.skin;else if(Array.isArray(av.tone)&&av.tone.length===2&&av.tone.every(c=>HEX.test(c)))a.tone=av.tone.slice();
   if(own(EYES,av.eye)||HEX.test(av.eye))a.eye=av.eye;for(const k in PICKS)if(PICKS[k].includes(av[k]))a[k]=av[k];
   for(const k of ['glasses','mask','band'])if(av[k]===0||av[k]===1)a[k]=av[k];return a;}
@@ -33511,7 +33555,7 @@ function look(p,x){x=x||{};const me=p===S,o=base(p),h=o.h,ws=year()<0||!!has(()=
   if(o.sex==='f'&&o.fit==='uchiha')o.fit=(h>>>12)%2?'robe':null; // the high collar hides a small chin
   Object.assign(o,KNOWN[p.cid||p.id]);
   const av=chosen(x.av!==undefined?x.av:p.av),own=!me&&!p.av&&mine(p)&&(/^(Mother|Father)$|brother|sister/i.test(p.role||'')||(S.kids||[]).includes(p))?chosen(S.av):{}; // the family you were born into and your children share your skin
-  if(av.style)o.style=av.style;if(av.hair)o.hair=av.hair;if(av.shirt)o.shirt=av.shirt;if(av.eye&&!DO.test(o.eye))o.eye=av.eye;if(av.marks)o.marks=av.marks==='none'?null:av.marks;if(av.glasses!=null)o.glasses=av.glasses;
+  if(av.style)o.style=av.style;if(av.hair)o.hair=av.hair;if(av.dye&&av.dye!=='none'){o.dye=av.dye;o.hair2=av.hair2||'#d8394a';}if(av.shirt)o.shirt=av.shirt;if(av.eye&&!DO.test(o.eye))o.eye=av.eye;if(av.marks)o.marks=av.marks==='none'?null:av.marks;if(av.glasses!=null)o.glasses=av.glasses;
   for(const q of [own,av]){if(q.skin!=null){o.skin=q.skin;delete o.skinTone;}else if(q.tone)o.skinTone=q.tone;}
   const rank=me?RANK_IDX[S.rank]||0:p.rank&&RANK_IDX[p.rank]!=null?RANK_IDX[p.rank]:null,fighter=rank!=null?rank>=2:p.ninja!=null?!!p.ninja:(h>>>15)%10<7;
   const kage=me?S.rank==='kage':p.rank==='kage',grown=o.age>=12;
@@ -60454,11 +60498,12 @@ You don’t know. That’s the awful thing about it.
 
 /* ---------- Make your own face (facemaker.js) ----------
    On the page for a new life, and at any time in the game (☰ Menu, or a tap on your own face at the top). It costs nothing and changes nothing but the picture.
-   S.av = {style, hair, skin | tone, eye, beard, marks, glasses, scar, mask, band, shirt}: only what's been chosen; AVATAR.chosen() checks it, AVATAR.look() draws it.
+   S.av = {style, hair, dye, hair2, skin | tone, eye, beard, marks, glasses, scar, mask, band, shirt}: only what's been chosen; AVATAR.chosen() checks it, AVATAR.look() draws it.
    Eye powers, wounds, grey hair and the clothes of a rank come from the life itself and always win. An heir keeps the face they had as a child. */
 var FACEMAKER=(function(){
-  var STYLE={spiky:'Spiky',duck:'Swept back',crop:'Short',wild:'Mane',tail:'Tied up',long:'Long',side:'Over one eye',bob:'Bob',buns:'Buns'},
-    HAIR=[['#1f1d2b','Black'],['#3a2a26','Dark brown'],['#5a3b2c','Brown'],['#8a5a34','Chestnut'],['#c9a25a','Sand'],['#f0d98c','Blond'],['#a5432f','Rust red'],['#d8394a','Red'],['#e08aa8','Pink'],['#7b5cb8','Violet'],['#3b4f8f','Blue'],['#3f7a5a','Green'],['#a9aeba','Silver'],['#efecf2','White']],
+  var STYLE={spiky:'Spiky',messy:'Messy',crop:'Short',buzz:'Shaved',slick:'Combed back',undercut:'Shaved sides',mohawk:'Crest',duck:'Swept back',wild:'Mane',side:'Over one eye',bowl:'Bowl cut',curls:'Curls',afro:'Afro',locs:'Locs',tail:'Tied up',knot:'Top knot',half:'Half up',long:'Long',waves:'Waves',hime:'Straight fringe',bob:'Bob',buns:'Buns',twin:'Two tails',braid:'One plait',braids:'Two plaits'},STYLES=Object.keys(STYLE),
+    HAIR=[['#1f1d2b','Black'],['#2b3040','Blue-black'],['#3a2a26','Dark brown'],['#5a3b2c','Brown'],['#8a5a34','Chestnut'],['#b5653f','Copper'],['#a5432f','Rust red'],['#d8394a','Red'],['#7d1424','Dark red'],['#e08aa8','Pink'],['#d76fd0','Magenta'],['#7b5cb8','Violet'],['#3b4f8f','Blue'],['#4aa0d8','Light blue'],['#3aa0a8','Teal'],['#3f7a5a','Green'],['#9ac05a','Light green'],['#c9a25a','Sand'],['#f0d98c','Blond'],['#e8dcc0','Pale blond'],['#a9aeba','Silver'],['#efecf2','White']],
+    DYE=[['none','None'],['streak','A streak'],['tips','The tips']],
     EYE=[['brown','Brown'],['black','Black'],['blue','Blue'],['green','Green'],['teal','Teal'],['violet','Violet'],['gold','Gold'],['grey','Grey'],['#b3323c','Red']],
     SKINS=['Very light','Light','Tanned','Brown','Dark'],
     SHIRT=[['#2f3c60','Navy'],['#4a5a44','Moss'],['#6e3a3a','Wine'],['#a8433a','Red'],['#c9782f','Orange'],['#5a4a3c','Earth'],['#4a4458','Plum'],['#3f5a68','Slate'],['#2a2730','Black'],['#e4ddd0','White']],
@@ -60482,7 +60527,7 @@ var FACEMAKER=(function(){
         '<button type="button" class="btn" data-fm="dice|1">🎲 Surprise me</button><button type="button" class="btn" data-fm="born|1"'+(Object.keys(av).length?'':' disabled')+'>↺ As you were born</button>'+(shut?'<button type="button" class="btn pri" data-fm="open|1">✏️ Make your own</button>':'')+'</div></div>';
       if(shut){box.innerHTML=out;bind();return;}
       out+='<div class="fm-t" role="tablist">'+TAB.map(function(q){return '<button type="button" role="tab" class="'+(tab===q[0]?'on':'')+'" aria-selected="'+(tab===q[0])+'" data-fm="tab|'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div><div class="fm-b">';
-      if(tab==='hair')out+='<div class="fm-s">'+AVATAR.styles.map(function(k){var a=Object.assign({},av,{style:k}),on=o.style===k;return '<button type="button" class="'+(on?'on':'')+'" data-fm="style|'+k+'" aria-pressed="'+on+'">'+face(a,'fm-th',Math.max(16,age))+'<span>'+(STYLE[k]||k)+'</span></button>';}).join('')+'</div>'+h('Colour')+dots('hair',HAIR,o.hair)+(o.sex==='m'?h('Beard')+'<div class="iv-r">'+BEARD.map(function(q){return chip('beard',q[0],q[1],av.beard===q[0]);}).join('')+'</div><p class="muted">It grows from 17 on, a full one from 18.</p>':'');
+      if(tab==='hair')out+='<div class="fm-s">'+STYLES.map(function(k){var a=Object.assign({},av,{style:k}),on=o.style===k;return '<button type="button" class="'+(on?'on':'')+'" data-fm="style|'+k+'" aria-pressed="'+on+'">'+face(a,'fm-th',Math.max(16,age))+'<span>'+(STYLE[k]||k)+'</span></button>';}).join('')+'</div>'+h('Colour')+dots('hair',HAIR,o.hair)+(o.style==='buzz'?'':h('A second colour')+'<div class="iv-r">'+DYE.map(function(q){return chip('dye',q[0],q[1],(av.dye||'none')===q[0]);}).join('')+'</div>'+(o.dye?'<div style="margin-top:8px">'+dots('hair2',HAIR,o.hair2)+'</div>':''))+(o.sex==='m'?h('Beard')+'<div class="iv-r">'+BEARD.map(function(q){return chip('beard',q[0],q[1],av.beard===q[0]);}).join('')+'</div><p class="muted">It grows from 17 on, a full one from 18.</p>':'');
       else if(tab==='face'){
         out+=h('Skin')+dots('skin',AVATAR.SKIN.map(function(s,i){return [i,SKINS[i],s[0]];}),o.skinTone?'tone':o.skin)+h('Eyes');
         out+=E.power()?'<p class="muted">'+E.power()+'</p>':dots('eye',EYE.map(function(q){return [q[0],q[1],AVATAR.EYES[q[0]]||q[0]];}),o.eye);
@@ -60494,8 +60539,8 @@ var FACEMAKER=(function(){
       box.innerHTML=out+'</div>';bind();}
     function put(k,v){var av=Object.assign({},E.get()||{});
       if(k==='skin'){delete av.tone;av.skin=+v;}else av[k]=/^(glasses|mask|band)$/.test(k)?+v:v;E.set(av);}
-    function dice(){var p=person(),L=AVATAR.styles.filter(function(k){return p.sex==='f'||k!=='buns';}),av={style:pick(L),hair:pick(HAIR)[0],skin:Math.floor(Math.random()*5),eye:pick(EYE)[0],shirt:pick(SHIRT)[0]};
-      if(p.sex==='m')av.beard=pick(['none','none','stubble','full']);if(Math.random()<.2)av.scar=pick(SCAR)[0];if(Math.random()<.12)av.marks=pick(MARKS)[0];if(Math.random()<.08)av.mask=1;E.set(av);}
+    function dice(){var p=person(),L=STYLES.filter(function(k){return p.sex==='f'?k!=='buzz'&&k!=='mohawk':!/^(buns|twin|braids)$/.test(k);}),av={style:pick(L),hair:pick(HAIR)[0],skin:Math.floor(Math.random()*5),eye:pick(EYE)[0],shirt:pick(SHIRT)[0]};
+      if(p.sex==='m')av.beard=pick(['none','none','stubble','full']);if(Math.random()<.2){av.dye=pick(['streak','tips']);av.hair2=pick(HAIR)[0];}if(Math.random()<.2)av.scar=pick(SCAR)[0];if(Math.random()<.12)av.marks=pick(MARKS)[0];if(Math.random()<.08)av.mask=1;E.set(av);}
     function bind(){
       Array.prototype.forEach.call(box.querySelectorAll('[data-fm]'),function(b){b.onclick=function(ev){ev.preventDefault();var a=b.getAttribute('data-fm'),i=a.indexOf('|'),k=a.slice(0,i),v=a.slice(i+1);
         if(k==='age')age=+v;else if(k==='tab')tab=v;else if(k==='open'){shut=false;k='tab';v=tab;}else if(k==='dice')dice();else if(k==='born')E.set(null);else put(k,v);
@@ -60509,17 +60554,17 @@ var FACEMAKER=(function(){
   var _oc=openCreate;openCreate=function(){
     var r=_oc.apply(this,arguments);PICK=null;ON=false;if(HEADLESS)return r;var n=$('c-name');if(!n||!n.insertAdjacentHTML)return r;
     var lab=n.previousElementSibling;(lab||n).insertAdjacentHTML('beforebegin','<div class="lbl">Your face</div><div class="fm" id="c-face"></div>');ON=true;
-    function who(){return {name:(n.value||'').trim()||'Nameless',clan:$('c-clan').value,sex:$('c-sex').value,village:$('c-vil').value,ninja:1,rank:'genin'};}
+    function who(){return {name:(n.value||'').trim()||'Nameless',clan:$('c-clan').value,sex:$('c-sex').value,village:$('c-vil').value,ninja:1,rank:'genin',hv:1};}
     var redraw=editor($('c-face'),{who:who,age:16,shut:true,get:function(){return PICK;},set:function(v){PICK=v;},power:function(){return born($('c-clan').value);}});
     n.addEventListener('change',redraw);['c-sex','c-clan','c-vil'].forEach(function(id){var e=$(id);if(e)e.addEventListener('change',function(){setTimeout(redraw,0);});});return r;};
   var _nl=newLife;newLife=function(o){
-    var on=ON,mine=o&&o.av||PICK,r=_nl.apply(this,arguments);ON=false;PICK=null;if(!S)return r;
-    if(on)S.av=AVATAR.keep({name:o.name,clan:o.clan,sex:o.sex,village:o.village,ninja:1,av:mine});   // exactly the face from the page
+    var on=ON,mine=o&&o.av||PICK,r=_nl.apply(this,arguments);ON=false;PICK=null;if(!S)return r;S.hv=1;                                         // everybody in this life may have the newer hair
+    if(on)S.av=AVATAR.keep({name:o.name,clan:o.clan,sex:o.sex,village:o.village,ninja:1,hv:1,av:mine});   // exactly the face from the page
     else if(mine)S.av=AVATAR.chosen(mine);if(S.av){save();if(!HEADLESS)render();}return r;};
   /* the heir keeps the face they grew up with, and remembers yours */
   var _co=continueAs;continueAs=function(id){
     var old=S,k=(old.kids||[]).filter(function(x){return x.id===id;})[0],kid=null,par=null;try{kid=k&&AVATAR.keep(k);par=AVATAR.keep(old);}catch(e){SLERR(e,'facemaker');if(window.SL_DEBUG)throw e;}
-    var r=_co.apply(this,arguments);if(r===false||S===old||!S)return r;
+    var r=_co.apply(this,arguments);if(r===false||S===old||!S)return r;if(old.hv)S.hv=1;else delete S.hv;
     if(kid)S.av=kid;var p=(S.family||[]).filter(function(x){return x.id==='f_p1';})[0];if(p&&par)p.av=par;save();if(!HEADLESS)render();return r;};
   try{famAPI.continueAs=continueAs;}catch(e){SLERR(e,'facemaker');}
 
@@ -62869,15 +62914,15 @@ var GODEYES=(function(){
       d:function(c){K.say(c,'☀️','You open the eye all the way. For a moment there’s nothing but white.');},
       g:function(c){var d=hit(c,2.5,'',true);K.say(c,'🗡️','A line of light, quite quiet. {n} had a guard up. It’s got two halves now: '+d+'.');}},
     kokugan:{
-      a:function(c){var d=hit(c,path(0,c)?1.65:1.35);K.say(c,'🪨',K.pick(c,['You flick a pebble. It arrives as a boulder: ','Something tiny comes down over {n}. It isn’t tiny any more: ','A grain of sand, a wink, and a rock as big as a cart: '])+d+'.');},
+      a:function(c){var d=hit(c,path(0,c)?1.75:1.6);K.say(c,'🪨',K.pick(c,['You flick a pebble. It arrives as a boulder: ','Something tiny comes down over {n}. It isn’t tiny any more: ','A grain of sand, a wink, and a rock as big as a cart: '])+d+'.');},
       d:function(c,st){st.sly=1;K.say(c,'🐜','You’re suddenly as big as a thumb.');},
-      g:function(c,st){if(st.kept>0){var k=st.kept,d=hit(c,1.5+1.25*k);st.kept=0;K.say(c,'🍚','You undo the button of your pocket. Everything {n} has thrown comes back at once: '+d+'.');}else{K.say(c,'🍚','You hold your hand open and wait for something to fly.');st.cd.g=0;c.p.ch=Math.min(c.p.maxch,c.p.ch+Math.round(c.p.maxch*COST.g*.7));}}},
+      g:function(c,st){if(st.kept>0){var k=st.kept,d=hit(c,1.6+1.35*k);st.kept=0;K.say(c,'🍚','You undo the button of your pocket. Everything {n} has thrown comes back at once: '+d+'.');}else{K.say(c,'🍚','You hold your hand open and wait for something to fly.');st.cd.g=0;c.p.ch=Math.min(c.p.maxch,c.p.ch+Math.round(c.p.maxch*COST.g*.7));}}},
     tengoku:{
-      a:function(c,st){st.press=2;var d=hit(c,1.05);K.say(c,'⚓','{n} suddenly weighs as much as a house: '+d+'. Lifting an arm takes a while now.');},
+      a:function(c,st){st.press=2;var d=hit(c,.95);K.say(c,'⚓','{n} suddenly weighs as much as a house: '+d+'. Lifting an arm takes a while now.');},
       d:function(c){var d=hit(c,.55);K.say(c,'💨','You push, and everything goes: dust, stones, {n}. '+d+'.');},
       g:function(c,st){st.well=K.tough(c)?1:2;var d=hit(c,path(0,c)?1.7:1);K.say(c,'🕳️','The ground under {n} turns into a hole that isn’t one. Everything falls into it, and stays: '+d+'.');}},
     kagan:{
-      a:function(c,st){var d=hit(c,.75);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
+      a:function(c,st){var d=hit(c,.64);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
       d:function(c){K.say(c,'🌸','There are petals in the air, more and more of them.');}}
   };
   var SIGHT={
@@ -62927,7 +62972,7 @@ var GODEYES=(function(){
     after:function(c,st,r){
       Object.keys(st.cd).forEach(function(k){if(st.cd[k]>0)st.cd[k]--;});st.last=Math.round(r.p||0);
       if(st.slow>0){st.slow--;st.beat++;}if(st.well>0)st.well--;if(st.press>0)st.press--;
-      if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=.9;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
+      if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=1.3;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
         if(st.e==='nichirin'&&path(1,c)){var w=heal(c,.022);if(w)K.say(c,'☀️','The warmth does you good: +'+w+'.');}}
       if(st.e==='kagan'&&S.ot.l>=4){var h=heal(c,path(0,c)?.03:.015);if(h)K.say(c,'🌸','Something’s in blossom under your skin: +'+h+'.');}
       st.now='';st.soft=1;st.miss=0;st.grab=0;},

@@ -1,10 +1,11 @@
 /* ---------- Make your own face (facemaker.js) ----------
    On the page for a new life, and at any time in the game (☰ Menu, or a tap on your own face at the top). It costs nothing and changes nothing but the picture.
-   S.av = {style, hair, skin | tone, eye, beard, marks, glasses, scar, mask, band, shirt}: only what's been chosen; AVATAR.chosen() checks it, AVATAR.look() draws it.
+   S.av = {style, hair, dye, hair2, skin | tone, eye, beard, marks, glasses, scar, mask, band, shirt}: only what's been chosen; AVATAR.chosen() checks it, AVATAR.look() draws it.
    Eye powers, wounds, grey hair and the clothes of a rank come from the life itself and always win. An heir keeps the face they had as a child. */
 var FACEMAKER=(function(){
-  var STYLE={spiky:'Spiky',duck:'Swept back',crop:'Short',wild:'Mane',tail:'Tied up',long:'Long',side:'Over one eye',bob:'Bob',buns:'Buns'},
-    HAIR=[['#1f1d2b','Black'],['#3a2a26','Dark brown'],['#5a3b2c','Brown'],['#8a5a34','Chestnut'],['#c9a25a','Sand'],['#f0d98c','Blond'],['#a5432f','Rust red'],['#d8394a','Red'],['#e08aa8','Pink'],['#7b5cb8','Violet'],['#3b4f8f','Blue'],['#3f7a5a','Green'],['#a9aeba','Silver'],['#efecf2','White']],
+  var STYLE={spiky:'Spiky',messy:'Messy',crop:'Short',buzz:'Shaved',slick:'Combed back',undercut:'Shaved sides',mohawk:'Crest',duck:'Swept back',wild:'Mane',side:'Over one eye',bowl:'Bowl cut',curls:'Curls',afro:'Afro',locs:'Locs',tail:'Tied up',knot:'Top knot',half:'Half up',long:'Long',waves:'Waves',hime:'Straight fringe',bob:'Bob',buns:'Buns',twin:'Two tails',braid:'One plait',braids:'Two plaits'},STYLES=Object.keys(STYLE),
+    HAIR=[['#1f1d2b','Black'],['#2b3040','Blue-black'],['#3a2a26','Dark brown'],['#5a3b2c','Brown'],['#8a5a34','Chestnut'],['#b5653f','Copper'],['#a5432f','Rust red'],['#d8394a','Red'],['#7d1424','Dark red'],['#e08aa8','Pink'],['#d76fd0','Magenta'],['#7b5cb8','Violet'],['#3b4f8f','Blue'],['#4aa0d8','Light blue'],['#3aa0a8','Teal'],['#3f7a5a','Green'],['#9ac05a','Light green'],['#c9a25a','Sand'],['#f0d98c','Blond'],['#e8dcc0','Pale blond'],['#a9aeba','Silver'],['#efecf2','White']],
+    DYE=[['none','None'],['streak','A streak'],['tips','The tips']],
     EYE=[['brown','Brown'],['black','Black'],['blue','Blue'],['green','Green'],['teal','Teal'],['violet','Violet'],['gold','Gold'],['grey','Grey'],['#b3323c','Red']],
     SKINS=['Very light','Light','Tanned','Brown','Dark'],
     SHIRT=[['#2f3c60','Navy'],['#4a5a44','Moss'],['#6e3a3a','Wine'],['#a8433a','Red'],['#c9782f','Orange'],['#5a4a3c','Earth'],['#4a4458','Plum'],['#3f5a68','Slate'],['#2a2730','Black'],['#e4ddd0','White']],
@@ -28,7 +29,7 @@ var FACEMAKER=(function(){
         '<button type="button" class="btn" data-fm="dice|1">🎲 Surprise me</button><button type="button" class="btn" data-fm="born|1"'+(Object.keys(av).length?'':' disabled')+'>↺ As you were born</button>'+(shut?'<button type="button" class="btn pri" data-fm="open|1">✏️ Make your own</button>':'')+'</div></div>';
       if(shut){box.innerHTML=out;bind();return;}
       out+='<div class="fm-t" role="tablist">'+TAB.map(function(q){return '<button type="button" role="tab" class="'+(tab===q[0]?'on':'')+'" aria-selected="'+(tab===q[0])+'" data-fm="tab|'+q[0]+'">'+q[1]+'</button>';}).join('')+'</div><div class="fm-b">';
-      if(tab==='hair')out+='<div class="fm-s">'+AVATAR.styles.map(function(k){var a=Object.assign({},av,{style:k}),on=o.style===k;return '<button type="button" class="'+(on?'on':'')+'" data-fm="style|'+k+'" aria-pressed="'+on+'">'+face(a,'fm-th',Math.max(16,age))+'<span>'+(STYLE[k]||k)+'</span></button>';}).join('')+'</div>'+h('Colour')+dots('hair',HAIR,o.hair)+(o.sex==='m'?h('Beard')+'<div class="iv-r">'+BEARD.map(function(q){return chip('beard',q[0],q[1],av.beard===q[0]);}).join('')+'</div><p class="muted">It grows from 17 on, a full one from 18.</p>':'');
+      if(tab==='hair')out+='<div class="fm-s">'+STYLES.map(function(k){var a=Object.assign({},av,{style:k}),on=o.style===k;return '<button type="button" class="'+(on?'on':'')+'" data-fm="style|'+k+'" aria-pressed="'+on+'">'+face(a,'fm-th',Math.max(16,age))+'<span>'+(STYLE[k]||k)+'</span></button>';}).join('')+'</div>'+h('Colour')+dots('hair',HAIR,o.hair)+(o.style==='buzz'?'':h('A second colour')+'<div class="iv-r">'+DYE.map(function(q){return chip('dye',q[0],q[1],(av.dye||'none')===q[0]);}).join('')+'</div>'+(o.dye?'<div style="margin-top:8px">'+dots('hair2',HAIR,o.hair2)+'</div>':''))+(o.sex==='m'?h('Beard')+'<div class="iv-r">'+BEARD.map(function(q){return chip('beard',q[0],q[1],av.beard===q[0]);}).join('')+'</div><p class="muted">It grows from 17 on, a full one from 18.</p>':'');
       else if(tab==='face'){
         out+=h('Skin')+dots('skin',AVATAR.SKIN.map(function(s,i){return [i,SKINS[i],s[0]];}),o.skinTone?'tone':o.skin)+h('Eyes');
         out+=E.power()?'<p class="muted">'+E.power()+'</p>':dots('eye',EYE.map(function(q){return [q[0],q[1],AVATAR.EYES[q[0]]||q[0]];}),o.eye);
@@ -40,8 +41,8 @@ var FACEMAKER=(function(){
       box.innerHTML=out+'</div>';bind();}
     function put(k,v){var av=Object.assign({},E.get()||{});
       if(k==='skin'){delete av.tone;av.skin=+v;}else av[k]=/^(glasses|mask|band)$/.test(k)?+v:v;E.set(av);}
-    function dice(){var p=person(),L=AVATAR.styles.filter(function(k){return p.sex==='f'||k!=='buns';}),av={style:pick(L),hair:pick(HAIR)[0],skin:Math.floor(Math.random()*5),eye:pick(EYE)[0],shirt:pick(SHIRT)[0]};
-      if(p.sex==='m')av.beard=pick(['none','none','stubble','full']);if(Math.random()<.2)av.scar=pick(SCAR)[0];if(Math.random()<.12)av.marks=pick(MARKS)[0];if(Math.random()<.08)av.mask=1;E.set(av);}
+    function dice(){var p=person(),L=STYLES.filter(function(k){return p.sex==='f'?k!=='buzz'&&k!=='mohawk':!/^(buns|twin|braids)$/.test(k);}),av={style:pick(L),hair:pick(HAIR)[0],skin:Math.floor(Math.random()*5),eye:pick(EYE)[0],shirt:pick(SHIRT)[0]};
+      if(p.sex==='m')av.beard=pick(['none','none','stubble','full']);if(Math.random()<.2){av.dye=pick(['streak','tips']);av.hair2=pick(HAIR)[0];}if(Math.random()<.2)av.scar=pick(SCAR)[0];if(Math.random()<.12)av.marks=pick(MARKS)[0];if(Math.random()<.08)av.mask=1;E.set(av);}
     function bind(){
       Array.prototype.forEach.call(box.querySelectorAll('[data-fm]'),function(b){b.onclick=function(ev){ev.preventDefault();var a=b.getAttribute('data-fm'),i=a.indexOf('|'),k=a.slice(0,i),v=a.slice(i+1);
         if(k==='age')age=+v;else if(k==='tab')tab=v;else if(k==='open'){shut=false;k='tab';v=tab;}else if(k==='dice')dice();else if(k==='born')E.set(null);else put(k,v);
@@ -55,17 +56,17 @@ var FACEMAKER=(function(){
   var _oc=openCreate;openCreate=function(){
     var r=_oc.apply(this,arguments);PICK=null;ON=false;if(HEADLESS)return r;var n=$('c-name');if(!n||!n.insertAdjacentHTML)return r;
     var lab=n.previousElementSibling;(lab||n).insertAdjacentHTML('beforebegin','<div class="lbl">Your face</div><div class="fm" id="c-face"></div>');ON=true;
-    function who(){return {name:(n.value||'').trim()||'Nameless',clan:$('c-clan').value,sex:$('c-sex').value,village:$('c-vil').value,ninja:1,rank:'genin'};}
+    function who(){return {name:(n.value||'').trim()||'Nameless',clan:$('c-clan').value,sex:$('c-sex').value,village:$('c-vil').value,ninja:1,rank:'genin',hv:1};}
     var redraw=editor($('c-face'),{who:who,age:16,shut:true,get:function(){return PICK;},set:function(v){PICK=v;},power:function(){return born($('c-clan').value);}});
     n.addEventListener('change',redraw);['c-sex','c-clan','c-vil'].forEach(function(id){var e=$(id);if(e)e.addEventListener('change',function(){setTimeout(redraw,0);});});return r;};
   var _nl=newLife;newLife=function(o){
-    var on=ON,mine=o&&o.av||PICK,r=_nl.apply(this,arguments);ON=false;PICK=null;if(!S)return r;
-    if(on)S.av=AVATAR.keep({name:o.name,clan:o.clan,sex:o.sex,village:o.village,ninja:1,av:mine});   // exactly the face from the page
+    var on=ON,mine=o&&o.av||PICK,r=_nl.apply(this,arguments);ON=false;PICK=null;if(!S)return r;S.hv=1;                                         // everybody in this life may have the newer hair
+    if(on)S.av=AVATAR.keep({name:o.name,clan:o.clan,sex:o.sex,village:o.village,ninja:1,hv:1,av:mine});   // exactly the face from the page
     else if(mine)S.av=AVATAR.chosen(mine);if(S.av){save();if(!HEADLESS)render();}return r;};
   /* the heir keeps the face they grew up with, and remembers yours */
   var _co=continueAs;continueAs=function(id){
     var old=S,k=(old.kids||[]).filter(function(x){return x.id===id;})[0],kid=null,par=null;try{kid=k&&AVATAR.keep(k);par=AVATAR.keep(old);}catch(e){if(window.SL_DEBUG)throw e;}
-    var r=_co.apply(this,arguments);if(r===false||S===old||!S)return r;
+    var r=_co.apply(this,arguments);if(r===false||S===old||!S)return r;if(old.hv)S.hv=1;else delete S.hv;
     if(kid)S.av=kid;var p=(S.family||[]).filter(function(x){return x.id==='f_p1';})[0];if(p&&par)p.av=par;save();if(!HEADLESS)render();return r;};
   try{famAPI.continueAs=continueAs;}catch(e){}
 
