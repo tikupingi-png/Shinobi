@@ -33,7 +33,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - **Path: Root.** roots heal you while they drink → part of the store goes to your friends → who's fallen gets up once, out of the store
 - **Only this eye, the garden (the player, 2 January):**
   - **Seeds grow twice as fast,** from birth on, wherever you plant them.
-  - **From the first fruit on you've got a garden of your own** on a piece of land behind the door. A God Tree in there doesn't need a planet: no star dies for it, and no defenders come.
+  - **From the first fruit on you've got a garden of your own** on a piece of land behind the door. A God Tree in there doesn't need a planet: no world dies for it, and no defenders come.
   - **Every fruit still needs an Ōtsutsuki who's given to the tree.** That never changes. It can be one you've beaten on a raid, somebody old who offers it, or your partner. Grown-ups only.
   - It starts with one tree, two at the third fruit, three at the tenth. You look after them every year: a neglected one dries up, and others of the clan come to steal.
 
@@ -236,7 +236,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 | 1, birth | see a person's past and skills at a glance |
 | 2, childhood | know the next move before they make it |
 | 3, about fifteen | weaker people stop wanting to hurt you |
-| 4, a real fight or a loss | see any place on this star |
+| 4, a real fight or a loss | see any place on this world |
 | 5, 1st fruit | ordinary enemies won't raise a hand against you |
 | 6, 2nd fruit | some of them stand in front of you |
 | 7, 3rd fruit | people believe what you say about somebody |
@@ -410,7 +410,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 
 | | Trunk |
 |---|---|
-| 1, birth | feel everybody of the clan, on any star |
+| 1, birth | feel everybody of the clan, on any world |
 | 2, childhood | lower ones can't raise a hand against you |
 | 3, about fifteen | borrow a dead forebear's eye for one fight |
 | 4, a real fight or a loss | take a power back, or give one as a reward |
@@ -421,7 +421,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 | 9, 10th fruit | an Ōtsutsuki you've beaten leaves you their eye |
 | 10, 25th fruit | **Senzo Kōrin, descent of the forebears:** everybody who ever ate a fruit comes into you, for one blow |
 
-- **Path: Rule.** call the clan to one star → judge a quarrel, and it's settled → spare a planet, and nobody may touch it
+- **Path: Rule.** call the clan to one world → judge a quarrel, and it's settled → spare a planet, and nobody may touch it
 - **Path: Remember.** a forebear teaches you one jutsu → see how they died → one of them tells you not to do it
 - **How you come to it:** only by birth, by marriage into it for your children, or by taking the seat. The forebears have a will of their own, and some of them don't like you.
 

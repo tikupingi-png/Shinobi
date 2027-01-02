@@ -47,21 +47,21 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 
 | | **Stranded** | **Wandering** |
 |---|---|---|
-| Where | On the Earth, among the shinobi | On a star, with the clan, and every few years on another one |
+| Where | On the Earth, among the shinobi | On a world, with the clan, and every few years on another one |
 | Your life | Village, academy, teams, missions, or land of your own in the Warring States | No village, no ranks, no missions. You've got your parents, your partner and the door. |
-| Every year | like everybody else, with a secret | The star you're on: its land, what lives there, the tree that's growing, somebody you aren't supposed to like |
-| What you decide | who may know | harvest this star, leave it alone, or stay behind for somebody |
-| How you get strong | training, missions | the stars themselves: each one teaches something and costs something |
+| Every year | like everybody else, with a secret | The world you're on: its land, what lives there, the tree that's growing, somebody you aren't supposed to like |
+| What you decide | who may know | harvest this world, leave it alone, or stay behind for somebody |
+| How you get strong | training, missions | the worlds themselves: each one teaches something and costs something |
 
 - **Who:** the sky can be born either way. The moon's people are born on the Earth or up in the castle, and they only wander once they've found the old door.
 - **Crossing over:** a wanderer can come down to the Earth at any time and stay. Then the night of the landing comes, and the life goes on as a stranded one. Somebody stranded can find the way out again, late and with effort.
-- **The Earth goes on without you.** The years run on there. Whoever comes back after ten years on the heavy star finds people older, dead, or at war.
+- **The Earth goes on without you.** The years run on there. Whoever comes back after ten years on the heavy world finds people older, dead, or at war.
 - **Chosen how:** it's dealt at birth by the spin together with the branch, and a spin can change it. The code lets you pick.
 - **Heirs:** a child is born where you are then.
 
 ## Always in twos, and the ranks (the player, 2 January)
 
-- **Two are sent to every star.** The lower one is meant to feed the tree, the higher one watches and eats the fruit (canon). Whoever is higher is never sacrificed.
+- **Two are sent to every world.** The lower one is meant to feed the tree, the higher one watches and eats the fruit (canon). Whoever is higher is never sacrificed.
 - **At birth** you're dealt a place. Born low: nobody tells you what you're for, you find out. Born high: they tell you early, and the other one is the only friend you have.
 - **Ways out:** climb above your partner, feed them, feed yourself, plant nothing, or run away together. Running away is how you end up stranded on the Earth.
 
@@ -70,9 +70,9 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 | Rank | How you get there | What it brings |
 |---|---|---|
 | 1 芽 The bud | birth | **an eye of your own**, flying, drinking chakra (Thirst) |
-| 2 枝 The branch | your first star | hair needles, the door (Yomotsu Hirasaka) |
+| 2 枝 The branch | your first world | hair needles, the door (Yomotsu Hirasaka) |
 | 3 幹 The trunk | a harvest, or a duel for somebody’s place | All-Killing Ash Bones, Eighty Gods Vacuum Attack |
-| 4 冠 The crown | several stars, and the others agree | Rinnegan. Nobody may choose you for the tree any more. |
+| 4 冠 The crown | several worlds, and the others agree | Rinnegan. Nobody may choose you for the tree any more. |
 | 5 神 The divine | maxed out | the full divine technique (Shinjutsu) of your eye |
 
 The moon's people have got ranks of their own, without harvests: guard, puppeteer, keeper of the vessel (Tenseigan), Hamura's voice. At the top they get a divine technique, too.
@@ -80,7 +80,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 **Divine techniques (Shinjutsu). The player: "Every Otsutsuki should have their own, if they're maxed out."**
 
 - **Everybody at the top has one, and it's only theirs.** That goes for you, for both branches, and for the others of the clan. In one world no technique exists twice.
-- **The eye is there from birth, the full Shinjutsu isn't.** What you've done with your life decides what the great one of your eye turns into: the stars you harvested or spared, who you lost, how you fight.
+- **The eye is there from birth, the full Shinjutsu isn't.** What you've done with your life decides what the great one of your eye turns into: the worlds you harvested or spared, who you lost, how you fight.
 - **It isn't inherited.** Your child is born with a different eye.
 - **You give it its name.**
 - **Much stronger than a Mangekyō, and nearly free (the player):** "it cannot be like Mangekyou Sharingan abilities. Needs to be stronger. And basically didn't have that much cost to use it."
@@ -100,7 +100,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 - **The biggest jump in the whole game.** Training makes you a little better every year. A fruit makes you somebody else in one night: health, chakra and damage far above any Kage, a new look (horns, a white robe, a mark on the forehead), and your eye opens one step further.
 - **There's no upper limit (the player: Shibai ate about fifty, and ascended).** From the fourth on every fruit still makes you stronger, and takes something that makes you a person: you stop sleeping, food has no taste, you don't feel the cold, you forget a name.
   Which fruit opens what is in the table of the ten levels below. With 50 **you can ascend, as Shibai did:** you put your body down like a coat. It's an ending of its own, the rarest in the game. Your heirs find the coat.
-- **Fifty don't fit into one ordinary life**, and that's the point. You only get there by wandering, with the slow time at the black star, and with fifty stars you've emptied. The game counts them, and remembers each by name.
+- **Fifty don't fit into one ordinary life**, and that's the point. You only get there by wandering, with the slow time at the black hole, and with farms that bear fruit for generations. The game counts them, and remembers each by name.
 - **One fruit makes you stronger than any Kage (decided by the player, 2 January).** Any Kage, Hashirama included, with any eye, even a small one. The rest is measured from there (suggestion):
   | Fruits | Who can still stand up to you |
   |---|---|
@@ -111,22 +111,22 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   | 5 | **Naruto and Sasuke together**, and Kaguya |
   | 10 | **Hagoromo**, the Sage of Six Paths himself |
   | 25 and more | only others of the clan, with as many fruits as you |
-- **Raiding the Earth, and the great enemies (the player: "the enemies are going to be Prime Naruto, [Ha]goromo even", "I mean if you raid the planet").** The Earth is one of the planets a wanderer can raid, and the best defended of them all. Who lives there quietly isn't attacked by anybody: they only stand up when somebody comes to take the star.
-  - **A raid in five steps:** you choose the star and the time, you land, you plant the tree, you hold it until the fruit's ripe, and you take the fruit. The defenders come in waves while it's growing: first scouts, then armies, then the great names of that time. Your partner holds one side, you hold the other.
+- **Raiding the Earth, and the great enemies (the player: "the enemies are going to be Prime Naruto, [Ha]goromo even", "I mean if you raid the planet").** The Earth is one of the planets a wanderer can raid, and the best defended of them all. Who lives there quietly isn't attacked by anybody: they only stand up when somebody comes to take the world.
+  - **A raid in five steps:** you choose the world and the time, you land, you plant the tree, you hold it until the fruit's ripe, and you take the fruit. The defenders come in waves while it's growing: first scouts, then armies, then the great names of that time. Your partner holds one side, you hold the other.
   - **You can stop at every step:** pull the tree out again, make peace, or leave without the fruit.
   - **Every defender has a reason and a story:**
   - **Who comes depends on when you land (decided by the player: "all of these characters. Ashura, Indra, depends on what time you go there").**
 
     | When you come to the Earth | Who stands against you |
     |---|---|
-    | The time of the tree, about a thousand years before the villages | **Kaguya**, who'd like to keep this star for herself. She was sent here once, like you. |
+    | The time of the tree, about a thousand years before the villages | **Kaguya**, who'd like to keep this world for herself. She was sent here once, like you. |
     | The time of the Sage | **Hagoromo and Hamura**, both alive and young. Later the sons: **Indra** alone, **Ashura** with everybody he's ever helped, or both of them, if you've managed to make them stop quarrelling. |
     | The Warring States | **Hashirama and Madara** side by side, Tobirama, Izuna |
     | The villages, up to Year 78 | the five Kage of that year: Hiruzen in his prime, the Third Raikage, Minato, later Might Guy |
     | From Year 79 | **Naruto and Sasuke** at their best, and everybody who's still alive |
 
     The strength in the table above holds for all of them. Somebody from the same family comes more than once: whoever has fought Indra and Ashura recognises them in Madara and Hashirama, and in Sasuke and Naruto. They don't know why they dislike you so much.
-  - **The time of the tree and the time of the Sage are new.** They aren't a whole life with a village, they're a place you land in as a wanderer, with its own people and its own story. Time only ever runs forwards: who leaves for the black star comes back later, never earlier.
+  - **The time of the tree and the time of the Sage are new.** They aren't a whole life with a village, they're a place you land in as a wanderer, with its own people and its own story. Time only ever runs forwards: who leaves for the black hole comes back later, never earlier.
   - **Naruto talks first**, and means it. He asks what your partner's called. You can answer, and it changes the fight. If he's your friend or your brother, it's the hardest scene in the game.
   - **After his own time Hagoromo is dead**, so he doesn't come walking. He's waiting inside the tree, at the lake, when you reach for the fruit. He fights with all nine beasts' chakra and Truth-Seeking Balls, and he's tired of having to do this to his own family for the second time.
   - **Several stages each**, with jutsu of their own. They learn from what you've shown them, and they've got powers of their own.
@@ -136,13 +136,13 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 
   | Way | How | What it brings with it |
   |---|---|---|
-  | **Raid** | take a star, plant, hold it, harvest | the defenders of that world |
+  | **Raid** | take a world, plant, hold it, harvest | the defenders of that world |
   | **Steal** | from the tree of another pair, before they pick it | they come after you, for years |
   | **Win it** | beat an Ōtsutsuki who's carrying one | their partner remembers your face |
-  | **A reward** | rise in rank at the black star, and the elders give you one | you owe them, and they'll ask |
+  | **A reward** | rise in rank at the black hole, and the elders give you one | you owe them, and they'll ask |
   | **Inherit** | from a parent, a partner or a teacher who kept theirs for you | it's only there once they're gone |
-  | **Find** | on a dead star there's sometimes one left, on a half rotten tree | it's old: the boost is the same, but you dream what the tree has seen |
-  | **A conquered world** | keep the star instead of emptying it, and let one tree after another grow there | the people who live under you |
+  | **Find** | on a dead world there's sometimes one left, on a half rotten tree | it's old: the boost is the same, but you dream what the tree has seen |
+  | **A conquered world** | keep the world instead of emptying it, and let one tree after another grow there | the people who live under you |
   | **Your own dimension** | hide a Ten-Tails or a tree behind your door, as Isshiki did | it has to be fed, and nobody may find it |
   | **The garden** | only with the God Tree eye | an Ōtsutsuki for each fruit |
 
@@ -152,11 +152,11 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 
   | | A conquered world | Your own dimension | The garden (only Shinjugan) |
   |---|---|---|---|
-  | From when | the first star you've beaten | the 3rd fruit, when you've got a door of your own | the 1st fruit |
+  | From when | the first world you've beaten | the 3rd fruit, when you've got a door of your own | the 1st fruit |
   | Trees at once | one for each world you hold | one | up to three |
   | How fast | normal | slow, there's no planet feeding it | twice as fast |
   | What you look after | the people: a governor, taxes, mercy or fear. They can rise up, and their sages look for a way to burn the tree. | the Ten-Tails: it gets hungry, and it gets stronger than you'd like | the trees, every year |
-  | Who comes | rebels, and other pairs who want the star | only somebody who finds the door | thieves of the clan |
+  | Who comes | rebels, and other pairs who want the world | only somebody who finds the door | thieves of the clan |
 
   - You can hold several worlds and so build a realm of your own. Your heirs inherit it, together with everybody who hates it.
   - You can set a world free again. They remember that as well.
@@ -271,13 +271,13 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 
 These belong to somebody already. They come from Shibai, a player only gets one if their life fits it unusually well.
 
-## The black star: where the clan lives (the player, 2 January)
+## The black hole: where the clan lives (the player, 2 January)
 
-- In the middle of all the stars there's a hole that swallows light. That's our galaxy's black hole, and the clan's seat stands on its edge. In the game they call it the black star, nobody says "galaxy".
+- In the middle of all the worlds there's a hole that swallows light. That's our galaxy's black hole, and the clan's seat stands on its edge. 
 - **Time runs slowly there.** One year at the edge is five on the Earth. Every visit costs you the people you left behind, and that's the real price of a rank.
-- **What's there:** the hall where the pairs are put together, the market where stars are given out, the trunk of the first tree, and the empty robe that Shibai left when he didn't need a body any more.
+- **What's there:** the hall where the pairs are put together, the market where worlds are given out, the trunk of the first tree, and the empty robe that Shibai left when he didn't need a body any more.
 - **Who's there:** Momoshiki and Kinshiki as a pair (Kinshiki is the lower one, and knows it), and others of our own. Nobody's friendly for nothing.
-- **What you can do:** ask for a star, change your partner, fight for a rank, steal a seed, speak for the Earth, or break with them all.
+- **What you can do:** ask for a world, change your partner, fight for a rank, steal a seed, speak for the Earth, or break with them all.
 
 ## People of our own, and who you can court (the player, 2 January: "OC characters like Tsuki Princess, that you can court")
 
@@ -286,10 +286,10 @@ All of them are ours, with their own names, faces and stories. Nobody's a prize:
 | Who | Where | What they're like | What stands between you |
 |---|---|---|---|
 | **Tsukihime, the Moon Princess** | the castle on the moon | The last one who still lays the table with the puppets, for forty people who aren't coming. Polite, funny without noticing, has never met rain. | If she leaves, nobody guards the vessel. You stay up there, she comes down, or you see each other once a month, when the moon's full. |
-| **Hoshimaru** | the black star | Hands out the stars in the market and knows what every one of them costs. Gambles with people who cheat, because it's more honest. | His list has your name on it, as food for a tree. He hasn't told you. |
-| **Akane of the red star** | Mars | Grew up on a star that was marked for harvest. Builds wells in a desert and doesn't believe in you. | You were sent to plant the tree there. |
+| **Hoshimaru** | the black hole | Hands out the worlds in the market and knows what every one of them costs. Gambles with people who cheat, because it's more honest. | His list has your name on it, as food for a tree. He hasn't told you. |
+| **Akane** | the desert world | Grew up on a world that was marked for harvest. Builds wells in a desert and doesn't believe in you. | You were sent to plant the tree there. |
 | **Shirogane** | wandering | Was the lower one of a pair, and ran. Sleeps with one eye open, cooks terribly. | Somebody's been sent to bring them back. It may be your partner. |
-| **Lady Kasa** | the black star | High rank, second fruit, hasn't laughed for three hundred years of other people's time. You make her laugh by mistake. | Every evening with her costs a year on the Earth. |
+| **Lady Kasa** | the black hole | High rank, second fruit, hasn't laughed for three hundred years of other people's time. You make her laugh by mistake. | Every evening with her costs a year on the Earth. |
 | **Your partner** | always with you | The one you were sent out with. Dealt at birth: name, face and character. | One of you is meant to feed the tree. Courting only if you meet as adults; if you grew up together, they're family. |
 
 - **Everybody here can be courted by any player**, men and women alike, and every one of them can also just be a friend, a rival or an enemy.
@@ -318,21 +318,21 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 "There needs to be many different worlds", and "we take it so the Naruto Earth is the same Earth as normal Earth."
 
-**So it's our Earth, our moon and our planets.** The shinobi lands are one part of that Earth. The other worlds are the wandering stars that everybody can see at night. In Japanese they're called after the five elements, and Kaguya's worlds (canon) fit them. That they're the same is our own idea.
+**The Earth is our Earth, and the moon is our moon.** The other worlds have no names of planets and no invented ones either (the player, 2 January: "you don't randomly name it. They're just going to be worlds."). They're called what they are. Five of them are Kaguya's (canon).
 
-| Star | Name | Which world | Rule in a fight |
-|---|---|---|---|
-| Mercury | 水星, water star | burning stone on one side, and a night that never ends on the other (lava) | stay in the light or in the dark, each costs something |
-| Venus | 金星, metal star | a sea of acid under yellow clouds | shields melt |
-| Mars | 火星, fire star | endless red sand | no water, chakra comes back slowly |
-| Jupiter | 木星, **tree star** | the heavy land, where everything weighs many times as much. The biggest God Tree stood here. | the fast ones are slow |
-| Saturn | 土星, earth star | ice, and a ring across the whole sky | who stands still freezes |
-| The moon | 月 | Hamura's castle | puppets never get tired |
+| World | What it's like | Rule in a fight |
+|---|---|---|
+| The fire world | burning stone on one side, a night that never ends on the other | stay in the light or in the dark, each costs something |
+| The acid world | a sea of acid under yellow clouds | shields melt |
+| The desert world | endless red sand | no water, chakra comes back slowly |
+| The heavy world | everything weighs many times as much. The biggest God Tree stood here. | the fast ones are slow |
+| The ice world | ice, and a ring across the whole sky | who stands still freezes |
+| The moon | Hamura's castle | puppets never get tired |
 
 - **How you get there:** through a door (Yomotsu Hirasaka), never by ship. The sky branch learns it. The moon finds one old door in the castle. Others only get through as a guest, or by falling in.
-- **What people know:** nobody says "planet". Grandparents say the clan came down from the tree star.
+- **What people know:** nobody says "planet". Grandparents say the clan came down from the sky.
 - **Each world has** its own look, its rule in a fight, something you can only get there, and one story. On one of them there's only a stump left, and a toy lying in the dust.
-- **The sky's big question gets bigger:** you can spare the Earth by planting the tree on another star. Somebody lives there as well.
+- **The sky's big question gets bigger:** you can spare the Earth by planting the tree in another world. Somebody lives there as well.
 - You can hold land there, too. It doesn't join the map of the shinobi lands, it has a page of its own.
 
 **Who lives there (the player, 2 January)**
@@ -343,11 +343,11 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 | World | The people | The sage animals | Their heroes | If the animals submit |
 |---|---|---|---|---|
-| **Mars**, the red desert | well builders, caravans, a queen without a palace (Akane's home) | **scorpions** as big as houses, older than the sand | sages who turn into a sandstorm | you walk through any storm, and a sting that no medic knows |
-| **Jupiter**, the heavy land | small, strong, slow to anger. Everything they build is low and round. | **tortoises** with a hill on their back | sages nobody can push over | a shell for your whole side. They carry a village. |
-| **Saturn**, the ice | hunters under the ring, who sing so as not to lose each other | **white wolves** | sages who freeze chakra while it's still in you | a pack that finds anybody, on any star |
-| **Venus**, the acid sea | people on rafts of glass, who never let a fire go out | **rays** that fly above the clouds | sages who breathe out what kills others | you can fly with your whole army |
-| **Mercury**, fire and night | two peoples, one for each side, who only meet on the border | **salamanders** in the lava | sages who can't be burnt | fire that no water puts out |
+| **The desert world** | well builders, caravans, a queen without a palace (Akane's home) | **scorpions** as big as houses, older than the sand | sages who turn into a sandstorm | you walk through any storm, and a sting that no medic knows |
+| **The heavy world** | small, strong, slow to anger. Everything they build is low and round. | **tortoises** with a hill on their back | sages nobody can push over | a shell for your whole side. They carry a village. |
+| **The ice world** | hunters under the ring, who sing so as not to lose each other | **white wolves** | sages who freeze chakra while it's still in you | a pack that finds anybody, on any world |
+| **The acid world** | people on rafts of glass, who never let a fire go out | **rays** that fly above the clouds | sages who breathe out what kills others | you can fly with your whole army |
+| **The fire world** | two peoples, one for each side, who only meet on the border | **salamanders** in the lava | sages who can't be burnt | fire that no water puts out |
 | **The Earth** | the shinobi | toads, snakes, slugs | Jiraiya, Naruto, Hashirama, and whoever else has learnt it by then | see below |
 
 **Making the sage animals submit (the player: "you can also make these sage animals submit")**
@@ -364,23 +364,23 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 - **No blood and no contract scroll:** you open a door, and it's standing there. The ground knows it before you do.
 - The elder fights beside you for the whole fight, with moves of its own, and you can ride it. In a war it decides a battle on its own.
 
-| World | The elder (names of our own) | In a fight | The great one, once |
+| World | The elder | In a fight | The great one, once |
 |---|---|---|---|
-| Mars | **Suna-Ō**, the scorpion nobody's seen the end of | a sting that goes through every armour and shield; digs itself in and comes up under them | **Red Night:** the whole land is a sandstorm for three rounds. Only you can see. |
-| Jupiter | **Omoi**, the tortoise with a mountain on its back | takes every blow for your whole side; each step throws everybody down | **The Mountain Gets Up:** it drops what it's been carrying for ten thousand years |
-| Saturn | **Shirohime**, the mother of the pack | her wolves strike as often as there are enemies; frozen chakra can't be used | **The Ring Falls:** the ice of the ring comes down out of the sky |
-| Venus | **Amagumo**, a ray as wide as a town | nobody on the ground can reach you; acid rain eats armour, walls and barriers | **Yellow Sky:** everything that's been built by hands is gone |
-| Mercury | **Kagerō**, the salamander that lives on both sides | burns in the light, freezes in the dark, every round the other way round | **Noon at Midnight:** both at the same time, everywhere |
+| Desert | **the great scorpion** nobody's seen the end of | a sting that goes through every armour and shield; digs itself in and comes up under them | the whole land is a sandstorm for three rounds. Only you can see. |
+| Heavy | **the great tortoise** with a mountain on its back | takes every blow for your whole side; each step throws everybody down | it drops what it's been carrying for ten thousand years |
+| Ice | **the great wolf**, mother of the pack | her wolves strike as often as there are enemies; frozen chakra can't be used | the ice of the ring comes down out of the sky |
+| Acid | **the great ray**, as wide as a town | nobody on the ground can reach you; acid rain eats armour, walls and barriers | everything that's been built by hands is gone |
+| Fire | **the great salamander** that lives on both sides | burns in the light, freezes in the dark, every round the other way round | both at the same time, everywhere |
 
-- **All together:** who holds all five can call them at once, one time in a life. The *Parade of the Stars* is meant for Hagoromo, or for another Ōtsutsuki with as many fruits as you.
+- **All together:** who holds all five can call them at once, one time in a life. That's meant for Hagoromo, or for another Ōtsutsuki with as many fruits as you.
 - **They have a will.** An elder won by respect speaks with you, comes unasked when you're dying, and may say no once. One won by force does everything, and turns on you in the first fight you're losing.
 
 - **Once they've submitted,** the sages of that world have nobody to teach them any more, and the defence falls apart. Your farm is safe, until somebody learns it secretly.
-- They fight next to you as summons, on every star. One contract per world, all of them can be held at once.
+- They fight next to you as summons, on every world. One contract per world, all of them can be held at once.
 - **On the Earth** it's harder: the toads' elder has seen you coming in a dream, the snakes want to know what you're paying, and the slug is in so many places that she's never quite beaten.
 - Heirs inherit a contract that was won by respect. One that was won by strength has to be won again.
 
-- First release: the moon and two stars (Mars and Jupiter). The others follow.
+- First release: the moon and two worlds (the desert and the heavy one). The others follow.
 
 ## Who can be a reincarnation (decided by the player, 2 January)
 
@@ -394,13 +394,13 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 | Step | What | Size |
 |---|---|---|
 | 1 | **The clan on the Earth (stranded).** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
-| 2 | **The wanderer.** A life without a village: the partner, Akane, Shirogane, the door, ranks 1 to 3, the moon, the red star and the heavy star, harvest or spare, coming down to the Earth. | very big |
-| 2b | **The black star.** The clan's seat, ranks 4 and 5, the divine techniques, Momoshiki, Hoshimaru, Lady Kasa. | big |
+| 2 | **The wanderer.** A life without a village: the partner, Akane, Shirogane, the door, ranks 1 to 3, the moon, the desert world and the heavy world, harvest or spare, coming down to the Earth. | very big |
+| 2b | **The black hole.** The clan's seat, ranks 4 and 5, the divine techniques, Momoshiki, Hoshimaru, Lady Kasa. | big |
 | 3 | **The moon's road.** Several chapters in the castle replace the pop-up, with Tsukihime: the puppets that still lay the table, the war between two families, the Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. | big, text is drafted |
 | 5 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
 | 6 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
-| 7 | **The other stars.** | medium |
+| 7 | **The other worlds.** | medium |
 
 ## What stays out
 
