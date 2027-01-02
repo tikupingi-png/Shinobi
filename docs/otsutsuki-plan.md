@@ -91,22 +91,15 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 **Every Shinjutsu lives in an eye of its own (the player, 2 January: "they should be different dojutsu")**
 
 - **You're born with it (the player: "you start with the dojutsu").** One eye is your own dōjutsu, dealt by the spin, and nobody else in this world has it. The other one is a Byakugan, and can become a Rinnegan or a Tenseigan.
-- **Each eye has four abilities, and they open one after the other:** what it *sees* from birth, the *attack* as a child, the *defence* at fifteen, and the *great one* with the first fruit. All four get stronger with every fruit.
+- **Each eye has four abilities, and they open over ten levels** (see the table below).
 - Nobody can take it. Out of your head it's an ordinary white eye.
 - Every eye needs a picture of its own ("One pair, one pattern"). Opening animations are Codex's work.
 
 **The chakra fruit (the player: "just get insane boost when you eat a chakra fruit")**
 
 - **The biggest jump in the whole game.** Training makes you a little better every year. A fruit makes you somebody else in one night: health, chakra and damage far above any Kage, a new look (horns, a white robe, a mark on the forehead), and your eye opens one step further.
-- **First fruit:** the great one opens. **Second:** everything about twice as strong, and the third eye on the forehead. **Third:** the third eye opens all the way.
 - **There's no upper limit (the player: Shibai ate about fifty, and ascended).** From the fourth on every fruit still makes you stronger, and takes something that makes you a person: you stop sleeping, food has no taste, you don't feel the cold, you forget a name.
-  | Fruits | What you are |
-  |---|---|
-  | 1 to 3 | stronger than any Kage |
-  | 5 | maxed out: the full Shinjutsu |
-  | 10 | a second Shinjutsu, one of Shibai's |
-  | 25 | a name people pray to. Nobody in the clan gives you orders. |
-  | 50 | **You can ascend, as Shibai did:** you put your body down like a coat. It's an ending of its own, the rarest in the game. Your heirs find the coat. |
+  Which fruit opens what is in the table of the ten levels below. With 50 **you can ascend, as Shibai did:** you put your body down like a coat. It's an ending of its own, the rarest in the game. Your heirs find the coat.
 - **Fifty don't fit into one ordinary life**, and that's the point. You only get there by wandering, with the slow time at the black star, and with fifty stars you've emptied. The game counts them, and remembers each by name.
 - **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
@@ -153,6 +146,29 @@ So a great eye isn't one trick. It **sees** something, it has an **attack**, a *
 | **Kagan** 花眼, flowers | God Tree | what's growing, and what's ill | pollen that makes you sleepy | heals a little every round | a field of flowers heals your whole side |
 | **Engan** 縁眼, threads | Outer Path | who's tied to whom | a chain of chakra that holds | a friend carries half of it with you | what hits one hits their whole side |
 | **Shakugan** 尺眼, the measure | Byakugan | as far as the horizon | strikes from far away | always one step further off than they think | everybody's out of reach but you |
+
+**Ten levels for every eye (the player: "there needs to be many levels")**
+
+Every level adds a ring to the pattern of the eye, so you can see how far somebody is. (In the story Isshiki's eye gets more spokes in the same way.)
+
+| Level | How you get there | What's new | Example: Nichiringan, the sun |
+|---|---|---|---|
+| 1 | birth | it **sees** | you see warmth through a wall |
+| 2 | childhood, a first time that scares you | the **attack**, small | a spark of light that burns |
+| 3 | from about fifteen, training | the **defence** | a flash that blinds them, and you're gone |
+| 4 | a real fight, or a loss | all three at double strength. The most you can reach without a fruit. | a blade of light |
+| 5 | 1st fruit | the **great one**. Stronger than any Mangekyō. | a small sun |
+| 6 | 2nd fruit | a **chakra mode** of its own | a golden cloak, and you fly |
+| 7 | 3rd fruit | the third eye on the forehead, and a **joint jutsu** with the second eye | sun and moon at once: an eclipse |
+| 8 | 5th fruit | **the full Shinjutsu**: attack and defence every round, without a limit | it doesn't get dark where you are |
+| 9 | 10th fruit | a **second Shinjutsu**, one of the clan's old ones | Shibai's storm as well |
+| 10 | 25th fruit | it works on a **whole country** instead of one enemy | day and night happen when you say so |
+| beyond | 50th fruit | you can **ascend** | the eye stays behind, in the coat |
+
+- Levels 1 to 4 come through your life and training, so everybody's got something to do before the first fruit.
+- Between two levels the eye also gets better with practice, a little every year, like other jutsu.
+- Small eyes need less practice for each level. Strong enemies of the clan have levels, too, and you can see them.
+- Each eye needs a table like this of its own before it's built.
 
 - **A weak eye isn't a lost life.** The small ones grow quicker with every fruit. A small eye with five fruits beats a divine one with none.
 - **Measure for the strength:** without a fruit a small eye is worth about as much as three tomoe, a strong one as a Mangekyō, a great one as an Eternal Mangekyō, and a divine one stands above all of them. From the first fruit on even a small one is stronger than any Mangekyō, as the player asked. None of them strains or goes blind.
