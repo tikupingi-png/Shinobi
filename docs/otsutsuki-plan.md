@@ -334,6 +334,35 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 - **Each world has** its own look, its rule in a fight, something you can only get there, and one story. On one of them there's only a stump left, and a toy lying in the dust.
 - **The sky's big question gets bigger:** you can spare the Earth by planting the tree on another star. Somebody lives there as well.
 - You can hold land there, too. It doesn't join the map of the shinobi lands, it has a page of its own.
+
+**Who lives there (the player, 2 January)**
+
+- **Every world has its own people**, with villages, kingdoms, quarrels and festivals. No machines, nothing modern.
+- **Every world has sage animals.** They were there long before the Ōtsutsuki, like the toads, snakes and slugs on the Earth. They know the power of nature (senjutsu) and teach it to very few people. Those are the heroes you meet on a raid.
+- **People only have chakra where an Ōtsutsuki has had children with them**, as Kaguya did. A tree alone gives nobody chakra. So if you have a family there, their grandchildren will be the first with jutsu of their own, and one day perhaps the first who beat you.
+
+| World | The people | The sage animals | Their heroes | If the animals submit |
+|---|---|---|---|---|
+| **Mars**, the red desert | well builders, caravans, a queen without a palace (Akane's home) | **scorpions** as big as houses, older than the sand | sages who turn into a sandstorm | you walk through any storm, and a sting that no medic knows |
+| **Jupiter**, the heavy land | small, strong, slow to anger. Everything they build is low and round. | **tortoises** with a hill on their back | sages nobody can push over | a shell for your whole side. They carry a village. |
+| **Saturn**, the ice | hunters under the ring, who sing so as not to lose each other | **white wolves** | sages who freeze chakra while it's still in you | a pack that finds anybody, on any star |
+| **Venus**, the acid sea | people on rafts of glass, who never let a fire go out | **rays** that fly above the clouds | sages who breathe out what kills others | you can fly with your whole army |
+| **Mercury**, fire and night | two peoples, one for each side, who only meet on the border | **salamanders** in the lava | sages who can't be burnt | fire that no water puts out |
+| **The Earth** | the shinobi | toads, snakes, slugs | Jiraiya, Naruto, Hashirama, and whoever else has learnt it by then | see below |
+
+**Making the sage animals submit (the player: "you can also make these sage animals submit")**
+
+| How | What you have to do | What you get |
+|---|---|---|
+| **By strength** | beat their elder in single combat | they serve you, as long as you're stronger. They wait for the day you aren't. |
+| **By respect** | pass the test they give their own sages, and lose something on the way | a contract, like with the toads. They teach you senjutsu, and they also tell you when you're wrong. |
+| **By the eye** | force your will on them | it's quick, and they fight without thinking. Whoever gets free first tells all the others. |
+
+- **Once they've submitted,** the sages of that world have nobody to teach them any more, and the defence falls apart. Your farm is safe, until somebody learns it secretly.
+- They fight next to you as summons, on every star. One contract per world, all of them can be held at once.
+- **On the Earth** it's harder: the toads' elder has seen you coming in a dream, the snakes want to know what you're paying, and the slug is in so many places that she's never quite beaten.
+- Heirs inherit a contract that was won by respect. One that was won by strength has to be won again.
+
 - First release: the moon and two stars (Mars and Jupiter). The others follow.
 
 ## Who can be a reincarnation (decided by the player, 2 January)
