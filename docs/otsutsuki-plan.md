@@ -178,7 +178,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 
 So a great eye isn't one trick. It **sees** something, it has an **attack**, a **defence** or a way to move, and a **great one**. Ours are built in the same way (the player: "the ability should be pretty similar, there should be stronger ones and worse ones").
 
-**The eyes: five of ours and three from the story (the player, 2 January: no fillers)**
+**The eyes: six of ours and three from the story (the player, 2 January: no fillers)**
 
 | Eye | Like | Sees | Attack | Defence or movement | The great one |
 |---|---|---|---|---|---|
@@ -186,6 +186,7 @@ So a great eye isn't one trick. It **sees** something, it has an **attack**, a *
 | **Shinjugan** 神樹眼, God Tree | Rinnegan | chakra like roots in the ground | roots drink chakra, and it comes back as lightning, anywhere | bark that swallows ninjutsu | Tenju Kōrin: a God Tree out of the sky, and one bolt of everything it's drunk |
 | **Jikūgan** 時空眼, space and time | Kokugan | doors, and the last ten seconds | cuts the space somebody's standing in | a step to anywhere you can see | time stands still for one round |
 | **Nichiringan** 日輪眼, sun wheel | Tenseigan | heat, through walls and lies | light as sharp as a blade | chakra mode: a golden cloak, flying, six orbs | a small sun |
+| **Sōzōgan** 創造眼, creation | Hagoromo | what anything's made of | makes heavy things out of nothing | takes a jutsu apart | an animal that fights beside you; later the whole land, built anew |
 | *Kokugan* 黒眼 | story | how much life is left | things get tiny and come down huge | shrink the jutsu that flies at you | the black cubes |
 | **GREAT**, each twice as likely | | | | | |
 | **Tengokugan** 天獄眼, sky prison | Rinnegan | the weight of everything | crushes with gravity | pushes everything away | pulls down a star |
@@ -424,5 +425,5 @@ Be born an Ōtsutsuki, once for each branch and each way. Two lives that reach t
 - **Clues** (`CLUES`): eight, from different places. Three of them, at least two years apart, the third from twelve on; the truth from fourteen on. A new clue is one entry.
 - **Shūkon** only for foundlings (one in five) and their heirs, beside the eye, not instead of it.
 - **An eye** is one entry in `EYES` (texts, grade, weight, paths), `BTN`, `USE` and `SIGHT`, and a picture `godeyes/<id>.webp`.
-- **The two from the story** (`jogan`, `senri`) have small scenes of their own outside fights (`TALES`, each once in a life, at least three years apart, `S.ot.n`). People are taken with whoever has the Senrigan: flowers and red faces from eighteen on, never courting, marriage or children. Their pictures are drawn by `tools/story-eyes.cjs`, the other six are the player's.
+- **The two from the story** (`jogan`, `senri`) have small scenes of their own outside fights (`TALES`, each once in a life, at least three years apart, `S.ot.n`). People are taken with whoever has the Senrigan: flowers and red faces from eighteen on, never courting, marriage or children. Their pictures are drawn by `tools/story-eyes.cjs`, the other seven are the player's. Sōzōgan has small scenes as well.
 - **Playable:** choose Ōtsutsuki and Konoha, play to fourteen, read the stone, win a fight against somebody stronger from sixteen on, choose a path, use all the buttons, reload, go on as an heir.

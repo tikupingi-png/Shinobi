@@ -1,3 +1,7 @@
+## The eye of creation
+- ✨ **Sōzōgan, the ninth eye of the Ōtsutsuki.** It makes things out of nothing: an anvil over somebody's head, or a dog out of earth that fights beside you for four rounds. It can also take a jutsu apart in the air. On one of its two paths you've got two animals, on the other that jutsu doesn't come back in this fight. It has three small scenes of its own.
+- The flower eye (Kagan) has a new pattern, because the old one looked too much like a Mangekyō.
+
 ## The spin has its animation
 - 🎴 **Paper cards over a moonlit valley** (made by Codex): they shoot past, get slower, and one lands. The rarer it is, the bigger the moment: a flash, a blue ring, purple light, and for the rarest the card tears open in gold.
 - Tap to skip. Spin again straight away and you get a short version. With “reduced motion” switched on it just shows the result, and it follows the sound setting of the opening film.
@@ -6,7 +10,7 @@
 ## Two eyes from the story
 - 👁️ **Jōgan, the pure eye.** Light blue with black round it. You see where somebody's weak, and every weak point you find makes the next one easier. Blows go into a rift in the air, and the ground opens under their feet. When you're nearly beaten, it wakes up by itself.
 - 🔭 **Senrigan, a thousand miles** (the one Ada has). You see every place and everybody's past. The longer you've watched somebody, the harder you hit. Nobody really wants to hurt you, not even your enemies, and that isn't always nice: seven small scenes for the two of them.
-- There are eight eyes now. Twelve more that were only planned to fill up the list are out of the plan.
+- Eleven more that were only planned to fill up the list are out of the plan.
 
 ## More hair
 - 💇 **25 hairstyles instead of 9**, the ones from Blood Domain: messy, curls, afro, locs, top knot, half up, waves, straight fringe, two tails, one or two plaits, a crest, shaved sides and more.

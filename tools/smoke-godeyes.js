@@ -17,7 +17,7 @@ function life(o={}){c.Math.random=dice(o.seed||3);G.newLife({name:'Aki',clan:'cl
 {let s=life();ok(GE.has(s));eq(s.ot.l,1);ok(!s.ot.a&&!s.ot.f&&!s.ot.h,'a family and the Shūkon');ok(s.family.length>=2);
  const e={},b={};let h=0,n=0;for(let i=0;i<400;i++){s=life({v:'village_konoha',seed:i*77+5});e[s.ot.e]=(e[s.ot.e]||0)+1;b[s.ot.b]=(b[s.ot.b]||0)+1;if(s.ot.h)h++;n++;eq(s.family.length,0,'a foundling with a family');eq(s.village,'village_konoha');
    ok(!(s.ot.b==='moon'&&s.destiny.kg_rinnegan)&&!(s.ot.b==='sky'&&s.destiny.kg_tenseigan),'the wrong eye of the other branch');ok(!s.log.some(l=>SECRET.test(l.t)),'the log gives it away: '+(s.log.find(l=>SECRET.test(l.t))||{}).t);}
- eq(Object.keys(e).length,8,'an eye nobody gets');ok(b.moon>120&&b.sky>120);ok(h>45&&h<120,'Shūkon '+h);ok(e.kagan>e.shinju&&e.kagan>e.kokugan,'the small eye isn’t the common one');
+ eq(Object.keys(e).length,9,'an eye nobody gets');ok(b.moon>120&&b.sky>120);ok(h>45&&h<120,'Shūkon '+h);ok(e.kagan>e.shinju&&e.kagan>e.kokugan,'the small eye isn’t the common one');
  s=life({v:'village_konoha',by:-30});ok(!s.ot.f&&s.family.length>=2,'found in a village that isn’t there yet');
  c.Math.random=dice(3);G.newLife({name:'Aki',clan:'clan_nara',village:'village_konoha',sex:'f',by:60});ok(!S().ot&&S().family.length>=2,'an eye for everybody');}
 
@@ -68,8 +68,12 @@ for(const e of GE.IDS)for(const p of [0,1]){life({age:25,e,l:4,p});let x=duel();
  let low=0;for(let i=0;i<200;i++)if(/lowers their arm/.test(round(duel(),'charge',beam).txt))low++;ok(low>25&&low<75,'lowers the weapon '+low);low=0;for(let i=0;i<60;i++)if(/lowers their arm/.test(round(duel({},{clan:'clan_otsutsuki'}),'charge',beam).txt))low++;eq(low,0,'doesn’t work on their own');
  S().ot.p=0;eq(GE.me(duel()).watch,4,'watched for weeks');const they=avg(()=>round(duel(),B('d'),beam).lost,40),boss=avg(()=>round(duel({hard:true}),B('d'),beam).lost,40),own=avg(()=>round(duel({},{clan:'clan_otsutsuki'}),B('d'),beam).lost,40);ok(they<boss&&boss<own,'they can’t '+[they,boss,own]);
  ok(avg(()=>{const q=duel();round(q,B('g'),beam);eq(q.lost,0);round(q,'charge',beam);eq(q.lost,0,'two rounds ahead');return round(q,'charge',beam).lost;})>0,'and then it’s over');}
-{ // small scenes of the two: each once, three years apart, nothing said too early, and no wooing
- for(const e of ['senri','jogan'])for(const v of ['village_none','village_suna']){const s=life({v,e,l:3,seed:77});s.ot.s=1;tap(true);const at=[];for(s.age=7;s.age<70;s.age++){const n=(s.ot.n||[]).length;s.__y=s.age;ev('S').by=s.by;GE.tale();if((s.ot.n||[]).length>n)at.push(s.age);}
+{ // creation: the animal stays, and a jutsu taken apart is gone for good
+ life({age:25,e:'sozo',l:4,p:0});let x=duel();x.keep=1;round(x,B('g'));eq(GE.me(x).pets,2);const L=[];for(let i=0;i<4;i++){const h=x.e.hp;round(x,'charge');L.push(h-x.e.hp);}ok(L[0]>0&&L[1]>0&&L[2]>0&&L[3]===0,'four rounds with the first '+L);S().ot.p=1;x=duel();round(x,B('g'));eq(GE.me(x).pets,1);
+ const weak=avg(()=>{const q=duel();GE.me(q).pet=3;GE.me(q).pets=1;return round(q,'charge',beam).lost;},60),bare=avg(()=>round(duel(),'charge',beam).lost,60);ok(weak<bare*.95,'it gets in the way '+weak+'/'+bare);
+ x=duel();eq(x.e.moves.length,2);round(x,B('d'),beam);ok(/comes apart/.test(x.txt)&&/nothing left/i.test(x.txt));ok(!x.e.moves.some(q=>q.id===beam.id)&&x.e.moves.length===1,'the jutsu’s gone');for(let i=0;i<4;i++)round(x,'charge','guard');round(x,B('d'),fist);eq(x.e.moves.length,1,'the last one stays');S().ot.p=0;x=duel();round(x,B('d'),beam);eq(x.e.moves.length,2,'only the unmaker');x=duel();round(x,B('d'),'basic');ok(!/comes apart/.test(x.txt));}
+{ // small scenes of the eyes that have them: each once, three years apart, nothing said too early, and no wooing
+ for(const e of Object.keys(GE.TALES))for(const v of ['village_none','village_suna']){const s=life({v,e,l:3,seed:77});s.ot.s=1;tap(true);const at=[];for(s.age=7;s.age<70;s.age++){const n=(s.ot.n||[]).length;s.__y=s.age;ev('S').by=s.by;GE.tale();if((s.ot.n||[]).length>n)at.push(s.age);}
    eq(s.ot.n.length,GE.TALES[e].length,e+' '+s.ot.n);eq(new Set(s.ot.n).size,s.ot.n.length);at.forEach((a,i)=>ok(!i||a-at[i-1]>=3));const t=seen.map(words).join('\n');ok(!/\{\w+\}|undefined|NaN/.test(t));if(v!=='village_none')ok(!SECRET.test(t),'a small scene gives it away');ok(!/marry|wedding|kiss|date\b/i.test(t));tap(false);}
  const s=life({e:'senri',l:3});for(s.age=7;s.age<18;s.age++)GE.TALES.senri.filter(q=>/flowers|leek/.test(q.id)).forEach(q=>ok(!q.ok(s),'a child with flowers'));const q=life({e:'jiku',l:4});q.age=30;ok(!GE.tale());}
 

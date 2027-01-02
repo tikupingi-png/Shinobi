@@ -817,3 +817,5 @@ src/parley.js + src/parley-scenes.js (engine kind `parley`, state S.pt, docs/eng
 2 January, two eyes from the story: `jogan` and `senri` in src/godeyes.js (EYES, BTN, USE, SIGHT, the special cases and TALES: small scenes, S.ot.n and S.ot.ny). Twelve planned eyes are out of docs/otsutsuki-eyes.md, eight stay. Pictures: tools/story-eyes.cjs. Test: tools/smoke-godeyes.js. Next in part 1: land in the Warring States.
 
 2 January, codex/spin is merged (approved by the player): src/cine-spin.js sets window.SPINFX, src/spin.js is unchanged. Test: node tools/check-spin-fx.js.
+
+2 January, Sōzōgan (`sozo` in src/godeyes.js): the player wants it after all, so nine eyes stay. st.pet and st.pets are the animal, st.take the jutsu that's taken apart. No pattern may look like a Mangekyō.

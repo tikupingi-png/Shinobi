@@ -1,6 +1,6 @@
 # The eyes of the Ōtsutsuki: a skill tree for each
 
-Status, 2 January: **levels 1 to 4 and both paths of all eight eyes are built** (`src/godeyes.js`), the rest waits for the chakra fruits. Twelve fillers were taken out the same day, see “Left out”. Part of [the plan](otsutsuki-plan.md). The player: "Every one of these needs a skill tree." Powers marked as somebody's eye are from the story, where the story leaves gaps they're ours. All the others are our own.
+Status, 2 January: **levels 1 to 4 and both paths of all nine eyes are built** (`src/godeyes.js`), the rest waits for the chakra fruits. Eleven fillers were taken out the same day, see “Left out”. Part of [the plan](otsutsuki-plan.md). The player: "Every one of these needs a skill tree." Powers marked as somebody's eye are from the story, where the story leaves gaps they're ours. All the others are our own.
 
 **How a tree works**
 
@@ -73,6 +73,25 @@ Status, 2 January: **levels 1 to 4 and both paths of all eight eyes are built** 
 
 - **Path: Noon.** burns get stronger every round → a blade for each orb → flares strike everybody
 - **Path: Morning.** warmth heals you and your side → the dead of Edo Tensei fall to dust → a friend gets the golden cloak for a fight
+
+
+### Sōzōgan 創造眼 · creation
+
+| | Trunk |
+|---|---|
+| 1, birth | see what anything's made of |
+| 2, childhood | make small things: a blade, a key, a wall |
+| 3, about fifteen | turn what’s coming at you to sand |
+| 4, a real fight or a loss | an animal out of earth and chakra that fights beside you |
+| 5, 1st fruit | animals for your whole side |
+| 6, 2nd fruit | raise cliffs, open rivers: you choose the ground |
+| 7, 3rd fruit | unmake a jutsu into chakra, and take it |
+| 8, 5th fruit | a touch turns armour and arms to stone |
+| 9, 10th fruit | a small world of your own, with one rule you make |
+| 10, 25th fruit | **Tenchi Sōzō, heaven and earth:** the land's unmade and built again as you like, with the enemy inside |
+
+- **Path: Maker.** two animals at once (built) → weapons for your whole side → a beast that stays for life, with a name
+- **Path: Unmaker.** a jutsu you've taken apart can't be used again in this fight (built) → walls and barriers fall to dust → their armour's gone for good
 
 
 ### Kokugan 黒眼 · Isshiki’s eye
@@ -197,7 +216,7 @@ Status, 2 January: **levels 1 to 4 and both paths of all eight eyes are built** 
 
 ## Left out
 
-- **No eyes to fill up a list (the player, 2 January).** Only the ones from the story and the few of ours that feel different in a fight. Gone: Higan, Kyomugan, Kyōgan, Mumeigan, Rangan, Konpakugan, Chōgan, Hangan, Kotsugan, Engan, Shakugan. **Sōzōgan, creation,** is the only one that may come back, if the player wants it. Rinnegan and Tenseigan are the second eye, not one of these.
+- **No eyes to fill up a list (the player, 2 January).** Only the ones from the story and the few of ours that feel different in a fight. Gone: Higan, Kyomugan, Kyōgan, Mumeigan, Rangan, Konpakugan, Chōgan, Hangan, Kotsugan, Engan, Shakugan. **None of the patterns may look like a Mangekyō** (the player, 2 January). Rinnegan and Tenseigan are the second eye, not one of these.
 
 - A dream eye whose illusions become real: that's what the Kurama clan does. An echo eye: turned down by the player.
 
