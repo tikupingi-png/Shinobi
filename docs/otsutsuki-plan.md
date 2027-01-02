@@ -11,30 +11,35 @@ A draft of the Sage's quest (step 1) exists in `src/twocups-scenes.js`. It isn't
 - The Tenseigan is one pop-up and one fight. The guardian is called Toneri in every year, even in the Warring States, long before he's born.
 - Their history in the game is wrong ("fled the Ōtsutsuki Will"). Kaguya and Black Zetsu are never told at all.
 
-## The idea
+## The idea: two branches (the player, 2 January)
 
-**They're the people of the moon.** Hagoromo stayed on earth and gave chakra away. His brother Hamura went up with the rest of the clan to guard the husk of the Ten-Tails. In the film the main family and the branch family wiped each other out, and Toneri is the last one. A few came down before that. You're born into that family.
+Every Ōtsutsuki is born into one of two branches. The spin decides, and the branch stays for life.
 
-- **Life:** they live in a village under another name. The horns are hidden under a headband, a hat, a haircut. Who knows about you is a real question: a teacher, a friend, the Kage, the Hyūga (who are relatives). Being found out changes how people treat you.
-- **Rare:** stays at 1 in 100 in the spin.
-- **Two roads for the eyes:** Hamura's (Byakugan, then Tenseigan) or Hagoromo's (Rinnegan, through the Sage). One life walks one of them. Both are stories, no dice.
+| | **The moon** | **The sky** |
+|---|---|---|
+| Who | Hamura's people. They guard the husk of the Ten-Tails. | The old clan that comes from elsewhere, plants a God Tree and harvests the fruit. Kaguya was one of them, Momoshiki is another. |
+| Your family | Came down and hides its horns in a village. They're relatives of the Hyūga. | Two were sent here as a pair. One looks after the tree, the other one is meant to feed it. You find out which one you are. |
+| Eyes | Byakugan, then the Tenseigan | Byakugan, then the Rinnegan, by a story and never by dice |
+| Jutsu | The green orb, moon puppets, pull and push, Tenseigan chakra mode | Absorbing and giving back, All-Killing Ash Bones, Eighty Gods Vacuum Attack, Yomotsu Hirasaka |
+| How they fight | **Puppets of light:** up to three stand around you and take blows or strike. They live on your chakra. | **Thirst:** see below |
+| The big question | Do you go back up and keep guarding, or stay down here? | Do you do what you were sent for, or do you turn against your own people, as Kaguya did? |
 
-## How they fight: "Thirst"
+**Hidden horns** are for both: who knows about you is a real question (a teacher, a friend, the Kage, the Hyūga). Being found out changes how people treat you.
 
-A clan rule of their own, like the ones other clans have in `src/clanfight.js`.
+Hagoromo's children are no branch of the clan: they became the Uchiha, the Senju and the Uzumaki.
+
+**Rare:** stays at 1 in 100 in the spin.
+
+### Thirst (the sky)
 
 - When the enemy announces a ninjutsu, you can drink it: it does half, and you get a drop. Fists and blades go straight through.
-- Three drops are a full cup. Let it out as a Truth-Seeking Orb (attack or shield), or heal.
-- A fourth drop is too much: you hurt yourself and lose the cup. So you have to choose when to stop.
-- Strong Ōtsutsuki enemies do the same to you, and you can see it one round before.
+- Three drops are a full cup. Give it back as an attack, or heal.
+- A fourth drop is too much: you hurt yourself and lose the cup.
+- Strong enemies of this branch do the same to you, and you can see it one round before.
 
-## The tree: three branches instead of a heap
+### The tree
 
-1. **Ash and bone (Kaguya):** All-Killing Ash Bones, Eighty Gods Vacuum Attack, hair needles, Yomotsu Hirasaka (step out of a fight, once). Strong, and every use brings you a little closer to her.
-2. **Moon (Hamura):** Byakugan, the green orb, the moon puppets, Tenseigan.
-3. **Six Paths (Hagoromo):** only with the Rinnegan. Each path once.
-
-Invented fillers go, and so does the Missile Barrage. Nobody loses anything learnt: older lives keep what they have.
+One tree for each branch, and a small common trunk. Invented fillers, doubles and the Missile Barrage go. The six paths belong to the Rinnegan. Nobody loses anything learnt. An Ōtsutsuki from an older save chooses a branch once.
 
 ## Who can be a reincarnation (decided by the player, 2 January)
 
@@ -48,14 +53,14 @@ Invented fillers go, and so does the Missile Barrage. Nobody loses anything lear
 | Step | What | Size |
 |---|---|---|
 | 1 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. An Ōtsutsuki gets lines of their own: he's family. | big, text is drafted |
-| 2 | **The clan.** Childhood in hiding, the new history, "Thirst", the three branches, the headband that slips. | big |
-| 3 | **Hamura's road.** Several chapters up to the moon replace the pop-up: the empty castle, puppets that still lay the table, the war between two families. The Tenseigan at the end. Toneri only in the years when he's alive. | medium |
+| 2 | **The clan.** The two branches: two childhoods, two trees, two ways to fight, hidden horns. | big |
+| 3 | **The moon's road.** Several chapters up to the moon replace the pop-up: the empty castle, puppets that still lay the table, the war between two families. The Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
 | 5 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
 
 ## What stays out
 
-- Nothing and nobody from Boruto (Momoshiki, Isshiki, Kāma).
+- **Open:** does Momoshiki appear himself? The game has no Boruto characters so far (the player's rule). The sky branch works without him, too. No Isshiki and no Kāma either way.
 - No space ships, no science. "They came from the sky" is something grandparents say.
 - No life in the time of Indra and Ashura (decided by the player).
 - Madara, Hashirama, Sasuke and Naruto stay the reincarnations. The player's soul is what the Sage spilled when he poured.
@@ -63,4 +68,4 @@ Invented fillers go, and so does the Missile Barrage. Nobody loses anything lear
 
 ## Playable acceptance
 
-Be born an Ōtsutsuki, keep it secret until a friend sees the horns, drink three jutsu in one fight, and reach either the moon or the Sage. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
+Be born an Ōtsutsuki, once for each branch. Keep it secret until a friend sees the horns. Drink three jutsu in one fight (sky), or win one with three puppets (moon), and come to the big question. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
