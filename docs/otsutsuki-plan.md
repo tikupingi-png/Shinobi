@@ -142,9 +142,24 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   | **A reward** | rise in rank at the black star, and the elders give you one | you owe them, and they'll ask |
   | **Inherit** | from a parent, a partner or a teacher who kept theirs for you | it's only there once they're gone |
   | **Find** | on a dead star there's sometimes one left, on a half rotten tree | it's old: the boost is the same, but you dream what the tree has seen |
+  | **A conquered world** | keep the star instead of emptying it, and let one tree after another grow there | the people who live under you |
+  | **Your own dimension** | hide a Ten-Tails or a tree behind your door, as Isshiki did | it has to be fed, and nobody may find it |
   | **The garden** | only with the God Tree eye | an Ōtsutsuki for each fruit |
 
   Never in a shop, never for money, never out of the spin.
+
+  **Farming (the player: "if you conquered one world, you can use it to farm unlimited fruit, or Isshiki also had a God Tree in his other dimension").** There's no limit to how many fruits you can grow. What it takes is time and an Ōtsutsuki for each of them.
+
+  | | A conquered world | Your own dimension | The garden (only Shinjugan) |
+  |---|---|---|---|
+  | From when | the first star you've beaten | the 3rd fruit, when you've got a door of your own | the 1st fruit |
+  | Trees at once | one for each world you hold | one | up to three |
+  | How fast | normal | slow, there's no planet feeding it | twice as fast |
+  | What you look after | the people: a governor, taxes, mercy or fear. They can rise up, and their sages look for a way to burn the tree. | the Ten-Tails: it gets hungry, and it gets stronger than you'd like | the trees, every year |
+  | Who comes | rebels, and other pairs who want the star | only somebody who finds the door | thieves of the clan |
+
+  - You can hold several worlds and so build a realm of your own. Your heirs inherit it, together with everybody who hates it.
+  - You can set a world free again. They remember that as well.
 - **With the God Tree eye (Shinjugan)** seeds grow twice as fast, and from the first fruit on you've got a garden of your own: no planet dies for it, but every fruit still needs an Ōtsutsuki who's given to the tree (the player, 2 January). Details in [the eyes](otsutsuki-eyes.md).
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
 - **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
