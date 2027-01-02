@@ -49,7 +49,25 @@ var CineSound=(function(){
       }
     }
     if(o.intro)air(-.8,.72,.24,1340,.39);
-    if(o.kind==='severance'){
+    if(o.kind==='spin'){
+      // Dry wooden stops, timed to the centre of each passing card.
+      const {ticks,land}=o.meta;
+      ticks.forEach((at,i)=>{
+        const pitch=1+(i%3)*.035;
+        air(at,.016,.17,4250);
+        ring(at,.054,1130*pitch,865*pitch,.18);
+        ring(at,.038,2070*pitch,1910*pitch,.074);
+        ring(at,.062,540,415,.085);
+      });
+      // A low skin drum and its shorter, phone-audible upper resonance.
+      air(land,.085,.29,980);
+      ring(land,.47,149,58,.51);
+      ring(land,.29,284,143,.22);
+      if(o.meta.split){
+        air(o.meta.split,.22,.33,3700);
+        debris(o.meta.split,.15,9,.45);
+      }
+    }else if(o.kind==='severance'){
       air(.16,3.35,.24,369,.72);debris(1.16,1.98,39,.33);
       ring(2.31,1.22,978,2704,.073,.93);air(3.21,.47,.42,4230,.8);
       metal(3.51,1.16);strike(3.55,.98);debris(3.61,.91,47,.59);
