@@ -28,5 +28,6 @@ var skillTrainingView=skillsTab;
 skillsTab=function(){
   var html=skillTrainingView.apply(this,arguments);
   if(TR.lib)return html;
-  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button>'+INVENT.button()+'</div>'+LEGEND.button()+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
+  var more=GODEYES.button()+LEGEND.button();   // everything in one row: the tree below needs the room
+  return '<div class="skill-paths" style="grid-template-columns:repeat('+(2+(more.match(/<button/g)||[]).length)+',minmax(0,1fr))"><button data-sage154>Sage paths</button>'+INVENT.button()+more+'</div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
 };

@@ -1,11 +1,11 @@
 /* ---------- An eye of your own (godeyes.js), docs/otsutsuki-eyes.md ----------
    Every Ōtsutsuki is born with a dōjutsu nobody else has. Four of its ten levels belong to an ordinary life: birth, childhood,
-   about fifteen, and a fight that mattered. At the fourth you choose one of two paths. Levels 5 to 10 need chakra fruits, which
-   aren't in the game yet, so the tree only shows them. No eye has a weakness (the player): they differ in what they can do.
+   about fifteen, and a fight that mattered. At the fourth you choose one of two paths. Level 5 comes with the first chakra fruit (wander.js).
+   Levels 6 to 10 aren't in the game yet, so the tree only shows them. No eye has a weakness (the player): they differ in what they can do.
    A child of this clan is born with the family (no village) or is found in a village, alone (the player, 2 January). A foundling knows nothing. Clues come from
    different places, and after three of them you find out. Only a foundling can have the Shūkon: somebody from the main family, stranded here, without any family.
    S.ot = {v, b: 'moon'|'sky', e: eye, l: level 1–4, p: path 0|1 (from level 4), u: fights with it, d: how much the God Tree eye has drunk,
-     s: the birth scene has been shown, w: 1 when the fight that mattered has happened, h: 1 the Shūkon, a: 1 nobody of the clan is here (foundlings and their heirs),
+     s: the birth scene has been shown, w4: 1 when the fight that mattered has happened, w and fr: the life among the worlds and the fruits (wander.js), h: 1 the Shūkon, a: 1 nobody of the clan is here (foundlings and their heirs),
      f: {c: [clues], y: year of the last one, t: year of the truth, m: what you made of it} only for a foundling}
    In a fight the eye is one rule of CLANFIGHT ('otsutsuki'): a strip with its own buttons. In fights you don't play yourself it only adds strength. */
 var GODEYES=(function(){
@@ -87,8 +87,8 @@ var GODEYES=(function(){
   function deal(s,b){var d=s.destiny||{},m=!!d.kg_tenseigan,r=!!d.kg_rinnegan;s.ot={v:1,b:b||(m!==r?(m?'moon':'sky'):R()<.5?'moon':'sky'),e:draw(),l:1,u:0,d:0};settle(s);return s.ot;}
   function settle(s){var d=s.destiny,k=s.ot&&(s.ot.b==='moon'?'kg_rinnegan':'kg_tenseigan');if(d&&d[k]&&!(s.kg&&s.kg[k])&&d[k].per!==0)delete d[k];}   // the moon's people get a Tenseigan, the sky's people a Rinnegan
   function tidy(s){var o=s&&s.ot;if(!o)return;if(typeof o!=='object'||Array.isArray(o)||!EYES[o.e]){delete s.ot;return;}
-    if(o.b!=='moon')o.b='sky';o.l=clamp(Math.round(+o.l)||1,1,4);o.u=Math.max(0,Math.min(999,+o.u||0));o.d=Math.max(0,Math.min(60,+o.d||0));if(o.l===4)o.p=o.p===1?1:0;else delete o.p;
-    if(o.n&&!Array.isArray(o.n))delete o.n;if(o.ny!=null&&!isFinite(o.ny))delete o.ny;
+    if(o.b!=='moon')o.b='sky';o.l=clamp(Math.round(+o.l)||1,1,Array.isArray(o.fr)&&o.fr.length?5:4);o.u=Math.max(0,Math.min(999,+o.u||0));o.d=Math.max(0,Math.min(60,+o.d||0));if(o.l>=4)o.p=o.p===1?1:0;else delete o.p;
+    if(o.w===1){o.w4=1;delete o.w;}if(o.n&&!Array.isArray(o.n))delete o.n;if(o.ny!=null&&!isFinite(o.ny))delete o.ny;
     if(o.f){if(typeof o.f!=='object'||Array.isArray(o.f))o.f={c:[]};if(!Array.isArray(o.f.c))o.f.c=[];o.a=1;}}
   function put(t){ // who's around you: your family, or the people at the children's home
     var W=S&&S.ot&&S.ot.a&&S.ot.f?{dad:'the caretaker',mum:'the matron',gran:'the cook',cousin:'the boy from the next bed'}:{dad:'your father',mum:'your mother',gran:'your grandmother',cousin:'your cousin'};
@@ -213,8 +213,9 @@ var GODEYES=(function(){
   var _mi=migrateProg;migrateProg=function(o){var r=_mi.apply(this,arguments);tidy(o);return r;};
   var _ag=ageUp;ageUp=function(){var a=S&&S.age,r=_ag.apply(this,arguments);if(!S||!S.alive||S.age===a||!is(S))return r;
     if(!S.ot){late();return r;}tidy(S);if(!S.ot)return r;settle(S);
-    if(!S.ot.s)birth();
-    var l=S.ot.l;if(l<3&&l<byAge(S))grow(l+1);else if(l===3&&S.age>=16&&S.ot.w)grow(4);else if(!foundYear())tale();return r;};
+    if(!yearly()&&!foundYear())tale();return r;};
+  /* the eye itself: birth, and levels 1 to 4. A life among the worlds (wander.js) calls it, too */
+  function yearly(){if(!S.ot.s)birth();var l=S.ot.l;if(l<3&&l<byAge(S)){grow(l+1);return true;}if(l===3&&S.age>=16&&S.ot.w4){grow(4);return true;}return false;}
   /* An heir has an eye of their own. The Shūkon is a right: it's handed down. */
   var _co=continueAs;continueAs=function(){var o=S,r=_co.apply(this,arguments);
     if(r&&S&&S!==o&&is(S))try{var p=o.ot||{};deal(S,p.b);S.ot.l=byAge(S);S.ot.s=1;if(p.h)S.ot.h=1;if(p.a)S.ot.a=1;save();if(!HEADLESS)queueModal(known());}catch(x){if(window.SL_DEBUG)throw x;}return r;};
@@ -227,7 +228,7 @@ var GODEYES=(function(){
     c.addEventListener('change',more);v.addEventListener('change',note);more();return r;};
 
   /* ---- in a fight ---- */
-  var COST={a:.05,d:.05,g:.12},CD={a:0,d:3,g:5};
+  var COST={a:.05,d:.05,g:.12,x:.15},CD={a:0,d:3,g:5,x:7};
   function pay(c,k){c.p.ch=Math.max(0,c.p.ch-Math.round(c.p.maxch*COST[k]));}
   function can(c,st,k){return (st.cd[k]||0)<=0&&c.p.ch>=Math.round(c.p.maxch*COST[k]);}
   function off(c,st,k){return st.cd[k]>0?'Again in '+st.cd[k]+(st.cd[k]===1?' round':' rounds'):c.p.ch<Math.round(c.p.maxch*COST[k])?'Not enough chakra':'';}
@@ -286,6 +287,18 @@ var GODEYES=(function(){
       a:function(c,st){var d=hit(c,.64);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
       d:function(c){K.say(c,'🌸','There are petals in the air, more and more of them.');}}
   };
+  /* Level 5, the great one: it comes with the first chakra fruit (wander.js). b: button, s: the scene, u: what it does. st.gr = {k, t} for what goes on for some rounds */
+  var GREAT={
+    shinju:{b:['🌳 Grove','A wood out of nowhere. It drinks for 3 rounds'],s:'It starts under your feet, and when you turn round there’s a wood. It’s never stood here before. The branches bow.',u:function(c,st){st.gr={k:'shinju',t:3};var d=hit(c,2.4);K.say(c,'🌳','There’s a wood where there wasn’t one. Three roots have got hold of {n}: '+d+'.');}},
+    jiku:{b:['🕰️ Later','A blow that lands in 2 rounds, and can’t be dodged'],s:'You drop a cup, and it doesn’t fall. You go for a walk. In the evening you say “now”, and it breaks.',u:function(c,st){st.gr={k:'jiku',t:2};var d=hit(c,1.3);K.say(c,'🕰️','You hit {n}: '+d+'. And you hit {n} a second time, only that one comes later.');}},
+    nichirin:{b:['☀️ A small sun','It circles round you for 5 rounds'],s:'You open your hand, and something rises out of it, as big as an orange. It goes round you, quite calmly. All the cocks in the valley crow.',u:function(c,st){st.gr={k:'nichirin',t:5};var d=hit(c,1.9);K.say(c,'☀️','A sun as big as an orange rises out of your hand: '+d+'. It stays.');}},
+    sozo:{b:['🐘 The whole pack','Three animals for 5 rounds'],s:'You only wanted to make a dog. It gets bigger, and then there are three, and one of them’s got a trunk. They look at you as if you were late.',u:function(c,st){st.pets=3;st.pet=5;var d=hit(c,2.2);K.say(c,'🐘','Half the field gets up: a dog, an ox, and something with a trunk. '+d+'.');}},
+    kokugan:{b:['⬛ Daikokuten','Everything you’ve ever put away, at once'],s:'There’s a place behind your eye, and it’s full: rocks, a bridge, half a roof. It’s all still warm from the day you put it there. Nothing in it has got any older.',u:function(c){var d=hit(c,4.1);K.say(c,'⬛','It gets dark over {n}. It’s a cube as big as a castle, and it’s coming down: '+d+'.');}},
+    tengoku:{b:['🪨 From above','You’re in the air, and so are the rocks'],s:'You let go of the ground. It’s the ground that seems offended. Round you the rocks go up as well, as big as houses, and wait to hear what you want.',u:function(c,st){st.fly=K.tough(c)?1:2;var d=hit(c,3.1);K.say(c,'🪨','You’re standing in the air, and a hillside’s standing next to you. You point: '+d+'.');}},
+    jogan:{b:['🕳️ All the doors','They fall through one after the other'],s:'You see them all at once: every door there’s ever been, as thin as scratches in the air. They’d only been waiting for somebody to push.',u:function(c,st){st.fall=K.tough(c)?1:2;var d=hit(c,2.9);K.say(c,'🕳️','{n} falls through the floor, out of the sky, through a lake and into the floor again: '+d+'.');}},
+    senri:{b:['🤍 Nobody wants to','They don’t raise a hand for 3 rounds. A strong one holds back'],s:'A whole army’s standing in front of you. You look at them. Somebody at the front takes off his helmet and says that it’s actually a lovely day.',u:function(c,st){st.gr={k:'senri',t:3};var d=hit(c,1.9);K.say(c,'🤍','{n} suddenly can’t remember why you’re enemies. You can: '+d+'.');}},
+    kagan:{b:['🌺 A field of flowers','Heals you now, and for 4 more rounds'],s:'You breathe out, and there’s a field. It goes on to the horizon. Something in your chest that you’d had since you were ten isn’t there any more.',u:function(c,st){st.gr={k:'kagan',t:4};var h=heal(c,.34),d=hit(c,1.5);K.say(c,'🌺','There’s a field of flowers, as far as you can see: +'+h+'. {n}’s standing in the middle of it and can’t stop yawning: '+d+'.');}}
+  };
   var SIGHT={
     shinju:function(c){return '{n} has '+K.pct(c.e.ch/Math.max(1,c.e.maxch))+'% chakra left. ';},
     jiku:function(c,st){var P=c.plan,m=P&&itMove(c,P.act);return m?'A moment ahead you see '+m.name+'. ':P&&P.act==='guard'?'A moment ahead {n} is waiting. ':'A moment ahead {n} just hits you. ';},
@@ -306,18 +319,20 @@ var GODEYES=(function(){
       b.push({k:'a',t:B.a[0],s:B.a[1],off:off(c,st,'a')});
       if(S.ot.l>=3)b.push({k:'d',t:B.d[0],s:B.d[1],off:off(c,st,'d')});
       if(S.ot.l>=4&&B.g)b.push({k:'g',t:e==='kokugan'&&st.kept?'🍚 Throw back':B.g[0],s:e==='kokugan'?(st.kept?'Everything you’ve kept, at once':'Catch the ninjutsu that’s coming'):B.g[1],off:off(c,st,'g')||(e==='shinju'&&st.store<25?'The store’s nearly empty':'')});
+      if(S.ot.l>=5)b.push({k:'x',t:GREAT[e].b[0],s:GREAT[e].b[1],off:off(c,st,'x')});var z=window.WANDER&&WANDER.summon(st);if(z)b.push({k:'z',t:z==='desert'?'🦂 The great scorpion':'🐢 The great tortoise',s:z==='desert'?'Goes through every shield, and brings the storm':'Takes every blow for 3 rounds'});
       if(e==='jiku'&&path(1,c)&&!st.undone&&st.last>0)b.push({k:'u',t:'↩️ It didn’t happen',s:'Takes back '+st.last+' damage. Once in a fight',free:1});
       if(S.ot.h&&S.ot.l>=3&&!st.lent)b.push({k:'h',t:secret()?'🕯️ Somebody':'🕯️ A forebear',s:'Somebody dead lends you their eye until the fight’s over',free:1});
       if(S.ot.h&&S.ot.l>=4&&!st.back&&kin(c))b.push({k:'k',t:'🖐️ Take it back',s:'One of your own: no jutsu for 3 rounds'});
       return {t:'👁️ '+x.n+(lent?' · borrowed':' · level '+S.ot.l),bar:e==='shinju'?K.dots(Math.round(st.store/20),5,'Store: '+st.store+' of 100'):'',hot:e==='shinju'&&st.store>=80||e==='kokugan'&&st.kept>1,say:say,b:b};},
     turn:function(c,st,act){
-      var m=/^cf:otsutsuki:p:([adgk])$/.exec(act);st.now=m&&(m[1]==='k'?S.ot.h&&S.ot.l>=4&&!st.back&&kin(c):can(c,st,m[1]))?m[1]:'';st.got=0;st.soft=1;st.miss=0;st.grab=0;st.used=st.used||!!st.now;var e=st.e;
+      var m=/^cf:otsutsuki:p:([adgkxz])$/.exec(act);st.now=m&&(m[1]==='z'?!!WANDER.summon(st):m[1]==='x'&&S.ot.l<5?false:m[1]==='k'?S.ot.h&&S.ot.l>=4&&!st.back&&kin(c):can(c,st,m[1]))?m[1]:'';st.got=0;st.soft=1;st.miss=0;st.grab=0;st.used=st.used||!!st.now;var e=st.e;
       if(m&&!st.now)return 'basic';
       if(st.now==='d'){if(/^(jiku|kokugan|nichirin|jogan)$/.test(e))st.miss=1;else st.soft=e==='tengoku'?.25:e==='sozo'?.08:e==='kagan'?.4:e==='senri'?(kin(c)?.5:K.tough(c)?.3:.15):.5;}
       if(st.now==='g'&&e==='kokugan'&&!st.kept)st.grab=1;
       return act;},
     use:function(c,st,k){if(!st.now||st.now!==k)return;
       if(k==='k'){st.back=1;K.lose(c);c.e.sts=(c.e.sts||[]).filter(function(q){return q.k!=='seal';});addSts(c.e,{id:'seal',k:'seal',ic:'🔒',lab:'jutsu-sealed',t:4});K.say(c,'🖐️','You hold out your hand, as you would for a knife that a child’s picked up. {n} gives it back. It isn’t a decision.');return;}
+      if(k==='z'){WANDER.call(c,st,hit,K);return;}if(k==='x'){pay(c,k);st.cd.x=CD.x+1;GREAT[st.e].u(c,st);return;}
       if(!USE[st.e][k])return;pay(c,k);st.cd[k]=CD[k]+(CD[k]?1:0);
       if(st.e==='kokugan'&&st.sly&&k!=='d'){st.sly=0;c.p.dmgK=(c.p.dmgK||1)*1.35;try{USE.kokugan[k](c,st);}finally{c.p.dmgK/=1.35;}return;}
       USE[st.e][k](c,st);},
@@ -330,6 +345,10 @@ var GODEYES=(function(){
       if(st.now==='d'&&st.e==='sozo'&&m){st.take=m.id;K.say(c,'🏜️',m.name+' comes apart in the air, and it’s only sand and a bit of wind.');}
       if(st.miss)t={jiku:'{n} hits exactly the spot where you were.',kokugan:'It goes over your head. Far over your head.',nichirin:'{n} strikes at something. It’s a tree.',jogan:'It goes into the rift. You hear it for quite a while.'}[st.e];
       else if(st.fall>0)t='{n} is still falling.';
+      else if(st.hill>0)t='It hits the hill. The hill says “Hm?”';
+      else if(st.fly>0)t='{n} strikes at your feet. They’re much too far up.';
+      else if(st.gr&&st.gr.k==='senri'&&!K.tough(c)&&act!=='guard'&&act!=='charge')t='{n} lowers their arm again. It’s such a lovely day.';
+      else if(st.dust>0&&act!=='guard'&&act!=='charge'&&R()<(K.tough(c)?.35:.6))t='{n} strikes into the sandstorm, at somebody who isn’t there.';
       else if(st.know>0)t='You take half a step back before {n} has even decided.';
       else if(st.well>0)t='{n} can’t get out of the well.';
       else if(st.doze){st.doze=0;t='{n} has nodded off on their feet.';}
@@ -341,10 +360,17 @@ var GODEYES=(function(){
     after:function(c,st,r){
       Object.keys(st.cd).forEach(function(k){if(st.cd[k]>0)st.cd[k]--;});st.last=Math.round(r.p||0);
       if(st.slow>0){st.slow--;st.beat++;}if(st.well>0)st.well--;if(st.press>0)st.press--;if(st.fall>0)st.fall--;if(st.know>0)st.know--;st.watch=Math.min(5,(st.watch||0)+1);
+      ['hill','fly','dust'].forEach(function(k){if(st[k]>0)st[k]--;});
+      if(st.gr){var G=st.gr,big=function(x){var v=Math.max(1,Math.round(Math.min(c.e.maxhp*.1,basePow(c.p.lv)*x*(c.p.dmgK||1)*force())*(c.hard?.8:1)));c.e.hp=Math.max(1,c.e.hp-v);return v;};G.t--;
+        if(G.k==='shinju'){var dk=Math.min(c.e.ch,Math.round(c.e.maxch*.1));c.e.ch-=dk;st.store=Math.min(100,st.store+12);K.say(c,'🌳','The wood drinks: '+big(.6)+'. You get some of it: +'+heal(c,.04)+'.');}
+        else if(G.k==='nichirin')K.say(c,'☀️','The small sun comes round again: '+big(.55)+'.');
+        else if(G.k==='jiku'&&G.t<=0)K.say(c,'🕰️','Now it lands. {n} had forgotten all about it: '+hit(c,3.3,'',true)+'.');
+        else if(G.k==='kagan')K.say(c,'🌺','The field’s in bloom: +'+heal(c,.08)+'.');
+        if(G.t<=0)st.gr=null;}
       if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=1.3;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
         if(st.e==='nichirin'&&path(1,c)){var w=heal(c,.022);if(w)K.say(c,'☀️','The warmth does you good: +'+w+'.');}}
       if(st.e==='kagan'&&S.ot.l>=4){var h=heal(c,path(0,c)?.03:.015);if(h)K.say(c,'🌸','Something’s in blossom under your skin: +'+h+'.');}
-      if(st.pet>0){st.pet--;var z=Math.max(1,Math.round(Math.min(c.e.maxhp*.08,basePow(c.p.lv)*(st.pets>1?.4:.34))*(c.hard?.8:1)));c.e.hp=Math.max(1,c.e.hp-z);K.say(c,'🐕',st.pet?(st.pets>1?'The dog bites and the ox pushes: ':'The dog’s got hold of {n}’s leg: ')+z+'.':'It bites once more: '+z+'. Then it lies down, and it’s only earth again.');}
+      if(st.pet>0){st.pet--;var z=Math.max(1,Math.round(Math.min(c.e.maxhp*.08,basePow(c.p.lv)*(st.pets>2?.75*(c.p.dmgK||1):st.pets>1?.4:.34))*(c.hard?.8:1)));c.e.hp=Math.max(1,c.e.hp-z);K.say(c,'🐕',st.pet?(st.pets>2?'The dog bites, the ox pushes, and the one with the trunk sits down: ':st.pets>1?'The dog bites and the ox pushes: ':'The dog’s got hold of {n}’s leg: ')+z+'.':'It bites once more: '+z+'. Then it lies down, and it’s only earth again.');}
       if(st.take){if(path(1,c)&&(st.gone||0)<(K.tough(c)?2:4)&&c.e.moves.length>1&&c.e.moves.some(function(q){return q.id===st.take;})){st.gone=(st.gone||0)+1;c.e.moves=c.e.moves.filter(function(q){return q.id!==st.take;});K.say(c,'🏜️','{n} tries the seals again. Nothing comes. There’s nothing left of that one.');}st.take='';}
       st.now='';st.soft=1;st.miss=0;st.grab=0;},
     end:function(c,st){if(!has(S))return;if(st.used)S.ot.u=Math.min(999,S.ot.u+1);}
@@ -358,6 +384,7 @@ var GODEYES=(function(){
     if(S.ot.h&&S.ot.l>=2&&kin(c))k*=.7;                               // none of them can quite bring themselves to do it
     if(st.pet>0&&st.now!=='d')k*=.8;                                     // the animal gets in the way
     if(e==='tengoku'){if(st.press>0)k*=.75;else if(scale==='ninjutsu')k*=.92;if(path(1,c)&&st.well>0)k=0;}
+    if(st.gr&&st.gr.k==='senri')k*=.45;
     if(!k)return {dmg:0,dodged:true};A[3]=power*k;return _dd.apply(this,A);};
   try{combatAPI.dealDamage=dealDamage;}catch(e){}
   /* strength that's there in every fight, played or not */
@@ -366,7 +393,7 @@ var GODEYES=(function(){
   var _fi=finish;finish=function(c){var was=c&&c.over,r=_fi.apply(this,arguments);
     if(c&&!was&&c.over&&!c.spar&&has(S)&&S.alive){var o=S.ot,won=c.e&&c.e.hp<=0;
       if(o.e==='shinju'&&o.l>=2&&won&&c.e.lv>=c.p.lv-10)o.d=Math.min(60,o.d+1);
-      if(o.l===3&&S.age>=16&&(won?(c.hard||c.ratio>=1.05):c.p&&c.p.hp<=c.p.maxhp*.25))o.w=1;}
+      if(o.l===3&&S.age>=16&&(won?(c.hard||c.ratio>=1.05):c.p&&c.p.hp<=c.p.maxhp*.25))o.w4=1;}
     return r;};
   try{combatAPI.finish=finish;}catch(e){}
 
@@ -374,17 +401,16 @@ var GODEYES=(function(){
   function tree(){
     var o=S.ot,x=eye(),h='<div class="ge-m">'+pic(o.e)+'<div><b>'+esc(x.n)+' <span lang="ja">'+x.j+'</span></b><p>The eye of '+esc(x.t)+' · '+GRADE[x.g]+' · level '+o.l+' of 10</p></div></div><p class="muted">'+(secret()?'🪨 Nobody can tell you where you’ve got it from.':(o.b==='moon'?'🌙 ':'🌌 ')+esc(two()))+'</p>'+(o.e==='shinju'&&o.d?'<p class="muted">🌳 What your roots have drunk so far: '+o.d+'% more chakra for good.</p>':'')+'<ol class="ge-t">';
     x.r.forEach(function(t,i){var l=i+1,on=l<=o.l;
-      h+='<li class="'+(on?'on':l===o.l+1?'next':'')+(l>4?' far':'')+'"><span class="ge-k" aria-hidden="true">'+l+'</span><div><b>'+esc(put(t))+'</b><small>'+(on?'✓ ':'')+esc(LV[l])+(l>4?' · not in the game yet':'')+'</small>';
+      h+='<li class="'+(on?'on':l===o.l+1?'next':'')+(l>5&&!on||l===5&&!on?' far':'')+'"><span class="ge-k" aria-hidden="true">'+l+'</span><div><b>'+esc(put(t))+'</b><small>'+(on?'✓ ':'')+esc(LV[l])+(l>5?' · not in the game yet':l===5&&!on?' · out there, among the worlds':'')+'</small>';
       if(l===4)h+='<div class="ge-p">'+x.p.map(function(q,j){return '<div class="'+(o.l>=4?(o.p===j?'on':'no'):'')+'"><b>'+esc(q[0])+'</b><small>'+esc(q[1])+'</small></div>';}).join('')+'</div>';
       h+='</div></li>';});
     h+='</ol>';
     if(o.h){h+='<div class="ge-h"><b>'+(secret()?'🕯️ Something else':'🕯️ Shūkon <span lang="ja">集魂</span>')+'</b><p class="muted">'+(secret()?'You haven’t got a name for it, and you haven’t told anybody.':'The right of the main family. It isn’t an eye, it’s beside your eye, and it grows along with it.')+'</p><ol class="ge-t">';
       SHU.forEach(function(q,i){var l=i+1;h+='<li class="'+(l<=o.l?'on':l===o.l+1?'next':'')+(l>4?' far':'')+'"><span class="ge-k" aria-hidden="true">'+l+'</span><div><b>'+(l>o.l&&secret()?'You don’t know yet':esc(secret()?q[1]:q[0]))+'</b><small>'+(l<=o.l?'✓ ':'')+esc(LV[l])+(l>4?' · not in the game yet':'')+'</small></div></li>';});h+='</ol></div>';}
-    return h+(o.l===3?'<p class="muted">'+(o.w?'Something has changed since that fight. Give it until next year.':S.age<16?'The fourth level comes from sixteen on, after a fight that mattered.':'The fourth level comes after a fight that mattered: a win against somebody stronger, or one you only just got out of.')+'</p>':'');}
+    return h+(o.l===3?'<p class="muted">'+(o.w4?'Something has changed since that fight. Give it until next year.':S.age<16?'The fourth level comes from sixteen on, after a fight that mattered.':'The fourth level comes after a fight that mattered: a win against somebody stronger, or one you only just got out of.')+'</p>':'');}
   function open(){if(!has(S))return;queueModal({title:'👁️ Your eye',html:tree(),choices:[{text:'Close'}]});}
-  var _tt=treeTab;treeTab=function(){var h=_tt.apply(this,arguments);if(!has(S)||typeof h!=='string')return h;
-    return '<button type="button" class="ge-b" data-ge="1">'+pic(S.ot.e)+'<span><b>'+esc(eye().n)+', level '+S.ot.l+'</b><small>The eye of '+esc(eye().t)+'. See its tree</small></span></button>'+h;};
+  function button(){return has(S)?'<button type="button" class="ge-b" data-ge="1" aria-label="'+esc(eye().n)+', level '+S.ot.l+': see its tree">'+pic(S.ot.e)+'<span>'+esc(eye().n)+' '+S.ot.l+'</span></button>':'';}   // skillart.js puts it into the row above the tree
   var _tb=treeBind;treeBind=function(){var r=_tb.apply(this,arguments),m=$('main'),b=m&&m.querySelector&&m.querySelector('[data-ge]');if(b)b.onclick=open;return r;};
-  return {EYES:EYES,IDS:IDS,is:is,has:has,deal:deal,draw:draw,tidy:tidy,pic:pic,tree:tree,open:open,grow:grow,late:late,me:me,BTN:BTN,CLUES:CLUES,USE:USE,secret:secret,foundYear:foundYear,truth:truth,truthText:truthText,TALES:TALES,tale:tale,SHU:SHU,VIL:VIL,put:put};
+  return {EYES:EYES,IDS:IDS,is:is,has:has,deal:deal,draw:draw,tidy:tidy,pic:pic,tree:tree,button:button,open:open,grow:grow,late:late,me:me,BTN:BTN,GREAT:GREAT,yearly:yearly,CLUES:CLUES,USE:USE,secret:secret,foundYear:foundYear,truth:truth,truthText:truthText,TALES:TALES,tale:tale,SHU:SHU,VIL:VIL,put:put};
 })();
 window.GODEYES=GODEYES;

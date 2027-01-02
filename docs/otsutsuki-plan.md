@@ -400,7 +400,7 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 | Step | What | Size |
 |---|---|---|
 | 1 | **The clan on the Earth (stranded).** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
-| 2 | **The wanderer.** A life without a village: the partner, Akane, Shirogane, the door, ranks 1 to 3, the moon, the desert world and the heavy world, harvest or spare, coming down to the Earth. | very big |
+| 2 ✓ | **The wanderer** (built on 2 January, see the end). A life without a village: the partner, Akane, Shirogane, the door, ranks 1 to 3, the moon, the desert world and the heavy world, harvest or spare, coming down to the Earth. | very big |
 | 2b | **The black hole.** The clan's seat, ranks 4 and 5, the divine techniques, Momoshiki, Hoshimaru, Lady Kasa. | big |
 | 3 | **The moon's road.** Several chapters in the castle replace the pop-up, with Tsukihime: the puppets that still lay the table, the war between two families, the Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. | big, text is drafted |
@@ -430,3 +430,14 @@ Be born an Ōtsutsuki, once for each branch and each way. Two lives that reach t
 - **An eye** is one entry in `EYES` (texts, grade, weight, paths), `BTN`, `USE` and `SIGHT`, and a picture `godeyes/<id>.webp`.
 - **The two from the story** (`jogan`, `senri`) have small scenes of their own outside fights (`TALES`, each once in a life, at least three years apart, `S.ot.n`). People are taken with whoever has the Senrigan: flowers and red faces from eighteen on, never courting, marriage or children. Their pictures are drawn by `tools/story-eyes.cjs`, the other seven are the player's. Sōzōgan has small scenes as well.
 - **Playable:** choose Ōtsutsuki and Konoha, play to fourteen, read the stone, win a fight against somebody stronger from sixteen on, choose a path, use all the buttons, reload, go on as an heir.
+
+**Outside the Earth, built on 2 January** (`src/wander.js`, scenes in `src/wander-scenes.js`, state `S.ot.w` and `S.ot.fr`, test `tools/smoke-wander.js [index.html] [lives] [lives|rest]`, the two halves can run side by side).
+
+- **A year out there** runs instead of `ageUp`, so nothing from the Earth reaches you while its calendar goes on. The module is the last one before `ENGINE.seal()`, because it has to wrap everything else.
+- **Born there** (village `otsu_out`) or through the door from the Earth: you know who you are, sixteen, eye at level 3, not a Kage, no child under sixteen, no war or crisis at home.
+- **The tree:** planted from sixteen, three waves, ripe in the fourth year, and only with two grown-ups. Ways to the fruit: the partner, one of three thieves. Ways out: burn it, talk (after three scenes with the people), run away together if you're the lower one and the bond is 60 or more.
+- **How strong a fruit is:** `GV` in wander.js. With one you beat Hashirama in about six rounds, and you don't get tired. In the test, in auto-resolve with nothing but thrown kunai: 0 of 14 without a fruit, 11 of 14 with one, and 0 of 14 against somebody who's eaten three (`enemy.god`).
+- **The three portraits:** Lady Kasa puts the pairs together and gives the ranks, Tsukihime lives on the moon, Tama (15, never courtable) lives there with her.
+- **A new world** is an entry in `WSC.W`, `land`, `ppl`, `ani`, `plant`, `talk`, `empty`, `burn`, a line in every `wave`, and a picture in `sky()`.
+- **Not built yet:** the black hole with ranks 4 and 5, levels 6 to 10, an invasion of the Earth, courting, more worlds, an heir of somebody who lives out there (heirs begin on the Earth).
+- **Playable:** choose Ōtsutsuki and “Out there, among the worlds”. At fourteen choose the desert, visit Akane three times, plant the tree, talk in the third year. Or hold it to the end and decide who it's for.

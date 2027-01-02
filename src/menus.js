@@ -278,7 +278,7 @@ function deskPeople(){
 function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();deskPeople();
   if(tab!=='life')BD.full=false;
   if(tab==='life'&&m&&!(window.CRISIS&&CRISIS.active())&&!m.querySelector('.journal-links')&&window._QUESTS_API){
-    bdApply(m);
+    if(!(window.WANDER&&WANDER.out()))bdApply(m);   // a life among the worlds has a page of its own
   }}catch(e){if(window.SL_DEBUG)throw e;}}
 setTimeout(function(){if(HEADLESS)return;
   var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};

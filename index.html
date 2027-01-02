@@ -1263,6 +1263,13 @@ header{gap:8px}
 .ge-i{width:64px;height:64px;flex:none;display:block}
 .ge-m{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
 .ge-m .ge-i{width:96px;height:96px}
+.wd h2{margin:10px 0 2px}.wd>p{margin:4px 0}.wd h3{margin:14px 0 6px}
+.wd-sky{display:block;width:100%;height:150px;border-radius:10px}
+.wd-sky.dead{filter:grayscale(.9)}
+.wd-t{padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.wd .pcard small{display:block;color:var(--muted);margin:2px 0 6px}
+.wd-f{float:right;width:96px;height:96px;object-fit:cover;border-radius:10px;margin:0 0 8px 12px}
+body.far #hd-map,body.far #hd-quests,body.far #map-fab,body.far [data-gazette],body.far .hr-c,body.far .yb-t,body.far .tab[data-t=ninja],body.far .tab[data-t=blood],body.far .tab[data-t=people],body.far #tab-war,body.far .xpnext{display:none!important}
 .ld-map{display:block;width:100%;margin:10px 0 4px}
 .ld-map path{fill:#3b4a5a;stroke:#1d2733;stroke-width:2}
 .ld-map circle{fill:#f0c45a;stroke:#1a130d;stroke-width:4}
@@ -1289,6 +1296,19 @@ header{gap:8px}
 .ge-p>div.on{border-color:var(--gold)}
 .ge-p>div.no b{color:var(--muted)}
 .ge-h{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+/* The skill tree gets the screen (the player: "way smaller"). The year, the bars and the bag wait on the other pages, and all the buttons share two slim rows. */
+html body:has(#main.tree) :is(#yearbar,#bars,#hd-quests),html #main.tree :is(.nat-chip,.st-legend .muted){display:none!important}
+html body #main.tree .skill-paths{gap:6px;padding:4px 10px 2px}
+html body #main.tree .skill-paths>button{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;min-height:40px;margin:0;padding:2px 5px;font-size:12px;line-height:1.1;text-align:center}
+html body #main.tree .skill-paths .ge-i{flex:none;width:26px;height:26px;margin:0}
+html body #main.tree .st-top{display:block!important;padding:2px 10px 4px!important}
+html body #main.tree .st-top-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;max-width:none}
+html body #main.tree .st-title{min-width:0;white-space:normal;font-size:17px!important;line-height:1.1}
+html body #main.tree .st-pick,html body #main.tree .st-sel{width:100%!important;max-width:none}
+html body #main.tree .st-clans{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;margin:0}
+html body #main.tree .st-top-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:none;margin:4px 0 0}
+html body #main.tree .st-top-r>*{width:100%!important;min-width:0;margin:0;padding:2px!important;font-size:12px}
+html body #main.tree .st-top-r .st-pts{padding:0!important}html body #main.tree .st-top-r .st-pts span{padding:2px!important;gap:4px}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -15006,7 +15026,7 @@ function deskPeople(){
 function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();deskPeople();
   if(tab!=='life')BD.full=false;
   if(tab==='life'&&m&&!(window.CRISIS&&CRISIS.active())&&!m.querySelector('.journal-links')&&window._QUESTS_API){
-    bdApply(m);
+    if(!(window.WANDER&&WANDER.out()))bdApply(m);   // a life among the worlds has a page of its own
   }}catch(e){SLERR(e,'menus');if(window.SL_DEBUG)throw e;}}
 setTimeout(function(){if(HEADLESS)return;
   var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};
@@ -32751,7 +32771,8 @@ var skillTrainingView=skillsTab;
 skillsTab=function(){
   var html=skillTrainingView.apply(this,arguments);
   if(TR.lib)return html;
-  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button>'+INVENT.button()+'</div>'+LEGEND.button()+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
+  var more=GODEYES.button()+LEGEND.button();   // everything in one row: the tree below needs the room
+  return '<div class="skill-paths" style="grid-template-columns:repeat('+(2+(more.match(/<button/g)||[]).length)+',minmax(0,1fr))"><button data-sage154>Sage paths</button>'+INVENT.button()+more+'</div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
 };
 
 /* ---------- Canon Character Portraits (v0.5.174 + Rogue/WS Expansion) ----------
@@ -62712,12 +62733,12 @@ window.SPIN=SPIN;
 
 /* ---------- An eye of your own (godeyes.js), docs/otsutsuki-eyes.md ----------
    Every Ōtsutsuki is born with a dōjutsu nobody else has. Four of its ten levels belong to an ordinary life: birth, childhood,
-   about fifteen, and a fight that mattered. At the fourth you choose one of two paths. Levels 5 to 10 need chakra fruits, which
-   aren't in the game yet, so the tree only shows them. No eye has a weakness (the player): they differ in what they can do.
+   about fifteen, and a fight that mattered. At the fourth you choose one of two paths. Level 5 comes with the first chakra fruit (wander.js).
+   Levels 6 to 10 aren't in the game yet, so the tree only shows them. No eye has a weakness (the player): they differ in what they can do.
    A child of this clan is born with the family (no village) or is found in a village, alone (the player, 2 January). A foundling knows nothing. Clues come from
    different places, and after three of them you find out. Only a foundling can have the Shūkon: somebody from the main family, stranded here, without any family.
    S.ot = {v, b: 'moon'|'sky', e: eye, l: level 1–4, p: path 0|1 (from level 4), u: fights with it, d: how much the God Tree eye has drunk,
-     s: the birth scene has been shown, w: 1 when the fight that mattered has happened, h: 1 the Shūkon, a: 1 nobody of the clan is here (foundlings and their heirs),
+     s: the birth scene has been shown, w4: 1 when the fight that mattered has happened, w and fr: the life among the worlds and the fruits (wander.js), h: 1 the Shūkon, a: 1 nobody of the clan is here (foundlings and their heirs),
      f: {c: [clues], y: year of the last one, t: year of the truth, m: what you made of it} only for a foundling}
    In a fight the eye is one rule of CLANFIGHT ('otsutsuki'): a strip with its own buttons. In fights you don't play yourself it only adds strength. */
 var GODEYES=(function(){
@@ -62799,8 +62820,8 @@ var GODEYES=(function(){
   function deal(s,b){var d=s.destiny||{},m=!!d.kg_tenseigan,r=!!d.kg_rinnegan;s.ot={v:1,b:b||(m!==r?(m?'moon':'sky'):R()<.5?'moon':'sky'),e:draw(),l:1,u:0,d:0};settle(s);return s.ot;}
   function settle(s){var d=s.destiny,k=s.ot&&(s.ot.b==='moon'?'kg_rinnegan':'kg_tenseigan');if(d&&d[k]&&!(s.kg&&s.kg[k])&&d[k].per!==0)delete d[k];}   // the moon's people get a Tenseigan, the sky's people a Rinnegan
   function tidy(s){var o=s&&s.ot;if(!o)return;if(typeof o!=='object'||Array.isArray(o)||!EYES[o.e]){delete s.ot;return;}
-    if(o.b!=='moon')o.b='sky';o.l=clamp(Math.round(+o.l)||1,1,4);o.u=Math.max(0,Math.min(999,+o.u||0));o.d=Math.max(0,Math.min(60,+o.d||0));if(o.l===4)o.p=o.p===1?1:0;else delete o.p;
-    if(o.n&&!Array.isArray(o.n))delete o.n;if(o.ny!=null&&!isFinite(o.ny))delete o.ny;
+    if(o.b!=='moon')o.b='sky';o.l=clamp(Math.round(+o.l)||1,1,Array.isArray(o.fr)&&o.fr.length?5:4);o.u=Math.max(0,Math.min(999,+o.u||0));o.d=Math.max(0,Math.min(60,+o.d||0));if(o.l>=4)o.p=o.p===1?1:0;else delete o.p;
+    if(o.w===1){o.w4=1;delete o.w;}if(o.n&&!Array.isArray(o.n))delete o.n;if(o.ny!=null&&!isFinite(o.ny))delete o.ny;
     if(o.f){if(typeof o.f!=='object'||Array.isArray(o.f))o.f={c:[]};if(!Array.isArray(o.f.c))o.f.c=[];o.a=1;}}
   function put(t){ // who's around you: your family, or the people at the children's home
     var W=S&&S.ot&&S.ot.a&&S.ot.f?{dad:'the caretaker',mum:'the matron',gran:'the cook',cousin:'the boy from the next bed'}:{dad:'your father',mum:'your mother',gran:'your grandmother',cousin:'your cousin'};
@@ -62925,8 +62946,9 @@ var GODEYES=(function(){
   var _mi=migrateProg;migrateProg=function(o){var r=_mi.apply(this,arguments);tidy(o);return r;};
   var _ag=ageUp;ageUp=function(){var a=S&&S.age,r=_ag.apply(this,arguments);if(!S||!S.alive||S.age===a||!is(S))return r;
     if(!S.ot){late();return r;}tidy(S);if(!S.ot)return r;settle(S);
-    if(!S.ot.s)birth();
-    var l=S.ot.l;if(l<3&&l<byAge(S))grow(l+1);else if(l===3&&S.age>=16&&S.ot.w)grow(4);else if(!foundYear())tale();return r;};
+    if(!yearly()&&!foundYear())tale();return r;};
+  /* the eye itself: birth, and levels 1 to 4. A life among the worlds (wander.js) calls it, too */
+  function yearly(){if(!S.ot.s)birth();var l=S.ot.l;if(l<3&&l<byAge(S)){grow(l+1);return true;}if(l===3&&S.age>=16&&S.ot.w4){grow(4);return true;}return false;}
   /* An heir has an eye of their own. The Shūkon is a right: it's handed down. */
   var _co=continueAs;continueAs=function(){var o=S,r=_co.apply(this,arguments);
     if(r&&S&&S!==o&&is(S))try{var p=o.ot||{};deal(S,p.b);S.ot.l=byAge(S);S.ot.s=1;if(p.h)S.ot.h=1;if(p.a)S.ot.a=1;save();if(!HEADLESS)queueModal(known());}catch(x){SLERR(x,'godeyes');if(window.SL_DEBUG)throw x;}return r;};
@@ -62939,7 +62961,7 @@ var GODEYES=(function(){
     c.addEventListener('change',more);v.addEventListener('change',note);more();return r;};
 
   /* ---- in a fight ---- */
-  var COST={a:.05,d:.05,g:.12},CD={a:0,d:3,g:5};
+  var COST={a:.05,d:.05,g:.12,x:.15},CD={a:0,d:3,g:5,x:7};
   function pay(c,k){c.p.ch=Math.max(0,c.p.ch-Math.round(c.p.maxch*COST[k]));}
   function can(c,st,k){return (st.cd[k]||0)<=0&&c.p.ch>=Math.round(c.p.maxch*COST[k]);}
   function off(c,st,k){return st.cd[k]>0?'Again in '+st.cd[k]+(st.cd[k]===1?' round':' rounds'):c.p.ch<Math.round(c.p.maxch*COST[k])?'Not enough chakra':'';}
@@ -62998,6 +63020,18 @@ var GODEYES=(function(){
       a:function(c,st){var d=hit(c,.64);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
       d:function(c){K.say(c,'🌸','There are petals in the air, more and more of them.');}}
   };
+  /* Level 5, the great one: it comes with the first chakra fruit (wander.js). b: button, s: the scene, u: what it does. st.gr = {k, t} for what goes on for some rounds */
+  var GREAT={
+    shinju:{b:['🌳 Grove','A wood out of nowhere. It drinks for 3 rounds'],s:'It starts under your feet, and when you turn round there’s a wood. It’s never stood here before. The branches bow.',u:function(c,st){st.gr={k:'shinju',t:3};var d=hit(c,2.4);K.say(c,'🌳','There’s a wood where there wasn’t one. Three roots have got hold of {n}: '+d+'.');}},
+    jiku:{b:['🕰️ Later','A blow that lands in 2 rounds, and can’t be dodged'],s:'You drop a cup, and it doesn’t fall. You go for a walk. In the evening you say “now”, and it breaks.',u:function(c,st){st.gr={k:'jiku',t:2};var d=hit(c,1.3);K.say(c,'🕰️','You hit {n}: '+d+'. And you hit {n} a second time, only that one comes later.');}},
+    nichirin:{b:['☀️ A small sun','It circles round you for 5 rounds'],s:'You open your hand, and something rises out of it, as big as an orange. It goes round you, quite calmly. All the cocks in the valley crow.',u:function(c,st){st.gr={k:'nichirin',t:5};var d=hit(c,1.9);K.say(c,'☀️','A sun as big as an orange rises out of your hand: '+d+'. It stays.');}},
+    sozo:{b:['🐘 The whole pack','Three animals for 5 rounds'],s:'You only wanted to make a dog. It gets bigger, and then there are three, and one of them’s got a trunk. They look at you as if you were late.',u:function(c,st){st.pets=3;st.pet=5;var d=hit(c,2.2);K.say(c,'🐘','Half the field gets up: a dog, an ox, and something with a trunk. '+d+'.');}},
+    kokugan:{b:['⬛ Daikokuten','Everything you’ve ever put away, at once'],s:'There’s a place behind your eye, and it’s full: rocks, a bridge, half a roof. It’s all still warm from the day you put it there. Nothing in it has got any older.',u:function(c){var d=hit(c,4.1);K.say(c,'⬛','It gets dark over {n}. It’s a cube as big as a castle, and it’s coming down: '+d+'.');}},
+    tengoku:{b:['🪨 From above','You’re in the air, and so are the rocks'],s:'You let go of the ground. It’s the ground that seems offended. Round you the rocks go up as well, as big as houses, and wait to hear what you want.',u:function(c,st){st.fly=K.tough(c)?1:2;var d=hit(c,3.1);K.say(c,'🪨','You’re standing in the air, and a hillside’s standing next to you. You point: '+d+'.');}},
+    jogan:{b:['🕳️ All the doors','They fall through one after the other'],s:'You see them all at once: every door there’s ever been, as thin as scratches in the air. They’d only been waiting for somebody to push.',u:function(c,st){st.fall=K.tough(c)?1:2;var d=hit(c,2.9);K.say(c,'🕳️','{n} falls through the floor, out of the sky, through a lake and into the floor again: '+d+'.');}},
+    senri:{b:['🤍 Nobody wants to','They don’t raise a hand for 3 rounds. A strong one holds back'],s:'A whole army’s standing in front of you. You look at them. Somebody at the front takes off his helmet and says that it’s actually a lovely day.',u:function(c,st){st.gr={k:'senri',t:3};var d=hit(c,1.9);K.say(c,'🤍','{n} suddenly can’t remember why you’re enemies. You can: '+d+'.');}},
+    kagan:{b:['🌺 A field of flowers','Heals you now, and for 4 more rounds'],s:'You breathe out, and there’s a field. It goes on to the horizon. Something in your chest that you’d had since you were ten isn’t there any more.',u:function(c,st){st.gr={k:'kagan',t:4};var h=heal(c,.34),d=hit(c,1.5);K.say(c,'🌺','There’s a field of flowers, as far as you can see: +'+h+'. {n}’s standing in the middle of it and can’t stop yawning: '+d+'.');}}
+  };
   var SIGHT={
     shinju:function(c){return '{n} has '+K.pct(c.e.ch/Math.max(1,c.e.maxch))+'% chakra left. ';},
     jiku:function(c,st){var P=c.plan,m=P&&itMove(c,P.act);return m?'A moment ahead you see '+m.name+'. ':P&&P.act==='guard'?'A moment ahead {n} is waiting. ':'A moment ahead {n} just hits you. ';},
@@ -63018,18 +63052,20 @@ var GODEYES=(function(){
       b.push({k:'a',t:B.a[0],s:B.a[1],off:off(c,st,'a')});
       if(S.ot.l>=3)b.push({k:'d',t:B.d[0],s:B.d[1],off:off(c,st,'d')});
       if(S.ot.l>=4&&B.g)b.push({k:'g',t:e==='kokugan'&&st.kept?'🍚 Throw back':B.g[0],s:e==='kokugan'?(st.kept?'Everything you’ve kept, at once':'Catch the ninjutsu that’s coming'):B.g[1],off:off(c,st,'g')||(e==='shinju'&&st.store<25?'The store’s nearly empty':'')});
+      if(S.ot.l>=5)b.push({k:'x',t:GREAT[e].b[0],s:GREAT[e].b[1],off:off(c,st,'x')});var z=window.WANDER&&WANDER.summon(st);if(z)b.push({k:'z',t:z==='desert'?'🦂 The great scorpion':'🐢 The great tortoise',s:z==='desert'?'Goes through every shield, and brings the storm':'Takes every blow for 3 rounds'});
       if(e==='jiku'&&path(1,c)&&!st.undone&&st.last>0)b.push({k:'u',t:'↩️ It didn’t happen',s:'Takes back '+st.last+' damage. Once in a fight',free:1});
       if(S.ot.h&&S.ot.l>=3&&!st.lent)b.push({k:'h',t:secret()?'🕯️ Somebody':'🕯️ A forebear',s:'Somebody dead lends you their eye until the fight’s over',free:1});
       if(S.ot.h&&S.ot.l>=4&&!st.back&&kin(c))b.push({k:'k',t:'🖐️ Take it back',s:'One of your own: no jutsu for 3 rounds'});
       return {t:'👁️ '+x.n+(lent?' · borrowed':' · level '+S.ot.l),bar:e==='shinju'?K.dots(Math.round(st.store/20),5,'Store: '+st.store+' of 100'):'',hot:e==='shinju'&&st.store>=80||e==='kokugan'&&st.kept>1,say:say,b:b};},
     turn:function(c,st,act){
-      var m=/^cf:otsutsuki:p:([adgk])$/.exec(act);st.now=m&&(m[1]==='k'?S.ot.h&&S.ot.l>=4&&!st.back&&kin(c):can(c,st,m[1]))?m[1]:'';st.got=0;st.soft=1;st.miss=0;st.grab=0;st.used=st.used||!!st.now;var e=st.e;
+      var m=/^cf:otsutsuki:p:([adgkxz])$/.exec(act);st.now=m&&(m[1]==='z'?!!WANDER.summon(st):m[1]==='x'&&S.ot.l<5?false:m[1]==='k'?S.ot.h&&S.ot.l>=4&&!st.back&&kin(c):can(c,st,m[1]))?m[1]:'';st.got=0;st.soft=1;st.miss=0;st.grab=0;st.used=st.used||!!st.now;var e=st.e;
       if(m&&!st.now)return 'basic';
       if(st.now==='d'){if(/^(jiku|kokugan|nichirin|jogan)$/.test(e))st.miss=1;else st.soft=e==='tengoku'?.25:e==='sozo'?.08:e==='kagan'?.4:e==='senri'?(kin(c)?.5:K.tough(c)?.3:.15):.5;}
       if(st.now==='g'&&e==='kokugan'&&!st.kept)st.grab=1;
       return act;},
     use:function(c,st,k){if(!st.now||st.now!==k)return;
       if(k==='k'){st.back=1;K.lose(c);c.e.sts=(c.e.sts||[]).filter(function(q){return q.k!=='seal';});addSts(c.e,{id:'seal',k:'seal',ic:'🔒',lab:'jutsu-sealed',t:4});K.say(c,'🖐️','You hold out your hand, as you would for a knife that a child’s picked up. {n} gives it back. It isn’t a decision.');return;}
+      if(k==='z'){WANDER.call(c,st,hit,K);return;}if(k==='x'){pay(c,k);st.cd.x=CD.x+1;GREAT[st.e].u(c,st);return;}
       if(!USE[st.e][k])return;pay(c,k);st.cd[k]=CD[k]+(CD[k]?1:0);
       if(st.e==='kokugan'&&st.sly&&k!=='d'){st.sly=0;c.p.dmgK=(c.p.dmgK||1)*1.35;try{USE.kokugan[k](c,st);}finally{c.p.dmgK/=1.35;}return;}
       USE[st.e][k](c,st);},
@@ -63042,6 +63078,10 @@ var GODEYES=(function(){
       if(st.now==='d'&&st.e==='sozo'&&m){st.take=m.id;K.say(c,'🏜️',m.name+' comes apart in the air, and it’s only sand and a bit of wind.');}
       if(st.miss)t={jiku:'{n} hits exactly the spot where you were.',kokugan:'It goes over your head. Far over your head.',nichirin:'{n} strikes at something. It’s a tree.',jogan:'It goes into the rift. You hear it for quite a while.'}[st.e];
       else if(st.fall>0)t='{n} is still falling.';
+      else if(st.hill>0)t='It hits the hill. The hill says “Hm?”';
+      else if(st.fly>0)t='{n} strikes at your feet. They’re much too far up.';
+      else if(st.gr&&st.gr.k==='senri'&&!K.tough(c)&&act!=='guard'&&act!=='charge')t='{n} lowers their arm again. It’s such a lovely day.';
+      else if(st.dust>0&&act!=='guard'&&act!=='charge'&&R()<(K.tough(c)?.35:.6))t='{n} strikes into the sandstorm, at somebody who isn’t there.';
       else if(st.know>0)t='You take half a step back before {n} has even decided.';
       else if(st.well>0)t='{n} can’t get out of the well.';
       else if(st.doze){st.doze=0;t='{n} has nodded off on their feet.';}
@@ -63053,10 +63093,17 @@ var GODEYES=(function(){
     after:function(c,st,r){
       Object.keys(st.cd).forEach(function(k){if(st.cd[k]>0)st.cd[k]--;});st.last=Math.round(r.p||0);
       if(st.slow>0){st.slow--;st.beat++;}if(st.well>0)st.well--;if(st.press>0)st.press--;if(st.fall>0)st.fall--;if(st.know>0)st.know--;st.watch=Math.min(5,(st.watch||0)+1);
+      ['hill','fly','dust'].forEach(function(k){if(st[k]>0)st[k]--;});
+      if(st.gr){var G=st.gr,big=function(x){var v=Math.max(1,Math.round(Math.min(c.e.maxhp*.1,basePow(c.p.lv)*x*(c.p.dmgK||1)*force())*(c.hard?.8:1)));c.e.hp=Math.max(1,c.e.hp-v);return v;};G.t--;
+        if(G.k==='shinju'){var dk=Math.min(c.e.ch,Math.round(c.e.maxch*.1));c.e.ch-=dk;st.store=Math.min(100,st.store+12);K.say(c,'🌳','The wood drinks: '+big(.6)+'. You get some of it: +'+heal(c,.04)+'.');}
+        else if(G.k==='nichirin')K.say(c,'☀️','The small sun comes round again: '+big(.55)+'.');
+        else if(G.k==='jiku'&&G.t<=0)K.say(c,'🕰️','Now it lands. {n} had forgotten all about it: '+hit(c,3.3,'',true)+'.');
+        else if(G.k==='kagan')K.say(c,'🌺','The field’s in bloom: +'+heal(c,.08)+'.');
+        if(G.t<=0)st.gr=null;}
       if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=1.3;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
         if(st.e==='nichirin'&&path(1,c)){var w=heal(c,.022);if(w)K.say(c,'☀️','The warmth does you good: +'+w+'.');}}
       if(st.e==='kagan'&&S.ot.l>=4){var h=heal(c,path(0,c)?.03:.015);if(h)K.say(c,'🌸','Something’s in blossom under your skin: +'+h+'.');}
-      if(st.pet>0){st.pet--;var z=Math.max(1,Math.round(Math.min(c.e.maxhp*.08,basePow(c.p.lv)*(st.pets>1?.4:.34))*(c.hard?.8:1)));c.e.hp=Math.max(1,c.e.hp-z);K.say(c,'🐕',st.pet?(st.pets>1?'The dog bites and the ox pushes: ':'The dog’s got hold of {n}’s leg: ')+z+'.':'It bites once more: '+z+'. Then it lies down, and it’s only earth again.');}
+      if(st.pet>0){st.pet--;var z=Math.max(1,Math.round(Math.min(c.e.maxhp*.08,basePow(c.p.lv)*(st.pets>2?.75*(c.p.dmgK||1):st.pets>1?.4:.34))*(c.hard?.8:1)));c.e.hp=Math.max(1,c.e.hp-z);K.say(c,'🐕',st.pet?(st.pets>2?'The dog bites, the ox pushes, and the one with the trunk sits down: ':st.pets>1?'The dog bites and the ox pushes: ':'The dog’s got hold of {n}’s leg: ')+z+'.':'It bites once more: '+z+'. Then it lies down, and it’s only earth again.');}
       if(st.take){if(path(1,c)&&(st.gone||0)<(K.tough(c)?2:4)&&c.e.moves.length>1&&c.e.moves.some(function(q){return q.id===st.take;})){st.gone=(st.gone||0)+1;c.e.moves=c.e.moves.filter(function(q){return q.id!==st.take;});K.say(c,'🏜️','{n} tries the seals again. Nothing comes. There’s nothing left of that one.');}st.take='';}
       st.now='';st.soft=1;st.miss=0;st.grab=0;},
     end:function(c,st){if(!has(S))return;if(st.used)S.ot.u=Math.min(999,S.ot.u+1);}
@@ -63070,6 +63117,7 @@ var GODEYES=(function(){
     if(S.ot.h&&S.ot.l>=2&&kin(c))k*=.7;                               // none of them can quite bring themselves to do it
     if(st.pet>0&&st.now!=='d')k*=.8;                                     // the animal gets in the way
     if(e==='tengoku'){if(st.press>0)k*=.75;else if(scale==='ninjutsu')k*=.92;if(path(1,c)&&st.well>0)k=0;}
+    if(st.gr&&st.gr.k==='senri')k*=.45;
     if(!k)return {dmg:0,dodged:true};A[3]=power*k;return _dd.apply(this,A);};
   try{combatAPI.dealDamage=dealDamage;}catch(e){SLERR(e,'godeyes');}
   /* strength that's there in every fight, played or not */
@@ -63078,7 +63126,7 @@ var GODEYES=(function(){
   var _fi=finish;finish=function(c){var was=c&&c.over,r=_fi.apply(this,arguments);
     if(c&&!was&&c.over&&!c.spar&&has(S)&&S.alive){var o=S.ot,won=c.e&&c.e.hp<=0;
       if(o.e==='shinju'&&o.l>=2&&won&&c.e.lv>=c.p.lv-10)o.d=Math.min(60,o.d+1);
-      if(o.l===3&&S.age>=16&&(won?(c.hard||c.ratio>=1.05):c.p&&c.p.hp<=c.p.maxhp*.25))o.w=1;}
+      if(o.l===3&&S.age>=16&&(won?(c.hard||c.ratio>=1.05):c.p&&c.p.hp<=c.p.maxhp*.25))o.w4=1;}
     return r;};
   try{combatAPI.finish=finish;}catch(e){SLERR(e,'godeyes');}
 
@@ -63086,18 +63134,17 @@ var GODEYES=(function(){
   function tree(){
     var o=S.ot,x=eye(),h='<div class="ge-m">'+pic(o.e)+'<div><b>'+esc(x.n)+' <span lang="ja">'+x.j+'</span></b><p>The eye of '+esc(x.t)+' · '+GRADE[x.g]+' · level '+o.l+' of 10</p></div></div><p class="muted">'+(secret()?'🪨 Nobody can tell you where you’ve got it from.':(o.b==='moon'?'🌙 ':'🌌 ')+esc(two()))+'</p>'+(o.e==='shinju'&&o.d?'<p class="muted">🌳 What your roots have drunk so far: '+o.d+'% more chakra for good.</p>':'')+'<ol class="ge-t">';
     x.r.forEach(function(t,i){var l=i+1,on=l<=o.l;
-      h+='<li class="'+(on?'on':l===o.l+1?'next':'')+(l>4?' far':'')+'"><span class="ge-k" aria-hidden="true">'+l+'</span><div><b>'+esc(put(t))+'</b><small>'+(on?'✓ ':'')+esc(LV[l])+(l>4?' · not in the game yet':'')+'</small>';
+      h+='<li class="'+(on?'on':l===o.l+1?'next':'')+(l>5&&!on||l===5&&!on?' far':'')+'"><span class="ge-k" aria-hidden="true">'+l+'</span><div><b>'+esc(put(t))+'</b><small>'+(on?'✓ ':'')+esc(LV[l])+(l>5?' · not in the game yet':l===5&&!on?' · out there, among the worlds':'')+'</small>';
       if(l===4)h+='<div class="ge-p">'+x.p.map(function(q,j){return '<div class="'+(o.l>=4?(o.p===j?'on':'no'):'')+'"><b>'+esc(q[0])+'</b><small>'+esc(q[1])+'</small></div>';}).join('')+'</div>';
       h+='</div></li>';});
     h+='</ol>';
     if(o.h){h+='<div class="ge-h"><b>'+(secret()?'🕯️ Something else':'🕯️ Shūkon <span lang="ja">集魂</span>')+'</b><p class="muted">'+(secret()?'You haven’t got a name for it, and you haven’t told anybody.':'The right of the main family. It isn’t an eye, it’s beside your eye, and it grows along with it.')+'</p><ol class="ge-t">';
       SHU.forEach(function(q,i){var l=i+1;h+='<li class="'+(l<=o.l?'on':l===o.l+1?'next':'')+(l>4?' far':'')+'"><span class="ge-k" aria-hidden="true">'+l+'</span><div><b>'+(l>o.l&&secret()?'You don’t know yet':esc(secret()?q[1]:q[0]))+'</b><small>'+(l<=o.l?'✓ ':'')+esc(LV[l])+(l>4?' · not in the game yet':'')+'</small></div></li>';});h+='</ol></div>';}
-    return h+(o.l===3?'<p class="muted">'+(o.w?'Something has changed since that fight. Give it until next year.':S.age<16?'The fourth level comes from sixteen on, after a fight that mattered.':'The fourth level comes after a fight that mattered: a win against somebody stronger, or one you only just got out of.')+'</p>':'');}
+    return h+(o.l===3?'<p class="muted">'+(o.w4?'Something has changed since that fight. Give it until next year.':S.age<16?'The fourth level comes from sixteen on, after a fight that mattered.':'The fourth level comes after a fight that mattered: a win against somebody stronger, or one you only just got out of.')+'</p>':'');}
   function open(){if(!has(S))return;queueModal({title:'👁️ Your eye',html:tree(),choices:[{text:'Close'}]});}
-  var _tt=treeTab;treeTab=function(){var h=_tt.apply(this,arguments);if(!has(S)||typeof h!=='string')return h;
-    return '<button type="button" class="ge-b" data-ge="1">'+pic(S.ot.e)+'<span><b>'+esc(eye().n)+', level '+S.ot.l+'</b><small>The eye of '+esc(eye().t)+'. See its tree</small></span></button>'+h;};
+  function button(){return has(S)?'<button type="button" class="ge-b" data-ge="1" aria-label="'+esc(eye().n)+', level '+S.ot.l+': see its tree">'+pic(S.ot.e)+'<span>'+esc(eye().n)+' '+S.ot.l+'</span></button>':'';}   // skillart.js puts it into the row above the tree
   var _tb=treeBind;treeBind=function(){var r=_tb.apply(this,arguments),m=$('main'),b=m&&m.querySelector&&m.querySelector('[data-ge]');if(b)b.onclick=open;return r;};
-  return {EYES:EYES,IDS:IDS,is:is,has:has,deal:deal,draw:draw,tidy:tidy,pic:pic,tree:tree,open:open,grow:grow,late:late,me:me,BTN:BTN,CLUES:CLUES,USE:USE,secret:secret,foundYear:foundYear,truth:truth,truthText:truthText,TALES:TALES,tale:tale,SHU:SHU,VIL:VIL,put:put};
+  return {EYES:EYES,IDS:IDS,is:is,has:has,deal:deal,draw:draw,tidy:tidy,pic:pic,tree:tree,button:button,open:open,grow:grow,late:late,me:me,BTN:BTN,GREAT:GREAT,yearly:yearly,CLUES:CLUES,USE:USE,secret:secret,foundYear:foundYear,truth:truth,truthText:truthText,TALES:TALES,tale:tale,SHU:SHU,VIL:VIL,put:put};
 })();
 window.GODEYES=GODEYES;
 
@@ -63152,7 +63199,8 @@ var LANDING=(function(){
     vfS().home=p.v;
     if(k==='dune'){S.stats.ninjutsu=clamp((S.stats.ninjutsu||0)+5,0,100);S.stats.chakra_control=clamp((S.stats.chakra_control||0)+5,0,100);}
     log('🌠 Your family came down in the '+p.l+'. You hold '+L.length+' tiles of land. The '+both(w)+' want them back.','kg');tlAdd('🌠 The Ōtsutsuki came down in the '+p.l.split(',')[0]+'.','kg');
-    if(!quiet)modalQ.unshift({title:(moon()?'🗼 The white tower':'🌳 The seed'),tag:p.l.split(',')[0],text:(moon()?
+    if(!quiet&&S.ot.w)modalQ.unshift({title:'🌠 '+p.n,tag:p.l.split(',')[0],text:'You step out of the air, and the light goes out behind you. '+(moon()?'You build the tower in one night. It’s too big for you alone.':'You’ve still got one seed in your bag. You plant it, because you don’t know how else to begin.')+'\n\nIn the morning the '+nm(w[0])+' are standing at the edge of the field. One of them counts how many you are. It doesn’t take him long.',choices:[{text:'🗺️ Show me the land',fn:function(){setTimeout(function(){gwOpen(L[0]);},30);}},{text:'Continue'}]});
+    else if(!quiet)modalQ.unshift({title:(moon()?'🗼 The white tower':'🌳 The seed'),tag:p.l.split(',')[0],text:(moon()?
       'They built it in one night, out of white stone. It hasn’t got a door at the bottom. “If somebody wants to visit, they’ll say so,” your grandmother says.\n\nThere are puppets on the stairs, a hundred and eight of them. They never sleep. One of them always holds your hand on the steep bit.':
       'They’d only brought one seed. They put it into the ground before they’d even put up a roof.\n\nIt’s as tall as a house now. Nobody’s ever watered it. The fields round it are so green that it hurts your eyes, and you’re not allowed to climb it. You’ve seen your father bow to it, early in the morning, when he thought that nobody was looking.')+
       '\n\nThe first ones who came were the '+nm(w[0])+'. They’d seen the light. They looked at the land, and then at your family, and one of them counted how many you were.',choices:[{text:'🗺️ Show me the land',fn:function(){setTimeout(function(){gwOpen(L[0]);},30);}},{text:'Continue'}]});
@@ -63162,10 +63210,11 @@ var LANDING=(function(){
     g.tiles.forEach(function(t){P+='M'+t.v.map(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);return Math.round(q[0])+' '+Math.round(q[1]);}).join('L')+'Z';});
     PK.forEach(function(k,i){var t=g.byId[spot(k)[0]];if(t)dots+='<circle cx="'+Math.round(t.cx)+'" cy="'+Math.round(t.cy)+'" r="30"/><text x="'+Math.round(t.cx)+'" y="'+Math.round(t.cy+13)+'">'+(i+1)+'</text>';});
     return '<svg class="ld-map" viewBox="'+[x0-8,y0-8,x1-x0+16,y1-y0+16].map(Math.round).join(' ')+'" aria-hidden="true"><path d="'+P+'"/>'+dots+'</svg>';}
-  function ask(){
-    if(HEADLESS||window.SL_AUTO){land(pickA(PK),true);return;}
-    queueModal({title:'🌠 Where did you come down?',tag:'Ōtsutsuki',html:'<div class="mt">'+esc('Your grandmother tells it every winter. There was a light in the sky, and the cocks crowed at midnight. “And where was that?” you ask, though you know.')+'</div>'+chart(),bind:function(){PK.forEach(function(k,i){var b=document.querySelector('#mbox button[data-i="'+i+'"]'),p=PLACES[k];if(b){b.classList.add('ld-b');b.innerHTML='<b>'+(i+1)+' · '+esc(p.n)+'</b><small>'+esc(p.good)+' '+esc(p.bad)+'</small>';}});},
-      choices:PK.map(function(k,i){return {text:(i+1)+' · '+PLACES[k].n,fn:function(){modalQ.unshift({title:'🌠 '+PLACES[k].n,tag:PLACES[k].l,text:'It was '+PLACES[k].t,choices:[{text:'Continue',fn:function(){land(k);}}]});}};})});}
+  function ask(self){   // self: you've come down yourself (wander.js), and the clan down here is you
+    var head=function(){if(self&&!khIsHead()){p4ensure(S);S.posts=S.posts||[];p4givePost('clan_head');khEnsure();}};
+    if(HEADLESS||window.SL_AUTO){land(pickA(PK),true);head();return;}
+    queueModal({title:self?'🌠 Where do you come down?':'🌠 Where did you come down?',tag:'Ōtsutsuki',html:'<div class="mt">'+esc(self?'From up here you can see all of it: the rivers, the smoke, and the places where there’s nobody. You can pick one.':'Your grandmother tells it every winter. There was a light in the sky, and the cocks crowed at midnight. “And where was that?” you ask, though you know.')+'</div>'+chart(),bind:function(){PK.forEach(function(k,i){var b=document.querySelector('#mbox button[data-i="'+i+'"]'),p=PLACES[k];if(b){b.classList.add('ld-b');b.innerHTML='<b>'+(i+1)+' · '+esc(p.n)+'</b><small>'+esc(p.good)+' '+esc(p.bad)+'</small>';}});},
+      choices:PK.map(function(k,i){return {text:(i+1)+' · '+PLACES[k].n,fn:function(){if(self){land(k);head();return;}modalQ.unshift({title:'🌠 '+PLACES[k].n,tag:PLACES[k].l,text:'It was '+PLACES[k].t,choices:[{text:'Continue',fn:function(){land(k);}}]});}};})});}
 
   /* ---- what the neighbours think of it: each scene once in a life ---- */
   var SCENES={
@@ -98043,6 +98092,348 @@ var Cinematic=window.ShindaiCinema=(function(){
   }
   return {mount,cast,squad,eyeCast,eyeScene,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
 })();
+
+/* ---------- The words for a life among the worlds (src/wander.js). ----------
+   A scene: {t:title, x:text, a:[[button, what happens, {b:bond with your partner, st:a stat +3, h:happiness, …}]]}.
+   {P} your partner, {he} {him} {his} for them, {He} with a capital. The worlds have no names of their own, they're called what they are (the player). */
+var WSC={
+  W:{
+    green:{n:'The green world',e:'🌿',look:'Warm rain, tall grass, and a river that talks all night.',rule:''},
+    grey:{n:'What’s left of the green world',e:'🪨',look:'Dust. The river’s a path now. In the middle there’s a stump as wide as a village.',rule:''},
+    desert:{n:'The desert world',e:'🏜️',look:'Red sand without an end, and wells that are older than the songs about them.',rule:'No water: in a fight here chakra hardly comes back.',
+      who:'Akane',ani:'the great scorpion',hero:'The Queen of the Desert'},
+    heavy:{n:'The heavy world',e:'🪨',look:'Everything weighs many times as much. The houses are low and round, and nobody here has ever run.',rule:'Everything’s heavy: nobody dodges in a fight here, and every blow hits harder.',
+      who:'Iwane',ani:'the great tortoise',hero:'Iwane, whom nobody can push over'},
+    moon:{n:'The moon',e:'🌙',look:'A castle with forty rooms, a hundred puppets and two people.',rule:'Nobody plants anything here. It’s a grave, and everybody knows it.',who:'Tsukihime'}
+  },
+  /* growing up out there, by age */
+  kid:{
+    3:{t:'The sky’s a different one',x:'You go to sleep, and when you wake up the sky’s green instead of red. Somebody’s carried you through the door in the night, with your blanket.\n\nYour wooden fish isn’t there. You look under everything. “It’s still in the old place,” says your mother. “We don’t go back to old places.”',
+      a:[['Cry','You cry until the evening. A man from the next tent, whom you’ve to call Uncle Taru, carves you a new one. It looks more like a shoe. You love it.',{h:4}],['Ask why not','“Because there’s nothing there any more,” she says, and then she’s very busy with the blankets.',{st:'perception'}]]},
+    5:{t:'The other one',x:'There’s somebody in your tent, and {he}’s exactly as tall as you.\n\n“This is {P},” says your father. “You share everything now. Everybody has somebody.”\n\n{meet}',
+      a:[['Share your bread','{He} takes the bigger half. Then {he} sees your face, and bites a bit off, and gives it back to you. It’s wet. You eat it anyway.',{b:8}],['Share the shoe-fish','{He} holds it very carefully, and doesn’t ask what it’s supposed to be. {He} only asks what it’s called.',{b:10}]]},
+    7:{t:'The boy with the goat',x:'There are people on this world. You aren’t supposed to go there, so you go there with {P}.\n\nA boy’s sitting on a wall with a goat. He looks at your horns. He looks at his goat’s horns. “Same,” he says.\n\nHe shows you where the river’s warm.',
+      a:[['Come back tomorrow','You come back every day for a summer. The goat’s called Mister. It eats your sleeve.',{h:6}],['Tell him to hide','You don’t know why you say it. He laughs. “From whom?” he says. “You’re tiny.”',{st:'willpower'}]]},
+    8:{t:'Which of you two',x:'A woman’s come through the door. She doesn’t sit down. She’s got three eyes, and the red one has looked at you already.\n\nYou and {P} have to stand back to back. She lays her hand on your head, and then on {his}. It takes as long as it takes to drink a cup of tea.\n\n{high}',pic:'kasa',
+      a:[['Ask what it’s for','“So that we know,” says Lady Kasa. In the whole camp nobody’s eating. Uncle Taru’s gone to look at the lamps.',{st:'intelligence'}],['Hold {P}’s hand','You do it behind your back, where nobody can see it. The red eye sees it. It closes for a moment.',{b:8}]]},
+    10:{t:'The river stops talking',x:'You wake up because it’s quiet. You’ve never heard the river not talking.\n\nThe tree’s as high as the clouds, and there’s a fruit on it. Your parents are in white, and everybody’s bowing. All the grass is lying down.\n\nAt breakfast there’s one bowl too many. “Where’s Uncle Taru?” you ask. Your mother takes the bowl away.',
+      a:[['Run to the wall','There’s the wall. There’s a rope on it, with a loop where a goat’s neck would be. You take it home with you, and nobody asks what it is.',{st:'speed',h:-12}],['Don’t ask again','You don’t ask again. {P} doesn’t, either. That night you both lie awake and listen to the river.',{b:6,h:-10}]]},
+    12:{t:'The lamps',x:'Somebody has to light the lamps now. That was always Uncle Taru.\n\nYou find his box. There’s oil in it, and a cloth, and a wooden fish that isn’t finished. This one does look like a fish. He’d been practising.\n\nYour father’s standing in the entrance. “He was the lower one,” he says. “He knew that. He was proud.” He says it as if he’d learnt it by heart.',
+      a:[['“Was he?”','Your father opens his mouth. Then he lights the lamps himself, all of them, one after the other, and his hands aren’t steady.',{st:'perception'}],['Finish the fish','You finish it yourself. It gets a bit worse again in the process. You always carry it on you from now on.',{st:'chakra_control'}]]},
+    13:{t:'A door of your own',x:'They’ve told you how it works. You reach into the air as if there were a curtain, and you pull.\n\nThere really is a curtain. Behind it it’s dark, and it smells of snow and iron.\n\n“Go on,” says {P}. “I’ll hold your sleeve.”',
+      a:[['Go through','You’re on a beach. It’s night, and there’s one white moon, and it’s so beautiful that you both forget to speak. Then a dog barks and you run. You’ve lost your sandals there. You often think about the place with the one moon.',{st:'chakra_control',b:5}],['Let {P} go first','{He} goes, and {he}’s gone for so long that you count to four hundred. Then a hand comes out of the air and gives you a shell.',{b:9}]]}
+  },
+  bag:{t:'The bag',x:'You’re fourteen, and your bag’s standing outside the tent. Your mother’s packed it. That’s how you find out.\n\n“Every pair gets a world,” says your father. “You plant the tree, you wait, and you bring one fruit home. It’s quite simple.”\n\nHe hugs you for a bit too long for something simple. {P}’s waiting by the door. {He} packed {his} own bag.'},
+  /* whom you were sent out with. If you met as children you're family to each other for good */
+  PT:{
+    kinta:{n:'Kintashiki',g:'m',d:'He wrestles with everything that’s bigger than he is, and he can’t keep a secret.',meet:'He’s got a tooth missing and a big beetle on a string. “He’s stronger than you,” he says. He means the beetle.',
+      s:[{t:'Something big',x:'Kintashiki’s wrestling with a rock. He’s been at it since this morning. “It moved,” he says.',a:[['Push as well','It does move. It rolls down the slope, through a fence, and into somebody’s soup kitchen. You mend that fence for three days, and you’ve never laughed so much.',{b:9}],['Tell him it’s a rock','“That’s what it wants you to think,” he says.',{b:3}]]},
+        {t:'He can’t keep a secret',x:'“I’m not supposed to tell you,” says Kintashiki, and he’s quite red. “So I won’t.”\n\nHe holds out for the whole of supper. Then it comes out all at once: the elders write down everything you two do, and he was supposed to do the writing. He hasn’t written anything. He’s only drawn beetles.',a:[['Add a beetle','You draw one as well. The next report consists of eleven beetles and a very good rock.',{b:10}],['Write a real one, for him','“Everything’s fine,” you write. They’re happy with that. Nobody reads any further.',{b:6,st:'intelligence'}]]}],
+      ask:'“It’s me, isn’t it?” says Kintashiki. He tries to grin. “I can count to two, you know.” He’s let the beetle go this morning. He told it that it could come back.',
+      give:'“Don’t look,” he says. “I’m going to wrestle with it.” You look all the same. He did wrestle with it. He very nearly won.',
+      run:'Kintashiki’s holding a rope, and he’s crying so loudly that the whole valley can hear it. “I can’t do it,” he says. “They told me to. I can’t. I’d never find anybody who’s as bad at wrestling as you.”',
+      turn:'Kintashiki’s standing in front of the tree, and he’s put his bracelets down. “It’s you,” he says. “They told me when I was eight. I’ve never told you, and it’s the only secret I’ve ever kept.”'},
+    bun:{n:'Bunshiki',g:'m',d:'He’s always hungry, he carries a kettle everywhere, and he jokes when he’s afraid.',meet:'He’s carrying a kettle that’s nearly as big as he is. “It’s not mine,” he says. “I’m his.”',
+      s:[{t:'The kettle',x:'Bunshiki cooks. That means that he puts everything he finds into the kettle and waits to see who wins.',a:[['Eat it','It tastes of boots and lemon. You have three bowls. He writes the recipe on the wall of the tent, and the next day he can’t read it.',{b:9}],['Throw it out secretly','The next morning there’s a bush where you poured it out. It’s in flower. You keep that to yourself as well.',{b:2,st:'perception'}]]},
+        {t:'A joke too many',x:'Bunshiki’s told nine jokes tonight. That’s four more than usual, so you know that something’s wrong.\n\n“I’ve been thinking,” he says to the kettle. “If I wasn’t here any more, you’d burn the rice.”',a:[['“I’d burn everything”','“Good,” he says. “That’s settled, then.” And he’s quiet, and that’s worse than the jokes.',{b:10}],['Tell him a joke','It’s a terrible joke. He laughs until he’s got tears in his eyes, and then it’s only the tears.',{b:8}]]}],
+      ask:'“So,” says Bunshiki. “One goes up the tree and one comes home. I’ve cooked for two, in case you want to talk about it.” He doesn’t make a joke. He doesn’t make one all evening.',
+      give:'He gives you the kettle. “He likes it if you talk to him,” he says. He’s halfway up before he turns round. “Don’t burn the rice.” You burn it every time. You’ve never been able to eat anything else since.',
+      run:'Bunshiki’s packed. There are two bags, and the kettle’s on top. “I’ve forgotten how the sacrifice goes,” he says. “I was told four times, and I’ve forgotten it. Shall we go, before I remember?”',
+      turn:'“I’ve got a good one,” says Bunshiki, and his voice is quite thin. “Two go to a world, and one of them’s lunch.” He’s put the kettle down behind him, so that it doesn’t have to watch.'},
+    hachi:{n:'Hachishiki',g:'f',d:'She wears a bowl on her head so that nobody sees her face, and she’s braver than anybody when nobody’s looking.',meet:'She’s wearing a wooden bowl on her head, right down to her nose. “I can see out,” she says. “You can’t see in. That’s the good thing about it.”',
+      s:[{t:'Under the bowl',x:'It’s stormy, and the bowl’s gone. Hachishiki’s sitting with her back to you and doesn’t turn round.\n\n“If you look, I’m never going to speak to you again,” she says.',a:[['Look for it with your eyes shut','You fall into the fire pit and over the tent pole. You find it with your foot. “You could’ve just looked,” she says. She’s holding your hand while she says it.',{b:10}],['Give her your own hat','It’s much too small. She wears it for a week, and everybody sees her face, and nobody says anything about it. Nobody’d ever had anything to say about it.',{b:8}]]},
+        {t:'While nobody’s looking',x:'In the morning there are six pairs of boots outside the camp, and nobody in them. They’d come to cut your throats.\n\nHachishiki’s asleep with the bowl over her face. She’s got sand up to her elbows.',a:[['Say nothing','You clean the boots and line them up. She sees it when she gets up. “Who was that?” she says. “No idea,” you say.',{b:9}],['Thank her','She goes red down to her neck. It’s the only part you can see.',{b:5,h:4}]]}],
+      ask:'Hachishiki’s taken the bowl off. She’s put it on the ground between you. “I’d like you to know what I look like,” she says. “Before you decide.”',
+      give:'She leaves the bowl with you. She goes up with her face bare, and she keeps her head up the whole way. Everybody’s looking. She doesn’t mind it at all.',
+      run:'“I did it,” says Hachishiki from under the bowl. “I told them you’d eaten it already. I told them I was dead, too. I signed it myself.” You can hear that she’s grinning.',
+      turn:'Hachishiki’s put the bowl on, right down to her chin. “I can’t see you like this,” she says. “I thought it’d be easier like this.” She’s holding the spear the wrong way round.'},
+    tsuru:{n:'Tsurushiki',g:'f',d:'She sews everything you wear, she’s terribly proud, and you’re not allowed to watch her do it.',meet:'She looks you up and down. “Your sleeve’s come undone,” she says. She’s got a needle behind her ear, and she’s five.',
+      s:[{t:'You’re not to watch',x:'Tsurushiki’s sewing behind the curtain. “Don’t come in,” she says, as always.\n\nIt’s the third night. You can hear that she’s out of breath.',a:[['Keep the promise','On the fourth morning there’s a cloak on your bed. It’s white and it doesn’t weigh anything. She’s got plasters on all her fingers, and she says that it was no trouble.',{b:10}],['Look','She’s sewing with her own hair, because the thread’s run out. She’s nearly bald on one side. You close the curtain again without a sound. You’ve never told her.',{b:4,st:'perception'}]]},
+        {t:'A hole',x:'There’s a hole in your white cloak, right over the heart. It’s from yesterday. It nearly wasn’t only the cloak.\n\nTsurushiki’s looking at it for a long time. “You’ve ruined it,” she says, and then she goes out, very quickly.',a:[['Go after her','She’s sitting behind the tent, and she’s furious, and it’s running down her face. “Next time you bring it back whole,” she says. “With everything that’s in it.”',{b:10}],['Mend it yourself','It looks like a squashed spider. She undoes it at night, and she leaves one stitch in, the worst one.',{b:8}]]}],
+      ask:'Tsurushiki’s wearing the white robe, and it’s perfect down to the last stitch. “I’ve always known that it was for me,” she says. “You don’t sew like that for a feast.” Her chin’s trembling, so she lifts it.',
+      give:'“Your sleeve’s come undone,” she says. She mends it, quite calmly, three stitches, and bites the thread off. Then she goes. It’s held to this day.',
+      run:'“I’ve sewn two of them,” says Tsurushiki. There are two dolls in white lying at the foot of the tree, and they look exactly like you, only better dressed. “They’ll believe it for a week. Get your shoes.”',
+      turn:'Tsurushiki’s holding out a robe. It’s white, and it’s your size. “I’ve been working on it since I was eight,” she says. “I made it as beautiful as I could. I didn’t know what else to do.”'}
+  },
+  /* coming to a world, the people there, its animals */
+  land:{
+    desert:'The door opens above a dune, and you both roll all the way down. It takes a while. Somebody’s standing at the bottom with a bucket.\n\n“If you’ve come to buy water, it’s two coins,” she says. “If you’ve come from the sky, it’s four.”',
+    heavy:'You step through the door and you’re lying on your face. So is {P}. It isn’t an attack. It’s only the air.\n\nA small, broad woman stops next to your head. She’s got a whole roof on her shoulder. “First day?” she says.',
+    moon:'It’s quite still. You can hear your own eyelids.\n\nThen a door opens in the white wall, and a lady with a crescent on her forehead looks out. She’s got a ladle in her hand. “You’re late,” she says. “Supper was four hundred years ago. I’ll warm it up.”'
+  },
+  ppl:{
+    desert:[
+      {t:'Two coins',x:'Her name’s Akane, and she builds wells. She doesn’t believe in people from the sky. She doesn’t believe in you, either, and she says it to your face.\n\n“Can you dig?” she says.',
+        a:[['Dig','You dig for eleven days. On the twelfth your feet are wet. You’ve never been so proud of anything, and you could’ve moved that sand with one look.',{b:3,h:6,p:1}],['Show her what you can do','The sand goes aside by itself. She looks into the hole, and then at you. “That’ll fall in by tonight,” she says. It does.',{st:'chakra_control',p:1}]]},
+      {t:'The names on the wall',x:'Inside the oldest well there are names scratched into the stone. It’s everybody who ever dug here, a thousand years of them.\n\nAkane holds the lamp for you. Right at the bottom there are two that aren’t names. They’re two horns, drawn by a child.\n\n“There were two here like you,” she says. “One of them went away again.”',
+        a:[['Add your name','You scratch it in, and {P} adds {his}. She watches without a word. Then she writes the date next to it, as they do with everybody.',{b:5,p:1}],['“What happened to the other one?”','“He planted something,” she says. “It wouldn’t grow. He watered it until he was old. My great-great-grandmother had his ears.”',{st:'intelligence',p:1}]]},
+      {t:'The queen hasn’t got a palace',x:'The queen of this world lives in a tent like all the others. You only recognise her because everybody’s moving up for her, and she says “stay where you are” to each of them.\n\nShe gives you the cup first. “I know what you are,” she says. “I’m asking you as you’d ask a guest: how long are you staying?”',
+        a:[['Tell her the truth','You tell her about the tree. Nobody draws a knife. She takes the cup back, drinks what’s left, and says: “Then you’ve got time until it’s planted. Use it well.”',{p:2,b:3}],['“Only for the water”','She smiles the way people smile at a child with jam on its face.',{st:'perception',p:1}]]}],
+    heavy:[
+      {t:'How to walk',x:'Iwane shows you how you walk here. You don’t lift your foot. You ask the ground whether you may have it back.\n\nHer grandchildren are running rings round you. They’re three and five, and as wide as they’re tall.',
+        a:[['Learn it from the children','It takes you a month. You’re very bad at it, and you’ve never had such good teachers. They clap when you make it to the door.',{h:6,p:1,st:'strength'}],['Fly','You fly the twenty steps to the door. You’re so tired afterwards that you’ve to be carried home, by a five-year-old.',{b:4,p:1}]]},
+      {t:'The low houses',x:'Every year Iwane’s people build their houses a hand’s breadth lower. “The sky’s getting heavier,” she says. “My grandmother could still stand up in this kitchen.”\n\nOut there, behind the last house, there’s a hill. It’s quite round and quite flat on top. You know what it is. It’s a stump.',
+        a:[['Tell her','She’s kneading dough, and she goes on kneading. “We thought so,” she says. “So it isn’t the sky. It’s only missing what held it up.”',{p:2,st:'willpower'}],['Help with the roof','You hold the beam, the whole day. In the evening your hands are shaking, and somebody’s put a plate there for you, without asking.',{p:1,b:3}]]},
+      {t:'The feast of the slow',x:'Once a year there’s a race. It goes from one end of the village to the other, and it takes four days. People bring chairs.\n\nThey’ve put your name on the list. {P}’s as well.',
+        a:[['Run it','You come in last. It’s dark by then, and they’ve all waited for you, with lamps. Iwane hangs a stone round your neck. Everybody gets one. Yours is the heaviest, because you’re the guest.',{h:8,p:1,b:5}],['Carry the chairs','You carry a hundred and twelve chairs over four days. An old man says you’re the first useful thing that’s ever come out of the sky.',{p:2}]]}],
+    moon:[
+      {t:'The table’s laid for forty',x:'The puppets are laying the table. Forty plates, forty cups. Tsukihime goes round and straightens the spoons.\n\n“Nobody’s coming,” she says cheerfully. “They’ve all been dead for ages. But if I stopped, the puppets wouldn’t know what to do in the evenings.”',pic:'tsukihime',
+        a:[['Sit down','You sit down at number seven. Two puppets nearly fall over each other, they’re so happy. The soup’s excellent, and it’s very old.',{p:1,h:6}],['Help with the spoons','“You’re putting them on the wrong side,” she says. Then she looks at it. “No,” she says. “I have been.”',{p:1,st:'intelligence'}]]},
+      {t:'The girl on the stairs',x:'There’s a girl sitting on the long stairs, about fifteen, with hair down to the next landing. She’s called Tama. She came up here on a day when the door was open, and nobody’s ever asked her to leave.\n\nShe’s got a list of things people on the Earth do. “Is it true about rain?” she says.',pic:'tama',
+        a:[['Explain rain to her','You explain it for an hour. At the end she nods. “So it’s the sky’s washing day,” she says, and writes it down.',{p:1,h:5}],['Bring her some','You open a door over the sea and hold out a bucket. She tips it over her own head, very solemnly, and then she screams, and then she wants another one.',{p:1,b:4}]]},
+      {t:'What’s down there',x:'Under the castle there’s something asleep. It’s as big as a land, and it’s empty, like a shell. That’s what they’re guarding.\n\n“My people thought that it’d be enough to sit on it,” says Tsukihime. “Then they quarrelled about who was sitting correctly.” She pats the floor, as you’d pat a cow. “I don’t quarrel. I only sit.”',pic:'tsukihime',
+        a:[['Sit with her','You sit there together for a whole year’s night. She tells you a joke. It has no ending, because the one who knew it is dead. You invent one. It’s better than the joke.',{p:1,h:6,st:'willpower'}],['Ask how it’s closed','She shows you, and she’s done it in the dark for so long that she’s got to shut her eyes for it. “If I’m not here some day,” she says, “then you know.”',{p:1,st:'chakra_control'}]]}]
+  },
+  ani:{
+    desert:[
+      {t:'The dune that breathes',x:'This dune wasn’t here yesterday. Akane’s people bow to it when they go past, and they put down a cup of water.\n\nYou put your hand on it. It’s warm. It goes up, and it goes down. Somewhere very far away the end of it is moving: a tail, as high as a tower.',
+        a:[['Put down your water','It’s all you’ve got for the day. The sand drinks it. Something as big as a house turns over in its sleep, towards you.',{r:1}],['Knock','One eye opens. It’s as big as a pond, and it isn’t angry, only astonished. It shuts again.',{r:1,st:'willpower'}]]},
+      {t:'Its test',x:'The great scorpion has known every person who was ever thirsty. That’s how it chooses its sages: you go out into the sand with nothing, and you come back when it says so.\n\nIt’s the sixth day. There’s a child’s footprint in front of you, quite fresh, and it leads away from the well.',
+        a:[['Follow it','There is no child. The footprints stop, and the sand under you gets warm. “Good,” says something that isn’t a voice. “The other one turned back to the water.”',{r:1,need:'willpower'}],['Turn back to the water','You drink, and you live. It doesn’t say anything. You’ll have to start again from the beginning some day.',{r:0}]]},
+      {t:'What it costs',x:'“You’ll never be thirsty again,” it says, “and water will never taste of anything again. That’s what it costs. They’ve all paid it.”\n\nYou think of the well, and of the twelfth day, when your feet were wet.',
+        a:[['Pay it','You drink one last cup, slowly. It tastes of stone and iron and cold. Then it’s only wet. From now on a dune goes where you go.',{r:1,pay:1}],['Not that','“You’re the first who’s said that,” it says. It sounds as if it liked you. It doesn’t change anything.',{r:0,h:4}]]}],
+    heavy:[
+      {t:'The hill that walks',x:'There’s a village on the hill, with a mill and a smithy. Once in ten years it’s somewhere else.\n\nYou lie down at the edge and look over. Underneath there’s a head, as big as a temple, and it’s chewing. “Good morning,” it says. It says it until noon.',
+        a:[['Wait until it’s finished','You wait. It’s noon, and then it’s evening. “Most people leave,” says the great tortoise, “after the good.”',{r:1}],['Say good morning back, as slowly','It takes you four hours. At the end there’s a tear in its eye, as big as a bathtub.',{r:1,h:5}]]},
+      {t:'Its test',x:'“Carry this for a bit,” says the great tortoise. It’s a stone, no bigger than an egg.\n\nAfter one day your knees give way. After three you can’t feel your hands. {P} says that you could simply put it down.',
+        a:[['Don’t put it down','On the tenth day the tortoise looks round. “Oh,” it says. “You’ve still got it.” It had really forgotten. You’ve never been so angry and so proud at the same time.',{r:1,need:'strength'}],['Put it down','It makes a hole as deep as a well. “Hm,” says the tortoise. “That’s how lakes are made.”',{r:0}]]},
+      {t:'What it costs',x:'“My sages can’t be pushed over,” it says. “They can’t fly any more, either. They always carry a bit. Would you like to?”\n\nYou think of the first time your feet left the ground, and how your father laughed.',
+        a:[['Carry a bit','From now on your steps make a sound. You can still fly, only it isn’t easy any more. When you call, a hill’s standing there.',{r:1,pay:1}],['Stay light','“Good, too,” it says, and it goes on chewing. “Light ones are nice to look at.”',{r:0,h:4}]]}]
+  },
+  /* the tree: planting it, three years of them coming, and the day it's ripe */
+  plant:{
+    desert:'You plant it next to the oldest well. It’s a small, dry thing, like a date stone. {P} pats the sand down with {his} foot.\n\nAkane’s seen it. She’s standing there with two full buckets, and she doesn’t put them down. “I’d written the date next to it,” she says.',
+    heavy:'You plant it on the old stump, because the roots are still there. It’s so heavy here that it doesn’t grow up at first. It grows down.\n\nIwane’s carrying her roof. She stops and looks at it. “So you did come for that,” she says. She takes your stone from your neck. She isn’t rough about it.'
+  },
+  wave:[
+    {n:'Scouts',desert:'They come at night, twelve of them, with curved knives and cloths over their mouths. They only want to have a look at the tree. And at your throats.',heavy:'They come in the morning, and you can see them from far away, because they come at walking pace. They’ve got until tomorrow to change their minds. They don’t change them.'},
+    {n:'The sages',desert:'The sky’s turned red, and the wind has got hands. It’s the sages of the scorpion. They were people a moment ago. Behind them everybody’s coming who can hold a spade.',heavy:'The ground’s booming. It’s the sages of the tortoise, in step, and every step throws you into the air. Behind them they’re pushing a house. They’re going to throw it.'},
+    {n:'The last day',desert:'The queen’s come alone. She’s taken off her shoes. “I asked you how long you’d be staying,” she says, and then she isn’t a woman any more, she’s the whole desert.',heavy:'Iwane’s put down the roof. You’ve never seen her without it. She plants her feet in the ground in front of the tree, and the ground holds on to her. “Now push,” she says.'}],
+  talk:{
+    desert:'You put your weapon down in the sand. It’s quite still. “We’re listening,” says the queen.\n\nAkane’s standing next to her. She doesn’t look at you. She looks at the tree, and at the sand round it, which has gone grey.',
+    heavy:'You sit down on the ground. That’s what people do here when they want to talk: nobody can hit anybody from there.\n\nThey all sit down. It takes a quarter of an hour. Iwane’s holding your stone in her hand.'
+  },
+  ripe:'You wake up because it’s quiet. You know this sort of quiet.\n\nThe tree’s as high as the clouds. Far up there’s a bud, closed tight, as big as a house. It’s waiting. It doesn’t bear fruit for nothing: somebody of your own blood has to be given to it. That was always the part they told you last.',
+  thief:[
+    {n:'Jakushiki',s:'m',x:'There’s somebody sitting behind the rock, and he thinks that you haven’t seen him. Black hair, one broken horn. He’s from another pair, and he’s come to pick what you’ve planted.\n\n“I’m not here,” he says, when you’re standing in front of him. He always says the opposite.',win:'“I’m enjoying this enormously,” says Jakushiki, when the roots take hold of him. And then, very quietly: “I’m not afraid.”'},
+    {n:'Hanashiki',s:'m',x:'A man with pale pink hair is watering your tree. He’s brought his own watering can. “You’ve let it get much too dry,” he says. “I’ll take the fruit, and I’ll leave you the can.”',win:'“Mind the lower branches,” says Hanashiki. He’s giving you advice until he can’t speak any more. It’s good advice.'},
+    {n:'Onishiki',s:'m',x:'He’s as tall as the gate, red-brown, with two thick horns. He’s sat down in front of your tree and he’s waiting until you’ve finished your breakfast. “I don’t fight hungry people,” he says. “It isn’t right.”',win:'He goes by himself. “Lost is lost,” says Onishiki. He bows to you first, and it takes a while, because he’s so tall.'}],
+  thiefLost:'You’re lying on your back, and up there the bud’s opening. It wasn’t you who opened it. He’d brought somebody along for it.\n\nHe comes past you with the fruit under his arm. “It wasn’t even a good one,” he says.',
+  eat:'It’s no bigger than an apple, and it’s warm. It tastes of everything that was ever here: of rain, and bread, and somebody’s hair in the sun.\n\nThen you can hear the blood of everybody who’s standing on this world, and you could put it out like a lamp. You’ve never been so strong, and you’ve never been so far away. Your horns have grown. Your hair’s white.\n\nYou look for somebody to tell.',
+  empty:{desert:'The wells are only holes now. The wind’s blowing, and there’s nobody left whose eyes the sand could get into.\n\nIn the oldest one you can still read the names. You’re standing in front of yours for a long time.',heavy:'The houses are still standing. They were built to last. In Iwane’s kitchen there’s a bowl with a cloth over it, and the dough’s gone hard.\n\nIt’s lighter here now. You could run. You don’t feel like it.'},
+  burn:{desert:'It burns for a week. Everybody comes and sits round it, as if it were a feast, and in the end it is one.\n\nAkane brings you a bucket. “Two coins,” she says.',heavy:'It burns, and because it’s so heavy here, the smoke flows along the ground like a river. The children wade in it.\n\nIwane hangs the stone round your neck again. It’s got heavier. They’ve scratched a date into it.'},
+  kasa:{
+    2:{t:'The branch',x:'Lady Kasa doesn’t sit down. She’s read the report, all of it.\n\n“One world,” she says, “and you’ve come back from it. That makes you a branch.” Her red eye’s looking past you, at your bag, where a wooden fish is sticking out.\n\n“What’s that?” she says. “A shoe,” you say. Something happens to her face. It takes you both a moment to understand that she’s laughed.'},
+    3:{t:'The trunk',x:'This time Lady Kasa bows first. You’ve eaten, and everybody up there has felt it.\n\n“The trunk carries the others,” she says. “Nobody will ask you to climb up a tree again.” She’s looking at the place next to you.\n\n“They always tell me their names,” she says. “The ones who climb. I know all of them. It’s three hundred and nine.”'},
+    alone:{t:'You’re alone',x:'The air opens, and a woman with three eyes steps out. She doesn’t sit down.\n\n“You’re one,” says Lady Kasa. “We’re always two. You grew up down there, so nobody’s told you.” She moves aside. Somebody’s standing behind her with a bag over the shoulder.\n\n“This is {P},” she says. “Don’t lose {him}.”'},
+    report:{t:'No fruit',x:'“No fruit,” says Lady Kasa. She doesn’t sit down. “I’m to ask you why.”\n\nYou could tell her about the well, or the race. You look at each other for quite a while. “It didn’t take root,” she says slowly, as if she were dictating it to you. “That happens. Bad soil.”\n\nShe writes it down. Her hand’s very steady. “That makes you a branch,” she says. “You’ve come back.”'}}
+};
+
+/* ---------- WANDER: the Ōtsutsuki outside the Earth. ----------
+   The player's priority ("The Otsutsuki outside of the earth? Is priority", "he could be going from planet to planet", world invasions). Design: docs/otsutsuki-plan.md,
+   "Two ways to be born", "Always in twos", "Many worlds", "The chakra fruit". The words are in wander-scenes.js.
+   Out there a year has nothing to do with the year on the Earth: year() runs INSTEAD of ageUp, so no mission, war or visit from down there reaches you, while the calendar goes on.
+   One deed a year on the page of your world. A tree grows for three years, and every year somebody comes for it. In the fourth it wants one of your own blood.
+   State: S.ot.w = {out:1|0, at:world, y:year you came, k:1 born out there, act:year of the last deed, hi:1 you're the higher one, r:rank 1-3, left:year you left the Earth,
+     pt:{id,b:bond,by,k:1 you grew up together,g:1 had a fruit}|null, gone:[partners], p:{world:people}, n:{world:scenes seen}, a:{world:steps with the animal}, el:{world:'respect'|'strength'},
+     d:{world:'empty'|'spared'}, t:{w,y,h:health}|null, th:thieves beaten, ps:scenes with the partner, kin:[family waiting out there]}
+   S.ot.fr = [{w,y,of}] the fruits you've eaten. An heir has neither. One fruit makes you stronger than any Kage (the player). */
+var WANDER=(function(){
+  var CL='clan_otsutsuki',W=WSC.W,RANK=['','The bud 芽','The branch 枝','The trunk 幹'],GV={0:1,1:2.2,2:2.8,3:3.5,5:4.5,10:6.5,25:10};
+  function w(){return S&&S.clan===CL&&S.ot&&S.ot.w||null;}
+  function out(s){s=s||S;return !!(s&&s.clan===CL&&s.ot&&s.ot.w&&s.ot.w.out);}
+  function fruits(s){s=s||S;return s&&s.ot&&Array.isArray(s.ot.fr)?s.ot.fr.length:0;}
+  function gv(n){var k=Object.keys(GV).map(Number).sort(function(a,b){return a-b;}),v=1;for(var i=0;i<k.length;i++)if(n>=k[i]){var b=k[i+1];v=GV[k[i]]+(b!=null?(GV[b]-GV[k[i]])*(Math.min(n,b)-k[i])/(b-k[i]):0);}return v;}
+  function pt(){var o=w();return o&&o.pt?WSC.PT[o.pt.id]:null;}
+  function ptAge(){return curYear()-w().pt.by;}
+  function fill(t){var p=pt(),f=p&&p.g==='f',o=w();return String(t).replace(/\{meet\}/g,p?p.meet:'').replace(/\{high\}/g,o.hi?'“This one,” she says, and she means you. All the grown-ups bow. {P} looks at the floor.':'“That one,” she says, and she means {P}. All the grown-ups bow. Nobody says anything to you. Your mother’s suddenly got something in her eye.')
+    .replace(/\{P\}/g,p?p.n:'nobody').replace(/\{(he|him|his|He|His)\}/g,function(_,k){var r={he:f?'she':'he',him:f?'her':'him',his:f?'her':'his'}[k.toLowerCase()];return /[A-Z]/.test(k)?r.charAt(0).toUpperCase()+r.slice(1):r;});}
+  function bond(n){var o=w();if(o&&o.pt)o.pt.b=clamp(o.pt.b+n,0,100);}
+  function stat(k,n){S.stats[k]=clamp((S.stats[k]||0)+n,0,100);}
+  function face(id){return id?'<img class="wd-f" src="portraits/otsu-'+id+'.webp" alt="" width="96" height="96" decoding="async">':'';}
+  function m(t,x,ch,o){o=o||{};return {title:t,tag:o.tag||W[w().at].n,html:face(o.pic)+'<div class="mt">'+esc(fill(x))+'</div>',choices:ch||[{text:'Continue'}]};}
+  function say(t,x,o){modalQ.unshift(m(t,x,o&&o.ch,o));}
+  function put(q){if(modalOn)modalQ.unshift(q);else queueModal(q);}
+  function note(t,c){log(fill(t),c||'info');}
+  /* a scene with answers */
+  function scene(q,icon,then){put(m((icon||'🌌')+' '+q.t,q.x,q.a.filter(function(a){var e=a[2]||{};return !e.need||(S.stats[e.need]||0)>=40;}).map(function(a){var e=a[2]||{};
+    return {text:fill(a[0])+(e.need?' ('+({willpower:'willpower',strength:'strength'}[e.need])+' 40)':''),fn:function(){
+      if(e.b)bond(e.b);if(e.st)stat(e.st,3);if(e.h)S.happiness=clamp((S.happiness||50)+e.h,0,100);if(then)then(e);
+      note((icon||'🌌')+' '+q.t+'. '+a[1],e.h<0?'bad':'info');say((icon||'🌌')+' '+q.t,a[1]);}};}),{pic:q.pic}));}
+
+  /* ---- who goes with you ---- */
+  function deal(k){var o=w(),L=Object.keys(WSC.PT).filter(function(i){return (o.gone||[]).indexOf(i)<0;});if(!L.length){o.pt=null;return false;}
+    o.pt={id:pickA(L),b:k?50:30,by:S.by-(k?0:ri(-2,3))};if(k)o.pt.k=1;else if(S.age<18)o.pt.by=S.by;return true;}
+  function lose(){var o=w();if(o.pt){(o.gone=o.gone||[]).push(o.pt.id);o.pt=null;}}
+  function fresh(at,k){S.ot.w={out:1,at:at,y:curYear(),hi:R()<.5?1:0,r:1,pt:null,gone:[],p:{},n:{},a:{},el:{},d:{},t:null,th:0,ps:0};if(k)S.ot.w.k=1;deal(!!k);return S.ot.w;}
+
+  /* ---- a year out there ---- */
+  function year(){if(!S||!S.alive||modalOn)return;var o=w();
+    YS=ysSnap();S.age++;S.actions=4;S.rp=REL_PTS;S.tp=PROG.trainPts;fixTimeline(S);
+    S.family.forEach(function(f){if(f.alive)f.age++;});(o.kin||[]).forEach(function(f){if(f.alive)f.age++;});(S.kids||[]).forEach(function(k){if(k.alive)k.age++;});if(S.partner&&S.partner.age!=null)S.partner.age++;
+    S.health=clamp(S.health-(S.age>60?ri(1,5):0)+(S.age<60?ri(5,11):0),0,100);
+    S.injuries=S.injuries.filter(function(j){j.y--;if(j.y<=0){log('🩹 Your '+j.n+' healed.','good');return false;}return true;});
+    if(S.age<14){var g=0;while(S.level<Math.round(S.age*1.4)&&g++<4)gainXP(needXP(),'growing up among the worlds');}else gainXP(180+S.level*12,'a year among the worlds');
+    if(S.age>=4)TRAIN.year();
+    GODEYES.yearly();story();
+    S.happiness=clamp(S.happiness+ri(-3,3),0,100);deathCheck();if(S.alive){save();render();}}
+  function story(){var o=w(),q;
+    if(o.k&&S.age<14){if(S.age===3)o.at='green';if(S.age===10)o.at='grey';q=WSC.kid[S.age];if(q)scene(q);return;}
+    if(o.k&&!o.sent){o.sent=1;S.rank='genin';try{eaS().graduated=true;eaS().acad=1;}catch(e){SLERR(e,'wander');}o.kin=S.family;S.family=[];put(m('🎒 '+WSC.bag.t,WSC.bag.x,go()));return;}
+    if(!o.pt&&o.at!=='moon'&&!o.t&&(o.gone||[]).length<4&&(!o.al||curYear()-o.al>=2)){o.al=curYear();if(deal(false)){if(o.r>=3)o.hi=1;put(m('👁️ '+WSC.kasa.alone.t,WSC.kasa.alone.x+'\n\n'+pt().d,null,{pic:'kasa',tag:'Lady Kasa'}));return;}}
+    if(o.t){tree();return;}
+    if(o.pt&&curYear()>o.y&&o.ps<2&&R()<.5){var s=pt().s[o.ps++];scene(s,'👥');}}
+
+  /* ---- the tree ---- */
+  function foe(n,plus,tier,o){o=o||{};var at=w().at,re=at==='desert'?/^(Sand|Wind (Style|Release)|Desert)/:at==='heavy'?/^(Earth|Rock|Mud)/:null,T=re&&!o.ot?Object.keys(D.techs).filter(function(k){var t=D.techs[k];return re.test(t.n||'')&&/[CBA]/.test(t.r)&&(t.e||[]).some(function(e){return e.k==='d';});}).sort():[];
+    return Object.assign({name:n,lv:clamp(S.level+plus,8,100),tier:tier,base:clamp(Math.round(avgStat())+plus,28,78),kg:[],techs:T.length?[T[Math.floor(R()*T.length)],T[Math.floor(R()*T.length)],T[Math.floor(R()*T.length)]]:[]},o.ot?{clan:CL,sex:o.s||'m'}:{});}
+  function battle(title,en,done,help){var o=w();put({combatSpec:{kind:'mission',title:title,rank:en.tier,noKS:true,wd:o.at,wdHelp:help&&o.pt&&o.pt.b>=40?pt().n:'',enemy:en,done:function(r){done(r==='win');}}});}
+  function tree(){var o=w(),t=o.t,n=curYear()-t.y,at=t.w;if(n<1)return;if(n>=4){ripe();return;}
+    var v=WSC.wave[n-1],ch=[],hold=function(win){if(win){note('⚔️ '+v.n+': you held the tree.','good');if(n===3)stat('willpower',2);}else{t.h-=50;note('⚔️ '+v.n+': they got to the tree. Half of it’s gone.','bad');if(t.h<=0)fallen('They’ve won. You’re lying in the dust and you’re watching them put the torches to it. ');}};
+    ch.push({text:'⚔️ Meet them in front of the tree',fn:function(){battle(v.n,n===3?foe(W[at].hero,5,'S'):n===2?foe(at==='desert'?'The sage of the scorpion':'The sage of the tortoise',1,'A'):foe(at==='desert'?'The leader of the scouts':'The strongest of the scouts',-3,'B'),hold,true);}});
+    if(o.pt)ch.push({text:fill('👥 {P} takes the front, you stay with the tree'),fn:function(){var win=o.pt.g||R()<.3+o.pt.b/250;bond(win?4:-4);hold(win);say('👥 '+v.n,win?'You stand with your back against the trunk, and you can only hear it. Then it’s quiet, and {P} comes back out of the dust, limping and grinning.':'{P}’s lying at your feet, and {he}’s breathing. Behind {him} half the crown’s on fire.');}});
+    if((o.p[at]||0)>=3)ch.push({text:'🤝 Put down your weapon and talk',fn:function(){say('🤝 '+v.n,WSC.talk[at],{ch:[{text:'🌱 Pull the tree out, here and now',fn:function(){spare();}},{text:'“I can’t”',fn:function(){battle(v.n,foe(W[at].hero,n===3?5:3,'S'),hold,true);}}]});}});
+    ch.push({text:'🔥 Burn it yourself',fn:function(){spare();}});
+    put(m('🌳 '+v.n+' · year '+n+' of 3',v[at],ch));}
+  function fallen(why){var o=w(),at=o.t.w;o.t=null;finished(at,'spared');note('🔥 The tree on '+low(at)+' has burnt down.','info');say('🔥 The tree’s burning',(why||'')+WSC.burn[at].split('\n\n')[0]);}
+  function spare(){var o=w(),at=o.t.w;o.t=null;o.p[at]=Math.max(4,o.p[at]||0);S.happiness=clamp((S.happiness||50)+10,0,100);note('🌱 You burnt your own tree. '+W[at].n+' is going to live.','good');tlAdd('🌱 You spared '+low(at)+'.','kg');say('🔥 The fire',WSC.burn[at]);finished(at,'spared',1);}
+  function low(at){return W[at].n.replace(/^The/,'the');}
+  function finished(at,how,own){var o=w(),had=o.d[at];o.d[at]=how;
+    if(how==='empty'){delete o.el[at];if(o.r<3){o.r=3;stat('ninjutsu',6);stat('perception',4);later(WSC.kasa[3]);}}
+    else if(!had&&o.r<2){o.r=2;stat('chakra_control',6);later(own?WSC.kasa.report:WSC.kasa[2]);}}
+  function later(k){modalQ.push(m('👁️ '+k.t,k.x,null,{pic:'kasa',tag:'Lady Kasa'}));}
+  function ripe(){var o=w(),p=pt(),th=WSC.thief[o.th],ch=[];
+    if(S.age<18||p&&ptAge()<18){note('🌳 The bud’s still closed.');return;}
+    var rock={text:'🪨 There’s somebody behind that rock',fn:function(){put(m('🪨 '+th.n,th.x,[{text:'⚔️ Fight him for it',fn:function(){battle(th.n,Object.assign(foe(th.n,4,'S',{ot:1,s:th.s}),{god:0}),function(win){
+        if(win){o.th++;say('🍎 Somebody of your own blood',th.win,{ch:[{text:'Take the fruit',fn:function(){fruit(th.n);}}]});}
+        else{var at=o.t.w;o.t=null;finished(at,'empty');note('🍎 '+th.n+' has taken the fruit, and the world’s dead all the same.','bad');say('🍎 Gone',WSC.thiefLost);}},true);}},{text:'🔥 Burn the tree instead. Nobody gets it.',fn:spare}]));}},
+      fire={text:'🔥 Nobody. Burn it.',fn:spare};
+    if(p&&!o.hi&&o.r<3){ // you're the one who's meant for it
+      if(o.pt.b>=60){put(m('🌳 It’s you',WSC.ripe+'\n\nIt’s you. You only understand it now, because nobody’s looking at you.\n\n'+p.run,[{text:fill('🏃 Run away with {P}'),fn:function(){var at=o.t.w;o.t=null;bond(30);o.ex=1;finished(at,'spared',1);tlAdd('🏃 You ran away with '+p.n+'.','kg');note('🏃 You were meant to be given to the tree. You ran away with {P} instead. The bud has dried up.','good');say('🏃 Away','You don’t look round. You run hand in hand, as you did back then from the dog on the beach. Behind you there’s a sound as if somebody had bitten into something dry.',{ch:go()});}}].concat(th?[rock]:[])));return;}
+      put(m('🌳 It’s you',WSC.ripe+'\n\n'+p.turn,[{text:'⚔️ Defend yourself',fn:function(){battle(p.n,foe(p.n,2,'S',{ot:1,s:p.g}),function(win){
+        if(!win){var at=o.t.w;lose();o.t=null;finished(at,'spared');note('🌳 You were lying under the tree, and nothing happened. '+p.n+' has gone.','info');say('🌳 Nothing happens','You’re lying at the foot of the tree with your eyes shut. You wait. It takes a very long time.\n\nWhen you open them, there’s nobody there. The bud’s been cut off, and trampled, over and over, by somebody who must have been very angry. Or something else.');return;}
+        say('🌳 '+p.n,'{P}’s on {his} knees. {He} isn’t afraid. {He} only looks tired, and very young. “Go on, then,” {he} says.',{ch:[{text:fill('🤝 Give {him} your hand'),fn:function(){bond(50);o.hi=1;note('🤝 You gave {P} your hand. Nobody was given to the tree.','good');spare();}},{text:fill('🌳 Give {him} to the tree'),fn:function(){give(p);}}]});},false);}},{text:fill('“I know. You’ve been crying for a week.”'),fn:function(){bond(40);say('🌳 '+p.n,'{P} lets go of everything {he}’s holding. You stand there for a while and don’t know where to put your hands.\n\n“And now?” {he} says.',{ch:[{text:'🔥 “Now we’ll make a fire”',fn:spare}].concat(th?[rock]:[])});}}]));return;}
+    if(p){put(m('🌳 The bud',WSC.ripe+'\n\n'+p.ask,[{text:fill('“Yes. It’s you.”'),fn:function(){give(p);}}].concat(th?[rock]:[],[fire])));return;}
+    put(m('🌳 The bud',WSC.ripe+'\n\nYou’re alone. There’s nobody here it could mean except you.',(th?[rock]:[]).concat([fire])));}
+  function give(p){S.happiness=clamp((S.happiness||50)-25,0,100);S.trauma=Math.max(S.trauma||0,70);var n=p.n;say('🌳 '+n,p.give,{ch:[{text:'Take the fruit',fn:function(){fruit(n);}}]});lose();tlAdd('🌳 '+n+' was given to the tree.','kg');}
+  function fruit(of){var o=w(),at=o.t.w,p=pt();o.t=null;finished(at,'empty');
+    say('🍎 The fruit','It’s lying in your hand. It’s quite light.\n\n'+WSC.empty[at],{ch:[{text:'🍎 Eat it',fn:function(){eat(at,of);}}].concat(p?[{text:fill('🤲 Give it to {P}'),fn:function(){o.pt.g=1;bond(50);note('🍎 You gave the fruit to {P}.','good');tlAdd('🍎 You gave the fruit to '+p.n+'.','kg');say('🤲 '+p.n,'{He} looks at it, and then at you, and {he} doesn’t take it. You’ve got to close {his} fingers round it yourself.\n\nAfterwards the ground trembles when {he} laughs. {He} still walks on your left, as {he} always has. Whoever wants to get at you has to get past {him} now, and nobody gets past {him}.');}}]:[])});}
+  function eat(at,of){(S.ot.fr=S.ot.fr||[]).push({w:at,y:curYear(),of:of});var n=fruits(),x=GODEYES.EYES[S.ot.e];tlAdd('🍎 You ate a chakra fruit ('+n+')','kg');
+    log(n===1?'🍎 You’ve eaten a chakra fruit. No Kage on the Earth can stand up to you alone any more.':'🍎 Your '+(n===2?'second':n===3?'third':n+'th')+' chakra fruit. It was '+low(at)+', and it was '+of+'.','kg');
+    if(n===1){
+      modalQ.unshift({title:'👁️ '+x.n+' · level 5',tag:'1st chakra fruit',html:'<div class="ge-m">'+GODEYES.pic(S.ot.e)+'</div><div class="mt">'+esc(GODEYES.GREAT[S.ot.e].s)+'</div><p class="ge-n"><b>'+esc(GODEYES.GREAT[S.ot.e].b[0])+'</b> '+esc(GODEYES.GREAT[S.ot.e].b[1])+'. A new button in every fight.</p>',choices:[{text:'Continue'}]});
+      if(S.ot.l<4){S.ot.l=4;S.ot.p=S.ot.p===1?1:0;modalQ.unshift({title:'👁️ Your eye has to decide',text:'It opens much too fast. You’ve got to choose which way it goes.',choices:x.p.map(function(q,i){return {text:q[0]+': '+q[1],fn:function(){S.ot.p=i;}};})});}S.ot.l=5;}
+    say('🍎 '+(n===1?'The first fruit':'Fruit number '+n),n===1?WSC.eat:'You know the taste by now. That’s the worst thing about it.\n\n'+(n===2?'You notice in the evening that you aren’t tired. You won’t be tired any more. You lie down all the same, because everybody else does.':n===3?'You’re standing in the snow without shoes, and you only notice because somebody else is staring at your feet.':'You try to remember what the first one was called. It was on the tip of your tongue a moment ago.'));}
+
+  /* ---- deeds: one a year ---- */
+  function done(){return w().act===curYear();}
+  function mark(){w().act=curYear();}
+  function deeds(){var o=w(),at=o.at,L=[],P=WSC.ppl[at],A=WSC.ani[at],n=o.n[at]||0,a=o.a[at]||0;
+    if(o.k&&!o.sent)return L;
+    if(o.d[at]==='empty'){L.push(['door','🚪 Open a door','There’s nobody left here']);return L;}
+    if(o.t){L.push(['guard','🛡️ Sleep at the foot of the tree','It recovers a little'],['spar','🥢 Train with '+(pt()?pt().n:'nobody'),'You get to know each other better'],['burn','🔥 Burn the tree','And let this world live']);return L.filter(function(q){return q[0]!=='spar'||pt();});}
+    if(P&&n<P.length)L.push(['ppl',at==='moon'?'🍲 Go to the table':'🏘️ Go to the people',at==='moon'?'Somebody’s laying it every evening':n?'They know you by now':'You aren’t supposed to']);
+    if(A&&!o.el[at]&&S.age>=14)L.push(['ani','🐾 Go to '+W[at].ani,a?'Step '+(a+1)+' of 3':'It was here long before you']);
+    if(A&&!o.el[at]&&a>0&&S.age>=16)L.push(['force','👁️ Force it to obey','A very hard fight. It won’t forget it']);
+    if(pt()&&at!=='moon')L.push(['spar','🥢 Train with '+pt().n,'You get to know each other better']);
+    if(WSC.plant[at]&&!o.d[at])L.push(['plant','🌳 Plant the tree',S.age<16?'From sixteen on':'It takes three years, and they’ll all come',S.age<16]);
+    if(o.at==='moon'&&!L.length)L.push(['sit','🥄 Stay for supper','Number seven’s your place now']);
+    L.push(['door','🚪 Open a door',at!=='moon'&&!o.d[at]&&(o.p[at]||0)>=3?'You won’t plant anything here. You leave as a friend':'Another world, or the Earth']);return L;}
+  function act(k){if(modalOn||!out()||!S.alive)return;var o=w(),at=o.at,q;if(!deeds().some(function(d){return d[0]===k&&!d[3];}))return;
+    if(k==='door'){queueModal(m('🚪 Where to?','You reach into the air as if there were a curtain.',go().concat([{text:'Stay here'}])));return;}
+    if(done()){toast('You’ve done enough for this year.');return;}mark();
+    if(k==='ppl'){var i=o.n[at]||0;q=WSC.ppl[at][i];o.n[at]=i+1;scene(q,at==='moon'?'🌙':'🏘️',function(e){o.p[at]=(o.p[at]||0)+(e.p||0);if(at==='moon'&&i===2)tlAdd('🌙 A place at Tsukihime’s table','kg');});}
+    else if(k==='ani'){var s=o.a[at]||0;q=WSC.ani[at][s];scene(q,'🐾',function(e){if(e.r)o.a[at]=s+1;if(e.pay){o.el[at]='respect';note('🐾 '+W[at].ani.replace(/^t/,'T')+' comes when you call, on every world.','good');tlAdd('🐾 '+W[at].ani.replace(/^t/,'T')+' comes when you call','kg');}});}
+    else if(k==='force')battle('The elder of '+low(at),foe(W[at].ani.replace(/^t/,'T'),9,'S'),function(win){if(win){o.el[at]='strength';note('👁️ '+W[at].ani.replace(/^t/,'T')+' obeys you, for as long as you’re stronger.','kg');}else note('🐾 It shook you off like a fly.','bad');},false);
+    else if(k==='spar'){bond(7);stat(pickA(['taijutsu','speed','ninjutsu']),2);gainXP(60+S.level*4,'training with '+pt().n);say('🥢 '+pt().n,pickA(['You win. {P} wants to go again. {He} wins. You want to go again. It gets dark.','{P} throws you into a bush, and then helps you to get the thorns out. It takes longer than the fight.','Neither of you gives in, so in the end you’re both lying on your backs, and arguing about which star is the one with the dog.']));nextIf();}
+    else if(k==='guard'){o.t.h=Math.min(100,o.t.h+25);say('🛡️ At the foot of the tree','You lean against the trunk. It’s warm. If you put your ear to it, you can hear it drinking.');nextIf();}
+    else if(k==='burn'){spare();nextIf();}
+    else if(k==='sit'){S.happiness=clamp((S.happiness||50)+5,0,100);say('🥄 Supper',pickA(['Tsukihime’s laid the spoons the wrong way round on purpose, to see whether you’d notice.','Tama asks how many people fit on a horse. “Two,” you say. She writes down: “small horses”.','Forty plates, three people, and a hundred puppets who are clapping because somebody’s asked for more.']));nextIf();}
+    else if(k==='plant'){o.t={w:at,y:curYear(),h:100};note('🌳 You planted the tree on '+low(at)+'.','kg');tlAdd('🌳 You planted a God Tree on '+low(at)+'.','kg');say('🌳 The seed',WSC.plant[at]);nextIf();}
+    save();render();}
+  function nextIf(){if(!modalOn&&modalQ.length)nextModal();}
+
+  /* ---- doors ---- */
+  function go(){var o=w(),L=[];['desert','heavy','moon'].forEach(function(k){if(k===o.at&&o.out)return;
+      L.push({text:W[k].e+' '+W[k].n+(o.d[k]==='empty'?' (empty)':o.d[k]==='spared'?' (they know you)':''),fn:function(){move(k);}});});
+    if(o.out&&(!o.k||o.sent))L.push({text:'🌍 The Earth, and stay there',fn:earth});return L;}
+  function move(k){var o=w(),from=o.at;if(o.t){o.t=null;note('🌳 You left your tree behind. Somebody burnt it down on the same evening.');finished(from,'spared');}
+    else if(o.out&&WSC.plant[from]&&!o.d[from]&&(o.p[from]||0)>=3){finished(from,'spared',1);tlAdd('🌱 You spared '+low(from)+'.','kg');}
+    var was=o.seen&&o.seen[k];(o.seen=o.seen||{})[k]=1;o.at=k;o.y=curYear();o.out=1;
+    note('🚪 You’ve gone through a door. '+W[k].n+': '+W[k].look);say(W[k].e+' '+W[k].n,o.d[k]==='empty'?WSC.empty[k]:was?(k==='moon'?'“Number seven,” says Tsukihime, without turning round. The soup’s already on the table.':'They see you from far away. Somebody puts another cup on the table.'):WSC.land[k],{pic:k==='moon'?'tsukihime':''});tab='life';if(!HEADLESS)setTab();save();}
+  var VIL=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];
+  function earth(){var o=w(),y=curYear(),home=S.village&&S.village!=='village_none'?S.village:'';if(o.t){o.t=null;finished(o.at,'spared');}
+    var land=function(){o.out=0;o.y=y;save();};
+    var bye=o.pt?'\n\n{P} stays on the other side. “Somebody’s got to hold the door open,” {he} says. “You know where I am.”':'';
+    if(home){var n=Math.max(0,y-(o.left==null?y:o.left));land();S.villageStanding=clamp((S.villageStanding==null?50:S.villageStanding)-Math.min(30,2*n),0,100);log('🌍 You’re back on the Earth, after '+n+' year'+(n===1?'':'s')+'.','kg');
+      say('🌍 '+vname(home),n>1?'The guard at the gate holds your pass up to the light. “That ran out '+n+' years ago,” he says. He looks at you, and then at your hair. “Are you the one whose bed’s been let?”\n\nEverybody’s older. Somebody’s dog barks at you, and it’s the grandson of the dog you knew.':'You’ve only been gone for a moment. Nobody’s noticed, except for the neighbour who’s been feeding your cat.',{tag:'The Earth'});return;}
+    if(y<1&&S.ws&&!wsDiverged()||y<1){land();log('🌍 You came down to the Earth.','kg');say('🌠 The Earth','One white moon. You know this place. You once left your sandals here.\n\nFar away there are fires, and somebody’s beating a drum. They’ve seen the light.'+bye,{tag:'Year '+y,ch:[{text:'Look round for a place to stay',fn:function(){LANDING.ask(1);}}]});return;}
+    say('🌍 The Earth','One white moon. You know this place. You once left your sandals here.\n\nThere are five big villages down there. You could knock on one of the gates. You’d have to put on a hat.'+bye,{tag:'Year '+y,ch:VIL.map(function(v){return {text:(VILLAGES[v].e||'')+' '+vname(v),fn:function(){land();S.village=v;S.ot.a=1;S.rel=S.rel||{};S.rel[v]=Math.max(S.rel[v]||0,15);S.villageStanding=35;if(S.level>=30&&S.age>=14)promote('chunin','They tested you for three days, and then they stopped asking questions.');log('🌍 You live in '+vname(v)+' now. You’ve told them that you’re from very far away.','kg');tlAdd('🌍 You came down to the Earth, to '+vname(v)+'.','kg');
+      say('🌍 '+vname(v),'“From where?” says the man at the gate. “From far away,” you say. He writes down “far away”. “And the hat?” “I get cold easily.”\n\nThey give you a room with a window. At night there’s one white moon in it, and if you look long enough, a light’s moving from window to window up there. Somebody’s laying a table.',{tag:vname(v)});}};}).concat([{text:'🧭 Far away from all of them',fn:function(){land();log('🌍 You live on the Earth now, far away from every village.','kg');}}])});}
+  /* from the Earth out there: whoever knows where they're from, and has got the eye for it */
+  function why(){if(!GODEYES.has(S)||!S.alive)return 'no';if(out())return 'no';if(GODEYES.secret())return 'You don’t even know yet where you’re from.';if(S.age<16)return 'From sixteen on.';if(S.ot.l<3)return 'Your eye isn’t ready (level 3).';
+    if(S.rank==='kage')return 'A Kage can’t just walk out of the world.';if((S.kids||[]).some(function(k){return k.alive&&k.age<16;}))return 'You’ve got a child who wants supper at six.';if(S.crisis&&S.crisis.active)return 'Not in the middle of this.';if(typeof wtWars==='function'&&S.village!=='village_none'&&wtWars().length)return 'Your village is at war. You’d be a deserter.';return '';}
+  function leave(){if(why()||modalOn)return;var o=w(),first=!o;if(first){o=fresh(S.ot.b==='moon'?'moon':'desert');o.pt=null;}o.out=0;o.left=curYear();
+    queueModal({title:'🚪 The door',tag:'Yomotsu Hirasaka',text:(first?(S.ot.b==='moon'?'There’s an old door, and it’s in the sea. You only see it at full moon: a white frame, and behind it stairs.':'You reach into the air as if there were a curtain. You don’t know who taught you that. There is a curtain.')+' Behind it it’s dark, and it smells of snow and iron.':'The curtain’s where it always was.')+'\n\nDown here the years are going to go on without you. Whoever you leave behind gets older, and the wars happen without you.',
+      choices:go().concat([{text:'Stay on the Earth',fn:function(){if(first)delete S.ot.w;}}])});}
+
+  /* ---- the page ---- */
+  function treeSVG(n){if(n==null)return '';var h=[16,34,58,80,92][Math.min(4,n)],x=250,y=104;return '<g stroke="#1b1216" fill="none" stroke-linecap="round"><path stroke-width="'+(2+n*2)+'" d="M'+x+' '+y+'q-3 -'+h/2+' 2 -'+h+'"/><path stroke-width="'+(1+n*.8)+'" d="M'+x+' '+(y-h*.5)+'q-'+h*.3+' -'+h*.1+' -'+h*.45+' -'+h*.4+'M'+x+' '+(y-h*.6)+'q'+h*.3+' -'+h*.1+' '+h*.42+' -'+h*.34+'M'+(x-h*.24)+' '+(y-h*.68)+'q-2 -'+h*.15+' 4 -'+h*.26+'M'+(x+h*.24)+' '+(y-h*.75)+'q6 -'+h*.06+' 4 -'+h*.2+'"/></g>'+(n>=4?'<circle cx="'+(x+2)+'" cy="'+(y-h-3)+'" r="7" fill="#e2445c"/>':'');}
+  function sky(at){var o=w(),t=o.t&&o.t.w===at?curYear()-o.t.y:null,dead=o.d[at]==='empty',S0='';for(var i=0;i<26;i++)S0+='<circle cx="'+(i*53%360)+'" cy="'+(i*29%70)+'" r="'+(i%3?.7:1.2)+'" fill="#fff" opacity=".75"/>';
+    var C={green:['#123a33','#5f9a6a'],grey:['#26282c','#6b6a68'],desert:['#3b1522','#c96a3a'],heavy:['#1d1a33','#77618c'],moon:['#05060d','#161a2c']}[at];if(dead)C=['#232326','#5f5c5c'];
+    var B={green:'<path fill="#1d4a37" d="M0 95q90-40 190-8t170-14v60H0z"/><path fill="none" stroke="#a9d8d8" stroke-width="5" d="M40 130q60-22 120-18t110-22"/>',
+      grey:'<path fill="#45444a" d="M0 100q120-16 360-4v34H0z"/><path fill="#2f2c31" d="M196 102l8-22h84l10 22z"/><ellipse cx="246" cy="80" rx="42" ry="6" fill="#57525a"/>',
+      desert:'<circle cx="82" cy="62" r="20" fill="#ffd9a0" opacity="'+(dead?.2:.95)+'"/><path fill="#8d3b2a" d="M0 92q70-34 150-6t210-16v60H0z"/><path fill="#5d2420" d="M0 112q110-26 200-6t160-8v32H0z"/>'+(dead?'':'<g fill="#2c1214"><path d="M118 106h22v14h-22z"/><path d="M114 106l15-10 15 10z"/></g>'),
+      heavy:'<circle cx="92" cy="22" r="62" fill="#a48bb6" opacity=".35"/><path fill="#3d3350" d="M0 104q180-22 360-2v28H0z"/>'+[40,92,150].map(function(x){return '<path fill="#201a2c" d="M'+x+' 112a19 11 0 0 1 38 0z"/>'+(dead?'':'<rect x="'+(x+15)+'" y="105" width="8" height="5" fill="#ffcf7a"/>');}).join(''),
+      moon:S0+'<circle cx="72" cy="44" r="25" fill="#3f78c8"/><path fill="#7fc08a" d="M58 34q12-10 20 2t-8 14-14-2zM82 50q10 0 8 10t-12 4z" opacity=".85"/><path fill="#d9dce8" d="M0 110q180-18 360 0v20H0z"/><g fill="#f3f4fb"><path d="M196 110V66h20v44zM226 110V42h28v68zM264 110V60h18v50z"/><path d="M192 66l14-16 14 16zM222 42l18-24 18 24zM260 60l13-15 13 15z"/></g><g fill="#ffcf7a"><path d="M236 62h6v8h-6zM236 82h6v8h-6zM203 80h5v7h-5zM270 74h5v7h-5z"/></g>'}[at];
+    return '<svg class="wd-sky'+(dead?' dead':'')+'" viewBox="0 0 360 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="wdg" x2="0" y2="1"><stop stop-color="'+C[0]+'"/><stop offset="1" stop-color="'+C[1]+'"/></linearGradient></defs><path fill="url(#wdg)" d="M0 0h360v130H0z"/>'+B+treeSVG(t)+'</svg>';}
+  function page(){var o=w(),at=o.at,q=W[at],p=pt(),n=fruits(),h='<div class="wd">'+sky(at)+'<h2>'+esc(q.n)+'</h2><p>'+esc(o.d[at]==='empty'?WSC.empty[at].split('\n\n')[0]:q.look)+'</p>'+(q.rule?'<p class="muted">'+esc(q.rule)+'</p>':'');
+    if(o.t)h+='<p class="wd-t"><b>The God Tree</b> '+(curYear()-o.t.y>=3?'The bud opens next year.':'Year '+(curYear()-o.t.y+1)+' of 3. Next year: '+WSC.wave[curYear()-o.t.y].n.toLowerCase()+'.')+(o.t.h<100?' It’s damaged ('+o.t.h+'%).':'')+'</p>';
+    if(p){var f='';try{f=window._portraitHTML({name:p.n,sex:p.g,clan:CL,village:'village_none',age:ptAge()})||'';}catch(e){SLERR(e,'wander');}
+      if(!o.k||S.age>=5)h+='<div class="card pcard">'+f+'<div class="grow"><b>'+esc(p.n)+'</b><small>'+esc(p.d)+'</small><div class="bar"><div class="tr"><div class="fi" style="width:'+o.pt.b+'%;background:var(--gold)"></div></div></div></div></div>';}
+    var L=deeds(),used=done();if(L.length){h+='<h3>'+(used?'You’ve done enough for this year':'What you do this year')+'</h3>';L.forEach(function(d){var off=d[3]||used&&d[0]!=='door';h+='<button class="btn" data-wd="'+d[0]+'"'+(off?' disabled':'')+'><div class="grow">'+esc(d[1])+'<small>'+esc(d[2])+'</small></div></button>';});}
+    h+='<p class="muted">'+(o.k&&!o.sent?'You’re growing up with the clan. Every year brings something.':esc(RANK[o.r])+(n?' · 🍎 '+n+' chakra fruit'+(n===1?'':'s'):'')+(Object.keys(o.el).length?' · 🐾 '+Object.keys(o.el).map(function(k){return W[k].ani.replace(/^the /,'');}).join(', '):''))+'</p>';
+    if(S.age>=5)h+='<button class="chip actchip" data-wd="train">🏋 '+esc(TRAIN.names())+'</button>';
+    var E=S.log.filter(function(e){return e.a===S.age;}).slice(-12).reverse();if(E.length)h+='<h3>This year</h3>'+E.map(function(e){return '<div class="ev '+e.c+'"><p>'+logHTML(e.t)+'</p></div>';}).join('');
+    return h+'<details class="card"><summary>My whole life</summary>'+S.log.slice(-120).reverse().map(function(e){return '<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';}).join('')+'</details></div>';}
+
+  /* ---- hooks ---- */
+  var _ag=ageUp;ageUp=function(){if(out())return year();return _ag.apply(this,arguments);};
+  var _ws=wsOn;wsOn=function(){return out()?false:_ws.apply(this,arguments);};
+  var _rd=render;render=function(){var o=out()&&S.alive;if(!HEADLESS&&document.body.classList)document.body.classList.toggle('far',!!o);if(!o)return _rd.apply(this,arguments);if(tab!=='life'&&tab!=='skills'){tab='life';if(!HEADLESS)setTab();}
+    var r=_rd.apply(this,arguments);if(HEADLESS)return r;var yb=document.querySelector('#yearbar .yb-y')||$('yearbar');if(yb)yb.textContent='📅 Year '+curYear()+' on the Earth';$('hsub').textContent=RANK[w().r].replace(/ .$/,'')+' · Lv '+S.level+' · '+W[w().at].n;
+    if(tab==='life'){var mn=$('main');mn.innerHTML=page();mn.scrollTop=0;Array.prototype.forEach.call(mn.querySelectorAll('[data-wd]'),function(b){b.onclick=function(){var k=b.getAttribute('data-wd');if(k==='train'){BOARD.go('tr|open');if(!modalOn)nextModal();}else act(k);};});}return r;};
+  var _bf=bdFree;bdFree=function(){var L=_bf.apply(this,arguments);if(GODEYES.has(S)&&!why())L.push(['🚪 The door','wd|leave']);return L;};
+  var _bg=bdGo;bdGo=function(g){if(g==='wd|leave'){leave();return;}return _bg.apply(this,arguments);};BOARD.go=bdGo;BOARD.free=bdFree;
+  var _nl=newLife;newLife=function(o){if(!o||o.village!=='otsu_out')return _nl.apply(this,arguments);
+    var r=_nl.call(this,Object.assign({},o,{village:'village_none'}));if(!S||S.clan!==CL||!S.ot)return r;
+    S.ot.b='sky';delete S.ot.f;delete S.ot.a;delete S.ot.h;S.family=S.family.filter(function(f){return /^f_(father|mother)$/.test(f.id);});fresh('desert',1);if(S.destiny&&!(S.kg&&S.kg.kg_tenseigan))delete S.destiny.kg_tenseigan;
+    S.log=(S.log||[]).filter(function(l){return /^You were born into|talent/.test(l&&l.t||'');});   // no news from a place nobody here has heard of
+    (S.log||[]).forEach(function(l){if(l&&typeof l.t==='string')l.t=l.t.replace(/^You were born into the Ōtsutsuki clan in .*? Your name is /,'You were born in a tent under a red sky, a long way from the Earth. Your name is ');});
+    save();return r;};
+  var _oc=openCreate;openCreate=function(){var r=_oc.apply(this,arguments);if(HEADLESS)return r;var c=$('c-clan'),v=$('c-vil'),n=$('c-vnote');if(!c||!v)return r;
+    var more=function(){if(c.value===CL&&!v.querySelector('option[value="otsu_out"]'))v.insertAdjacentHTML('afterbegin','<option value="otsu_out">🌌 Out there, among the worlds</option>');},nt=function(){if(c.value===CL&&v.value==='otsu_out'&&n)n.textContent='You’re born a long way from the Earth and move from world to world with the clan. No village, no missions. You can come down to the Earth later.';};
+    c.addEventListener('change',function(){more();nt();});v.addEventListener('change',nt);more();return r;};
+  /* the fruit, the rules of a world, and somebody at your side */
+  var _nc=newCombat;newCombat=function(spec){var c=_nc.apply(this,arguments);try{var n=fruits(),en=spec&&spec.enemy||{},g=en.god||0,p=c.p,e=c.e;
+      if(spec&&spec.wd==='heavy'){p.dodge=e.dodge=0;p.dmgK=(p.dmgK||1)*1.15;e.dmgK=(e.dmgK||1)*1.15;}
+      if(spec&&spec.wdHelp){e.hp=Math.round(e.hp*.85);e.start=e.hp;c.log.push('👥 '+spec.wdHelp+' keeps the others off your back.');}
+      if(!c.spar&&(n||g)){var b=p.maxhp;if(g){up(e,Math.max(e.maxhp,b*gv(g)*1.1)/e.maxhp,1+(gv(g)-1)*.6,gv(g));}
+        if(n){up(p,Math.max(b*gv(n),n>g?e.maxhp*1.4:0)/b,1+(gv(n)-1)*.6,gv(n));c.log.push('🍎 The fruit’s in your blood. You can hear '+(n>g?'how small everybody else is.':'somebody who’s eaten as well.'));}
+        c.ratio=e.maxhp/p.maxhp;if(c.outmatched&&n>g){c.outmatched=false;c.hard=cbIsKage(en)?2:1;c.log=c.log.filter(function(l){return !/is far beyond you/.test(l);});}
+        if(n>g){c.wdFresh=1;var hp=function(f){return basePow(f.lv)*(f.dmgK||1);};p.dmgK*=Math.max(1,e.maxhp*.28/hp(p));e.dmgK*=Math.min(1,p.maxhp*.028/hp(e));}}   // about six rounds for a Kage, and you're still standing afterwards
+    }catch(x){SLERR(x,'wander');if(window.SL_DEBUG)throw x;}return c;};
+  function up(f,hp,dm,ch){var q=f.hp/f.maxhp;f.maxhp=Math.round(f.maxhp*hp);f.hp=Math.round(f.maxhp*q);f.start=f.hp;f.dmgK=(f.dmgK||1)*dm;f.maxch=Math.round(f.maxch*ch);f.ch=Math.round(f.ch*ch);}
+  var _st=step;step=function(c){var was=c&&c.over,r=_st.apply(this,arguments);if(c&&!was&&c.spec&&c.spec.wd==='desert')[c.p,c.e].forEach(function(f){f.ch=Math.max(0,f.ch-Math.round(f.maxch*.03));});if(c&&c.wdFresh&&!was&&!c.over&&c.p.hp>0){c.p.hp=Math.min(c.p.maxhp,c.p.hp+Math.round(c.p.maxhp*.035));c.p.ch=Math.min(c.p.maxch,c.p.ch+Math.round(c.p.maxch*.08));}return r;};   // whoever has eaten doesn't get tired
+  /* the elders in a fight: each of them once */
+  function summon(st){var o=S.ot&&S.ot.w;if(!o||!o.el)return null;var k=Object.keys(o.el).filter(function(q){return !(st.zu||{})[q];})[0];return k||null;}
+  function call(c,st,hit,K){var k=summon(st);if(!k)return;(st.zu=st.zu||{})[k]=1;var how=w().el[k];
+    if(how==='strength'&&c.p.hp<c.p.maxhp*.35){var d=Math.round(c.p.hp*.3);c.p.hp=Math.max(1,c.p.hp-d);delete w().el[k];K.say(c,'🐾',W[k].ani.replace(/^t/,'T')+' looks at you, and sees that you’re losing. It’s been waiting for this. '+d+'. Then it’s gone, for good.');return;}
+    if(k==='desert'){var x=hit(c,3.4,'',true);st.dust=3;K.say(c,'🦂','A dune gets up behind {n}. The sting goes through every shield: '+x+'. And the whole place is a sandstorm. Only you can see.');}
+    else{var z=hit(c,2.2);st.hill=3;K.say(c,'🐢','A hill’s standing there that wasn’t there before. It sits down. '+z+'. It’ll take whatever’s coming, for three rounds.');}}
+  return {W:W,w:w,out:out,fruits:fruits,gv:gv,fresh:fresh,year:year,story:story,tree:tree,ripe:ripe,act:act,deeds:deeds,go:go,move:move,earth:earth,why:why,leave:leave,page:page,eat:eat,summon:summon,call:call,fill:fill,pt:pt,deal:deal,sky:sky};
+})();
+window.WANDER=WANDER;
 
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.

@@ -18,7 +18,7 @@ The Ōtsutsuki are far above any Mangekyō, and it has to look like it. Big, cal
 | --- | --- | --- |
 | The eye opens (first button of the fight) | 1.5 seconds, before the technique | never again in that fight |
 | `a` and `d` | 2.5 seconds | 0.8 seconds |
-| `g` | 5 seconds | 1.35 seconds |
+| `g` and `x` | 5 seconds | 1.35 seconds |
 
 These buttons get pressed almost every round, so the short versions matter most. A tap skips. Respect sound off, animations off, reduced motion and automatic fights.
 
@@ -38,6 +38,21 @@ These buttons get pressed almost every round, so the short versions matter most.
 And two for everybody of the main family (Shūkon):
 - **A forebear** (`h`): a tall still figure behind you, no face. Its hand comes over your shoulder, and your pattern changes into the borrowed one (`st.e`). 4 seconds, once in a fight.
 - **Take it back** (`k`): you hold out your hand, and the light goes out of them like a lamp being carried away. 3 seconds.
+
+The great ones, level 5, after the first chakra fruit (`x`, texts in `GREAT`). 5 seconds the first time, 1.35 after that. `x` and `z` return early in `use`, so they need their own call:
+| Eye | `x` |
+| --- | --- |
+| Shinjugan | **Grove.** A wood that wasn't there. The branches bow. |
+| Jikūgan | **Later.** You strike the air and walk away. Two rounds later they fly backwards. |
+| Nichiringan | **A small sun**, as big as an orange, rises out of your hand and goes round you. Every cock in the valley crows. |
+| Sōzōgan | **The whole pack.** Dog, ox, and something with a trunk get up out of the field. |
+| Kokugan | **Daikokuten.** Dusk. Then you see that it's the shadow of a cube. |
+| Tengokugan | **From above.** You let go of the ground. A hillside comes with you. |
+| Jōgan | **All the doors.** Floor, sky, lake, floor: they keep falling through the same picture. |
+| Senrigan | **Nobody wants to.** A whole army lowers its arms. Somebody takes his helmet off. Quiet, no hearts. |
+| Kagan | **A field of flowers** up to the horizon. Something heavy leaves your chest. |
+
+And two giant animals (`z`, in `WANDER.call`): **the great scorpion** is a dune that gets up, **the great tortoise** is a hill with a village on it that sits down. 4 seconds, once in a fight.
 
 ## Style
 Ink, paper, gold, night blue, wood, water, weather. Nothing modern: no neon, screens, grids, scanning lines or rewind arrows. No blood fountains. Nothing may look like a Mangekyō.

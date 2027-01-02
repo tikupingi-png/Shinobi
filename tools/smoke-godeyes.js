@@ -25,7 +25,7 @@ function life(o={}){c.Math.random=dice(o.seed||3);G.newLife({name:'Aki',clan:'cl
 {for(const v of ['village_none','village_suna'])for(const e of GE.IDS){const s=life({v,e,seed:9});tap(true);s.ot.s=0;for(let l=1;l<=4;l++){if(l===1){s.ot.s=0;s.age=0;ageUp();}else GE.grow(l);}
    const t=seen.map(words).join('\n');ok(!/\{\w+\}|undefined|NaN|\[object/.test(t),e+' '+t.slice(0,200));ok(new RegExp(GE.EYES[e].n).test(t));if(v!=='village_none')ok(!/your (father|mother|grandmother|cousin)/i.test(seen.filter(m=>/Found|level/.test(m.title)).map(words).join(' ')),e+': a foundling with parents');
    eq(s.ot.l,4);ok(s.ot.p===0);tap(false);}
- const s=life({seed:12});tap(true);while(s.age<15)ageUp();eq(s.ot.l,3,'three levels by fifteen');for(let i=0;i<3&&s.alive;i++){s.ot.w=0;ageUp();}eq(s.ot.l,3,'the fourth without a fight');s.ot.w=1;answer=m=>/level 4/.test(m.title)?1:0;ageUp();eq(s.ot.l,4);eq(s.ot.p,1,'the chosen path');answer=null;tap(false);}
+ const s=life({seed:12});tap(true);while(s.age<15)ageUp();eq(s.ot.l,3,'three levels by fifteen');for(let i=0;i<3&&s.alive;i++){s.ot.w4=0;ageUp();}eq(s.ot.l,3,'the fourth without a fight');s.ot.w4=1;answer=m=>/level 4/.test(m.title)?1:0;ageUp();eq(s.ot.l,4);eq(s.ot.p,1,'the chosen path');answer=null;tap(false);}
 
 /* 3. the clues: three, two years apart, then the truth; nothing is said beforehand */
 {const met={};for(let i=0;i<40;i++){const s=life({v:GE.VIL[i%5],seed:100+i*13});if(i%2)s.ot.h=1;else delete s.ot.h;s.ot.s=1;s.ot.u=3;s.ot.l=3;tap(true);const at=[];
@@ -84,7 +84,7 @@ for(const e of GE.IDS)for(const p of [0,1]){life({age:25,e,l:4,p});let x=duel();
 
 /* 6. after the fight: practice, what the roots drank, the fight that mattered */
 {const s=life({age:25,e:'shinju',l:3});let x=duel();round(x,B('a'));x.e.hp=0;x.ratio=1.2;x.over=false;finish(x);if(!x.over){x.over='win';}
- const y=duel();round(y,B('a'));y.ratio=1.2;y.e.hp=1;for(let i=0;i<9&&!y.over;i++)round(y,'basic');ok(y.over,'not over');ok(s.ot.u>=1&&s.ot.w===1&&s.ot.d>=1,JSON.stringify(s.ot));const a=ev('playerFighter')().maxch;s.ot.d=40;ok(ev('playerFighter')().maxch>a*1.2,'more chakra for good');}
+ const y=duel();round(y,B('a'));y.ratio=1.2;y.e.hp=1;for(let i=0;i<9&&!y.over;i++)round(y,'basic');ok(y.over,'not over');ok(s.ot.u>=1&&s.ot.w4===1&&s.ot.d>=1,JSON.stringify(s.ot));const a=ev('playerFighter')().maxch;s.ot.d=40;ok(ev('playerFighter')().maxch>a*1.2,'more chakra for good');}
 
 /* 7. reload, broken saves, old lives, heirs */
 {const s=life({v:'village_iwa',e:'kokugan',l:4,p:1,h:1});s.ot.f.c=['stone'];const r=JSON.parse(JSON.stringify(s));migrate(r);assert.deepEqual(JSON.parse(JSON.stringify(r.ot)),JSON.parse(JSON.stringify(s.ot)));checks++;

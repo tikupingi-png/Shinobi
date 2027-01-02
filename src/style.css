@@ -1248,6 +1248,13 @@ header{gap:8px}
 .ge-i{width:64px;height:64px;flex:none;display:block}
 .ge-m{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
 .ge-m .ge-i{width:96px;height:96px}
+.wd h2{margin:10px 0 2px}.wd>p{margin:4px 0}.wd h3{margin:14px 0 6px}
+.wd-sky{display:block;width:100%;height:150px;border-radius:10px}
+.wd-sky.dead{filter:grayscale(.9)}
+.wd-t{padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.wd .pcard small{display:block;color:var(--muted);margin:2px 0 6px}
+.wd-f{float:right;width:96px;height:96px;object-fit:cover;border-radius:10px;margin:0 0 8px 12px}
+body.far #hd-map,body.far #hd-quests,body.far #map-fab,body.far [data-gazette],body.far .hr-c,body.far .yb-t,body.far .tab[data-t=ninja],body.far .tab[data-t=blood],body.far .tab[data-t=people],body.far #tab-war,body.far .xpnext{display:none!important}
 .ld-map{display:block;width:100%;margin:10px 0 4px}
 .ld-map path{fill:#3b4a5a;stroke:#1d2733;stroke-width:2}
 .ld-map circle{fill:#f0c45a;stroke:#1a130d;stroke-width:4}
@@ -1274,3 +1281,16 @@ header{gap:8px}
 .ge-p>div.on{border-color:var(--gold)}
 .ge-p>div.no b{color:var(--muted)}
 .ge-h{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+/* The skill tree gets the screen (the player: "way smaller"). The year, the bars and the bag wait on the other pages, and all the buttons share two slim rows. */
+html body:has(#main.tree) :is(#yearbar,#bars,#hd-quests),html #main.tree :is(.nat-chip,.st-legend .muted){display:none!important}
+html body #main.tree .skill-paths{gap:6px;padding:4px 10px 2px}
+html body #main.tree .skill-paths>button{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;min-height:40px;margin:0;padding:2px 5px;font-size:12px;line-height:1.1;text-align:center}
+html body #main.tree .skill-paths .ge-i{flex:none;width:26px;height:26px;margin:0}
+html body #main.tree .st-top{display:block!important;padding:2px 10px 4px!important}
+html body #main.tree .st-top-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 8px;width:100%;max-width:none}
+html body #main.tree .st-title{min-width:0;white-space:normal;font-size:17px!important;line-height:1.1}
+html body #main.tree .st-pick,html body #main.tree .st-sel{width:100%!important;max-width:none}
+html body #main.tree .st-clans{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;margin:0}
+html body #main.tree .st-top-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:none;margin:4px 0 0}
+html body #main.tree .st-top-r>*{width:100%!important;min-width:0;margin:0;padding:2px!important;font-size:12px}
+html body #main.tree .st-top-r .st-pts{padding:0!important}html body #main.tree .st-top-r .st-pts span{padding:2px!important;gap:4px}

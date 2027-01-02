@@ -1,3 +1,12 @@
+## Outside the Earth
+- 🌌 **A life among the worlds.** As an Ōtsutsuki you can now be born “out there”: a childhood in tents, a partner you share everything with, and a question nobody wants to answer. At fourteen you're sent out with them. Four partners, each with scenes of their own, and you never know at birth which of you is the lower one.
+- 🏜️ **Two worlds and the moon.** In the desert chakra hardly comes back. On the heavy world nobody dodges. Each has people, a giant animal with a test and a price, and a hero. On the moon Tsukihime lays the table for forty, and Tama wants to know whether it's true about rain.
+- 🌳 **Plant the God Tree** and hold it for three years. Everybody who lives there comes to stop you. Then it wants one of your own blood: your partner, the thief behind the rock, or nobody, and you burn it.
+- 🍎 **The first chakra fruit.** Stronger than any Kage, tireless, and your eye reaches level 5: nine new powers, from the small sun to Daikokuten. The world it came from is dead.
+- 🚪 **Doors both ways.** From sixteen on, with your eye at level 3, an Ōtsutsuki on the Earth can leave as well, in an older life too. The years down there go on without you. And you can come down for good: into a village, or onto land of your own in the Warring States.
+- 👁️ Lady Kasa with the three eyes comes by. She never sits down.
+- 📐 **The skill tree is big again.** It gets more than twice the room on a phone. The year and the bars stay on the other pages, and the buttons share two slim rows.
+
 ## The Ōtsutsuki come down
 - 🌠 **Land of your own in the Warring States.** An Ōtsutsuki life there now begins with the question where your family landed: between the Senju and the Uchiha, on a mountain nobody climbs, on an island in the mist, or on buried steps in the desert. You get a home and five more tiles, and the clans who lived there want them back.
 - 🗼 **The moon builds a white tower.** It's hard to storm, and it shines so brightly that the neighbours' cocks crow all night.

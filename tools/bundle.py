@@ -205,6 +205,8 @@ def write_index(js, meta):
     for module in ('akatsuki.js', 'crisis-rainwar.js', 'crisis-crater.js', 'survivors.js', 'uchiha-verdict.js', 'bonds.js', 'kin-scenes.js', 'scars.js', 'pathfx.js', 'blood-paths.js', 'shock.js', 'field-intel.js', 'letters.js', 'loyal-crow.js', 'field.js', 'owneyes.js', 'enton.js', 'gunbai.js', 'flash.js', 'apprentice.js', 'apprentice-scenes.js', 'students-scenes.js', 'cloak.js', 'cloak-scenes.js', 'house.js', 'house-scenes.js', 'affairs.js', 'affairs-scenes.js', 'warhome.js', 'warhome-scenes.js', 'parley.js', 'parley-scenes.js', 'lineage.js', 'lineage-scenes.js',
                    'cine-iii.js', 'cine-camera.js', 'cine-guardian.js', 'cine-earth.js', 'cine-legend.js', 'cine-ocular.js', 'cine-wishes.js', 'cine-arms.js', 'cine-legacy.js', 'cine-time.js', 'cine-life.js', 'cine-strike.js', 'cine-sound.js', 'cinema.js'):
         game = game.replace('ENGINE.seal();', js_src(module) + '\nENGINE.seal();', 1)
+    # The life outside the Earth runs instead of ageUp, so it has to wrap everything else: last of all.
+    game = game.replace('ENGINE.seal();', js_src('wander-scenes.js') + '\n' + js_src('wander.js') + '\nENGINE.seal();', 1)
     html = html.replace('/*__CSS__*/', css)
     from designs import design_css
     html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read() + '\n' + design_css(src))

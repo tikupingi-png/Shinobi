@@ -49,7 +49,8 @@ var LANDING=(function(){
     vfS().home=p.v;
     if(k==='dune'){S.stats.ninjutsu=clamp((S.stats.ninjutsu||0)+5,0,100);S.stats.chakra_control=clamp((S.stats.chakra_control||0)+5,0,100);}
     log('🌠 Your family came down in the '+p.l+'. You hold '+L.length+' tiles of land. The '+both(w)+' want them back.','kg');tlAdd('🌠 The Ōtsutsuki came down in the '+p.l.split(',')[0]+'.','kg');
-    if(!quiet)modalQ.unshift({title:(moon()?'🗼 The white tower':'🌳 The seed'),tag:p.l.split(',')[0],text:(moon()?
+    if(!quiet&&S.ot.w)modalQ.unshift({title:'🌠 '+p.n,tag:p.l.split(',')[0],text:'You step out of the air, and the light goes out behind you. '+(moon()?'You build the tower in one night. It’s too big for you alone.':'You’ve still got one seed in your bag. You plant it, because you don’t know how else to begin.')+'\n\nIn the morning the '+nm(w[0])+' are standing at the edge of the field. One of them counts how many you are. It doesn’t take him long.',choices:[{text:'🗺️ Show me the land',fn:function(){setTimeout(function(){gwOpen(L[0]);},30);}},{text:'Continue'}]});
+    else if(!quiet)modalQ.unshift({title:(moon()?'🗼 The white tower':'🌳 The seed'),tag:p.l.split(',')[0],text:(moon()?
       'They built it in one night, out of white stone. It hasn’t got a door at the bottom. “If somebody wants to visit, they’ll say so,” your grandmother says.\n\nThere are puppets on the stairs, a hundred and eight of them. They never sleep. One of them always holds your hand on the steep bit.':
       'They’d only brought one seed. They put it into the ground before they’d even put up a roof.\n\nIt’s as tall as a house now. Nobody’s ever watered it. The fields round it are so green that it hurts your eyes, and you’re not allowed to climb it. You’ve seen your father bow to it, early in the morning, when he thought that nobody was looking.')+
       '\n\nThe first ones who came were the '+nm(w[0])+'. They’d seen the light. They looked at the land, and then at your family, and one of them counted how many you were.',choices:[{text:'🗺️ Show me the land',fn:function(){setTimeout(function(){gwOpen(L[0]);},30);}},{text:'Continue'}]});
@@ -59,10 +60,11 @@ var LANDING=(function(){
     g.tiles.forEach(function(t){P+='M'+t.v.map(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);return Math.round(q[0])+' '+Math.round(q[1]);}).join('L')+'Z';});
     PK.forEach(function(k,i){var t=g.byId[spot(k)[0]];if(t)dots+='<circle cx="'+Math.round(t.cx)+'" cy="'+Math.round(t.cy)+'" r="30"/><text x="'+Math.round(t.cx)+'" y="'+Math.round(t.cy+13)+'">'+(i+1)+'</text>';});
     return '<svg class="ld-map" viewBox="'+[x0-8,y0-8,x1-x0+16,y1-y0+16].map(Math.round).join(' ')+'" aria-hidden="true"><path d="'+P+'"/>'+dots+'</svg>';}
-  function ask(){
-    if(HEADLESS||window.SL_AUTO){land(pickA(PK),true);return;}
-    queueModal({title:'🌠 Where did you come down?',tag:'Ōtsutsuki',html:'<div class="mt">'+esc('Your grandmother tells it every winter. There was a light in the sky, and the cocks crowed at midnight. “And where was that?” you ask, though you know.')+'</div>'+chart(),bind:function(){PK.forEach(function(k,i){var b=document.querySelector('#mbox button[data-i="'+i+'"]'),p=PLACES[k];if(b){b.classList.add('ld-b');b.innerHTML='<b>'+(i+1)+' · '+esc(p.n)+'</b><small>'+esc(p.good)+' '+esc(p.bad)+'</small>';}});},
-      choices:PK.map(function(k,i){return {text:(i+1)+' · '+PLACES[k].n,fn:function(){modalQ.unshift({title:'🌠 '+PLACES[k].n,tag:PLACES[k].l,text:'It was '+PLACES[k].t,choices:[{text:'Continue',fn:function(){land(k);}}]});}};})});}
+  function ask(self){   // self: you've come down yourself (wander.js), and the clan down here is you
+    var head=function(){if(self&&!khIsHead()){p4ensure(S);S.posts=S.posts||[];p4givePost('clan_head');khEnsure();}};
+    if(HEADLESS||window.SL_AUTO){land(pickA(PK),true);head();return;}
+    queueModal({title:self?'🌠 Where do you come down?':'🌠 Where did you come down?',tag:'Ōtsutsuki',html:'<div class="mt">'+esc(self?'From up here you can see all of it: the rivers, the smoke, and the places where there’s nobody. You can pick one.':'Your grandmother tells it every winter. There was a light in the sky, and the cocks crowed at midnight. “And where was that?” you ask, though you know.')+'</div>'+chart(),bind:function(){PK.forEach(function(k,i){var b=document.querySelector('#mbox button[data-i="'+i+'"]'),p=PLACES[k];if(b){b.classList.add('ld-b');b.innerHTML='<b>'+(i+1)+' · '+esc(p.n)+'</b><small>'+esc(p.good)+' '+esc(p.bad)+'</small>';}});},
+      choices:PK.map(function(k,i){return {text:(i+1)+' · '+PLACES[k].n,fn:function(){if(self){land(k);head();return;}modalQ.unshift({title:'🌠 '+PLACES[k].n,tag:PLACES[k].l,text:'It was '+PLACES[k].t,choices:[{text:'Continue',fn:function(){land(k);}}]});}};})});}
 
   /* ---- what the neighbours think of it: each scene once in a life ---- */
   var SCENES={

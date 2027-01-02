@@ -821,3 +821,5 @@ src/parley.js + src/parley-scenes.js (engine kind `parley`, state S.pt, docs/eng
 2 January, Sōzōgan (`sozo` in src/godeyes.js): the player wants it after all, so nine eyes stay. st.pet and st.pets are the animal, st.take the jutsu that's taken apart. No pattern may look like a Mangekyō.
 
 2 January, the Ōtsutsuki land in the Warring States: src/landing.js, state S.ot.ld (an heir keeps it), owner '_me' on the map like a small clan. Test: tools/smoke-landing.js. smoke-tilewar, -sengoku and -worldmap fail as before. Next (the player's priority): the Ōtsutsuki outside the Earth, step 2 of docs/otsutsuki-plan.md, with the chakra fruits.
+
+2 January, the Ōtsutsuki outside the Earth (the player's priority): src/wander.js and src/wander-scenes.js, state S.ot.w and S.ot.fr (fruits), docs/otsutsuki-plan.md (last section). Level 5 of the eyes is GREAT in src/godeyes.js. S.ot.w4 is what S.ot.w used to be (the fight that mattered). The skill tree page lost the year and the bars, its buttons are in two rows (end of src/style.css, skillart.js). Test: tools/smoke-wander.js. Next: the black hole (ranks 4 and 5) and the invasion of the Earth.
