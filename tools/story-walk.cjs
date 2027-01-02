@@ -23,7 +23,8 @@ module.exports=function(key,file,opt={}){
  api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base),copy=o=>JSON.parse(JSON.stringify(o));
  ev('nextModal=function(){window.spec=modalQ.shift().combatSpec};save=function(){}');
  function use(s){ctx.input=s;ev('S=window.input');return s;}
- function setup(i,o={},more){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||20);s.age=o.age||20;if(o.rank)s.rank=o.rank;
+ function setup(i,o={},more){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;const door=o.exact?null:ctx.DOORS.row(key.replace('canon-',''),i); // a small life comes as early as doors.js lets it in
+  const age=Math.max(o.age||20,door?.age||0);s.by=y-age;s.age=age;if(o.rank)s.rank=door?.rank===2&&['child','student'].includes(o.rank)?'genin':door?.rank===3&&o.rank!=='jonin'?'chunin':o.rank;
   if(!o.stranger){s.npc[lead]={met:true,rel:o.rel??60,mt:{how:'x',y:B.from},bf:{trust:32}};if(i>1)s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:y};}
   more?.(s,i,o);return s;}
  const mem=(s,...k)=>{const m=((s.quests.stories??={})[key]??={});k.forEach(x=>m[x]=true);return s;},kill=(...ids)=>s=>ids.forEach(id=>wl.recordDeath(id,{cause:'test',killer:'world',state:s}));

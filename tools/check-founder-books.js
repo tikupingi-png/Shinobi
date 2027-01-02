@@ -74,12 +74,14 @@ for(let year=-12;year<=1;year++){
  }
  for(const k of ['izuna','madara'])for(let i=1;i<=9;i++){
   const id='canon-'+k+'_uchiha-'+i,d=api.getQuest(id);
-  if(d.yearMin!==year)continue;
-  const a=api.accept(id,s);assert(a.ok,id+' '+a.reason);
+  if(s.quests.resolved[id]||year<d.yearMin||year>d.yearMax)continue;
+  const a=api.accept(id,s);if(!a.ok&&/too young|^Complete /.test(a.reason)&&year<d.yearMax)continue; // it waits for her, but never for too long (doors.js)
+  assert(a.ok,id+' '+a.reason);
   play(d,id,s,false);
  }
  if(year<1){s.health=100;G.ageUp();}
 }
 api.ensure(s);
+for(const k of ['izuna','madara'])for(let i=1;i<=9;i++)assert(s.quests.resolved['canon-'+k+'_uchiha-'+i],k+' '+i+' was played');
 for(const k of ['izuna','madara'])assert.equal(s.quests.resolved['canon-'+k+'_uchiha-10'].status,'completed');
 console.log('Connected life passed from Year -12 to Year 1');

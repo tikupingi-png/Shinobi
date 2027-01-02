@@ -27,7 +27,8 @@ const base=life('clan_nara',48,14,60);
 Object.assign(base,{team:null,rank:'jonin',village:KUMO,family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},jin:null,bj:null,trauma:0,crisis:{past:{}}});
 api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base);
 const copy=o=>JSON.parse(JSON.stringify(o));function use(s){ctx.input=s;ev('S=window.input');return s;}
-function setup(i,o={}){const y=o.year||chapters[i-1].yearMin,age=o.age||25,s=use(JSON.parse(clean));s.by=y-age;s.age=age;
+const door=(i,o)=>{const r=ctx.DOORS.row(key.replace('canon-',''),i),age=Math.max(o.age||25,r?.age||0);return {...o,age,rank:o.rank&&r?.rank===2&&['child','student'].includes(o.rank)?'genin':o.rank};}; // a small life comes as early as doors.js lets it in
+function setup(i,o={}){o=door(i,o);const y=o.year||chapters[i-1].yearMin,age=o.age||25,s=use(JSON.parse(clean));s.by=y-age;s.age=age;
  if(i>1&&!o.fresh){s.npc[lead]={met:true,rel:60,bf:{trust:32},mt:{how:'x',y:y-1}};s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:y-1};}
  if(i>1&&o.fresh)assert(chapters.slice(0,i-1).length); // nothing read, nobody met
  return s;}
@@ -73,7 +74,7 @@ for(const d of chapters.slice(0,9)){
  const earlier=[...matter[d.step-1]].filter(k=>kept.get(k)<d.step);
  for(const mode of ['home','child','stranger','close','late','alone','raikage','everything','grudges',...earlier]){
   const s=setup(d.step,{age:mode==='child'?9:mode==='close'?28:25,fresh:mode==='stranger'||mode==='child',year:mode==='late'?d.yearMax:undefined});
-  if(mode==='child'){s.rank='student';s.level=3;}
+  if(mode==='child'){s.rank=ctx.DOORS.row('killer_b',d.step)?.rank?'genin':'student';s.level=3;}
   if(mode==='raikage')s.rank='kage';
   if(mode==='close'){s.npc[lead]={met:true,rel:80,bf:{trust:60},mt:{how:'x',y:40}};s.trauma=60;if(d.step>6)(s.quests.stories??={})[key]={theand:true};}
   if(mode==='alone'){const need=terms(B.rules.with[d.step]).map(k=>k.replace(/Leads$/,''));for(const [k,id] of Object.entries(B.rules.cast))if(!need.includes(k))wl.recordDeath(id,{cause:'test',killer:'world',state:s});}

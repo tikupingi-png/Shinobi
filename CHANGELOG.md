@@ -1,3 +1,12 @@
+## Every quest asks who you are first
+- 🚪 All 430 chapters of the 44 character books, all historical events and what comes after them now check **your age, your rank, your village and whether you know the person**. Before, most of them only checked the year.
+- At eight you're no longer in the middle of Orochimaru's escape. You hear about it in the morning, like everybody else. His pupils, friends of the family and clan members may see more, and earlier.
+- **A's book is for Kumo.** Books are played in the village they're set in. Three can be reached from outside (Minato, Nagato, Konan), if you know the person and are old enough to travel.
+- What comes after an event is for people who were there. Somebody who's close to the person may come too, and an heir doesn't remember what only the parent saw.
+- Teachers are really there: nobody gets a team under Orochimaru, Sasori or Kisame any more after they've run away.
+- Smaller stories fixed as well: no children guarding tailed beasts, Gaara on the swing only while he's small, and the Allied Forces only for the five great villages.
+- A chapter you've already begun can always be finished.
+
 ## Hyūga and puppet users fight by their own rules
 - ☯️ **Hyūga:** you close chakra points by touch. Two, four, eight, up to sixty-four. Each step makes the enemy weaker, for a few of them their arm goes to sleep for a round, and at sixty-four come the **Sixty-Four Palms**.
 - 🎎 **Puppet users** (Chikamatsu, and the Kazekage's family if they've learnt it): your puppet fights as well, every round. It strikes, stands in front of you, or wears your face for once. It breaks, it hates fire, and you can tie it together again.

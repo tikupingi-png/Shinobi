@@ -30,7 +30,8 @@ const base=life('clan_nara',53,14,60);
 Object.assign(base,{team:null,rank:'jonin',village:HOME,family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},crisis:{past:{}},anbu:null,posts:[]});
 api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base);
 const copy=o=>JSON.parse(JSON.stringify(o));function use(s){ctx.input=s;ev('S=window.input');return s;}
-function setup(i,o={}){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||20);s.age=o.age||20;if(o.rank)s.rank=o.rank;
+const door=(i,o)=>{const r=ctx.DOORS.row(key.replace('canon-',''),i),age=Math.max(o.age||20,r?.age||0);return {...o,age,rank:o.rank&&r?.rank===2&&['child','student'].includes(o.rank)?'genin':o.rank};}; // a small life comes as early as doors.js lets it in
+function setup(i,o={}){o=door(i,o);const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||20);s.age=o.age||20;if(o.rank)s.rank=o.rank;
  if(!o.stranger){s.npc[lead]={met:true,rel:o.rel??60,mt:{how:'x',y:53},bf:{trust:32}};if(i>1)s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:chapters[i-2].yearMin};}return s;}
 const mem=(s,...k)=>{const m=((s.quests.stories??={})[key]??={});k.forEach(x=>m[x]=true);return s;};
 const kill=(...ids)=>s=>ids.forEach(id=>wl.recordDeath(id,{cause:'test',killer:'world',state:s}));

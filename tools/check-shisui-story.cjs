@@ -72,7 +72,7 @@ let ages=0;for(let step=1;step<=9;step++){const [none,young,old]=[0,3,-3].map(y=
 assert(ages>=5);
 for(const step of [1,2,5,7,9]){const s=kin(setup(step),3);assert(api.accept(chapters[step-1].id,s).ok);assert(/^home_/.test(view(s,chapters[step-1]).id),'a scene of its own at home, step '+step);}
 // 4. A kiss only between teenagers of about the same age who like each other, never in the family.
-const asks=(age,f)=>{const s=setup(7);s.by=66-age;s.age=age;f&&f(s);assert(api.accept(chapters[6].id,s).ok);s.quests.active[chapters[6].id].sceneId='look';return view(s,chapters[6]).choices.some(c=>/kiss/.test((c.keep||[]).join()));};
+const asks=(age,f)=>{const s=setup(7);s.by=66-age;s.age=age;f&&f(s);const g=api.accept(chapters[6].id,s);if(age<12){assert(!g.ok);return false;}assert(g.ok);s.quests.active[chapters[6].id].sceneId='look';return view(s,chapters[6]).choices.some(c=>/kiss/.test((c.keep||[]).join()));};
 for(const a of [9,11,17,18,25,40])assert.equal(asks(a),false,'age '+a);for(const a of [13,14,16])assert.equal(asks(a),true,'age '+a);
 assert.equal(asks(14,s=>s.partner={charId:'other',alive:true}),false);assert.equal(asks(14,s=>kin(s,1)),false);assert.equal(asks(14,s=>s.team={sensei:{id:lead},mates:[]}),false);
 // 5. The eyes that open in the snowed-in inn: only for an Uchiha who has none yet.

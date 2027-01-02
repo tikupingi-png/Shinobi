@@ -42,4 +42,6 @@ For the bot village (Kunai, Hayate, Kiri, Tetsu, Raijin and the judge Law), its 
 
 For the plan of the clans of a village and their affairs, read [Clan politics](docs/clan-politics-plan.md). Notes for the next game, Blood Domain, are in [docs/next-game-jjk.md](docs/next-game-jjk.md): nothing of it is built before Shindai is done.
 
+For who may play a chapter or an event (age, rank, village, acquaintance), read "Who may walk into a story" in the [quest standard](docs/quest-standard.md). A new book or event needs a row in `src/doors.js`.
+
 **Before suggesting anything new** (an event, a story, a feature), check whether it exists: read [What is in the game](docs/what-is-in-the-game.md) and run `python3 tools/whats-in.py word`. The player has asked for this. Rewrite the list with `python3 tools/whats-in.py` in every release.

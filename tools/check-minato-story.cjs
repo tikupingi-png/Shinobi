@@ -105,7 +105,7 @@ for(let i=1;i<=9;i++)for(const st of ['dead','missing','captive','injured']){
 }
 function invite(year,age,prep){
  const s=setup(3,year),d=chapters[2];s.by=year-age;s.age=age;if(prep)prep(s);
- assert(api.accept(d.id,s).ok);s.quests.active[d.id].sceneId='walk';
+ const g=api.accept(d.id,s);if(age<11){assert(!g.ok);return false;}assert(g.ok);s.quests.active[d.id].sceneId='walk';
  return view(s,d).choices.some(c=>c.id==='date');
 }
 for(let y=53;y<=60;y++)for(let a=7;a<=35;a++){

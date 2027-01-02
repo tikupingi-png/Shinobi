@@ -113,7 +113,7 @@ function repairAcademyState(s){
 function eaBorn(id){var t=TL[id];return t?t[0]:null;}
 function eaName(id){var c=CHAR[id];return c?c.name:String(id);}
 function eaPeers(y,by,vil,skip){ // canon characters of this village born within ±2 years of the player and alive in year y
-  var out=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil||(skip&&skip.indexOf(c.id)>=0))return;var b=eaBorn(c.id);if(b==null||Math.abs(b-by)>2||!canonAlive(c.id,y))return;out.push({c:c,d:Math.abs(b-by)+R()*0.9});});
+  var out=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil||(skip&&skip.indexOf(c.id)>=0))return;var b=eaBorn(c.id);if(b==null||Math.abs(b-by)>2||!canonAlive(c.id,y)||!eaHere(c.id,y))return;out.push({c:c,d:Math.abs(b-by)+R()*0.9});});
   out.sort(function(a,b){return a.d-b.d;});return out.map(function(o){return o.c;});
 }
 function eaMeet(id,how){var n=npc(id);if(!n.mt){n.met=1;n.mt={how:how,y:curYear()};}if(!(n.rel>0))n.rel=ri(8,20);return n;}
@@ -333,11 +333,19 @@ function earlyAcademy(){
   if(S.age>6&&S.age<RANK_RULES.genin.age)earlyAcademyYear();
 }
 /* 3. Genin cell: sensei + two mates + team test (promote hook) */
+/* Who can't be given a team: on the run since (the same people as in crisis-front.js, one year earlier for whoever leaves in the middle of one), or with something else to do all day. */
+var EA_LEFT={char_sasori:57,char_zabuza_momochi:71,char_kisame_hoshigaki:68,char_juzo_biwa:65,char_utakata:72,char_suigetsu_hozuki:72,char_deidara:72,char_obito_uchiha:61},
+  EA_BUSY={char_mito_uzumaki:1,char_hanzo_ame:1,char_nagato_uzumaki:1,char_konan:1,char_danzo_shimura:1,char_kinkaku:1,char_ginkaku:1};
+function eaHere(id,y){
+  if(EA_LEFT[id]&&y>=EA_LEFT[id]&&!cloakOff(id)&&!(id==='char_obito_uchiha'&&S.arc&&S.arc.f&&S.arc.f.obitoSaved))return false;
+  return !hxAway(id,y)&&WLEDGER.actorStatus(id,S).available;}
 function eaSensei(y,vil){
-  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
+  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y)||EA_BUSY[c.id]||!eaHere(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
   var best=pool.filter(function(p){return p.j===0;});if(!best.length)best=pool;
   if(best.length)return pickA(best).c;
-  return typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y}):null;
+  var more=typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y,count:12}):null;
+  more=(Array.isArray(more)?more:more?[more]:[]).filter(function(c){return !EA_BUSY[c.id]&&eaHere(c.id,y);});
+  return more.length?pickA(more):null;
 }
 function earlyGenin(silent){
   if(!S||!S.alive||S.team)return;var e=eaS();if(!e.stud&&!isGraduated(S))return;
@@ -350,7 +358,7 @@ function earlyGenin(silent){
   if(mates.length<2&&typeof pickCanon==='function'){
     var raw=pickCanon({village:S.village,minAge:Math.max(7,S.age-6),maxAge:S.age+6,allowKage:false,excludeIds:skip.concat(mates),count:2});
     var extra=Array.isArray(raw)?raw:(raw?[raw]:[]);
-    extra.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0)mates.push(c.id);});
+    extra.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0&&eaHere(c.id,y))mates.push(c.id);});
   }
   var mo=mates.map(function(id){eaMeet(id,'Genin teammate');return {id:id,name:eaName(id),canon:1,rel:npc(id).rel};});
   while(mo.length<2){var s2=R()<0.5?'f':'m';mo.push({id:'g_mate'+mo.length,name:nameFor(s2),canon:0,rel:ri(30,60)});}

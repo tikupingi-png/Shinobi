@@ -28,7 +28,7 @@ const base=life('clan_uzumaki',36,16,60);
 Object.assign(base,{team:null,rank:'jonin',village:'village_ame',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},wars:{},crisis:{past:{}}});
 api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base);
 const copy=o=>JSON.parse(JSON.stringify(o));function use(s){ctx.input=s;ev('S=window.input');return s;}
-function setup(i,year=chapters[i-1].yearMin,age=year-24){const s=use(JSON.parse(clean));s.by=year-age;s.age=age;if(i>1){s.npc[lead]={met:true,rel:60,bf:{trust:32}};for(let n=1;n<i;n++)s.quests.resolved[key+'-'+n]={status:'completed',year:chapters[n-1].yearMin};}return s;}
+function setup(i,year=chapters[i-1].yearMin,age=year-24){age=Math.max(age,ctx.DOORS.row('hanzo_ame',i)?.age||0);const s=use(JSON.parse(clean));s.by=year-age;s.age=age;if(i>1){s.npc[lead]={met:true,rel:60,bf:{trust:32}};for(let n=1;n<i;n++)s.quests.resolved[key+'-'+n]={status:'completed',year:chapters[n-1].yearMin};}return s;}
 // Exercise real quest dispatch and callbacks, controlling only the result of the combat engine.
 ev('nextModal=function(){window.spec=modalQ.shift().combatSpec};save=function(){}');
 // 1. Every memory a line refers to can already exist when it is spoken; every condition names something real.

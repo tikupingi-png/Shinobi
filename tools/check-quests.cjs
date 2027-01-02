@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const root=fs.existsSync('quests/story-shisui_uchiha.json')?'':'engine/';
 const curYear=s=>s.by+s.age,ctx={window:{},S:null,setTimeout(){},curYear,charAgeIn:(id,y)=>y-({char_shisui_uchiha:52,char_itachi_uchiha:57}[id]??0),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),RANK_IDX:{child:0,student:1,genin:2,chunin:3,jonin:5}};
-vm.runInNewContext(fs.readFileSync(root+'src/quests.js','utf8'),ctx);
+for(const f of ['doors','quests'])vm.runInNewContext(fs.readFileSync(root+'src/'+f+'.js','utf8'),ctx);ctx.DOORS=ctx.window.DOORS;
 const api=ctx.window._QUESTS_API,key='canon-shisui_uchiha',lead='char_shisui_uchiha';
 api.registerPack(key,JSON.parse(fs.readFileSync(root+'quests/story-shisui_uchiha.json')));
 let s=ctx.S={by:52,age:11,village:'village_konoha',clan:'clan_uchiha',level:35,rank:'chunin',stats:{speed:50,intelligence:50,taijutsu:50},npc:{[lead]:{mt:1,rel:25}}};

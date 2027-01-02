@@ -662,13 +662,14 @@
       return '';
     }
     if(d.friction){
-      if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+      if((d.written.homeOnly||!DOORS.ABROAD[d.arcId.replace('canon-','')])&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
       return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
     }
     if(F()?.lock(d,s))return F().lock(d,s);
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+    if(!s.quests.active[d.id]){const shut=DOORS.book(d,s,x);if(shut)return shut;} // doors.js; what's already begun may be finished
     // his own child has lived all of this at home; the friend's book would be about somebody else
     if(d.arcId===KUSHINA_BOOK&&s.cc?.pair==='minato_kushina')return 'She is your mother. Your story with her is told in “Child of Minato and Kushina”, on the “This year” board.';
     if(d.arcId==='canon-minato_namikaze'&&s.cc&&(s.family||[]).some(f=>f.charId===d.storyActor))return 'He is your father. Your story with him is told in “Child of Minato and Kushina”, on the “This year” board.';
@@ -808,7 +809,7 @@
       for(const sc of d.scenes)for(const c of sc.choices)for(const next of [c.nextScene,c.failScene])
         if(next&&!ids.has(next))throw new Error('Missing scene '+next+' in '+d.id);
     }
-    PACK_CACHE[key]={quests:quests.map(d=>({category:'character_arc',step:1,totalSteps:1,minAge:7,consequence:true,arcId:d.id,
+    PACK_CACHE[key]={quests:quests.map(d=>({category:'character_arc',step:1,totalSteps:1,minAge:7,consequence:true,of:key.replace('after_',''),arcId:d.id,
       portrait:d.storyActor,actors:[{charId:d.storyActor,required:true}],...d}))};
     questIndex=null;
   }
@@ -914,6 +915,7 @@
     const who=def.storyActor;
     if(def.toldByEvent)return 'Kannabi Bridge is now a historical event in year 61. This chapter is being rewritten to follow it.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
+    if(def.consequence&&!s.quests.active[def.id]){const shut=DOORS.after(def,s);if(shut)return shut;}
     const n=actorInfo(who,s);
     if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
@@ -1802,6 +1804,8 @@
   /* why a chapter can never open again in this life: [short label, sentence], or null while it still can */
   function storyClosed(def,s){
     const y=curYear(s),id=chapterActor(def),name=def.storyName||'This character',age=questCharacterAge(id,y),clan=def.clan?[def.clan]:def.gating?.clanIds||[];
+    if(def.written&&!DOORS.ABROAD[String(def.arcId).replace('canon-','')]&&s.village!==def.written.home&&!s.quests?.active?.[def.id])
+      return ['Other village','This story takes place in '+(typeof vname==='function'?vname(def.written.home):'another village')+'. Start a life there to play it.'];
     if(def.village&&def.village!==s.village)return ['Other village','This story belongs to '+(typeof vname==='function'?vname(def.village):'another village')+'. Start a life there to play it.'];
     if(clan.length&&!clan.includes(s.clan))return ['Other clan','This story belongs to the '+clan.map(questClanName).join(' or ')+' clan.'];
     if(!def.epilogue&&storyActorGone(id,s))return ['Missed','You are too late: this character has died.'];

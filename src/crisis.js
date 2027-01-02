@@ -349,7 +349,7 @@ var CRISIS=(function(){
     var ca=continueAs;continueAs=function(){ // the heir is born into the world the parent changed
       var o=S,r=ca.apply(this,arguments);
       if(r!==false&&S&&S!==o&&o){
-        S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
+        S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};Object.keys(S.crisis.past).forEach(function(k){S.crisis.past[k].old=1;}); // old: it was the parent who was there
         S.saved=Object.assign({},o.saved,S.saved);
         if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
         if(o.kawarama)S.kawarama=JSON.parse(JSON.stringify(o.kawarama));

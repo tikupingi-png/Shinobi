@@ -33,6 +33,6 @@ has('6exam',/three weeks since that day/,/wall’s been patched/);not('6exam',/t
 const keeps=new Set(chapters.flatMap(d=>d.scenes.flatMap(v=>v.choices.flatMap(c=>c.keep||[]))));for(const k of ['signal','rescue','pursuit'])assert(keeps.has(k),k);
 // 6. One can come in late, and the last chapter waits for the day.
 for(const i of [3,6,8,9]){const n=T.setup(i,{age:15,rank:'genin',year:chapters[i-2].yearMax+1},more);n.quests.resolved={};assert(api.accept(chapters[i-1].id,n).ok,'late start '+i+' '+api.accept(chapters[i-1].id,n).reason);}
-{const n=T.setup(5,{age:11,rank:'student'},more);assert.match(api.accept(chapters[4].id,n).reason,/Graduate/);}
+{const n=T.setup(5,{age:11,rank:'student',exact:1},more);assert.match(api.accept(chapters[4].id,n).reason,/Graduate/);}
 for(const i of [2,9,11]){const n=T.setup(i,{},more);kill(lead)(n);assert(!api.accept(chapters[i-1].id,n).ok);}
 console.log('Naruto passed:',chapters.length,'chapters,',T.buttons.size,'choices,',T.paths(),'ways through');

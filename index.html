@@ -8737,7 +8737,7 @@ function repairAcademyState(s){
 function eaBorn(id){var t=TL[id];return t?t[0]:null;}
 function eaName(id){var c=CHAR[id];return c?c.name:String(id);}
 function eaPeers(y,by,vil,skip){ // canon characters of this village born within ±2 years of the player and alive in year y
-  var out=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil||(skip&&skip.indexOf(c.id)>=0))return;var b=eaBorn(c.id);if(b==null||Math.abs(b-by)>2||!canonAlive(c.id,y))return;out.push({c:c,d:Math.abs(b-by)+R()*0.9});});
+  var out=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil||(skip&&skip.indexOf(c.id)>=0))return;var b=eaBorn(c.id);if(b==null||Math.abs(b-by)>2||!canonAlive(c.id,y)||!eaHere(c.id,y))return;out.push({c:c,d:Math.abs(b-by)+R()*0.9});});
   out.sort(function(a,b){return a.d-b.d;});return out.map(function(o){return o.c;});
 }
 function eaMeet(id,how){var n=npc(id);if(!n.mt){n.met=1;n.mt={how:how,y:curYear()};}if(!(n.rel>0))n.rel=ri(8,20);return n;}
@@ -8957,11 +8957,19 @@ function earlyAcademy(){
   if(S.age>6&&S.age<RANK_RULES.genin.age)earlyAcademyYear();
 }
 /* 3. Genin cell: sensei + two mates + team test (promote hook) */
+/* Who can't be given a team: on the run since (the same people as in crisis-front.js, one year earlier for whoever leaves in the middle of one), or with something else to do all day. */
+var EA_LEFT={char_sasori:57,char_zabuza_momochi:71,char_kisame_hoshigaki:68,char_juzo_biwa:65,char_utakata:72,char_suigetsu_hozuki:72,char_deidara:72,char_obito_uchiha:61},
+  EA_BUSY={char_mito_uzumaki:1,char_hanzo_ame:1,char_nagato_uzumaki:1,char_konan:1,char_danzo_shimura:1,char_kinkaku:1,char_ginkaku:1};
+function eaHere(id,y){
+  if(EA_LEFT[id]&&y>=EA_LEFT[id]&&!cloakOff(id)&&!(id==='char_obito_uchiha'&&S.arc&&S.arc.f&&S.arc.f.obitoSaved))return false;
+  return !hxAway(id,y)&&WLEDGER.actorStatus(id,S).available;}
 function eaSensei(y,vil){
-  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){SLERR(e,'early');}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
+  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y)||EA_BUSY[c.id]||!eaHere(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){SLERR(e,'early');}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
   var best=pool.filter(function(p){return p.j===0;});if(!best.length)best=pool;
   if(best.length)return pickA(best).c;
-  return typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y}):null;
+  var more=typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y,count:12}):null;
+  more=(Array.isArray(more)?more:more?[more]:[]).filter(function(c){return !EA_BUSY[c.id]&&eaHere(c.id,y);});
+  return more.length?pickA(more):null;
 }
 function earlyGenin(silent){
   if(!S||!S.alive||S.team)return;var e=eaS();if(!e.stud&&!isGraduated(S))return;
@@ -8974,7 +8982,7 @@ function earlyGenin(silent){
   if(mates.length<2&&typeof pickCanon==='function'){
     var raw=pickCanon({village:S.village,minAge:Math.max(7,S.age-6),maxAge:S.age+6,allowKage:false,excludeIds:skip.concat(mates),count:2});
     var extra=Array.isArray(raw)?raw:(raw?[raw]:[]);
-    extra.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0)mates.push(c.id);});
+    extra.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0&&eaHere(c.id,y))mates.push(c.id);});
   }
   var mo=mates.map(function(id){eaMeet(id,'Genin teammate');return {id:id,name:eaName(id),canon:1,rel:npc(id).rel};});
   while(mo.length<2){var s2=R()<0.5?'f':'m';mo.push({id:'g_mate'+mo.length,name:nameFor(s2),canon:0,rel:ri(30,60)});}
@@ -11943,7 +11951,7 @@ var ST_VE=[
 /* Konoha */
 ['village_konoha','k_fire','The Will of Fire',0,200,7,1,0.4,'The Hokage visits your Academy class and asks what the Will of Fire means to you.',[{t:'🔥 “Protecting everyone in the village”',r:4,x:80,m:'The Hokage smiles and ruffles your hair.'},{t:'💪 “Becoming the strongest”',x:120,m:'The Hokage laughs. “Strength is only the start.”'}]],
 ['village_konoha','k_harvest','Raiders in the rice fields',0,200,13,2,0.3,'The Land of Fire is the most fertile land in the world, and everyone knows it. Raiders from a poorer land are burning the harvest outside the walls.',[{t:'⚔️ Drive them off',f:['Raider captain','B','The harvest is saved. The farmers send rice to your door for a year.','The raiders escape with a cart of rice.'],r:6,y:2000},{t:'🌾 Help bring the harvest in early',r:3,h:5,m:'Most of the crop is saved.'}]],
-['village_konoha','k_rock','The Hokage Rock prank',0,200,9,1,0.3,'Someone has painted the Hokage faces in orange paint. The Chūnin are looking for the culprit, and it was you.',[{t:'🙋 Confess',r:2,m:'You scrub the Hokage faces for a week. Iruka buys you ramen after.'},{t:'🤫 Stay quiet',h:6,r:-2,m:'Nobody finds out, but your classmates know.'}]],
+['village_konoha','k_rock','The Hokage Rock prank',0,200,9,1,0.3,'Someone has painted the Hokage faces in orange paint. The Chūnin are looking for the culprit, and it was you.',[{t:'🙋 Confess',r:2,m:'You scrub the Hokage faces for a week. Your teacher buys you ramen after.'},{t:'🤫 Stay quiet',h:6,r:-2,m:'Nobody finds out, but your classmates know.'}]],
 ['village_konoha','k_forest','Trouble in the Forest of Death',0,200,12,2,0.3,'A training exercise goes wrong in the Forest of Death. A Genin from another squad is caught by a giant centipede.',[{t:'⚔️ Save them',f:['Giant centipede','C','You pull the Genin out. Their squad owes you.','The centipede throws you into the river.'],r:5,x:150},{t:'📣 Go for help',r:1,m:'A Jōnin arrives in time.'}]],
 ['village_konoha','k_police','Police and the clans',40,69,16,3,0.25,'The Uchiha Military Police arrest a Hyūga branch member. A crowd gathers and both clans are angry.',[{t:'🤝 Calm both sides',r:6,m:'You talk both clans down. The elders take note of you.',lv:20},{t:'🚶 Stay out of it',m:'The quarrel festers for weeks.'}]],
 /* Suna */
@@ -11951,7 +11959,7 @@ var ST_VE=[
 ['village_suna','s_puppet','Chiyo’s puppet test',0,200,12,2,0.3,'The Puppet Brigade is testing Genin for chakra threads. Old Chiyo watches with narrowed eyes.',[{t:'🎎 Try the test',x:250,m:'Your threads are clumsy, but Chiyo nods. “There is something there.”'},{t:'🗡️ Show her your own style',x:150,r:2,m:'Chiyo snorts. “Fine. Do it your way.”'}]],
 ['village_suna','s_daimyo','The Daimyō cuts the funds',58,75,16,3,0.3,'The Wind Daimyō sends his missions to Konoha instead of Suna. The village is going hungry.',[{t:'📜 Take extra missions',y:6000,hp:-8,m:'You work yourself to the bone to keep Suna fed.'},{t:'🗣️ Propose a trade deal with Konoha’s farmers',lv:30,r:8,m:'Grain from the Land of Fire reaches Suna. Some elders call it shameful.'}]],
 ['village_suna','s_storm','Buried caravan',0,200,12,2,0.3,'A sandstorm has buried a merchant caravan just outside the walls.',[{t:'⛏️ Dig them out',r:5,y:1500,m:'You save the merchants. They pay you in silk.'},{t:'🌪️ Use your jutsu to part the sand',lv:20,r:7,x:150,m:'The sand lifts away at your command.'}]],
-['village_suna','s_gaara','The lonely boy',67,76,8,0,0.35,'A small boy with a gourd sits alone on a swing. Everyone fears the One-Tail inside him.',[{t:'🤝 Sit with him',rel:['char_gaara_kazekage',25],h:3,m:'Gaara does not speak, but he does not leave either.'},{t:'🏃 Keep your distance',m:'The boy watches you go.'}]],
+['village_suna','s_gaara','The lonely boy',67,71,8,0,0.35,'A small boy with a gourd sits alone on a swing. Everyone fears the One-Tail inside him.',[{t:'🤝 Sit with him',rel:['char_gaara_kazekage',25],h:3,m:'Gaara does not speak, but he does not leave either.'},{t:'🏃 Keep your distance',m:'The boy watches you go.'}]],
 /* Kiri */
 ['village_kiri','m_grad','The graduation exam',0,60,12,1,0.6,'This is the Bloody Mist. To graduate, students fight each other to the death.',[{t:'⚔️ Fight your classmate',f:['Your classmate','C','You graduate. You do not sleep for a week.','You fall, and wake up in the infirmary. You fail.'],x:200,h:-12},{t:'✋ Refuse',r:-4,h:4,m:'You are held back a year, but your hands are clean.'}]],
 ['village_kiri','m_hunter','The hunter-nin',0,200,16,3,0.25,'The Hunter-nin Corps wants you: track down missing-nin and destroy their bodies so the village’s secrets stay safe.',[{t:'🎭 Take the mask',f:['Missing-nin','B','Your first target falls. You burn the body on the shore.','Your target escapes.'],r:6,y:4000},{t:'✋ Decline',m:'The masked recruiter vanishes into the mist.'}]],
@@ -11984,7 +11992,7 @@ var ST_VE=[
 ['village_oto','o_vessel','A new body',66,200,18,3,0.25,'Orochimaru is looking at you like a vessel for his next body.',[{t:'🏃 Flee Oto',r:-6,h:4,m:'You flee the village before he decides.'},{t:'⚔️ Make yourself too strong to take',lv:40,f:['Orochimaru','S','Orochimaru decides you are not worth the trouble.','Orochimaru laughs. You are lucky to keep your body.'],x:500}]],
 /* Taki */
 ['village_taki','t_hero','The Hero Water',0,200,16,2,0.25,'The village keeps the Hero Water: drink it for power, at the cost of years of your life.',[{t:'💧 Drink',x:700,hp:-25,m:'Power floods your body. Something in you is spent.'},{t:'✋ Leave it',m:'You leave the water untouched.'}]],
-['village_taki','t_fu','The Seven-Tails girl',60,200,10,1,0.3,'Fū, the Seven-Tails jinchūriki, is shunned by everyone.',[{t:'🤝 Be her friend',h:6,m:'Fū shows you her favourite place behind the falls.'},{t:'🚶 Avoid her',m:'Fū flies off alone.'}]],
+['village_taki','t_fu','The Seven-Tails girl',69,77,10,1,0.3,'Fū, the Seven-Tails jinchūriki, is shunned by everyone.',[{t:'🤝 Be her friend',h:6,m:'Fū shows you her favourite place behind the falls.'},{t:'🚶 Avoid her',m:'Fū flies off alone.'}]],
 ['village_taki','t_gate','Guard the waterfall',0,200,12,2,0.3,'The only way into Takigakure is behind the great waterfall. Tonight it is your post.',[{t:'⚔️ Stop the intruder',f:['Intruder','C','You catch a spy at the falls.','The intruder slips past.'],r:5},{t:'🔔 Sound the alarm',r:2,m:'The guard turns out in force.'}]],
 ['village_taki','t_kakuzu','Kakuzu’s shadow',40,77,16,3,0.25,'The village traitor Kakuzu is back, collecting bounties on Taki’s own ninja.',[{t:'⚔️ Face him',lv:35,f:['Kakuzu','S','You drive Kakuzu off. Taki sings your name.','Kakuzu takes your purse and nearly your heart.'],r:15},{t:'🏃 Warn the village',r:4,m:'The village hides until he leaves.'}]],
 ['village_taki','t_ally','A small village’s friend',0,200,20,5,0.25,'Taki is small. Your elders want a great village as an ally.',[{t:'🍃 Court Konoha',r:6,m:'Konoha signs a trade pact for Fire Country grain.'},{t:'⛰️ Court Iwa',r:4,m:'Iwa sends stonemasons to strengthen the falls.'}]],
@@ -12018,7 +12026,11 @@ function stVeRun(v){var title=v[2],text=v[8],ch=v[9].filter(function(c){return !
   if(c.f){var cid=null;D.chars.some(function(x){if(x.name===c.f[0]){cid=x.id;return true;}return false;});stFight('📜 '+title,stEnemy(c.f[0],cid,c.f[1]),c.f[1],function(){stVeApply(c,'📜 '+c.f[2]);},function(){S.health=clamp(S.health-10,1,100);stOk('📜 '+c.f[3],'bad');});}
   else stVeApply(c,'📜 '+(c.m||title));}};});
   stModal('📜 '+title,text,ch);}
-ST_VE.forEach(function(v){ST_EV.push({id:v[1],t:v[2],y:[v[3],v[4]],p:v[7],village:v[0],pre:function(){return S.village===v[0]&&!stVilFresh()&&S.age>=v[5]&&stRk()>=v[6]&&!(/Academy class/.test(v[8])&&stRk()>1);},run:function(){stVeRun(v);}});});
+/* stories about one particular person: only while they're there, and still who the text says */
+var ST_WHO={
+  s_gaara:function(){return WLEDGER.actorStatus('char_gaara_kazekage').available&&(bjWho('shukaku',curYear())||{}).cid==='char_gaara_kazekage';},
+  a_angel:function(){return !AKA.peace(S);}};
+ST_VE.forEach(function(v){ST_EV.push({id:v[1],t:v[2],y:[v[3],v[4]],p:v[7],village:v[0],pre:function(){return S.village===v[0]&&!stVilFresh()&&(!ST_WHO[v[1]]||ST_WHO[v[1]]())&&S.age>=v[5]&&stRk()>=v[6]&&!(/Academy class/.test(v[8])&&stRk()>1);},run:function(){stVeRun(v);}});});
 
 /* ---------- War reasons + preventable canon wars (warplay.js, v0.4.2) ----------
    Inlined after story.js (WARPLAY placeholder).
@@ -12968,7 +12980,7 @@ var ER_CH=[
  erCh(['f_join',1,6,8,80,null,0,0.5,'🌳 Clans join the villages','Your clan elders argue all night: should the clan give up its land and join the new village, or stay free like the old days?',function(){return [
   {text:'🤝 Speak for joining',fn:function(){erGood('The elders listen to you. Your clan moves inside the walls.',8,60);}},
   {text:'⛰️ Speak for the old ways',fn:function(){erInfo('The elders call you brave and foolish. The clan joins anyway, but people remember what you said.');}}];}]),
- erCh(['f_beasts',7,9,10,80,FIVE,0,0.6,'🦊 The tailed beasts are shared','The First Hokage offers tailed beasts to the other villages to keep the balance. Your village’s envoys ask young shinobi to guard the transfer.',function(){return [
+ erCh(['f_beasts',7,9,14,80,FIVE,2,0.6,'🦊 The tailed beasts are shared','The First Hokage offers tailed beasts to the other villages to keep the balance. Your village’s envoys ask young shinobi to guard the transfer.',function(){return [
   erFightC('⚔️ Guard the caravan','Beast-thief rogue','C',function(){erGood('The beast reaches the village safely. The Kage learns your name.',10,120);}),
   {text:'👀 Watch from the walls',fn:function(){erInfo('You watch a giant sealed jar pass through the gate. The world just changed.');}}];}]),
  erCh(['f_academy',11,15,6,12,null,0,0.7,'🏫 The first Academy','The village opens its first Academy. Children of rival clans share the same benches for the first time.',function(){return [
@@ -13044,13 +13056,13 @@ var ER_CH=[
  erCh(['n_exam',75,75,12,18,['village_kiri','village_kumo','village_iwa','village_ame','village_taki','village_kusa'],2,0.6,'📜 The Chūnin Exams in Konoha','Your village sends a team to the Chūnin Exams in Konoha. Rumours say something big is planned for the finals.',function(){var calm=!CRISIS.crushComes();return [
   erFightC('⚔️ Enter the exams','Exam rival','C',function(){erGood(calm?'You make it to the finals and lose to a boy who talks to shadows. The whole stadium cheers anyway.':'You make it to the finals. Then white feathers begin to fall, and nobody asks for the score any more.',10,350);}),
   {text:'🚪 Stay home this time',fn:function(){erInfo(calm?'You hear later that it was a good year for the finals.':'You hear later that the exams ended in an invasion.');}}];}]),
- erCh(['n_tsunade',76,76,10,80,KON,0,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
+ erCh(['n_tsunade',76,76,12,80,KON,2,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
   {text:'💊 Ask Tsunade to teach medical ninjutsu',fn:function(){stAddRel('char_tsunade_senju',12);erGood('Tsunade says yes, if you can survive her training.',5,250);}},
   {text:'🎉 Cheer with the crowd',fn:function(){erGood('The village feels alive again.',2,50);}}];}]),
  erCh(['n_gaara',76,76,10,80,['village_suna'],0,1,'🏜️ The Fifth Kazekage','Gaara, the boy everyone feared, is named Kazekage. Many in Suna still do not trust him.',function(){return [
   {text:'🤝 Stand by Gaara',fn:function(){erGood('Gaara remembers who stood by him first.',8,200);}},
   {text:'🤔 Wait and see',fn:function(){erInfo('You wait. He proves himself anyway.');}}];}]),
- erCh(['n_alliance',79,79,14,80,null,2,1,'🌍 The Allied Shinobi Forces','For the Fourth Great Ninja War, all five great villages fight as one army. You must choose a division.',function(){return [
+ erCh(['n_alliance',79,79,14,80,FIVE,2,1,'🌍 The Allied Shinobi Forces','For the Fourth Great Ninja War, all five great villages fight as one army. You must choose a division.',function(){return [
   erFightC('⚔️ First Division: the front line','White Zetsu army','A',function(){erGood('Your division holds against thousands of Zetsu clones.',15,500);S.warMerit=(S.warMerit||0)+1;}),
   {text:'🩹 Medical division',fn:function(){erGood('You save hundreds of lives in the field hospital.',12,400);}},
   {text:'🛰️ Sensor division',fn:function(){erGood('Your reports keep the army one step ahead of the enemy.',10,400);}}];}]),
@@ -37157,6 +37169,165 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   window.FRICTION={register,book,books,of,facts,state,peek,limit,gain,spoke,opening,doors,after,sceneLock,lock,reason,broken,due,mended,mendable,tidy,scenes,luck,slain};
 })();
 
+/* ---------- doors.js: who may walk into a story, in one place ----------
+   Three questions, asked before every chapter and every frozen event: are you old enough, are you far enough, and what's it got to do with you?
+   BOOKS: one word per chapter. 11 = from eleven, 11g = from eleven and a genin, 16c = a chūnin, * = the chapter is an event and has its row in EVENTS.
+   EVENTS: any = the age for everybody with a reason, friend = for somebody close to one of the people in it, home = for family, the clan, a pupil, and whoever's reading the book.
+   g:1 = nobody goes there without a headband. Too young or too far away means that it happens without you (crisis.js: unseen), and you hear about it in the morning.
+   An event without a row belongs to the whole village, children too: the fox, the Crush, Pain, Roof Day, the harbour, the three days.
+   tools/check-quest-doors.cjs looks after all of it: a new book or event without a row fails there. */
+var DOORS=(function(){
+  'use strict';
+  var BOOKS={
+    a_yotsuki:'5 11g * 10g 10g 10g 10 14g 12g 12g 12',
+    fugaku_uchiha:'6 8 8 6 10 6 6 6 10 *',
+    gaara_kazekage:'6 6 6 11g * 11 12g * 13g 14g 10',
+    hanzo_ame:'6 7 12g 10 12g 12 12 12 12 *',
+    hashirama_senju:'5 6 8 * 10 12 12 12 10 10 10',
+    hinata_hyuga:'5 6 8 11g 11 11 11 * 12g 12 12',
+    hiruzen_sarutobi:'6 10g 12g 12 11 12g 12 * 12g 12 10',
+    iruka_umino:'5 6 7 11g 8 8 * 8 12g 12g 9',
+    itachi_uchiha:'6 6 6 7 7 9 10 10 7 *',
+    itama_senju:'5 6 6 7 * 8 8 11 11 10 10',
+    izuna_uchiha:'7 8 10 12 11 11 11 12 12 * 12',
+    jiraiya:'10 10 11g 12 12g 12g 12g 13g 13g * 13',
+    kabuto_yakushi:'5 6 7 10 11g 12g * 12g 12g 14g 12',
+    kakashi_hatake:'6 6 8 12g 12g 14 14g 12g 12g * 12',
+    kawarama_senju:'5 5 6 * 7 8 10 11 12 10 10',
+    killer_b:'5 9 11g 12g 12g 9 10 10 6 *',
+    kisame_hoshigaki:'6 8 10 12g 12g 12g 12g 14g * 14g 12',
+    kitsuchi:'6 12g 7 6 6 6 9 9 10 *',
+    konan:'11g 11g 12g 12g 12g 12g 13g 13g 13g * 12',
+    kurenai_yuhi:'5 7 10 12 11 11 11g 12g * 12 10',
+    kushina_uzumaki:'5 6 7 8 11g 12g 12g 11 11 * 8',
+    madara_uchiha:'6 7 9 11 12 12 12 12 10 * 12',
+    mei_terumi:'5 7 11g 13g 12g 11g 12g * 12g 14g 12',
+    might_guy:'6 6 11g 11 10 10 10 * 12 12',
+    minato_namikaze:'8 9 11g 12g 12g 12g 11 12g 12 * 11',
+    mito_uzumaki:'5 6 8 10 12 * 12 11 10 12 12',
+    nagato_uzumaki:'11g 11g 12g 12g 12g 12g 13g 13g 13g * 12',
+    naori_uchiha:'7 8 10 10 10 12 * 12 12 12 10',
+    naruto_uzumaki:'7 7 8 10 11g 11g 12g 12g 12g * 12',
+    neji_hyuga:'6 * 6 8 11g 10 8 12g 12g * 12',
+    obito_uchiha:'6 6 8 10 10 10 11 11 11 12 13 12',
+    onoki_tsuchikage:'5 6 9 7 7 10 12g * 16c 12 10',
+    orochimaru:'6 8 12g 12 10 13g * 14g 14g 16g',
+    rin_nohara:'5 5 7 9 9 10g * 11g 11g 12 12',
+    rock_lee:'5 6 9 11g 11g * 11g 13g 12g 12g 12',
+    sakumo_hatake:'10 7 12g 11 10 10 10 12 * 10 12',
+    sasori:'6 6 6 7 12g 10 11 11 * 14g 12',
+    sasuke_uchiha:'6 6 7 8 11g 12g 13g 13g 13g 15',
+    shikamaru_nara:'5 6 9 11g 11g 12g 12g * 12g 14 12',
+    shisui_uchiha:'6 6 7 12g 9 12g 12g 11 11 *',
+    temari_kazekage:'6 6 8 11g 12g 12g * 12g 12g 12g 12',
+    tobirama_senju:'6 6 11g 12g 12 12g 12g 12 12 *',
+    tsunade_senju:'6 6 7 7 12g 9 12 11 13g *',
+    yugito_nii:'5 7 11g 12g 9 11g 12g * 12g 12 10'
+  };
+  /* A book belongs to the village that it's set in. These three are also written for somebody from outside, but only for somebody they know. */
+  var ABROAD={minato_namikaze:{age:12},nagato_uzumaki:{age:14,rank:3,road:'canon-jiraiya'},konan:{age:14,rank:3,road:'canon-jiraiya'}};
+  var KEY='clan_',SEN=['char_hashirama_senju','char_tobirama_senju','char_kawarama_senju','char_itama_senju'],UCH=['char_madara_uchiha','char_izuna_uchiha','char_naori_uchiha'];
+  var EVENTS={
+    kawarama:{any:12,home:5,who:SEN,clan:[KEY+'senju',KEY+'uchiha']},
+    itama:{any:12,home:5,who:SEN,clan:[KEY+'senju',KEY+'uchiha']},
+    riverbank:{any:12,home:5,who:SEN.concat(UCH),clan:[KEY+'senju',KEY+'uchiha']},
+    civilwar:{any:14,friend:12,home:5,who:UCH,clan:[KEY+'uchiha']},
+    ford:{any:12,home:5,who:SEN.concat(UCH),clan:[KEY+'senju',KEY+'uchiha']},
+    pact:{any:12,home:5,who:SEN.concat('char_mito_uzumaki'),clan:[KEY+'senju',KEY+'uzumaki']},
+    valley:{any:12,home:6,who:SEN.concat(UCH,'char_mito_uzumaki'),clan:[KEY+'senju',KEY+'uchiha']},
+    decoy:{any:12,home:9,g:1,who:['char_tobirama_senju','char_hiruzen_sarutobi','char_danzo_shimura']},
+    decoy_kumo:{any:12,home:8,who:['char_third_raikage','char_second_raikage']},
+    sannin:{any:12,home:10,g:1,who:['char_tsunade_senju','char_jiraiya','char_orochimaru']},
+    sannin_ame:{any:12,home:9,who:['char_hanzo_ame']},
+    whitefang:{any:8,home:6},
+    redsand:{any:10,home:8},
+    keyhole:{any:8,home:6,who:['char_a_yotsuki','char_third_raikage','char_killer_b']},
+    quiet:{any:11,home:9},
+    kannabi:{any:12,home:9,g:1,who:['char_kakashi_hatake','char_obito_uchiha','char_rin_nohara','char_minato_namikaze']},
+    kannabi_iwa:{any:12,home:10,g:1,who:['char_kitsuchi','char_onoki_tsuchikage']},
+    leaving:{any:12,home:9,g:1},
+    shortway:{any:12,home:8},
+    envoy:{any:12,friend:8,home:6},
+    procession:{any:12,friend:8,home:6},
+    blindside:{any:12,home:10,g:1},
+    blank:{any:12,home:9},
+    cliff:{any:12,friend:10,home:6},
+    massacre:{any:12,friend:8,home:0},
+    mill:{any:8,home:6},
+    crush_suna:{any:12,home:10,g:1,who:['char_gaara_kazekage','char_temari_kazekage','char_kankuro_kazekage']},
+    forest:{any:10,home:8},
+    farbank:{any:12,home:11,g:1},
+    vigil:{any:12,friend:10,home:6},
+    kettle:{any:12,home:8},
+    wetpaint:{any:8,home:6},
+    rain:{any:13,home:12,g:1},
+    bounty:{any:12,home:9,g:1},
+    loud:{any:10,home:8,who:['char_onoki_tsuchikage','char_deidara','char_kurotsuchi']},
+    twodoors:{any:10,home:8},
+    fourth:{any:10,home:8}
+  };
+  var OPEN=['kyuubi','crush','pain','clay','harbour','threedays'];
+  function rank(s){return RANK_IDX[s.rank]||0;}
+  function row(key,step){var m=/^(\d+)([gc]?)$/.exec(((BOOKS[key]||'').split(' ')[step-1])||'');return m?{age:+m[1],rank:m[2]==='c'?3:m[2]?2:0}:null;}
+  function town(v){return typeof vname==='function'?vname(v).replace(/gakure$/,''):'another village';}
+  /* x: what quests.js knows about this life (writtenState). '' = come in */
+  function book(d,s,x){
+    var key=String(d.arcId||'').replace('canon-',''),r=row(key,d.step),far=x.away&&ABROAD[key],
+      kin=(s.family||[]).concat(s.kids||[],s.partner?[s.partner]:[]).some(function(f){return f&&f.alive!==false&&f.charId===d.storyActor;});
+    if(x.away&&!far)return 'This story takes place in '+town(d.written.home)+'.';
+    if(far&&!kin){
+      var road=far.road&&Object.keys(s.quests&&s.quests.resolved||{}).some(function(k){return k.indexOf(far.road+'-')===0;});
+      if(!x.has('met')&&!road)return 'This story takes place in '+town(d.written.home)+'. Somebody from outside has to know '+d.storyName+' first.';
+      if(s.age<far.age)return 'You’re too young to go that far. From age '+far.age+'.';
+      if(rank(s)<(far.rank||2))return far.rank===3?'Only a chūnin may go abroad alone.':'Graduate first.';}
+    if(!r)return '';
+    var age=kin&&!r.rank?Math.max(5,r.age-3):r.age; // at home one hears things earlier
+    if(s.age<age)return 'You’re too young for this. From age '+age+'.';
+    if(rank(s)<r.rank)return r.rank===3?'Become a chūnin first.':'Graduate first.';
+    return '';}
+  /* What comes after an event is for whoever was there. OF: the pack is named differently from the event.
+     NEAR: also for somebody who stayed at home and is close to the person it's about. LATE: from this age, g with a headband. */
+  var OF={hanzo:'sannin_ame','AFT-SAN-STOVE':'sannin_ame','AFT-CRU-GAARA':'crush_suna'},
+    FREE=/^AFT-KIT-/, // the hut and the summer after it belong to the war, not to the night on Larch Hill
+    NEAR=/^AFT-(SAN-BREAKFAST|KAN-(STONE|EYE|RIN|SEA)|UCH-(TABLE|SHOES|CHARGES)|CLF-|LEA-(KERB|HATCH)|FAR-|ENV-)/,
+    LATE={'AFT-KIT-HUT-LEAF':'12g','AFT-KIT-HUT-CLOUD':'12g','AFT-KIT-ALLY-LEAF':'14g','AFT-KIT-ALLY-CLOUD':'14g','AFT-CLAY-DIVISION':'14g','AFT-KAN-SEA':'10g','AFT-HAR-NIGHT':'10','AFT-HAN-TEA':'12','AFT-HAN-WHO':'12'};
+  function after(d,s){
+    if(!d.of)return '';
+    var l=/^(\d+)(g?)$/.exec(LATE[d.id]||'');
+    if(l&&s.age<+l[1])return 'You’re too young for this. From age '+l[1]+'.';
+    if(l&&l[2]&&rank(s)<2)return 'Graduate first.';
+    if(FREE.test(d.id))return '';
+    var id=OF[d.id]||OF[d.of]||d.of,r=s.crisis&&s.crisis.past&&s.crisis.past[id];
+    // an heir has the parent's memories in the chronicle, not in the head
+    if(r&&!r.out&&!r.old&&r.y-s.by>=4)return '';
+    if(NEAR.test(d.id)&&s.age>=8){var c=d.storyActor,n=s.npc&&s.npc[c];
+      if(n&&n.rel>=35||(s.family||[]).concat(s.partner?[s.partner]:[]).some(function(f){return f&&f.alive!==false&&f.charId===c;}))return '';}
+    return 'This is for people who were there.';}
+  /* how close: 'home', 'friend' or 'any' */
+  function young(id,s,near){var e=EVENTS[id];if(!e)return false;
+    return s.age<(near==='home'?e.home:near==='friend'&&e.friend!=null?e.friend:e.any)||!!e.g&&rank(s)<2;}
+  /* what everybody hears about the older events; the others have got their lines in crisis-ways.js */
+  var HEARD={
+    kawarama:['What they say by the fire','There was a fight in the alders. The grown-ups have stopped talking about it as soon as you came closer. Somebody’s put a bowl back in the cupboard.'],
+    itama:['What they say by the fire','It was foggy at the Naka. The people who came back from there haven’t eaten anything. You were sent to bed early.'],
+    riverbank:['What they say by the fire','The Senju and the Uchiha have been standing opposite each other at the river. You only know it from the grown-ups, and every one of them tells it differently.'],
+    civilwar:['What they say on the road','Something’s happened among the Uchiha. Their gate’s shut, and there’s nobody buying rice. You’ve been told to go round the other way.'],
+    ford:['What they say on the road','There’s been fighting at the crossing. The ferry isn’t running. You’ve had to stay at home, and you’ve heard it all through the wall.'],
+    pact:['What they say on the road','The Senju have had visitors from the sea, with red hair. There was a lot of cooking. Nobody’s explained to you what it was about.'],
+    valley:['What they say at the market','There was thunder in the north for a whole day, and there wasn’t a cloud. Now there are two rivers fewer on the map, or one more. The grown-ups don’t agree.'],
+    decoy:['What they say at the gate','A squad’s come home from the border. They were counted at the gate, and then they were counted again. They’ve sent the children home.'],
+    decoy_kumo:['What they say in the kitchen','There was a feast in the tower, and then there was a noise. In the morning nobody would tell you what sort. There was a lot of soup left.'],
+    sannin:['What they say at the gate','Three of them have come back from the Rain. They’ve got a name now, it’s in all the papers. They don’t look as though they’d wanted one.'],
+    sannin_ame:['What they say behind the shutters','You had to stay away from the window all day. It rained. Outside somebody was fighting Hanzō, and they’re still alive, and that’s what everybody’s whispering about.'],
+    keyhole:['What they say in the street','The bells have been ringing since noon. It’s about the Raikage. You’ve been told to play indoors.'],
+    kannabi:['What they say at the gate','There’s a bridge missing in Grass, and the war’s going to be over sooner because of it. They say so at the market. They say it quite quietly.'],
+    kannabi_iwa:['What they say at the gate','A bridge has come down in Grass. There were trains of wagons waiting behind it. At home there’s one bowl of rice fewer a day from now on.'],
+    crush_suna:['What they say on the wall','They went off to Konoha with a lot of luggage for an exam, and came back with much less. Nobody in Suna wants to have known anything about it.'],
+    loud:['What they say in the street','There was a bang over the mountains, and it was a long way off. The Tsuchikage was standing on his roof, and he’s gone on standing there until it got dark.']};
+  return {BOOKS:BOOKS,ABROAD:ABROAD,EVENTS:EVENTS,OPEN:OPEN,HEARD:HEARD,row:row,book:book,young:young,after:after};
+})();
+window.DOORS=DOORS;
+
 /* ---------- Shindai Quest Engine Phase 1 (v0.5.176) ----------
    Lazy-loaded timeline packs (quests/*.json), save-safe S.quests & S.qCredits,
    once-only reward ledger, anti-softlock guard, clean pacing caps,
@@ -37821,13 +37992,14 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return '';
     }
     if(d.friction){
-      if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+      if((d.written.homeOnly||!DOORS.ABROAD[d.arcId.replace('canon-','')])&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
       return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
     }
     if(F()?.lock(d,s))return F().lock(d,s);
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+    if(!s.quests.active[d.id]){const shut=DOORS.book(d,s,x);if(shut)return shut;} // doors.js; what's already begun may be finished
     // his own child has lived all of this at home; the friend's book would be about somebody else
     if(d.arcId===KUSHINA_BOOK&&s.cc?.pair==='minato_kushina')return 'She is your mother. Your story with her is told in “Child of Minato and Kushina”, on the “This year” board.';
     if(d.arcId==='canon-minato_namikaze'&&s.cc&&(s.family||[]).some(f=>f.charId===d.storyActor))return 'He is your father. Your story with him is told in “Child of Minato and Kushina”, on the “This year” board.';
@@ -37967,7 +38139,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       for(const sc of d.scenes)for(const c of sc.choices)for(const next of [c.nextScene,c.failScene])
         if(next&&!ids.has(next))throw new Error('Missing scene '+next+' in '+d.id);
     }
-    PACK_CACHE[key]={quests:quests.map(d=>({category:'character_arc',step:1,totalSteps:1,minAge:7,consequence:true,arcId:d.id,
+    PACK_CACHE[key]={quests:quests.map(d=>({category:'character_arc',step:1,totalSteps:1,minAge:7,consequence:true,of:key.replace('after_',''),arcId:d.id,
       portrait:d.storyActor,actors:[{charId:d.storyActor,required:true}],...d}))};
     questIndex=null;
   }
@@ -38073,6 +38245,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const who=def.storyActor;
     if(def.toldByEvent)return 'Kannabi Bridge is now a historical event in year 61. This chapter is being rewritten to follow it.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
+    if(def.consequence&&!s.quests.active[def.id]){const shut=DOORS.after(def,s);if(shut)return shut;}
     const n=actorInfo(who,s);
     if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
@@ -38961,6 +39134,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   /* why a chapter can never open again in this life: [short label, sentence], or null while it still can */
   function storyClosed(def,s){
     const y=curYear(s),id=chapterActor(def),name=def.storyName||'This character',age=questCharacterAge(id,y),clan=def.clan?[def.clan]:def.gating?.clanIds||[];
+    if(def.written&&!DOORS.ABROAD[String(def.arcId).replace('canon-','')]&&s.village!==def.written.home&&!s.quests?.active?.[def.id])
+      return ['Other village','This story takes place in '+(typeof vname==='function'?vname(def.written.home):'another village')+'. Start a life there to play it.'];
     if(def.village&&def.village!==s.village)return ['Other village','This story belongs to '+(typeof vname==='function'?vname(def.village):'another village')+'. Start a life there to play it.'];
     if(clan.length&&!clan.includes(s.clan))return ['Other clan','This story belongs to the '+clan.map(questClanName).join(' or ')+' clan.'];
     if(!def.epilogue&&storyActorGone(id,s))return ['Missed','You are too late: this character has died.'];
@@ -41950,7 +42125,7 @@ var CRISIS=(function(){
     var ca=continueAs;continueAs=function(){ // the heir is born into the world the parent changed
       var o=S,r=ca.apply(this,arguments);
       if(r!==false&&S&&S!==o&&o){
-        S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
+        S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};Object.keys(S.crisis.past).forEach(function(k){S.crisis.past[k].old=1;}); // old: it was the parent who was there
         S.saved=Object.assign({},o.saved,S.saved);
         if(o.ford)S.ford=JSON.parse(JSON.stringify(o.ford));
         if(o.kawarama)S.kawarama=JSON.parse(JSON.stringify(o.kawarama));
@@ -43071,6 +43246,7 @@ var NineDefense=window.NineDefense=(function(){
    For those there is an entry here. ask(def) answers null if this life belongs there: its clan, its family, somebody it is close to, a story it is following, its office.
    Everybody else needs a reason of their own (ways). Whoever has none, or stays at home, isn't there: the night happens without them (crisis.js: unseen),
    and in the morning they hear what everybody hears (heard).
+   Whoever is too young for it, or hasn't got a headband yet, isn't there either, whoever they know (doors.js: EVENTS).
      L[id]={who:[ids],near:35,clan:[...],also:fn,text:fn,ways:[{id,t,ok:fn,start:fn(X)}],intro:{way:text},stay:{t,run},heard:fn(end)} */
 var REASONS=(function(){
   'use strict';
@@ -43082,15 +43258,24 @@ var REASONS=(function(){
     var q=S.quests;if(!q||!window._QUESTS_API||!_QUESTS_API.eventBooks)return false;
     return _QUESTS_API.eventBooks(ev).some(function(b){
       return Object.keys(q.resolved||{}).concat(Object.keys(q.active||{})).some(function(k){return k.indexOf(b+'-')===0;})||!!(q.stories&&q.stories[b]&&Object.keys(q.stories[b]).length);});}
+  function pupil(id){var t=S.team&&S.team.sensei;return !!(t&&t.id===id);}
+  /* how close this life is to an event: home (family, clan, pupil, reader), friend, or any */
+  function close(id){
+    var R=L[id]||{},D=DOORS.EVENTS[id]||{},who=(R.who||[]).concat(D.who||[]);
+    if((R.clan||[]).concat(D.clan||[]).indexOf(S.clan)>=0||who.some(function(c){return kin(c)||pupil(c);})||reading(id))return 'home';
+    return who.some(function(c){return bond(c)>=(R.near||35);})?'friend':'any';}
+  function young(id){return DOORS.young(id,S,close(id));}
   function belongs(id){
     var R=L[id];if(!R)return true;
     return S.rank==='kage'||(R.clan||[]).indexOf(S.clan)>=0||(R.who||[]).some(function(c){return kin(c)||bond(c)>=(R.near||35);})||reading(id)||!!(R.also&&R.also());}
   function ask(def){
-    var R=L[def.id];if(window.SL_ANYONE||belongs(def.id))return null; // SL_ANYONE: checks that aren't about this question
+    if(window.SL_ANYONE)return null; // SL_ANYONE: checks that aren't about this question
+    if(young(def.id))return {text:'',ways:[],stay:''}; // nobody asks a child: it happens without them
+    var R=L[def.id];if(belongs(def.id))return null;
     return {text:R.text(),ways:R.ways.filter(function(w){return w.ok();}),stay:R.stay&&R.stay.t()||'Go home. It isn’t your business'};}
   function way(id,w){return (L[id]&&L[id].ways||[]).filter(function(x){return x.id===w;})[0]||null;}
-  function heard(id,end){return L[id]&&L[id].heard(end)||{title:'What people say',text:'People are talking about it at the market. Everybody knows something different.'};}
-  return {add:function(id,r){L[id]=r;},list:L,belongs:belongs,ask:ask,way:way,heard:heard,bond:bond,people:people,stay:function(id){var R=L[id];if(R&&R.stay&&R.stay.run)R.stay.run();},intro:function(id,w){return w&&L[id]&&L[id].intro&&L[id].intro[w]||'';}};
+  function heard(id,end){var h=DOORS.HEARD[id];return L[id]&&L[id].heard(end)||h&&{title:h[0],text:h[1]}||{title:'What people say',text:'People are talking about it at the market. Everybody knows something different.'};}
+  return {young:young,close:close,add:function(id,r){L[id]=r;},list:L,belongs:belongs,ask:ask,way:way,heard:heard,bond:bond,people:people,stay:function(id){var R=L[id];if(R&&R.stay&&R.stay.run)R.stay.run();},intro:function(id,w){return w&&L[id]&&L[id].intro&&L[id].intro[w]||'';}};
 })();
 window.REASONS=REASONS;
 

@@ -21,7 +21,8 @@ G.newLife({name:'QA',clan:'clan_nara',village:'village_konoha',sex:'f',by:40});
 const base=G.state();Object.assign(base,{level:60,ryo:100000,rep:20,posts:[],team:null,rank:'jonin',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},crisis:{past:{}},anbu:null});
 api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base),copy=o=>JSON.parse(JSON.stringify(o));
 function use(s){ctx.input=s;ev('S=window.input');return s;}
-function setup(i,o={}){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||20);s.age=o.age||20;if(o.rank)s.rank=o.rank;
+const door=(i,o)=>{const r=ctx.DOORS.row(key.replace('canon-',''),i),age=Math.max(o.age||20,r?.age||0);return {...o,age,rank:o.rank&&r?.rank===2&&['child','student'].includes(o.rank)?'genin':o.rank};}; // a small life comes as early as doors.js lets it in
+function setup(i,o={}){o=door(i,o);const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||20);s.age=o.age||20;if(o.rank)s.rank=o.rank;
  if(!o.stranger){s.npc[lead]={met:true,rel:o.rel??60,mt:{how:'x',y:33},bf:{trust:32}};if(i>1)s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:y};}
  if(i>7)s.crisis.past.leaving={y:63,end:o.held?'stopped':'gone',title:'t',text:['x']};
  if(o.held&&i>7){Object.assign(s.ledger.flags,{'oro.played':true,'oro.held':true});s.saved[C.hiruzen]=75;wl.setStatus(lead,'captive',{until:80},s);}

@@ -10,6 +10,20 @@ Most stories culminate in a frozen-time event. Pause the calendar, offer tactica
 
 Follow established history until the player's actions change it. Use the existing world ledger for actor state, quest memories for personal decisions, and crisis history for the shared resolution. Consult them before scheduling scenes, selecting leaders or announcing news. Record each shared result once. Save and resume without repeating outcomes or rewards.
 
+## Who may walk into a story
+
+Decided by the player on 2 January ("I'm 8 and randomly involved with Orochimaru's defection"). One table answers it: `src/doors.js`.
+
+- **Books:** every chapter has a minimum age, and a headband (`g`) or chūnin rank (`c`) where the story leaves the village or sheds blood. They're played in the village they're set in. `ABROAD` lists the exceptions; the player has to know the person first. Family of that person may come three years earlier where no headband is needed.
+- **Events:** `EVENTS` has an age for anybody, for a friend and for the home of the person (family, clan, pupil, reader of the book). Whoever is too young hears about it the next morning. `crisis-ways.js` still decides who has a reason to be there. Attacks on the whole village are open to everybody (`OPEN`).
+- **What comes after** (`AFT-`): for whoever was there. `NEAR` lists those that also suit somebody close to the person. An heir wasn't there.
+- **Teachers and classmates** (`early.js`): only people who live in the village in that year.
+- A chapter that's already begun may always be finished.
+
+A new book, event or follow-up needs its row in this table. `tools/check-quest-doors.cjs` fails without it.
+
+Playable: born in Konoha in Year 55, play to Year 63. Orochimaru's escape is only news, and the book of A says that it takes place in Kumo.
+
 ## First group — The Rain and the Leaf
 
 Jiraiya can be rescued and his intelligence can reach home independently. His pupil can take a separate Mount Myōboku route using the existing contract and Sage progress. Nagato may abandon the invasion or die before it. Konan's trust opens negotiations. Naruto responds to loss or survival. Keep Tsunade's existing book and let her command the defense if available. A prevented assault changes all connected stories, including news and casualties.

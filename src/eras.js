@@ -72,7 +72,7 @@ var ER_CH=[
  erCh(['f_join',1,6,8,80,null,0,0.5,'🌳 Clans join the villages','Your clan elders argue all night: should the clan give up its land and join the new village, or stay free like the old days?',function(){return [
   {text:'🤝 Speak for joining',fn:function(){erGood('The elders listen to you. Your clan moves inside the walls.',8,60);}},
   {text:'⛰️ Speak for the old ways',fn:function(){erInfo('The elders call you brave and foolish. The clan joins anyway, but people remember what you said.');}}];}]),
- erCh(['f_beasts',7,9,10,80,FIVE,0,0.6,'🦊 The tailed beasts are shared','The First Hokage offers tailed beasts to the other villages to keep the balance. Your village’s envoys ask young shinobi to guard the transfer.',function(){return [
+ erCh(['f_beasts',7,9,14,80,FIVE,2,0.6,'🦊 The tailed beasts are shared','The First Hokage offers tailed beasts to the other villages to keep the balance. Your village’s envoys ask young shinobi to guard the transfer.',function(){return [
   erFightC('⚔️ Guard the caravan','Beast-thief rogue','C',function(){erGood('The beast reaches the village safely. The Kage learns your name.',10,120);}),
   {text:'👀 Watch from the walls',fn:function(){erInfo('You watch a giant sealed jar pass through the gate. The world just changed.');}}];}]),
  erCh(['f_academy',11,15,6,12,null,0,0.7,'🏫 The first Academy','The village opens its first Academy. Children of rival clans share the same benches for the first time.',function(){return [
@@ -148,13 +148,13 @@ var ER_CH=[
  erCh(['n_exam',75,75,12,18,['village_kiri','village_kumo','village_iwa','village_ame','village_taki','village_kusa'],2,0.6,'📜 The Chūnin Exams in Konoha','Your village sends a team to the Chūnin Exams in Konoha. Rumours say something big is planned for the finals.',function(){var calm=!CRISIS.crushComes();return [
   erFightC('⚔️ Enter the exams','Exam rival','C',function(){erGood(calm?'You make it to the finals and lose to a boy who talks to shadows. The whole stadium cheers anyway.':'You make it to the finals. Then white feathers begin to fall, and nobody asks for the score any more.',10,350);}),
   {text:'🚪 Stay home this time',fn:function(){erInfo(calm?'You hear later that it was a good year for the finals.':'You hear later that the exams ended in an invasion.');}}];}]),
- erCh(['n_tsunade',76,76,10,80,KON,0,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
+ erCh(['n_tsunade',76,76,12,80,KON,2,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
   {text:'💊 Ask Tsunade to teach medical ninjutsu',fn:function(){stAddRel('char_tsunade_senju',12);erGood('Tsunade says yes, if you can survive her training.',5,250);}},
   {text:'🎉 Cheer with the crowd',fn:function(){erGood('The village feels alive again.',2,50);}}];}]),
  erCh(['n_gaara',76,76,10,80,['village_suna'],0,1,'🏜️ The Fifth Kazekage','Gaara, the boy everyone feared, is named Kazekage. Many in Suna still do not trust him.',function(){return [
   {text:'🤝 Stand by Gaara',fn:function(){erGood('Gaara remembers who stood by him first.',8,200);}},
   {text:'🤔 Wait and see',fn:function(){erInfo('You wait. He proves himself anyway.');}}];}]),
- erCh(['n_alliance',79,79,14,80,null,2,1,'🌍 The Allied Shinobi Forces','For the Fourth Great Ninja War, all five great villages fight as one army. You must choose a division.',function(){return [
+ erCh(['n_alliance',79,79,14,80,FIVE,2,1,'🌍 The Allied Shinobi Forces','For the Fourth Great Ninja War, all five great villages fight as one army. You must choose a division.',function(){return [
   erFightC('⚔️ First Division: the front line','White Zetsu army','A',function(){erGood('Your division holds against thousands of Zetsu clones.',15,500);S.warMerit=(S.warMerit||0)+1;}),
   {text:'🩹 Medical division',fn:function(){erGood('You save hundreds of lives in the field hospital.',12,400);}},
   {text:'🛰️ Sensor division',fn:function(){erGood('Your reports keep the army one step ahead of the enemy.',10,400);}}];}]),

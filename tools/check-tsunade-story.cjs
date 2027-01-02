@@ -100,7 +100,7 @@ for(const st of ['captive','missing','injured']){const s=setup(2);wl.setStatus(l
  assert(wl.memories(lead,s).length>=1);}
 // 7. Whether she stays is decided at the breakfast (AFT-SAN-BREAKFAST), and the world believes it either way.
 for(const stays of [true,false]){const s=setup(10,51);Object.assign(s.npc[lead],{rel:80});wl.setFlag('sannin.played',true,s);wl.setFlag('world.tsunade_stays',false,s);
- const id='AFT-SAN-BREAKFAST',d=api.getQuest(id);assert(api.accept(id,s).ok,api.eligibility(d,s).reason);
+ const id='AFT-SAN-BREAKFAST',d=api.getQuest(id);{const t=copy(s);t.npc[lead].rel=10;assert(!api.accept(id,t).ok,'a stranger who wasn’t in the Rain isn’t at her table');use(s);}assert(api.accept(id,s).ok,api.eligibility(d,s).reason);
  for(const k of stays?['middle','teach','bet']:['middle','go','refuse']){const r=api.choose(id,k,s);assert(r.ok,k+' '+r.reason);}
  assert.equal(s.quests.resolved[id].status,'completed');use(copy(s));assert.equal(ev("hxAway('char_tsunade_senju',53)"),!stays);}
 console.log('Passed:',seen.size,'scenes,',covered.size,'choices,',paths,'routes,',failures.size,'failure edges,',fights.size,'combat chapter.');
