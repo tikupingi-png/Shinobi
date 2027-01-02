@@ -819,3 +819,5 @@ src/parley.js + src/parley-scenes.js (engine kind `parley`, state S.pt, docs/eng
 2 January, codex/spin is merged (approved by the player): src/cine-spin.js sets window.SPINFX, src/spin.js is unchanged. Test: node tools/check-spin-fx.js.
 
 2 January, Sōzōgan (`sozo` in src/godeyes.js): the player wants it after all, so nine eyes stay. st.pet and st.pets are the animal, st.take the jutsu that's taken apart. No pattern may look like a Mangekyō.
+
+2 January, the Ōtsutsuki land in the Warring States: src/landing.js, state S.ot.ld (an heir keeps it), owner '_me' on the map like a small clan. Test: tools/smoke-landing.js. smoke-tilewar, -sengoku and -worldmap fail as before. Next (the player's priority): the Ōtsutsuki outside the Earth, step 2 of docs/otsutsuki-plan.md, with the chakra fruits.

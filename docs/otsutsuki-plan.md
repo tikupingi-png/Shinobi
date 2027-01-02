@@ -1,6 +1,6 @@
 # The Ōtsutsuki: a plan for the rework
 
-Status: **proposal, 2 January. Part 1 approved by the player the same day. Of part 1 the eyes, the foundling life and the Shūkon are in the game (`src/godeyes.js`); the two ways to fight, hidden horns, childhoods with the family and the land in the Warring States are next. The rest isn't approved.** The player: "We need to rework the otsutsuki", "Plan it first".
+Status: **proposal, 2 January. Part 1 approved by the player the same day. Of part 1 the eyes, the foundling life and the Shūkon are in the game (`src/godeyes.js`); the two ways to fight, hidden horns and childhoods with the family are next. The land in the Warring States is in the game, too (`src/landing.js`). The Ōtsutsuki outside the Earth are the player's priority: step 2 and the fruits come before the rest of part 1.** The player: "We need to rework the otsutsuki", "Plan it first".
 A draft of the Sage's quest (step 1) exists in `src/twocups-scenes.js`. It isn't in the bundle, so it isn't in the game.
 
 ## What's wrong today
@@ -315,6 +315,8 @@ Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src
 - **Everything else is the same as for other clans:** wars, sieges, allies, captured tiles, the map colours, the crest.
 - **Year 1, the villages:** the land goes the way it goes for every clan. The tower or the stump stays on the map as a place to visit, and the horns become a secret from then on. In the Warring States everybody knows who you are.
 - **Older lives** in the Warring States are asked the same question once. Nobody else's land changes before they've answered.
+
+**Built on 2 January** (`src/landing.js`, state `S.ot.ld`, test `tools/smoke-landing.js`). The land is ordinary land with the owner `_me` in `S.gw.own`, so wars, sieges and raids needed nothing new. Scenes: three for the tree, three for the tower (`SCENES`).
 
 Acceptance: begin one life for each branch, land, lose and win a tile, reload, go on as the heir, and play across Year 1.
 

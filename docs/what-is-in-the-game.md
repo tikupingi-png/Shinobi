@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- The Ōtsutsuki come down
 - The eye of creation
 - The spin has its animation
 - Two eyes from the story
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.143 — Warring States life, part 2: politics (ideas 10-13, 25, 29, 32-34)
 - v0.5.142 — Warring States life, part 1 (ideas 1-9, 24)
 - v0.5.141 — Heir space-time affinity repair
-- v0.5.140 — Eye transplants keep your child's space-time affinity

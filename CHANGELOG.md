@@ -1,3 +1,9 @@
+## The Ōtsutsuki come down
+- 🌠 **Land of your own in the Warring States.** An Ōtsutsuki life there now begins with the question where your family landed: between the Senju and the Uchiha, on a mountain nobody climbs, on an island in the mist, or on buried steps in the desert. You get a home and five more tiles, and the clans who lived there want them back.
+- 🗼 **The moon builds a white tower.** It's hard to storm, and it shines so brightly that the neighbours' cocks crow all night.
+- 🌳 **The sky plants a God Tree.** It makes you rich and its roots take land by themselves, while everybody else's wells run dry. Burn it, dig them a canal, or tell them to move and fight two clans at once.
+- Your father leads the clan, then the eldest child. Heirs keep the land. After Year 1 the tower or the stump stays on the map. An older life in that time is asked once, on the next birthday.
+
 ## The eye of creation
 - ✨ **Sōzōgan, the ninth eye of the Ōtsutsuki.** It makes things out of nothing: an anvil over somebody's head, or a dog out of earth that fights beside you for four rounds. It can also take a jutsu apart in the air. On one of its two paths you've got two animals, on the other that jutsu doesn't come back in this fight. It has three small scenes of its own.
 - The flower eye (Kagan) has a new pattern, because the old one looked too much like a Mangekyō.

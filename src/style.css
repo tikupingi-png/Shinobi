@@ -1248,6 +1248,11 @@ header{gap:8px}
 .ge-i{width:64px;height:64px;flex:none;display:block}
 .ge-m{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
 .ge-m .ge-i{width:96px;height:96px}
+.ld-map{display:block;width:100%;margin:10px 0 4px}
+.ld-map path{fill:#3b4a5a;stroke:#1d2733;stroke-width:2}
+.ld-map circle{fill:#f0c45a;stroke:#1a130d;stroke-width:4}
+.ld-map text{fill:#1a130d;font:700 38px Georgia,serif;text-anchor:middle}
+.btn.ld-b{display:block;text-align:left;padding:8px 12px}.ld-b b,.ld-b small{display:block}.ld-b small{color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
 .ge-m p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 .ge-n{margin:10px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--border);border-inline-start:3px solid var(--gold);background:var(--card);font-size:14px;line-height:1.45}
 .ge-b{display:flex;align-items:center;gap:12px;width:calc(100% - 20px);margin:10px;padding:9px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--card);color:var(--text);font:inherit;text-align:start;cursor:pointer}
