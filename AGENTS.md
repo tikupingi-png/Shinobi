@@ -47,3 +47,5 @@ For who may play a chapter or an event (age, rank, village, acquaintance), read 
 For the spin at the start of a life, the chakra paper, the code and the hook for its animation, read [What you're born with](docs/spin.md).
 
 **Before suggesting anything new** (an event, a story, a feature), check whether it exists: read [What is in the game](docs/what-is-in-the-game.md) and run `python3 tools/whats-in.py word`. The player has asked for this. Rewrite the list with `python3 tools/whats-in.py` in every release.
+
+For the planned rework of the Ōtsutsuki (a proposal, nothing built yet), read [The Ōtsutsuki](docs/otsutsuki-plan.md).

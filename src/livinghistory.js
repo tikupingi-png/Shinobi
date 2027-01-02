@@ -63,7 +63,7 @@ function legacy(d,y){
      else{w.forces.jonin++;line='A graduate joins the guard. +1 jōnin.';}
    }else if(key==='fourth'){
      if(open){S.tp=(S.tp||0)+1;line='An instructor offers a sealing lesson. One more 🏋 this year.';}
-     else{S.sp=(S.sp||0)+1;line='A sealing manuscript is released. +1 skill point.';}
+     else{mtGift(S,1);line='A sealing manuscript is released. Your best kind of jutsu gets better.';}
    }else if(key==='lamps'){
      if(open){kpList(S).forEach(c=>kpAdd(c,1,'Joint district watch'));line='The shared watch earns every clan’s backing. +1 support.';}
      else{w.forces.anbu++;line='An officer joins ANBU from the district watch.';}
@@ -230,7 +230,7 @@ function outcome(key,e,joint){
  }
  if(key==='fourth'){
    if(joint){boost('chakra_control');return 'Children practise the Fourth’s first seal on scraps of paper. Chakra control +3.';}
-   S.sp=(S.sp||0)+2;return 'The archivists return a copy of the sealing diagrams. +2 skill points.';
+   mtGift(S,2);return 'The archivists return a copy of the sealing diagrams. Your best kind of jutsu gets better.';
  }
  if(key==='lamps'){
    if(joint){kpList(S).forEach(c=>kpAdd(c,4,'The mixed watch',1));return 'Every district sends an officer. Clan backing rises by 4.';}

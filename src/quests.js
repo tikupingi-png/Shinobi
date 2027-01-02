@@ -10,7 +10,7 @@
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
     { id: 'qc_ryo_stipend', name: 'Daimyō Commission Writ', cost: 6, desc: '+600 ryō & +5 Village Reputation', apply: function(s){ s.ryo=(s.ryo||0)+600; s.rep=(s.rep||0)+5; } },
-    { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
+    { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: 'Your best kind of jutsu gets better', apply: function(s){ mtGift(s,2); } }
   ];
 
   const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass","naruto"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};

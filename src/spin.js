@@ -3,7 +3,7 @@
    look for parents from the history books, or for what sleeps in you. What's left over waits for the chakra paper at
    three: your nature, and what's asleep in your blood. The chances are on the page. The code "god" lets you choose.
    Kept outside a life (KEY): {god, earned, draw:{clan,kin,inner,left,base}}. The draw survives a reload, so that a
-   reload is no free spin. Inside a life: S.sp={left,god,inner,paper}. Lives from before have no S.sp, heirs neither. */
+   reload is no free spin. Inside a life: S.spun={left,god,inner,paper}. Lives from before have no S.spun, heirs neither. */
 var SPIN=(function(){
   'use strict';
   var KEY='shindaiSpin_v1',FREE=3,MAX=3,
@@ -20,6 +20,8 @@ var SPIN=(function(){
     PAPER={fire:['火','It goes up in flames. Somebody’s very quick with a wet cloth.'],wind:['風','It’s in two halves. Nobody’s seen it happen.'],lightning:['雷','It crumples up, all by itself, like a fist.'],earth:['土','It falls apart. You’ve got crumbs in your hand, and mud.'],water:['水','It’s soaking wet. So’s your sleeve.']};
   function read(){var m=null;try{m=JSON.parse(localStorage.getItem(KEY));}catch(e){}return m&&typeof m==='object'&&!Array.isArray(m)?m:{};}
   function write(m){try{localStorage.setItem(KEY,JSON.stringify(m));}catch(e){}}
+  /* For one day this was called S.sp, which older code still adds skill points to. */
+  function tidy(s){if(s&&s.sp&&typeof s.sp==='object'){s.spun=s.spun||s.sp;s.sp=0;}else if(s&&typeof s.sp==='string')s.sp=0;}
   function num(v){return typeof v==='number'&&v>0?Math.min(99,Math.floor(v)):0;}
 
   /* ---- chances: always without what you've just got, so that a spin always changes something ---- */
@@ -32,7 +34,7 @@ var SPIN=(function(){
   function draw(o){var r=R(),i=0;for(;i<o.length-1;i++){r-=o[i].p;if(r<0)break;}return o[i].id;}
 
   /* ---- a hand ---- */
-  function worth(s){if(!s||s.sp&&s.sp.god)return 0;var v=0,k=S;S=s;try{v=LG.score();}catch(e){v=0;}finally{S=k;}return v>=1300?3:v>=700?2:v>=300?1:0;}
+  function worth(s){if(!s||s.spun&&s.spun.god)return 0;var v=0,k=S;S=s;try{v=LG.score();}catch(e){v=0;}finally{S=k;}return v>=1300?3:v>=700?2:v>=300?1:0;}
   function pay(s){var m=read(),w=worth(s);if(w>num(m.earned)){m.earned=w;write(m);}return w;}
   function hand(){
     var m=read(),d=m.draw,e=Math.min(MAX,num(m.earned));
@@ -48,18 +50,18 @@ var SPIN=(function(){
     m=read();m.draw=d;write(m);return d;}
   function god(on){var m=read();m.god=on?1:0;write(m);return !!on;}
   function begin(s,d,g){ // the life has begun with this hand
-    var m=read();delete m.draw;m.earned=0;write(m);s.sp={left:g?0:num(d.left)};if(g){s.sp.god=1;return;}
-    var x=INNER[d.inner];if(!x||d.inner==='none'||s.cc)return;s.sp.inner=d.inner;
+    var m=read();delete m.draw;m.earned=0;write(m);s.spun={left:g?0:num(d.left)};if(g){s.spun.god=1;return;}
+    var x=INNER[d.inner];if(!x||d.inner==='none'||s.cc)return;s.spun.inner=d.inner;
     if(x.st){s.stats[x.st]=Math.min(70,(s.stats[x.st]||20)+14);log('🎲 What sleeps in you: '+x.n.toLowerCase()+'. '+x.d,'good');}}
 
   /* ---- the chakra paper ---- */
   function asleep(s){return Object.keys(s.destiny||{}).filter(function(k){return D.kgs[k]&&!s.kg[k]&&!/mangekyo/.test(k);});}
   function fixed(s){return !!s.cc||Object.keys(s.destiny||{}).some(function(k){return s.destiny[k].per===0;});} // given by the parents, not by chance
-  function due(s){return !!(s&&s.alive&&s.sp&&!s.sp.paper&&s.age>=3&&s.age<=12);}
+  function due(s){return !!(s&&s.alive&&s.spun&&!s.spun.paper&&s.age>=3&&s.age<=12);}
   function nature(s){return s.nat&&s.nat.hy?'':s.nature;}
   function canNature(s){return !Object.keys(s.learned||{}).length;}
   function again(kind){ // another spin at the paper
-    var s=S,p=s.sp;if(!due(s)||!p.left&&!p.god)return false;
+    var s=S,p=s.spun;if(!due(s)||!p.left&&!p.god)return false;
     if(kind==='nature'){if(!canNature(s))return false;
       var now=nature(s),c=CLAN[s.clan].natures||{},L=NAT_EL.map(function(e){return {id:e,w:0.14+(c[e]||0)};});if(s.clan==='clan_hyuga')L.push({id:'',w:1});
       var e=draw(share(L.filter(function(x){return x.id!==now;})));s.nature=e||s.nature;s.nat={v:1,list:e?[e]:[],slots:1,old:0};if(!e)s.nat.hy=1;natKGAdd(s);natSync(s);}
@@ -68,7 +70,7 @@ var SPIN=(function(){
     if(!p.god)p.left--;save();return true;}
   function bloodName(k){return D.kgs[k].name.replace(/ \(.*/,'');}
   function paperHTML(){
-    var s=S,p=s.sp,e=nature(s),B=asleep(s),had=Object.keys(s.kg||{}).filter(function(k){return D.kgs[k];}),can=p.god||p.left,
+    var s=S,p=s.spun,e=nature(s),B=asleep(s),had=Object.keys(s.kg||{}).filter(function(k){return D.kgs[k];}),can=p.god||p.left,
       btn=function(k,t){return '<button type="button" class="btn" data-spp="'+k+'"'+(can?'':' disabled')+'>🎲 '+t+'</button>';};
     return '<p>It’s only a small piece of paper. Everybody else in the family has held one, and now it’s your turn. '+(s.age<5?'You’re '+(s.age===3?'three':'four')+'. Your first idea is to eat it.':'You’re a bit old for it, and you’ve been pretending for weeks that you don’t mind.')+'</p>'+
       '<div class="spn-c'+(FLIP==='nature'?' flip':'')+'"><span class="spn-k" lang="ja">'+(e?PAPER[e][0]:'無')+'</span><div><b>'+(e?NAT_NAME[e]:'Nothing happens')+'</b><p>'+(e?PAPER[e][1]:'It’s a piece of paper. It goes on being one. “That happens,” they say, and they say it a bit too quickly.')+'</p></div></div>'+(canNature(s)?btn('nature','Spin the nature again'):'')+
@@ -80,7 +82,8 @@ var SPIN=(function(){
     queueModal({title:'📄 The chakra paper',tag:'Childhood',stillValid:function(){return due(S);},html:'<div id="spn-p">'+paperHTML()+'</div>',bind:bindPaper,choices:[{text:'This is me',fn:accept}]});return true;}
   function bindPaper(){var b=$('spn-p');if(!b)return;
     Array.prototype.forEach.call(b.querySelectorAll('[data-spp]'),function(x){x.onclick=function(){var k=x.getAttribute('data-spp');if(!again(k))return;FLIP=k;b.innerHTML=paperHTML();bindPaper();var n=b.querySelector('[data-spp="'+k+'"]');if(n&&!n.disabled)n.focus({preventScroll:true});};});}
-  function accept(){if(!due(S))return;S.sp.paper=S.age;S.sp.left=0;var e=nature(S);log('📄 The chakra paper: '+(e?NAT_NAME[e].toLowerCase():'nothing')+'.','good');save();render();}
+  function accept(){if(!due(S))return;S.spun.paper=S.age;S.spun.left=0;var e=nature(S);log('📄 The chakra paper: '+(e?NAT_NAME[e].toLowerCase():'nothing')+'.','good');save();render();}
+  var _mi=migrateProg;migrateProg=function(o){tidy(o);return _mi.apply(this,arguments);};
   var _ag=ageUp;ageUp=function(){var a=S&&S.age,r=_ag.apply(this,arguments);if(S&&S.age!==a&&due(S))paper();return r;};
   var _di=die;die=function(){var was=S&&S.alive,r=_di.apply(this,arguments);if(was&&S&&!S.alive)pay(S);return r;};
   var _co=continueAs;continueAs=function(){var o=S,r=_co.apply(this,arguments);if(r!==false&&S!==o)pay(o);return r;};try{famAPI.continueAs=continueAs;}catch(e){}

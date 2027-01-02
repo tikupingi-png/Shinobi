@@ -1,3 +1,7 @@
+## A small repair
+- 🔧 Lives begun yesterday with the spin: two old events could damage the record of what you were born with. Fixed, and your life is put right when it loads.
+- Three rewards still promised “skill points”, which the game hasn’t had for a long time, so they gave nothing. Now they make your best kind of jutsu better.
+
 ## Spin for what you're born with
 - 🎲 **A new life deals you a clan.** You get three spins: for another clan, for **famous parents** (Minato and Kushina, Fugaku and Mikoto, Madara and others), or for **what sleeps in you**: a deep well of chakra, quick hands, sharp ears, a hard head, or a tailed beast.
 - The better your last life was, the more spins you get: up to three more.

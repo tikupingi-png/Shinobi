@@ -99,3 +99,5 @@ function mtSenseiPick(se){ // a jutsu the sensei really knows (canon techs), els
   return cand.length?pickA(cand.slice(0,6)):null;}
 // v0.5.10: when your level rises past a cap, saved mastery xp levels up right away
 var _mtGX=gainXP; gainXP=function(){var lv=S&&S.level,r=_mtGX.apply(this,arguments);try{if(S&&S.mast&&S.level!==lv)mtLevel(S,null);}catch(e){}return r;};
+/* Skill points are gone. Rewards that still spoke of them make your best track better instead. */
+function mtGift(s,n){mtEnsure(s);var m=mtBest(s);if(m){m.xp+=n*40;mtLevel(s,null,true);}}
