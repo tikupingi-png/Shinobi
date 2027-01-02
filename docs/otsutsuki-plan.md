@@ -124,7 +124,7 @@ So a great eye isn't one trick. It **sees** something, it has an **attack**, a *
 | Eye | Like | Sees | Attack | Defence or movement | The great one |
 |---|---|---|---|---|---|
 | **DIVINE, 4 in 100** | | | | | |
-| **Shinjugan** 神樹眼, God Tree | Rinnegan | chakra in everything that grows | roots that drink chakra | walls of wood that swallow ninjutsu | a whole God Tree: everybody it catches feeds you |
+| **Shinjugan** 神樹眼, God Tree | Rinnegan | chakra like roots in the ground | roots drink chakra, and it comes back as lightning, anywhere | bark that swallows ninjutsu | Tenju Kōrin: a God Tree out of the sky, and one bolt of everything it's drunk |
 | **Jikūgan** 時空眼, space and time | Kokugan | doors, and the last ten seconds | cuts the space somebody's standing in | a step to anywhere you can see | time stands still for one round |
 | **Nichiringan** 日輪眼, sun wheel | Tenseigan | heat, through walls and lies | light as sharp as a blade | chakra mode: a golden cloak, flying, six orbs | a small sun |
 | **Higan** 否眼, no | Omnipotence | what somebody's going to do next | takes back their last healing or boost | once a round: it didn't happen | takes back a whole round |
@@ -164,6 +164,27 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 | 9 | 10th fruit | a **second Shinjutsu**, one of the clan's old ones | Shibai's storm as well | a second Shinjutsu |
 | 10 | 25th fruit | it works on a **whole country** instead of one enemy | day and night happen when you say so | a house, a wall, a whole fortress fits in your pocket |
 | beyond | 50th fruit | you can **ascend** | the eye stays behind, in the coat | the eye stays behind, in the coat |
+
+**Shinjugan 神樹眼, the God Tree eye, level by level** (the player, 2 January: increased chakra reserves, and the chakra can be turned into lightning, wherever you want)
+
+*Its heart is the **Store**: everything the roots drink goes into it. The store is used up in a fight, but a small part stays for good, and your chakra reserves grow with it all your life.*
+
+| Level | New | In the game |
+|---|---|---|
+| 1 | You see chakra in people like roots in the ground. | how much they've got left, and their nature |
+| 2 | **Root:** one comes up under somebody and drinks. | damage, and their chakra goes into your store |
+| 3 | **Bark:** a wall that swallows a ninjutsu. | half the damage, and the jutsu goes into the store |
+| 4 | **Lightning out of the store.** You turn what you've drunk into lightning. It comes from wherever a root of yours is: under them, behind them, out of a wall. | the more in the store, the stronger. Can't be dodged where a root's already holding somebody. |
+| 5, 1st fruit | **Grove:** a wood out of nowhere. | three roots at once, every one drinks. Your reserves double for good. |
+| 6, 2nd fruit | **The tree's cloak:** bark like armour, lightning in the branches. | chakra mode: it grows back every round, and who strikes you gets a shock |
+| 7, 3rd fruit | **Cocoons** hang from the branches. Joint jutsu with the Rinnegan: push them into the tree. | takes a weaker enemy out of the fight, and they feed you as long as they hang |
+| 8, 5th fruit | **The whole ground is yours.** | every round everybody feeds you. Lightning anywhere on the field, without a limit. |
+| 9, 10th fruit | **Your own fruit.** You can let one grow out of your store. | costs everything in it, and a country goes dry |
+| 10, 25th fruit | **Tenju Kōrin 天樹降臨, Descent of the Heavenly Tree.** You plant the seed in the sky. A God Tree grows upside down out of the clouds, its roots hang over the battlefield and pull everybody up. When it blooms, all the chakra it has drunk comes down as one single bolt of lightning. | once in a fight, over a whole country. The weak sleep, the strong are still standing, with nothing left. In a war it decides a battle, and the land remembers it. |
+
+- **Can't:** what has no chakra doesn't feed it. Steel, puppets and pure taijutsu get through, and fire hurts the roots.
+- **A limit for the reserves:** each enemy only makes them grow once, so nobody can get strong by beating the same weak bandit a hundred times.
+- **Out of a fight:** a field that's been eaten dry, a tree you can hide somebody in, lightning on a clear day as a sign to your partner.
 
 - Levels 1 to 4 come through your life and training, so everybody's got something to do before the first fruit.
 - Between two levels the eye also gets better with practice, a little every year, like other jutsu.
