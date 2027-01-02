@@ -150,7 +150,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 
 So a great eye isn't one trick. It **sees** something, it has an **attack**, a **defence** or a way to move, and a **great one**. Ours are built in the same way (the player: "the ability should be pretty similar, there should be stronger ones and worse ones").
 
-**The eyes: sixteen of ours and three from the story, in four classes (suggestions)**
+**The eyes: seventeen of ours and three from the story, in four classes (suggestions)**
 
 | Eye | Like | Sees | Attack | Defence or movement | The great one |
 |---|---|---|---|---|---|
@@ -159,6 +159,7 @@ So a great eye isn't one trick. It **sees** something, it has an **attack**, a *
 | **Jikūgan** 時空眼, space and time | Kokugan | doors, and the last ten seconds | cuts the space somebody's standing in | a step to anywhere you can see | time stands still for one round |
 | **Nichiringan** 日輪眼, sun wheel | Tenseigan | heat, through walls and lies | light as sharp as a blade | chakra mode: a golden cloak, flying, six orbs | a small sun |
 | **Higan** 否眼, no | Omnipotence | what somebody's going to do next | takes back their last healing or boost | once a round: it didn't happen | takes back a whole round |
+| **Sōzōgan** 創造眼, creation | Hagoromo | what anything's made of | makes weapons and beasts | turns a weapon to sand | builds the land anew, with you in it |
 | *Kokugan* 黒眼 | story | how much life is left | things get tiny and come down huge | shrink the jutsu that flies at you | the black cubes |
 | **GREAT, 16 in 100** | | | | | |
 | **Tengokugan** 天獄眼, sky prison | Rinnegan | the weight of everything | crushes with gravity | pushes everything away | pulls down a star |
@@ -166,12 +167,12 @@ So a great eye isn't one trick. It **sees** something, it has an **attack**, a *
 | **Kyōgan** 鏡眼, mirror | Daemon | through masks and copies | copies the last jutsu it's seen | turns a blow back while you touch somebody | everything comes back for two rounds |
 | **Mumeigan** 無名眼, nameless | none | everybody's true name | seals one jutsu for the fight | nobody can call for help against you | seals all but one |
 | *Senrigan* 千里眼 | story | every place, and the past | finds the weak spot of anybody you've watched | nobody can surprise you | you know the whole fight before it starts |
+| *Jōgan* 浄眼 | story | chakra, weak spots, doors | strikes the one weak point | wakes up by itself before an ambush | opens a door |
 | **STRONG, 30 in 100** | | | | | |
 | **Rangan** 嵐眼, storm | Shibai | the weather, and a day ahead | lightning without seals | wind carries you | a storm over the whole country |
 | **Konpakugan** 魂魄眼, souls | Human Path | souls, and the dead who've stayed | strikes the soul, no armour helps | a dead friend takes the blow | calls three of your dead for one fight |
 | **Chōgan** 潮眼, tide | Tenseigan | chakra like water in the dark | pulls chakra out | a wave that carries everybody off | high tide: yours is full, theirs is empty |
 | **Hangan** 半眼, half | Kokugan | where anything breaks | cuts what's left of their health in half, once | every big blow only hurts half as much | everybody's halved, you too |
-| *Jōgan* 浄眼 | story | chakra, weak spots, doors | strikes the one weak point | wakes up by itself before an ambush | opens a door |
 | **SMALL, 50 in 100** | | | | | |
 | **Kotsugan** 骨眼, bones | Ash Bones | bones and old breaks | needles of bone | armour of bone | one Ash Bone |
 | **Kagan** 花眼, flowers | God Tree | what's growing, and what's ill | pollen that makes you sleepy | heals a little every round | a field of flowers heals your whole side |
@@ -195,6 +196,8 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 | 9 | 10th fruit | a **second Shinjutsu**, one of the clan's old ones | Shibai's storm as well | a second Shinjutsu |
 | 10 | 25th fruit | it works on a **whole country** instead of one enemy | day and night happen when you say so | a house, a wall, a whole fortress fits in your pocket |
 | beyond | 50th fruit | you can **ascend** | the eye stays behind, in the coat | the eye stays behind, in the coat |
+
+**The skill trees of all eyes are in [The eyes of the Ōtsutsuki](otsutsuki-eyes.md).** Where the short table above says something different, the tree counts.
 
 **Shinjugan 神樹眼, the God Tree eye, level by level** (the player, 2 January: increased chakra reserves, and the chakra can be turned into lightning, wherever you want)
 
@@ -220,7 +223,6 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 - Levels 1 to 4 come through your life and training, so everybody's got something to do before the first fruit.
 - Between two levels the eye also gets better with practice, a little every year, like other jutsu.
 - Small eyes need less practice for each level. Strong enemies of the clan have levels, too, and you can see them.
-- Each eye needs a table like this of its own before it's built.
 
 - **A weak eye isn't a lost life.** The small ones grow quicker with every fruit. A small eye with five fruits beats a divine one with none.
 - **Measure for the strength:** without a fruit a small eye is worth about as much as three tomoe, a strong one as a Mangekyō, a great one as an Eternal Mangekyō, and a divine one stands above all of them. From the first fruit on even a small one is stronger than any Mangekyō, as the player asked. None of them strains or goes blind.
