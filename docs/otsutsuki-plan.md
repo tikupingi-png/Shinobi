@@ -24,7 +24,7 @@ Every Ōtsutsuki is born into one of two branches. The spin decides, and the bra
 | How they fight | **Puppets of light:** up to three stand around you and take blows or strike. They live on your chakra. | **Thirst:** see below |
 | The big question | Do you go back up and keep guarding, or stay down here? | Do you do what you were sent for, or do you turn against your own people, as Kaguya did? |
 
-**Hidden horns** are for both: who knows about you is a real question (a teacher, a friend, the Kage, the Hyūga). Being found out changes how people treat you.
+**Hidden horns** are for both, in the time of the villages: who knows about you is a real question (a teacher, a friend, the Kage, the Hyūga). Being found out changes how people treat you.
 
 Hagoromo's children are no branch of the clan: they became the Uchiha, the Senju and the Uzumaki.
 
@@ -41,6 +41,20 @@ Hagoromo's children are no branch of the clan: they became the Uchiha, the Senju
 
 One tree for each branch, and a small common trunk. Invented fillers, doubles and the Missile Barrage go. The six paths belong to the Rinnegan. Nobody loses anything learnt. An Ōtsutsuki from an older save chooses a branch once.
 
+## Coming down: territory in the Warring States (the player, 2 January)
+
+Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src/gmap.js): no land, no seat, no clan wars. That changes for lives in the Warring States.
+
+- **The night they came down.** A new life there begins with a question: where did your family land? You choose one of four places on the map. Each has something good and a neighbour who saw the light in the sky.
+- **You start with** a seat and about six tiles, as many as a small clan. Land that belonged to somebody makes that somebody angry. A clan's seat can't be taken like that.
+- **The moon** builds a white tower. It's hard to attack, because the puppets stand guard, and it only grows if you conquer or negotiate like everybody else.
+- **The sky** plants the God Tree. The land around it gets rich and the tree takes a tile by itself now and then. The neighbours' fields dry up, so they come together against you. You can burn it down: you lose the riches, and they remember that.
+- **Everything else is the same as for other clans:** wars, sieges, allies, captured tiles, the map colours, the crest.
+- **Year 1, the villages:** the land goes the way it goes for every clan. The tower or the stump stays on the map as a place to visit, and the horns become a secret from then on. In the Warring States everybody knows who you are.
+- **Older lives** in the Warring States are asked the same question once. Nobody else's land changes before they've answered.
+
+Acceptance: begin one life for each branch, land, lose and win a tile, reload, go on as the heir, and play across Year 1.
+
 ## Who can be a reincarnation (decided by the player, 2 January)
 
 - Only somebody from a descendant clan. **Indra: Uchiha. Ashura: Senju or Uzumaki.**
@@ -53,7 +67,7 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 | Step | What | Size |
 |---|---|---|
 | 1 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. An Ōtsutsuki gets lines of their own: he's family. | big, text is drafted |
-| 2 | **The clan.** The two branches: two childhoods, two trees, two ways to fight, hidden horns. | big |
+| 2 | **The clan.** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
 | 3 | **The moon's road.** Several chapters up to the moon replace the pop-up: the empty castle, puppets that still lay the table, the war between two families. The Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
 | 5 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
