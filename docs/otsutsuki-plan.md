@@ -55,6 +55,18 @@ Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src
 
 Acceptance: begin one life for each branch, land, lose and win a tile, reload, go on as the heir, and play across Year 1.
 
+## Many worlds (the player, 2 January: "there needs to be many different worlds")
+
+Read as: worlds the clan travels to, not several versions of history. **To be confirmed by the player.**
+
+- **The door.** Yomotsu Hirasaka opens a door to another world. The sky branch learns it, and the moon finds one old door in the castle. Others only get through as a guest, or by falling in.
+- **Kaguya's worlds (canon):** burning lava, ice, endless sand, a mountain land where everything weighs ten times as much, a sea of acid, and the empty one she calls home.
+- **Worlds of our own:** one that's been harvested already, with only a stump and a toy lying in the dust. One where the tree's still small and people live who don't know what it is. The moon counts as one, too.
+- **Each world has** its own look, a rule in a fight (in the heavy land the fast ones are slow), something you can only get there, and one story.
+- **The sky's big question gets bigger:** you can spare this world by planting the tree in another one. Somebody lives there as well.
+- You can hold land there, too. It doesn't join the map of the shinobi lands, it has a page of its own.
+- No planets, no space travel: it's a door, and behind it there's a different sky.
+
 ## Who can be a reincarnation (decided by the player, 2 January)
 
 - Only somebody from a descendant clan. **Indra: Uchiha. Ashura: Senju or Uzumaki.**
@@ -71,6 +83,7 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 | 3 | **The moon's road.** Several chapters up to the moon replace the pop-up: the empty castle, puppets that still lay the table, the war between two families. The Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
 | 5 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
+| 6 | **Many worlds.** The door, two or three worlds first, then more. | big |
 
 ## What stays out
 
