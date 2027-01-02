@@ -73,7 +73,7 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 | 2 枝 The branch | your first star | hair needles, the door (Yomotsu Hirasaka) |
 | 3 幹 The trunk | a harvest, or a duel for somebody’s place | All-Killing Ash Bones, Eighty Gods Vacuum Attack |
 | 4 冠 The crown | several stars, and the others agree | Rinnegan. Nobody may choose you for the tree any more. |
-| 5 神 The divine | maxed out | **your own** divine technique (Shinjutsu) |
+| 5 神 The divine | maxed out | **an eye of your own**, and the divine technique (Shinjutsu) in it |
 
 The moon's people have got ranks of their own, without harvests: guard, puppeteer, keeper of the vessel (Tenseigan), Hamura's voice. At the top they get a divine technique, too.
 
@@ -87,33 +87,44 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   - A Mangekyō power is a jutsu: one blow, then eye strain and waiting. A Shinjutsu is a **law**: one thing in the world works differently for you, all the time.
   - No seals, no strain, no years of life, hardly any chakra. The only thing that holds it back is **what it can't do**, as with Isshiki (can't shrink anything alive) and Daemon (has to touch somebody).
   - Ordinary shinobi can't stand up to it, and that's right. Somebody else at the top can, because they've got a law of their own. So the hard fights at that height are law against law.
-- About twenty for the first release.
+- All sixteen of ours for the first release.
 
-**Ours (suggestions, 2 January)**
+**Every Shinjutsu lives in an eye of its own (the player, 2 January: "they should be different dojutsu")**
 
-| Name | The law | What it can't do |
-|---|---|---|
-| **Half** | Every time you point at something, there's only half of it left: their health, their chakra, a mountain. | It never gets to nothing. You have to do the last bit by hand. |
-| **Name** | You take the name of a jutsu. From then on nobody can do it, they don't remember what it was called. | You have to have heard it called out. |
-| **Distance** | You decide how far away things are. No blow gets to you, and your arm gets everywhere. | Only what you can see. |
-| **Weight** | A fist weighs as much as a feather, and a feather as much as a house. | One thing at a time. |
-| **Mine** | What you've touched belongs to you: a sword, a fireball in mid-air, the cloak of a tailed beast. | One thing from each enemy. Never a person. |
-| **No** | Once in every round you say no, and it didn't happen. | You have to have seen it. |
-| **Orbit** | Everything that flies at you goes round you instead, and it comes out when you like. | Fists and blades. |
-| **The Gardener** | Jutsu that touch you turn into flowers, and the fruit heals you and makes you stronger for the whole fight. | Steel doesn't bloom. |
-| **Tide** | You're the moon. The chakra of everybody goes out and comes in, as you want it. | Yours goes with it, only less. |
-| **As Many as Stars** | There's one of you for every star you've been to, and all of them are real. | Nobody who's stayed at home has more than one. |
-| **Age** | Whoever you touch is six, or ninety, as long as the fight lasts. | You have to touch them. It goes away afterwards. |
-| **Tomorrow** | Nothing hurts you today. | A tenth of it comes tomorrow. |
+- At the top, one of your eyes changes into a dōjutsu nobody else has. The other one stays what it was (Rinnegan, Tenseigan or Byakugan), as with Isshiki and Ada.
+- **Each eye has three abilities:** the *sight* (always on), the *law* (the Shinjutsu, every round if you like), and the *great one* (once in a fight).
+- Nobody can take it. Out of your head it's an ordinary white eye.
+- Every eye needs a picture of its own ("One pair, one pattern"). Opening animations are Codex's work.
+
+**Sixteen of ours (suggestions)**
+
+| Eye | Looks like | Sight | Law | The great one | Can't |
+|---|---|---|---|---|---|
+| **Hangan** 半眼, half | iris half gold, half black | the exact half of everything: where it breaks | what you look at is only half as much: health, chakra, a wall | half the battlefield is gone | never gets to nothing, the last bit is by hand |
+| **Mumeigan** 無名眼, nameless | white, writing that fades | the true name of everybody, under every mask | a jutsu you've heard called out loses its name: nobody can do it any more | take a person's name: for the rest of the fight their own side doesn't know them | not what you haven't heard |
+| **Shakugan** 尺眼, the measure | fine rings, like a ruler | how far away anything is, and how long it needs | no blow gets to you, your hand gets everywhere | everybody's next to you, or nobody is | only what you can see |
+| **Chōdōgan** 重瞳眼, two pupils | two pupils in one eye | the weight of things, and of a guilty conscience | a fist weighs as much as a feather, a feather as much as a house | the sky comes down for a moment | one thing at a time |
+| **Shugan** 主眼, the owner | a red seal stamp | who anything belongs to, and who it was stolen from | what you've touched is yours: a sword, a fireball, the cloak of a beast | everything that's been thrown in this fight is yours | never a person |
+| **Higan** 否眼, no | a red spider lily | what somebody's going to do next | once in a round you say no, and it didn't happen | no to a whole round | only what you've seen |
+| **Kaigan** 廻眼, the orbit | a dot with a ring, and small moons | everything that's moving, behind you, too | what flies at you goes round you, and comes out when you like | the enemy goes round you | not fists and blades |
+| **Kagan** 花眼, the gardener | petals round a green pupil | what's growing, what's ill, who's expecting | jutsu that touch you turn into flowers, the fruit heals you and stays | a God Tree for one fight | steel doesn't bloom |
+| **Chōgan** 潮眼, the tide | a moon that gets full and thin during the day | everybody's chakra, like water in the dark | everybody's chakra goes out and comes in as you want | low tide: nobody has any | yours goes with it, but less |
+| **Seigan** 星眼, the stars | a night sky, one point for every star you've been to | all the places you've been | there's one of you for every star, and all of them are real | they all strike at once | who's stayed at home is alone |
+| **Nenringan** 年輪眼, the rings | the rings of a tree | everybody's age, and how much is left | who you touch is six, or ninety | the whole battlefield gets old: swords rust, walls fall | you have to touch. It goes away afterwards |
+| **Myōgan** 明眼, tomorrow | a line of light, like just before sunrise | the next day, blurred | nothing hurts you today | the enemy gets everything you've put off | a tenth of it comes tomorrow |
+| **Mokugan** 黙眼, silence | a closed lid painted on an open eye | every whisper, as if it were written down | where you look, nobody can weave a seal or say a word | total silence: no jutsu on either side, only fists | taijutsu |
+| **Engan** 縁眼, the thread | red threads round the pupil | who's tied to whom, who loves, who lies | what happens to one of them happens to all who belong to them | cut one thread: two people are strangers | your own threads are in there as well |
+| **Mongan** 門眼, the doors | a narrow door of light | every hidden way, every room behind a wall | everything's a door: their blow comes out behind their own back | the enemy steps out on another star | only two doors at once |
+| **Shigan** 止眼, standing still | a pupil that never moves | the slowest thing in any movement | what you look at stands still: an arrow, a river, a person | everything stands still, except you | until you blink |
 
 **From the story**
 
-| Name | Whose | The law | What it can't do |
+| Name | Whose eye | The law | What it can't do |
 |---|---|---|---|
 | Reflection | Daemon | whoever strikes you, strikes themselves | only while your hands touch somebody |
-| The far eye | Ada | you see everything that's happened since you were born | not what somebody's thinking |
+| The far eye (Senrigan 千里眼) | Ada | you see everything that's happened since you were born | not what somebody's thinking |
 | Enchantment | Ada | nobody can raise a hand against you | not for relatives and Ōtsutsuki. Never used for love or marriage. |
-| Small | Isshiki | things get as small as dust and come down again as big as houses | nothing alive |
+| Small (Kokugan 黒眼) | Isshiki | things get as small as dust and come down again as big as houses | nothing alive |
 | Bands | Code | you're there at once | only where a band is |
 | Through time | Koji Kashin | you see how the next rounds end | you can't change what's been seen twice |
 | Storm | Shibai | a wave of your hand, and there's a storm over the country | it doesn't ask who's standing there |
