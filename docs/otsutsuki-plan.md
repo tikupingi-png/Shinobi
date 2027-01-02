@@ -83,20 +83,43 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 - **It grows out of your life**, like a Mangekyō does out of a loss. Four things count: what you did with the stars (harvested, spared, stayed), who you lost or fed to the tree, how you fight, and what you lied about the most. You don't pick from a list, you find out.
 - **It isn't inherited.** Your child has to become somebody of their own first.
 - **You give it its name.**
-- There have to be enough of them: about twenty for the first release, each with an effect in a fight, one outside a fight, and a price. None of them may be "you win".
-- Three of our own as examples. *The Empty Chair:* whoever you lost stands next to you for one round. *Late Harvest:* the enemy gets weaker by as much as they've hurt you, but only after the fight has gone on for a while. *Nobody Was Here:* you take one minute out of everybody's memory, and you have to keep it yourself.
+- **Much stronger than a Mangekyō, and nearly free (the player):** "it cannot be like Mangekyou Sharingan abilities. Needs to be stronger. And basically didn't have that much cost to use it."
+  - A Mangekyō power is a jutsu: one blow, then eye strain and waiting. A Shinjutsu is a **law**: one thing in the world works differently for you, all the time.
+  - No seals, no strain, no years of life, hardly any chakra. The only thing that holds it back is **what it can't do**, as with Isshiki (can't shrink anything alive) and Daemon (has to touch somebody).
+  - Ordinary shinobi can't stand up to it, and that's right. Somebody else at the top can, because they've got a law of their own. So the hard fights at that height are law against law.
+- About twenty for the first release.
 
-The ones known from the story, as a measure (a player can get them, if nobody else has them):
+**Ours (suggestions, 2 January)**
 
-| Technique | Known from | In the game | The price |
+| Name | The law | What it can't do |
+|---|---|---|
+| **Half** | Every time you point at something, there's only half of it left: their health, their chakra, a mountain. | It never gets to nothing. You have to do the last bit by hand. |
+| **Name** | You take the name of a jutsu. From then on nobody can do it, they don't remember what it was called. | You have to have heard it called out. |
+| **Distance** | You decide how far away things are. No blow gets to you, and your arm gets everywhere. | Only what you can see. |
+| **Weight** | A fist weighs as much as a feather, and a feather as much as a house. | One thing at a time. |
+| **Mine** | What you've touched belongs to you: a sword, a fireball in mid-air, the cloak of a tailed beast. | One thing from each enemy. Never a person. |
+| **No** | Once in every round you say no, and it didn't happen. | You have to have seen it. |
+| **Orbit** | Everything that flies at you goes round you instead, and it comes out when you like. | Fists and blades. |
+| **The Gardener** | Jutsu that touch you turn into flowers, and the fruit heals you and makes you stronger for the whole fight. | Steel doesn't bloom. |
+| **Tide** | You're the moon. The chakra of everybody goes out and comes in, as you want it. | Yours goes with it, only less. |
+| **As Many as Stars** | There's one of you for every star you've been to, and all of them are real. | Nobody who's stayed at home has more than one. |
+| **Age** | Whoever you touch is six, or ninety, as long as the fight lasts. | You have to touch them. It goes away afterwards. |
+| **Tomorrow** | Nothing hurts you today. | A tenth of it comes tomorrow. |
+
+**From the story**
+
+| Name | Whose | The law | What it can't do |
 |---|---|---|---|
-| Reflection | Daemon | once in a fight, a whole attack goes back to whoever did it | only while you touch somebody or something, and you can't strike yourself in that round |
-| The far eye (Senrigan) | Ada | you see what anybody did since you were born: secrets, traitors, where somebody is | you can't stop seeing. Your own family, too |
-| Enchantment | Ada | people do what you ask, and ordinary enemies don't attack | not for relatives and Ōtsutsuki. Nobody's ever honest with you again. **Never used for love or marriage.** |
-| The black bands | Code | you're there at once, and so is who you bring | the bands stay, and somebody can use them back |
-| Seeing through time | Koji Kashin | once a year you see how a decision ends before you take it | one of the things you see always happens |
-| Storm | Shibai | the sky obeys: a field battle is decided | it doesn't ask who's standing there |
-| Omnipotence | Shibai | **once in a life** something in the world has been different all along | everybody believes it, except you |
+| Reflection | Daemon | whoever strikes you, strikes themselves | only while your hands touch somebody |
+| The far eye | Ada | you see everything that's happened since you were born | not what somebody's thinking |
+| Enchantment | Ada | nobody can raise a hand against you | not for relatives and Ōtsutsuki. Never used for love or marriage. |
+| Small | Isshiki | things get as small as dust and come down again as big as houses | nothing alive |
+| Bands | Code | you're there at once | only where a band is |
+| Through time | Koji Kashin | you see how the next rounds end | you can't change what's been seen twice |
+| Storm | Shibai | a wave of your hand, and there's a storm over the country | it doesn't ask who's standing there |
+| Omnipotence | Shibai | something in the world has always been different | once in a life. Two people will still remember. |
+
+These belong to somebody already. They come from Shibai, a player only gets one if their life fits it unusually well.
 
 ## The black star: where the clan lives (the player, 2 January)
 
@@ -164,7 +187,7 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 ## What stays out
 
-- From Boruto only what belongs to this clan: Shibai, Momoshiki, Kinshiki and the divine techniques. Ada, Daemon, Code and Koji Kashin show where a technique is known from, they don't appear. No Boruto villagers, no Kara, no Isshiki, no Kāma, no machines.
+- From Boruto only what belongs to this clan: Shibai, Momoshiki, Kinshiki and the divine techniques. Ada, Daemon, Code and Koji Kashin show where a technique is known from, they don't appear. Isshiki's power is in, he himself isn't. No Boruto villagers, no Kara, no Kāma, no machines.
 - No space ships, no science, nothing modern. The Earth is ours, but the time is the shinobi’s.
 - No life in the time of Indra and Ashura (decided by the player).
 - Madara, Hashirama, Sasuke and Naruto stay the reincarnations. The player's soul is what the Sage spilled when he poured.
