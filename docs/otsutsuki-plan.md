@@ -150,6 +150,27 @@ These belong to somebody already. They come from Shibai, a player only gets one 
 - **Who's there:** Momoshiki and Kinshiki as a pair (Kinshiki is the lower one, and knows it), and others of our own. Nobody's friendly for nothing.
 - **What you can do:** ask for a star, change your partner, fight for a rank, steal a seed, speak for the Earth, or break with them all.
 
+## People of our own, and who you can court (the player, 2 January: "OC characters like Tsuki Princess, that you can court")
+
+All of them are ours, with their own names, faces and stories. Nobody's a prize: each one wants something, can say no, can leave, and can die.
+
+| Who | Where | What they're like | What stands between you |
+|---|---|---|---|
+| **Tsukihime, the Moon Princess** | the castle on the moon | The last one who still lays the table with the puppets, for forty people who aren't coming. Polite, funny without noticing, has never met rain. | If she leaves, nobody guards the vessel. You stay up there, she comes down, or you see each other once a month, when the moon's full. |
+| **Hoshimaru** | the black star | Hands out the stars in the market and knows what every one of them costs. Gambles with people who cheat, because it's more honest. | His list has your name on it, as food for a tree. He hasn't told you. |
+| **Akane of the red star** | Mars | Grew up on a star that was marked for harvest. Builds wells in a desert and doesn't believe in you. | You were sent to plant the tree there. |
+| **Shirogane** | wandering | Was the lower one of a pair, and ran. Sleeps with one eye open, cooks terribly. | Somebody's been sent to bring them back. It may be your partner. |
+| **Lady Kasa** | the black star | High rank, second fruit, hasn't laughed for three hundred years of other people's time. You make her laugh by mistake. | Every evening with her costs a year on the Earth. |
+| **Your partner** | always with you | The one you were sent out with. Dealt at birth: name, face and character. | One of you is meant to feed the tree. Courting only if you meet as adults; if you grew up together, they're family. |
+
+- **Everybody here can be courted by any player**, men and women alike, and every one of them can also just be a friend, a rival or an enemy.
+- **Rule of the game:** they're all grown-ups, in looks and in years, and can only be courted by a grown-up. It fades to black.
+- **Courting is a story of several steps**, not a bar that fills up: meet, a favour, a quarrel, the thing that stands between you, and an answer.
+- **Children** with them have the blood of the clan and an eye of their own. A child of Tsukihime belongs to the moon and the sky, or to the moon and the Earth.
+- **Tsukihime and Toneri:** he's the last of the other family, the one that won the old war. They live in the same empty castle, lay two tables and haven't spoken for years. In Year 81 she's the one who can tell you how to talk to him.
+- **To check before building:** the existing quests "Echoes of Hamura" and "Journey to the Moon" (docs/quests.md). Her story has to join them, not repeat them.
+- Not for the clan only: a shinobi can meet Tsukihime on the moon's road or in Year 81, and Shirogane on the Earth.
+
 ## Coming down: territory in the Warring States (the player, 2 January)
 
 Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src/gmap.js): no land, no seat, no clan wars. That changes for lives in the Warring States.
@@ -198,9 +219,9 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 | Step | What | Size |
 |---|---|---|
 | 1 | **The clan on the Earth (stranded).** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
-| 2 | **The wanderer.** A life without a village: the partner, the door, ranks 1 to 3, the moon, the red star and the heavy star, harvest or spare, coming down to the Earth. | very big |
-| 2b | **The black star.** The clan's seat, ranks 4 and 5, the divine techniques, Momoshiki. | big |
-| 3 | **The moon's road.** Several chapters in the castle replace the pop-up: the puppets that still lay the table, the war between two families, the Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
+| 2 | **The wanderer.** A life without a village: the partner, Akane, Shirogane, the door, ranks 1 to 3, the moon, the red star and the heavy star, harvest or spare, coming down to the Earth. | very big |
+| 2b | **The black star.** The clan's seat, ranks 4 and 5, the divine techniques, Momoshiki, Hoshimaru, Lady Kasa. | big |
+| 3 | **The moon's road.** Several chapters in the castle replace the pop-up, with Tsukihime: the puppets that still lay the table, the war between two families, the Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. | big, text is drafted |
 | 5 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
 | 6 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
