@@ -55,17 +55,27 @@ Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src
 
 Acceptance: begin one life for each branch, land, lose and win a tile, reload, go on as the heir, and play across Year 1.
 
-## Many worlds (the player, 2 January: "there needs to be many different worlds")
+## Many worlds (the player, 2 January)
 
-Read as: worlds the clan travels to, not several versions of history. **To be confirmed by the player.**
+"There needs to be many different worlds", and "we take it so the Naruto Earth is the same Earth as normal Earth."
 
-- **The door.** Yomotsu Hirasaka opens a door to another world. The sky branch learns it, and the moon finds one old door in the castle. Others only get through as a guest, or by falling in.
-- **Kaguya's worlds (canon):** burning lava, ice, endless sand, a mountain land where everything weighs ten times as much, a sea of acid, and the empty one she calls home.
-- **Worlds of our own:** one that's been harvested already, with only a stump and a toy lying in the dust. One where the tree's still small and people live who don't know what it is. The moon counts as one, too.
-- **Each world has** its own look, a rule in a fight (in the heavy land the fast ones are slow), something you can only get there, and one story.
-- **The sky's big question gets bigger:** you can spare this world by planting the tree in another one. Somebody lives there as well.
+**So it's our Earth, our moon and our planets.** The shinobi lands are one part of that Earth. The other worlds are the wandering stars that everybody can see at night. In Japanese they're called after the five elements, and Kaguya's worlds (canon) fit them. That they're the same is our own idea.
+
+| Star | Name | Which world | Rule in a fight |
+|---|---|---|---|
+| Mercury | 水星, water star | burning stone on one side, and a night that never ends on the other (lava) | stay in the light or in the dark, each costs something |
+| Venus | 金星, metal star | a sea of acid under yellow clouds | shields melt |
+| Mars | 火星, fire star | endless red sand | no water, chakra comes back slowly |
+| Jupiter | 木星, **tree star** | the heavy land, where everything weighs many times as much. The biggest God Tree stood here. | the fast ones are slow |
+| Saturn | 土星, earth star | ice, and a ring across the whole sky | who stands still freezes |
+| The moon | 月 | Hamura's castle | puppets never get tired |
+
+- **How you get there:** through a door (Yomotsu Hirasaka), never by ship. The sky branch learns it. The moon finds one old door in the castle. Others only get through as a guest, or by falling in.
+- **What people know:** nobody says "planet". Grandparents say the clan came down from the tree star.
+- **Each world has** its own look, its rule in a fight, something you can only get there, and one story. On one of them there's only a stump left, and a toy lying in the dust.
+- **The sky's big question gets bigger:** you can spare the Earth by planting the tree on another star. Somebody lives there as well.
 - You can hold land there, too. It doesn't join the map of the shinobi lands, it has a page of its own.
-- No planets, no space travel: it's a door, and behind it there's a different sky.
+- First release: the moon and two stars (Mars and Jupiter). The others follow.
 
 ## Who can be a reincarnation (decided by the player, 2 January)
 
@@ -88,7 +98,7 @@ Read as: worlds the clan travels to, not several versions of history. **To be co
 ## What stays out
 
 - **Open:** does Momoshiki appear himself? The game has no Boruto characters so far (the player's rule). The sky branch works without him, too. No Isshiki and no Kāma either way.
-- No space ships, no science. "They came from the sky" is something grandparents say.
+- No space ships, no science, nothing modern. The Earth is ours, but the time is the shinobi’s.
 - No life in the time of Indra and Ashura (decided by the player).
 - Madara, Hashirama, Sasuke and Naruto stay the reincarnations. The player's soul is what the Sage spilled when he poured.
 - New fight animations are Codex's work.
