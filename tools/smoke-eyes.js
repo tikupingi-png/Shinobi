@@ -67,7 +67,7 @@ console.log('16 random lives: OK');
   X.stay();if(S.blind||S.actions!==0)fail('hospital stay did not give donor eyes');}
  {let ok=0;for(let i=0;i<40;i++){const S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};S.blind=true;S.actions=3;X.stay();if(!S.blind)ok++;}if(ok<10||ok>34)fail('stay cure rate '+ok+'/40');console.log('14 blindness cures: stay '+ok+'/40: OK');}}
 // 12. Izanagi / Izanami
-{const X=G.eyes,S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};X.sock();S.ey.arm=1;
+{const X=G.eyes,S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};X.sock();S.ey.arm=1;S.flash={y:60,age:20}; // the one breath (flash.js) is used up, otherwise it can save them before Izanagi has to
  if(X.izUses()!==3)fail('izanagi uses '+X.izUses());E("die('Killed by a test foe')");if(!S.alive||S.ey.arm!==0||S.health!==40)fail('Izanagi did not use the arm eye');
  E("die('Killed by a test foe')");if(!S.alive||X.sock().R!==null||!S.kg.kg_sharingan)fail('Izanagi own eye '+JSON.stringify(X.sock()));
  E("die('Died peacefully of old age')");if(S.alive)fail('Izanagi undid old age');

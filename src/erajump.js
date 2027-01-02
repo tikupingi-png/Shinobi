@@ -68,7 +68,7 @@ function ejEpilogue(){var y=curYear()+50,L=[],sur=typeof lgSurname==='function'?
   var ru=S.ru&&S.ru.old?S.ru.old.filter(function(o){return !o.kid;}):[];if(ru.length)L.push('The feud with '+ru[0].n+'’s family is not over. Their grandchildren still remember.');
   try{var w=S.wn&&S.wn.own&&S.wn.own.slice().sort(function(a,b){return (b.atk||0)-(a.atk||0);})[0];if(w)L.push('Your '+w.n+' hangs in '+(kids.length?'your descendants’ home':'a shrine')+', and no one has used it since.');}catch(e){}
   if(S.rank==='kage')L.push('Your face is carved into the stone above the village.');
-  L.push(sc>=900?'You are a legend. Even enemy villages teach their children your name.':sc>=500?'Your village remembers you as one of its great shinobi.':sc>=250?'Your clan remembers you. The rest of the world has mostly forgotten.':'Only your family remembers you now.');
+  L.push(sc>=900?'You are a legend. Even enemy villages teach their children your name.':sc>=500?'Your village remembers you as one of its great shinobi.':sc>=250?(S.ot&&S.ot.a?'A few people still remember you. The rest of the world has mostly forgotten.':'Your clan remembers you. The rest of the world has mostly forgotten.'):'Only your family remembers you now.');
   return L;}
 var _ejRec=typeof lgRecord==='function'?lgRecord:null;
 if(_ejRec){lgRecord=function(){var g=lgS(),first=!g.hof,ep=null;if(S&&!S.alive&&first){try{ep=ejEpilogue();}catch(e){if(window.SL_DEBUG)throw e;}}

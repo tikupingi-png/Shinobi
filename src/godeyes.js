@@ -155,6 +155,7 @@ var GODEYES=(function(){
     (S.log||[]).forEach(function(l){if(l&&typeof l.t==='string')l.t=l.t.replace(/^You were born into the Ōtsutsuki clan in .*? Your name is /,'Somebody found you in a field outside '+vname(S.village)+'. They called you ');});
     S.log=(S.log||[]).filter(function(l){return !(l&&/^(Your clan has a bitter feud|👨‍👩‍👧 You were born in )/.test(l.t||''));});
     return r;};
+  var _fe=feudEncounter;feudEncounter=function(){if(has(S)&&S.ot.a)return;return _fe.apply(this,arguments);};                          // no clan, no feud of the clan (and no name for it, either)
   var _pe=pickClanEvent;pickClanEvent=function(){return has(S)&&S.ot.a?null:_pe.apply(this,arguments);};                      // nobody of the clan is here: no hill, no elders, no shrine
   var _ov=p4canOverthrow;p4canOverthrow=function(s){var q=s||S;return has(q)&&q.ot.a?p4chk([{t:'Somebody of your clan to lead',ok:false}]):_ov.apply(this,arguments);};
   var _mi=migrateProg;migrateProg=function(o){var r=_mi.apply(this,arguments);tidy(o);return r;};

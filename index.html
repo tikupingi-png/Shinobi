@@ -30362,7 +30362,7 @@ function ejEpilogue(){var y=curYear()+50,L=[],sur=typeof lgSurname==='function'?
   var ru=S.ru&&S.ru.old?S.ru.old.filter(function(o){return !o.kid;}):[];if(ru.length)L.push('The feud with '+ru[0].n+'’s family is not over. Their grandchildren still remember.');
   try{var w=S.wn&&S.wn.own&&S.wn.own.slice().sort(function(a,b){return (b.atk||0)-(a.atk||0);})[0];if(w)L.push('Your '+w.n+' hangs in '+(kids.length?'your descendants’ home':'a shrine')+', and no one has used it since.');}catch(e){SLERR(e,'erajump');}
   if(S.rank==='kage')L.push('Your face is carved into the stone above the village.');
-  L.push(sc>=900?'You are a legend. Even enemy villages teach their children your name.':sc>=500?'Your village remembers you as one of its great shinobi.':sc>=250?'Your clan remembers you. The rest of the world has mostly forgotten.':'Only your family remembers you now.');
+  L.push(sc>=900?'You are a legend. Even enemy villages teach their children your name.':sc>=500?'Your village remembers you as one of its great shinobi.':sc>=250?(S.ot&&S.ot.a?'A few people still remember you. The rest of the world has mostly forgotten.':'Your clan remembers you. The rest of the world has mostly forgotten.'):'Only your family remembers you now.');
   return L;}
 var _ejRec=typeof lgRecord==='function'?lgRecord:null;
 if(_ejRec){lgRecord=function(){var g=lgS(),first=!g.hof,ep=null;if(S&&!S.alive&&first){try{ep=ejEpilogue();}catch(e){SLERR(e,'erajump');if(window.SL_DEBUG)throw e;}}
@@ -62817,6 +62817,7 @@ var GODEYES=(function(){
     (S.log||[]).forEach(function(l){if(l&&typeof l.t==='string')l.t=l.t.replace(/^You were born into the Ōtsutsuki clan in .*? Your name is /,'Somebody found you in a field outside '+vname(S.village)+'. They called you ');});
     S.log=(S.log||[]).filter(function(l){return !(l&&/^(Your clan has a bitter feud|👨‍👩‍👧 You were born in )/.test(l.t||''));});
     return r;};
+  var _fe=feudEncounter;feudEncounter=function(){if(has(S)&&S.ot.a)return;return _fe.apply(this,arguments);};                          // no clan, no feud of the clan (and no name for it, either)
   var _pe=pickClanEvent;pickClanEvent=function(){return has(S)&&S.ot.a?null:_pe.apply(this,arguments);};                      // nobody of the clan is here: no hill, no elders, no shrine
   var _ov=p4canOverthrow;p4canOverthrow=function(s){var q=s||S;return has(q)&&q.ot.a?p4chk([{t:'Somebody of your clan to lead',ok:false}]):_ov.apply(this,arguments);};
   var _mi=migrateProg;migrateProg=function(o){var r=_mi.apply(this,arguments);tidy(o);return r;};
