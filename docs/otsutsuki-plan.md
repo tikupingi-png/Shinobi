@@ -105,11 +105,19 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   | Fruits | Who can still stand up to you |
   |---|---|
   | 0 | a strong jōnin, later a Kage |
-  | 1 | no Kage alone any more. All five together can. |
-  | 2 | all five Kage together can't. A perfect jinchūriki can. |
-  | 3 | all nine tailed beasts together |
-  | 5 | Kaguya |
-  | 10 and more | only others of the clan, with as many fruits as you |
+  | 1 | no Kage alone any more. All five together can, or Hashirama and Madara side by side. |
+  | 2 | Might Guy with all eight Gates, for one evening |
+  | 3 | **prime Naruto** or **prime Sasuke**, with the power of the Six Paths |
+  | 5 | **Naruto and Sasuke together**, and Kaguya |
+  | 10 | **Hagoromo**, the Sage of Six Paths himself |
+  | 25 and more | only others of the clan, with as many fruits as you |
+- **The great enemies (the player: "the enemies are going to be Prime Naruto, [Ha]goromo even").** When you plant a tree on the Earth, they come. Not by chance and not out of a list, each one has a reason and a story:
+  - **Who comes depends on the year.** In the Warring States it's Hashirama and Madara, who'd never have stood side by side otherwise. Before Year 79 it's the five Kage and Guy. From Year 79 it's Naruto and Sasuke at their best.
+  - **Naruto talks first**, and means it. He asks what your partner's called. You can answer, and it changes the fight. If he's your friend or your brother, it's the hardest scene in the game.
+  - **Hagoromo is dead**, so he doesn't come walking. He's waiting inside the tree, at the lake, when you reach for the fruit. He fights with all nine beasts' chakra and Truth-Seeking Balls, and he's tired of having to do this to his own family for the second time.
+  - **Several stages each**, with jutsu of their own. They learn from what you've shown them, and they use what your eye can't do.
+  - **Losing isn't always the end:** sealed in a moon of your own, thrown out through the door, or let go. Winning has a price as well: a world without Naruto, and everybody in it knows who did it.
+  - **From the other side:** whoever plays a shinobi can stand next to Naruto when an Ōtsutsuki comes.
 - **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
 - **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
