@@ -22,16 +22,20 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 | 2, childhood | a root comes up and drinks; it goes into your store |
 | 3, about fifteen | bark swallows a ninjutsu |
 | 4, a real fight or a loss | lightning out of the store, wherever you've got a root |
-| 5, 1st fruit | a grove: three roots at once, and your reserves double for good |
+| 5, 1st fruit | a grove: three roots at once, your reserves double for good, **and your own garden opens** |
 | 6, 2nd fruit | cloak of bark and lightning, grows back every round |
 | 7, 3rd fruit | cocoons: a weaker enemy hangs in the tree and feeds you |
 | 8, 5th fruit | the whole ground drinks for you |
-| 9, 10th fruit | grow a fruit of your own; a country goes dry |
+| 9, 10th fruit | call a tree out of your garden into the fight |
 | 10, 25th fruit | **Tenju Kōrin:** a God Tree out of the clouds, and everything it's drunk comes down as one bolt |
 
 - **Path: Lightning.** the bolt jumps to a second enemy → it goes on striking for two rounds → a storm in the crown: every root strikes at once
 - **Path: Root.** roots heal you while they drink → part of the store goes to your friends → who's fallen gets up once, out of the store
-
+- **Only this eye, the garden (the player, 2 January):**
+  - **Seeds grow twice as fast,** from birth on, wherever you plant them.
+  - **From the first fruit on you've got a garden of your own** on a piece of land behind the door. A God Tree in there doesn't need a planet: no star dies for it, and no defenders come.
+  - **Every fruit still needs an Ōtsutsuki who's given to the tree.** That never changes. It can be one you've beaten on a raid, somebody old who offers it, or your partner. Grown-ups only.
+  - It starts with one tree, two at the third fruit, three at the tenth. You look after them every year: a neglected one dries up, and others of the clan come to steal.
 
 ### Jikūgan 時空眼 · space and time
 

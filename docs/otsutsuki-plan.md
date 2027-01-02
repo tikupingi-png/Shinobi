@@ -133,6 +133,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   - **Losing isn't always the end:** sealed in a moon of your own, thrown out through the door, or let go. Winning has a price as well: a world without Naruto, and everybody in it knows who did it.
   - **From the other side:** whoever plays a shinobi can stand next to Naruto when an Ōtsutsuki comes.
 - **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
+- **With the God Tree eye (Shinjugan)** seeds grow twice as fast, and from the first fruit on you've got a garden of your own: no planet dies for it, but every fruit still needs an Ōtsutsuki who's given to the tree (the player, 2 January). Details in [the eyes](otsutsuki-eyes.md).
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
 - **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
 - **You can go without.** A life with no fruit at all is possible and gets its own ending. It's weaker, and there's nobody missing at the table.
@@ -213,7 +214,7 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 | 6, 2nd fruit | **The tree's cloak:** bark like armour, lightning in the branches. | chakra mode: it grows back every round, and who strikes you gets a shock |
 | 7, 3rd fruit | **Cocoons** hang from the branches. Joint jutsu with the Rinnegan: push them into the tree. | takes a weaker enemy out of the fight, and they feed you as long as they hang |
 | 8, 5th fruit | **The whole ground is yours.** | every round everybody feeds you. Lightning anywhere on the field, without a limit. |
-| 9, 10th fruit | **Your own fruit.** You can let one grow out of your store. | costs everything in it, and a country goes dry |
+| 9, 10th fruit | **The garden comes with you.** | one of your own trees stands in the fight and drinks with you |
 | 10, 25th fruit | **Tenju Kōrin 天樹降臨, Descent of the Heavenly Tree.** You plant the seed in the sky. A God Tree grows upside down out of the clouds, its roots hang over the battlefield and pull everybody up. When it blooms, all the chakra it has drunk comes down as one single bolt of lightning. | once in a fight, over a whole country. The weak sleep, the strong are still standing, with nothing left. In a war it decides a battle, and the land remembers it. |
 
 - **A limit for the reserves:** each enemy only makes them grow once, so nobody can get strong by beating the same weak bandit a hundred times.
