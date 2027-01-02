@@ -48,6 +48,20 @@ var GODEYES=(function(){
          'He’s two years older, and he’s holding your ball over his head, where you can’t get at it.\n\nYou look at the ball. He says “Ow”. Then he’s on his knees, and then he’s lying on his front with the ball on top of him, and he’s calling for his mother.\n\nYou take the ball off him. To you it weighs as much as a ball.',
          'It’s raining, and you’re sick of it: of the rain, of the exercise, and of the man who keeps throwing kunai.\n\n“Leave me ALONE,” you say.\n\nThe kunai turn round. The man goes backwards through a hedge. And for about three seconds, all round you, it isn’t raining.',
          'In your dream you’re standing in the middle, and everybody’s falling towards you. Friends and enemies, and the table with the supper on it.\n\nYou wake up because the bed’s creaking. There’s a dent in the floor, and everything in the room’s lying in it: the lamp, your shoes, the cat. The cat’s furious.\n\nYou know how it’s done now. Somewhere else next time, and without the cat.']},
+    jogan:{n:'Jōgan',j:'淨眼',t:'purity',g:3,w:20,
+      r:['You see everybody’s chakra, down to the smallest point. When somebody means you harm, it opens by itself.','You strike the one weak point. Every time you find it, it gets easier.','A rift in the air: the blow goes in and doesn’t come out at you.','A rift under their feet. They fall, for quite a while.','Drop somebody through for good','Close their chakra points from across the field','Cut a place off from the world','Another world’s rules','Shut a world','Banchi Kaimon, the gate of ten thousand worlds'],
+      p:[['Gate','What goes into your rift comes out behind them.'],['Clear sight','At the third weak point their chakra stands still: no jutsu.']],
+      s:['You sleep, and only one of your eyes is shut.\n\nOne’s white. The other one’s light blue, quite empty, with black round it. It’s looking at the door. {Mum} looks at the door as well. After a while somebody knocks.\n\nIt’s only the neighbour. But {dad} puts the chain on that evening, and he couldn’t tell you why.',
+         'It’s a wooden post, and they’re supposed to hit it a hundred times. The others are at forty.\n\nYou’re still looking at it. There’s a place where it’s tired, a bit to the left, about as high as your chin. You put a finger there and push.\n\nIt falls over. It’s in four pieces, and they’re all the same length. “That’s NOT the exercise,” says the teacher.',
+         'You’re running, and there’s a wall. There’s a wall behind you as well, in a way: it’s got swords.\n\nThere’s a crack in the air, thin as a hair. You’ve always thought everybody could see them. You put your fingers in and pull.\n\nYou hear the sword go past. It goes past for a very long time. Somewhere, a long way off, something metal falls into water.',
+         'He was faster than you, the whole fight. He was always standing somewhere else already.\n\nNow you can’t sleep, and you go through it again. Here he is. Here he isn’t. And in between there’s a seam, every time. You only ever looked at him, and never at the seam.\n\nYou get up, and you undo the floor. Your bed falls through it. It takes you until noon to get it down from the roof.']},
+    senri:{n:'Senrigan',j:'千里眼',t:'a thousand miles',g:3,w:20,
+      r:['You look at somebody, and you know what they’ve done all their life. You know what {they} are going to do as well.','You hit them where you’ve seen it work. The longer you’ve watched, the harder.','They don’t want to hurt you. They don’t know why.','Every place in the world. You’ve seen the next two rounds already.','Nobody ordinary raises a hand against you','Some of them stand in front of you','People believe what you say','A village comes over to you','Everything that’s happened since you were born','Zenchi, all-knowing'],
+      p:[['Knowing','You’ve watched them for weeks before the fight begins.'],['Voice','Now and then somebody simply lowers their weapon.']],
+      s:['You’re very good. You hardly ever cry. You just look.\n\nOne eye’s white. The other one’s bright blue, with a white dot in it and a black crescent round the dot. {Dad}’s been looking for his keys since Tuesday.\n\nYou’re looking at the flour jar. You don’t stop until somebody looks in it.',
+         'You’re playing cards with {gran}. You’re seven, and she’s never lost.\n\nYou don’t look at her cards. You look at last winter, and at the winter before that, at how she always touches her ear when she’s got nothing.\n\nShe touches her ear. You win a button, a walnut and, in the end, her good scissors. She says it’s time for bed. It’s half past four.',
+         'He’s big, and he’s got a stick, and everybody says he’s hit all of them.\n\nHe lifts the stick. He looks at you, and then at the stick, as if somebody had put it in his hand. “I’m ...,” he says. “Do you want it?”\n\nIt’s a good stick. He walks home with you, two steps behind, and holds the gate open. You don’t like how easy that was.',
+         'You know how it nearly ended. You’ve gone back and watched it, eleven times, from everywhere: from the roof, from the ditch, from behind his eyes.\n\nAnd then you go on looking, past him, past the hill. There’s a harbour. There’s a woman hanging out washing on an island you’ve never heard of. There’s snow. There’s everybody.\n\nYou shut the eye and sit there for a while. It’s very quiet in only one place.']},
     kagan:{n:'Kagan',j:'花眼',t:'flowers',g:1,w:40,
       r:['You see what’s growing, and what’s ill.','Pollen. It doesn’t hurt much, but it makes them sleepy.','Petals, everywhere. Hardly anything finds you.','Something blooms under your skin: you heal a little every round.','A field of flowers','Thorns','A flower that knows when somebody’s lying','Heal a deadly wound','A dead field’s green again','Hana no Yo, a world of flowers'],
       p:[['Garden','You heal twice as much, and at home nobody stays ill for long.'],['Poison','The pollen stays in them, and it hurts.']],
@@ -67,6 +81,7 @@ var GODEYES=(function(){
   function settle(s){var d=s.destiny,k=s.ot&&(s.ot.b==='moon'?'kg_rinnegan':'kg_tenseigan');if(d&&d[k]&&!(s.kg&&s.kg[k])&&d[k].per!==0)delete d[k];}   // the moon's people get a Tenseigan, the sky's people a Rinnegan
   function tidy(s){var o=s&&s.ot;if(!o)return;if(typeof o!=='object'||Array.isArray(o)||!EYES[o.e]){delete s.ot;return;}
     if(o.b!=='moon')o.b='sky';o.l=clamp(Math.round(+o.l)||1,1,4);o.u=Math.max(0,Math.min(999,+o.u||0));o.d=Math.max(0,Math.min(60,+o.d||0));if(o.l===4)o.p=o.p===1?1:0;else delete o.p;
+    if(o.n&&!Array.isArray(o.n))delete o.n;if(o.ny!=null&&!isFinite(o.ny))delete o.ny;
     if(o.f){if(typeof o.f!=='object'||Array.isArray(o.f))o.f={c:[]};if(!Array.isArray(o.f.c))o.f.c=[];o.a=1;}}
   function put(t){ // who's around you: your family, or the people at the children's home
     var W=S&&S.ot&&S.ot.a&&S.ot.f?{dad:'the caretaker',mum:'the matron',gran:'the cook',cousin:'the boy from the next bed'}:{dad:'your father',mum:'your mother',gran:'your grandmother',cousin:'your cousin'};
@@ -74,7 +89,7 @@ var GODEYES=(function(){
   function eye(){return EYES[S.ot.e];}
   function two(){return S.ot.b==='moon'?'Your other eye’s a Byakugan. With the moon’s people it can become a Tenseigan one day.':'Your other eye’s a Byakugan. With the sky’s people it can become a Rinnegan one day.';}
 
-  /* The patterns are the player's pictures (2 January): godeyes/<eye>.webp */
+  /* The patterns are the player's pictures (2 January): godeyes/<eye>.webp. The two from the story (jogan, senri) are drawn the way they look there: tools/story-eyes.cjs */
   function pic(id){return '<img class="ge-i" src="godeyes/'+id+'.webp" alt="" width="256" height="256" decoding="async">';}
 
   /* ---- a life with it ---- */
@@ -142,6 +157,28 @@ var GODEYES=(function(){
     if(f.y!=null&&curYear()-f.y<2)return false;
     var L=CLUES.filter(function(c){return f.c.indexOf(c.id)<0&&c.ok(S);});if(!L.length||f.c.length===2&&S.age<12||R()<.45)return false;
     var n=S.ot.h&&f.c.length===1&&L.filter(function(c){return c.id==='night';})[0];clue(n||L[Math.floor(R()*L.length)]);return true;}
+  /* What the two eyes from the story do outside a fight: one small scene now and then, each once in a life (S.ot.n).
+     People are taken with whoever has the far eye. It can be seen, and that's all: it never leads to courting or marriage, and never touches children. */
+  var TALES={
+    senri:[
+      {id:'flowers',ok:function(s){return s.age>=18;},t:'Eleven bunches of flowers',x:'The baker won’t take your money. “Not from you,” he says, and he’s as red as his jam. Behind you a grown man’s carrying your bag. You didn’t ask him to.\n\nAt home there are flowers outside the door, from eleven people. Two of the bunches come from the same garden, and it isn’t the garden of either of them.\n\nIt’s the eye. They can’t help it. That’s what’s wrong with it.',
+        a:[['Pay all the same','You put the money on the counter and walk away quickly. He runs after you with the change, and with a cake.','willpower'],['Tell them it’s only the eye','“We know,” they say, and they sigh. It doesn’t help at all. But now there’s a box by the door, and on Fridays all the flowers go to the hospital.','intelligence']]},
+      {id:'leek',ok:function(s){return s.age>=18;},t:'The woman with the leeks',x:'There’s one person in the market who’s never smiled at you. She’s about seventy, and she sells leeks.\n\n“You’re in the way,” she says. “Do you want something or not?”\n\nYou nearly start crying. It’s the nicest thing anybody’s said to you for weeks.',
+        a:[['Buy a leek','You don’t like leeks. You go back every Thursday, for years. She never once asks how you are.','willpower'],['Ask her why it doesn’t work on her','“Why what doesn’t work?” she says. You look into her past, to be sure. There’s a great-grandfather in it with very white eyes, and nobody’s ever told her.','perception']]},
+      {id:'first',ok:function(s){return s.age>=12;},t:'The first page',x:function(s){return 'You can see everything that’s ever happened, back to your first day. You’ve put it off for a long time.\n\n'+(s.ot.f?'There’s the field, and the stone. There’s the farmer, and he’s younger than you remember him. He takes off his coat and wraps you up in it, though it’s raining. You never knew that it was raining.\n\nOne second earlier there’s nothing. It’s like a book that somebody’s torn the first page out of.':'There’s the room, and the lamp. Everybody’s there, and they all look so young. Somebody’s saying your name for the first time, to try it out, and then once more, because it fits.\n\nOne second earlier there’s nothing. That’s the only door in the world that’s shut.');},
+        a:[['Watch it once more','You watch it once more. Then you make yourself a rule: only on birthdays.','willpower'],['Look for the torn edge','You look at the last second for so long that you know every drop and every thread in it. There’s nothing behind it. There is a smell, though.','perception']]},
+      {id:'till',ok:function(s){return s.age>=14;},t:'You know who it was',x:'There’s money missing at the tea house, and they’ve sent the girl away who washes the cups.\n\nYou only had to look. It was the landlord’s own brother, on Sunday, and it wasn’t the first time. He’s ill. He hasn’t told anybody that, either.\n\nNobody’s asked you. Nobody knows that you know.',
+        a:[['Tell the landlord','He goes quite pale. The girl’s back the next morning. His brother’s sitting at the corner table, and the medic’s sitting next to him.','intelligence'],['Talk to the brother first','“How long have you known?” he asks. “Since just now,” you say. He goes in by himself. You wait outside, until you hear that they’re both crying.','perception']]}],
+    jogan:[
+      {id:'soup',ok:function(s){return s.age>=8;},t:'It’s open again',x:'You’re having supper, and your eye opens. Not you. It. It’s looking at the cupboard.\n\n“What’s wrong?” somebody asks.\n\nThere’s nobody by the cupboard. There’s only a bit of chakra, about as tall as a man, and it’s holding its breath.',
+        a:[['Throw the soup','Now everybody can see him: he’s got noodles on. He’d come for a list that hung on the wall. He leaves without it, and without his left shoe.','perception'],['“Would you like some, too?”','It’s quiet for a long time. Then the window opens, all by itself, and shuts again very gently. The next day there’s a melon outside the door.','willpower']]},
+      {id:'seam',ok:function(s){return s.age>=10;},t:'Behind the washing',x:'Between two sheets, where the wind always gets caught, there’s a thin place. You noticed it weeks ago.\n\nToday it’s as thin as paper. There’s warm air coming through, and it smells of something that doesn’t grow here. You put your hand in, up to the elbow.\n\nSomebody takes it. They shake it, quite politely, and let go.',
+        a:[['Wave','You wave. You don’t know whether they’ve got eyes. In spring there’s a blue feather pegged to the line, and it doesn’t belong to any bird.','perception'],['Sew it up','You pull the edges together, as you’ve seen people do it with trousers. It holds. Sometimes you feel sorry about it.','willpower']]},
+      {id:'gate',ok:function(s){return s.age>=14;},t:'Two hundred years of monks',x:'The monk’s quite out of breath. “How did you get in here?” he asks.\n\n“Through the gate,” you say. It was open. At least there was a place in it where it was tired.\n\nNobody’s got through that seal for two hundred years. They renew it every morning, eleven men, and they sing. He asks you very quietly not to tell the abbot.',
+        a:[['Show them the tired place','Now they sing one note higher at that place. It’s awful. But it holds.','intelligence'],['Ask what’s behind it','He’s never been told. You have a look: it’s a barrel of plums, very old ones. You say it’s something terrible, and he’s happy.','perception']]}]};
+  function tale(){var o=S.ot,L=TALES[o.e];if(!L||o.l<2)return false;var n=o.n||[];L=L.filter(function(q){return n.indexOf(q.id)<0&&q.ok(S);});if(!L.length||o.ny!=null&&curYear()-o.ny<3||R()<.6)return false;
+    var c=L[Math.floor(R()*L.length)];o.n=n.concat(c.id);o.ny=curYear();
+    queueModal({title:'👁️ '+c.t,tag:EYES[o.e].n,text:typeof c.x==='function'?c.x(S):c.x,choices:c.a.map(function(q){return {text:q[0],fn:function(){S.stats[q[2]]=clamp((S.stats[q[2]]||0)+2,0,100);log('👁️ '+c.t+'. '+q[1],'info');modalQ.unshift({title:'👁️ '+c.t,text:q[1],choices:[{text:'Continue'}]});}};})});return true;}
   function secret(){return !!(has(S)&&S.ot.f&&!S.ot.f.t);}
 
   var ALONE=false,VIL=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];
@@ -162,7 +199,7 @@ var GODEYES=(function(){
   var _ag=ageUp;ageUp=function(){var a=S&&S.age,r=_ag.apply(this,arguments);if(!S||!S.alive||S.age===a||!is(S))return r;
     if(!S.ot){late();return r;}tidy(S);if(!S.ot)return r;settle(S);
     if(!S.ot.s)birth();
-    var l=S.ot.l;if(l<3&&l<byAge(S))grow(l+1);else if(l===3&&S.age>=16&&S.ot.w)grow(4);else foundYear();return r;};
+    var l=S.ot.l;if(l<3&&l<byAge(S))grow(l+1);else if(l===3&&S.age>=16&&S.ot.w)grow(4);else if(!foundYear())tale();return r;};
   /* An heir has an eye of their own. The Shūkon is a right: it's handed down. */
   var _co=continueAs;continueAs=function(){var o=S,r=_co.apply(this,arguments);
     if(r&&S&&S!==o&&is(S))try{var p=o.ot||{};deal(S,p.b);S.ot.l=byAge(S);S.ot.s=1;if(p.h)S.ot.h=1;if(p.a)S.ot.a=1;save();if(!HEADLESS)queueModal(known());}catch(x){if(window.SL_DEBUG)throw x;}return r;};
@@ -191,6 +228,8 @@ var GODEYES=(function(){
     nichirin:{a:['🔥 Spark','A hit that burns for 3 rounds'],d:['☀️ Flash','They don’t see you this round'],g:['🗡️ Blade of light','No shield, no guard']},
     kokugan:{a:['🪨 Drop','Small when it flies, big when it lands'],d:['🐜 Shrink','The blow goes over you'],g:['🍚 Keep','Catch a ninjutsu, or throw back what you’ve kept']},
     tengoku:{a:['⚓ Heavy','A hit, and their next blow is a weak one'],d:['💨 Push','Most of the blow goes home'],g:['🕳️ Gravity well','They’re stuck in it']},
+    jogan:{a:['🎯 Weak point','Harder each time you find it, up to three'],d:['🌀 Rift','The blow goes in and is gone'],g:['🕳️ Floor','It opens under them. They fall, then they land']},
+    senri:{a:['🔭 Seen before','The longer you’ve watched, the harder'],d:['🤍 They can’t','They don’t want to hurt you'],g:['📖 Two rounds ahead','A hit, and you’re never where theirs lands']},
     kagan:{a:['🌼 Pollen','A small hit. They may doze off'],d:['🌸 Petals','Hardly anything finds you'],g:null}
   };
   var USE={
@@ -214,6 +253,15 @@ var GODEYES=(function(){
       a:function(c,st){st.press=2;var d=hit(c,.95);K.say(c,'⚓','{n} suddenly weighs as much as a house: '+d+'. Lifting an arm takes a while now.');},
       d:function(c){var d=hit(c,.55);K.say(c,'💨','You push, and everything goes: dust, stones, {n}. '+d+'.');},
       g:function(c,st){st.well=K.tough(c)?1:2;var d=hit(c,path(0,c)?1.7:1);K.say(c,'🕳️','The ground under {n} turns into a hole that isn’t one. Everything falls into it, and stays: '+d+'.');}},
+    jogan:{
+      a:function(c,st){var n=st.pt||0,d=hit(c,1.05+.16*n);st.pt=Math.min(3,n+1);K.say(c,'🎯',K.pick(c,['A bit to the left, about as high as the third rib: ','There’s a place where {n}’s tired. You put two fingers on it: ','You don’t hit hard. You only hit there: '])+d+'.');
+        if(st.pt===3&&path(1,c)){st.pt=0;K.lose(c);c.e.sts=(c.e.sts||[]).filter(function(q){return q.k!=='seal';});addSts(c.e,{id:'seal',k:'seal',ic:'🔒',lab:'jutsu-sealed',t:K.tough(c)?2:3});K.say(c,'🔒','That was the third one. {n}’s chakra stands still, like a stopped clock.');}},
+      d:function(c){K.say(c,'🌀','You pull the air apart, as wide as a window.');},
+      g:function(c,st){st.fall=1;var d=hit(c,1.8);K.say(c,'🕳️','The ground under {n}’s feet is a hole, and there’s sky in it. {n} comes back from above: '+d+'.');}},
+    senri:{
+      a:function(c,st){var d=hit(c,.95+.11*(st.watch||0));K.say(c,'🔭',K.pick(c,['{n} always drops the left shoulder first. You’ve seen it often enough: ','There was somebody, years ago, who got {n} exactly here: ','You know the scar, and how it got there: '])+d+'.');},
+      d:function(c){K.say(c,'🤍','You look at {n}, and that’s all you do.');},
+      g:function(c,st){st.know=K.tough(c)?1:2;var d=hit(c,1.35);K.say(c,'📖','You’ve watched this already, from up there. You know where you’ll be standing, and where {n} will: '+d+'.');}},
     kagan:{
       a:function(c,st){var d=hit(c,.64);if(path(1,c)){st.burn=3;st.heat=.7;}if(R()<(K.tough(c)?.18:.27)){st.doze=1;K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'. And yawns.');}else K.say(c,'🌼','Yellow dust. {n} sneezes: '+d+'.');},
       d:function(c){K.say(c,'🌸','There are petals in the air, more and more of them.');}}
@@ -224,11 +272,13 @@ var GODEYES=(function(){
     nichirin:function(c,st){return st.burn>0?'{n} is burning, '+st.burn+(st.burn===1?' more round. ':' more rounds. '):'You see where {n}’s warm, and where {n}’s afraid. ';},
     kokugan:function(c,st){var q=c.e.hp/c.e.maxhp;return '{n}’s flame: '+(q>.75?'tall and steady':q>.45?'flickering':q>.2?'low':'nearly out')+' ('+K.pct(q)+'%). '+(st.kept?'Kept: '+st.kept+'. ':'');},
     tengoku:function(c,st){return st.well>0?'{n} is stuck in the well. ':st.press>0?'{n} is carrying a house. ':'What’s thrown at you bends away a little. ';},
+    jogan:function(c,st){var n=st.pt||0;return n?'Weak points found: '+n+' of 3. ':'You see every point where {n}’s chakra turns a corner. ';},
+    senri:function(c,st){var P=c.plan,m=P&&itMove(c,P.act);return (m?'{n} did this once before, and it was '+m.name+'. ':P&&P.act==='guard'?'You know this pause. {n} is waiting. ':'You know this step. {n} just hits you. ')+'Watched: '+(st.watch||0)+' of 5. ';},
     kagan:function(c){var q=c.e.hp/c.e.maxhp;return q<.5?'You see exactly where {n}’s hurt. ':'{n} is in good health. So far. ';}
   };
   CLANFIGHT.rule('otsutsuki',{
     ready:function(c,s){return s==='p'&&has(S)&&S.ot.l>=2&&!S.blind;},
-    start:function(){return {e:S.ot.e,cd:{},store:20,kept:S.ot.e==='kokugan'&&S.ot.l>=4&&S.ot.p===1?2:0};},
+    start:function(){return {e:S.ot.e,cd:{},store:20,kept:S.ot.e==='kokugan'&&S.ot.l>=4&&S.ot.p===1?2:0,watch:S.ot.e==='senri'&&S.ot.l>=4&&S.ot.p===0?4:0};},
     intro:{p:'Your eye’s open. It has buttons of its own here, and it doesn’t cost you your sight.',e:''},
     view:function(c,st){
       var e=st.e,x=EYES[e],B=BTN[e],lent=e!==S.ot.e,say=SIGHT[e](c,st),b=[];
@@ -242,7 +292,7 @@ var GODEYES=(function(){
     turn:function(c,st,act){
       var m=/^cf:otsutsuki:p:([adgk])$/.exec(act);st.now=m&&(m[1]==='k'?S.ot.h&&S.ot.l>=4&&!st.back&&kin(c):can(c,st,m[1]))?m[1]:'';st.got=0;st.soft=1;st.miss=0;st.grab=0;st.used=st.used||!!st.now;var e=st.e;
       if(m&&!st.now)return 'basic';
-      if(st.now==='d'){if(/^(jiku|kokugan|nichirin)$/.test(e))st.miss=1;else st.soft=e==='tengoku'?.25:e==='kagan'?.4:.5;}
+      if(st.now==='d'){if(/^(jiku|kokugan|nichirin|jogan)$/.test(e))st.miss=1;else st.soft=e==='tengoku'?.25:e==='kagan'?.4:e==='senri'?(kin(c)?.5:K.tough(c)?.3:.15):.5;}
       if(st.now==='g'&&e==='kokugan'&&!st.kept)st.grab=1;
       return act;},
     use:function(c,st,k){if(!st.now||st.now!==k)return;
@@ -256,15 +306,19 @@ var GODEYES=(function(){
       if(k!=='u'||st.undone||!(st.last>0)||st.e!=='jiku'||!path(1,c))return;var h=Math.min(st.last,c.p.maxhp-c.p.hp);c.p.hp+=h;st.undone=1;K.say(c,'↩️','You turn the last moment back. The wound’s never happened: +'+h+'. {n} looks at their hand.');},
     meet:function(c,st,f,o,act,m){
       if(f!==c.e||o!==c.p)return false;var t='';
-      if(st.miss)t={jiku:'{n} hits exactly the spot where you were.',kokugan:'It goes over your head. Far over your head.',nichirin:'{n} strikes at something. It’s a tree.'}[st.e];
+      if(st.miss)t={jiku:'{n} hits exactly the spot where you were.',kokugan:'It goes over your head. Far over your head.',nichirin:'{n} strikes at something. It’s a tree.',jogan:'It goes into the rift. You hear it for quite a while.'}[st.e];
+      else if(st.fall>0)t='{n} is still falling.';
+      else if(st.know>0)t='You take half a step back before {n} has even decided.';
       else if(st.well>0)t='{n} can’t get out of the well.';
       else if(st.doze){st.doze=0;t='{n} has nodded off on their feet.';}
       else if(st.slow>0&&!(st.beat%2))t='{n} is still lifting their arm.';
       else if(st.e==='jiku'&&act!=='guard'&&act!=='charge'&&R()<.18)t='You’ve seen it coming. You lean to one side, and that’s enough.';
-      if(!t)return false;K.spend(f,m);K.say(c,'👁️',t);return true;},
+      else if(st.e==='jogan'&&!st.woke&&act!=='guard'&&act!=='charge'&&c.p.hp<c.p.maxhp*.4){st.woke=1;t='Your eye opens all the way, by itself. You’ve moved before you’ve understood why.';}
+      else if(st.e==='senri'&&path(1,c)&&!kin(c)&&act!=='guard'&&act!=='charge'&&R()<(K.tough(c)?.1:.2))t='“No,” you say. {n} lowers their arm and doesn’t know why.';
+      if(!t)return false;K.spend(f,m);K.say(c,'👁️',t);if(st.miss&&st.e==='jogan'&&path(0,c)&&act!=='guard'&&act!=='charge'){var back=hit(c,.55);K.say(c,'🌀','And then it comes out again, right behind {n}: '+back+'.');}return true;},
     after:function(c,st,r){
       Object.keys(st.cd).forEach(function(k){if(st.cd[k]>0)st.cd[k]--;});st.last=Math.round(r.p||0);
-      if(st.slow>0){st.slow--;st.beat++;}if(st.well>0)st.well--;if(st.press>0)st.press--;
+      if(st.slow>0){st.slow--;st.beat++;}if(st.well>0)st.well--;if(st.press>0)st.press--;if(st.fall>0)st.fall--;if(st.know>0)st.know--;st.watch=Math.min(5,(st.watch||0)+1);
       if(st.burn>0){st.burn--;var q=Math.max(1,Math.round(Math.min(c.e.maxhp*.06,basePow(c.p.lv)*.32*st.heat)*(c.hard?.7:1)));c.e.hp=Math.max(1,c.e.hp-q);if(st.e==='nichirin'&&path(0,c))st.heat+=1.3;K.say(c,st.e==='kagan'?'🌼':'🔥',st.e==='kagan'?'The pollen’s still in there: '+q+'.':'It’s still burning: '+q+'.');
         if(st.e==='nichirin'&&path(1,c)){var w=heal(c,.022);if(w)K.say(c,'☀️','The warmth does you good: +'+w+'.');}}
       if(st.e==='kagan'&&S.ot.l>=4){var h=heal(c,path(0,c)?.03:.015);if(h)K.say(c,'🌸','Something’s in blossom under your skin: +'+h+'.');}
@@ -306,6 +360,6 @@ var GODEYES=(function(){
   var _tt=treeTab;treeTab=function(){var h=_tt.apply(this,arguments);if(!has(S)||typeof h!=='string')return h;
     return '<button type="button" class="ge-b" data-ge="1">'+pic(S.ot.e)+'<span><b>'+esc(eye().n)+', level '+S.ot.l+'</b><small>The eye of '+esc(eye().t)+'. See its tree</small></span></button>'+h;};
   var _tb=treeBind;treeBind=function(){var r=_tb.apply(this,arguments),m=$('main'),b=m&&m.querySelector&&m.querySelector('[data-ge]');if(b)b.onclick=open;return r;};
-  return {EYES:EYES,IDS:IDS,is:is,has:has,deal:deal,draw:draw,tidy:tidy,pic:pic,tree:tree,open:open,grow:grow,late:late,me:me,BTN:BTN,CLUES:CLUES,USE:USE,secret:secret,foundYear:foundYear,truth:truth,truthText:truthText,SHU:SHU,VIL:VIL,put:put};
+  return {EYES:EYES,IDS:IDS,is:is,has:has,deal:deal,draw:draw,tidy:tidy,pic:pic,tree:tree,open:open,grow:grow,late:late,me:me,BTN:BTN,CLUES:CLUES,USE:USE,secret:secret,foundYear:foundYear,truth:truth,truthText:truthText,TALES:TALES,tale:tale,SHU:SHU,VIL:VIL,put:put};
 })();
 window.GODEYES=GODEYES;

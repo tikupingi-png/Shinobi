@@ -1,6 +1,6 @@
 # The eyes of the Ōtsutsuki: a skill tree for each
 
-Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsutsuki-plan.md). The player: "Every one of these needs a skill tree." Powers marked as somebody's eye are from the story, where the story leaves gaps they're ours. All the others are our own.
+Status, 2 January: **levels 1 to 4 and both paths of all eight eyes are built** (`src/godeyes.js`), the rest waits for the chakra fruits. Twelve fillers were taken out the same day, see “Left out”. Part of [the plan](otsutsuki-plan.md). The player: "Every one of these needs a skill tree." Powers marked as somebody's eye are from the story, where the story leaves gaps they're ours. All the others are our own.
 
 **How a tree works**
 
@@ -12,7 +12,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - The second eye (Byakugan, Rinnegan, Tenseigan) keeps the tree it has in the game already.
 - The tree shows what comes next, but the great one at the top only says its name until you've got there.
 
-## DIVINE · 4 in 100
+## DIVINE
 
 ### Shinjugan 神樹眼 · the God Tree
 
@@ -75,44 +75,6 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - **Path: Morning.** warmth heals you and your side → the dead of Edo Tensei fall to dust → a friend gets the golden cloak for a fight
 
 
-### Higan 否眼 · no
-
-| | Trunk |
-|---|---|
-| 1, birth | see what they want to do next |
-| 2, childhood | take back their last boost |
-| 3, about fifteen | once in a fight: it didn't hit you |
-| 4, a real fight or a loss | take back their last healing |
-| 5, 1st fruit | once a **round**: one thing didn't happen |
-| 6, 2nd fruit | no to an illusion, a seal, a poison |
-| 7, 3rd fruit | no for a friend |
-| 8, 5th fruit | twice a round |
-| 9, 10th fruit | no to a death, once in a life, and somebody else remembers it |
-| 10, 25th fruit | **Zettai Hitei, the absolute no:** one jutsu of theirs has never existed in this world |
-
-- **Path: Refuse.** a refused blow costs them their chakra all the same → they lose the next move as well → a refused great jutsu hurts them
-- **Path: Undo.** a wound of the last round is gone → undo a mistake of your own → one decision of this year can be taken again
-
-
-### Sōzōgan 創造眼 · creation
-
-| | Trunk |
-|---|---|
-| 1, birth | see what anything's made of |
-| 2, childhood | make small things: a blade, a key, a wall |
-| 3, about fifteen | turn their weapon to sand |
-| 4, a real fight or a loss | armour out of the ground, at once |
-| 5, 1st fruit | chakra beasts that fight for you |
-| 6, 2nd fruit | raise cliffs, open rivers: you choose the ground |
-| 7, 3rd fruit | unmake a jutsu into chakra, and take it |
-| 8, 5th fruit | a touch turns armour and arms to stone |
-| 9, 10th fruit | a small world of your own, with one rule you make |
-| 10, 25th fruit | **Tenchi Sōzō, heaven and earth:** the land's unmade and built again as you like, with the enemy inside |
-
-- **Path: Maker.** two beasts at once → weapons for your whole side → a beast that stays for life, with a name
-- **Path: Unmaker.** walls and barriers fall to dust → a jutsu unmade can't be used again in this fight → their armour's gone for good
-
-
 ### Kokugan 黒眼 · Isshiki’s eye
 
 | | Trunk |
@@ -132,7 +94,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - **Path: Daikokuten.** store more, and keep it for years → rods hold an enemy to the ground → drop things behind them, without looking
 
 
-## GREAT · 16 in 100
+## GREAT (each twice as likely as a divine one)
 
 ### Tengokugan 天獄眼 · gravity
 
@@ -153,71 +115,14 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - **Path: Float.** lift your friends out of danger → nobody can touch you for a round → carry a whole village over a flood
 
 
-### Kyomugan 虚無眼 · nothingness
-
-| | Trunk |
-|---|---|
-| 1, birth | see chakra, and where it's weakest |
-| 2, childhood | swallow a small ninjutsu |
-| 3, about fifteen | swallow a big one |
-| 4, a real fight or a loss | give it back, twice as strong |
-| 5, 1st fruit | keep three at once |
-| 6, 2nd fruit | a cloak that eats what touches it |
-| 7, 3rd fruit | mix two swallowed jutsu into one |
-| 8, 5th fruit | swallow every round, without a limit |
-| 9, 10th fruit | swallow a tailed beast's ball |
-| 10, 25th fruit | **Kyomu:** for three rounds nobody on the field has any chakra |
-
-- **Path: Hunger.** what you swallow heals you → drink out of a touch → the cloak drinks on its own
-- **Path: Answer.** three times as strong → give it back later, somewhere else → everything you've kept, at once
-
-
-### Kyōgan 鏡眼 · the mirror
-
-| | Trunk |
-|---|---|
-| 1, birth | see through masks and copies |
-| 2, childhood | copy the last jutsu you've seen, once |
-| 3, about fifteen | a blow comes back while you touch somebody |
-| 4, a real fight or a loss | keep a copied jutsu for the whole fight |
-| 5, 1st fruit | who means to hurt you hurts themselves first |
-| 6, 2nd fruit | your image steps out and fights beside you |
-| 7, 3rd fruit | two images |
-| 8, 5th fruit | a blow comes back without touching anybody |
-| 9, 10th fruit | copy an eye for one fight |
-| 10, 25th fruit | **Senmen, a thousand faces:** for two rounds everything comes back to everybody who strikes |
-
-- **Path: Return.** what comes back is stronger → it comes back from behind → a friend's wounds come back too
-- **Path: Image.** the image takes a deadly blow → it can go somewhere else for you → swap places with it
-
-
-### Mumeigan 無名眼 · the nameless
-
-| | Trunk |
-|---|---|
-| 1, birth | see everybody's true name, under any mask |
-| 2, childhood | seal one small jutsu |
-| 3, about fifteen | nobody can call for help against you |
-| 4, a real fight or a loss | seal one big jutsu |
-| 5, 1st fruit | a sealed one's forgotten for a year |
-| 6, 2nd fruit | take the name of a summon: it goes home |
-| 7, 3rd fruit | seal two every round |
-| 8, 5th fruit | take somebody's name: their own side doesn't know them |
-| 9, 10th fruit | a name you've taken is yours to use |
-| 10, 25th fruit | **Mumei:** every jutsu on the field loses its name |
-
-- **Path: Take.** use a jutsu you've sealed, once → keep it for the year → a second one
-- **Path: Hide.** nobody remembers your face → a whole house can't be found → a secret's gone out of everybody's head
-
-
-### Jōgan 浄眼 · the pure eye
+### Jōgan 淨眼 · the pure eye
 
 | | Trunk |
 |---|---|
 | 1, birth | see chakra, barriers and every world that touches this one |
 | 2, childhood | cut a jutsu at its weak spot: it falls apart |
-| 3, about fifteen | walk through any barrier or seal |
-| 4, a real fight or a loss | follow a teleport, and be there first |
+| 3, about fifteen | a rift in the air swallows the blow; walk through barriers and seals |
+| 4, a real fight or a loss | a rift under their feet |
 | 5, 1st fruit | open rifts and drop somebody through |
 | 6, 2nd fruit | close their chakra points from across the field |
 | 7, 3rd fruit | cut a place off from the world, with everybody in it |
@@ -225,8 +130,8 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 | 9, 10th fruit | shut a world for good |
 | 10, 25th fruit | **Banchi Kaimon, the gate of ten thousand worlds:** all worlds run into this one, and only what you choose is left |
 
-- **Path: Gate.** rifts for your friends → a rift right under them → two rifts: their jutsu comes back out of the second
-- **Path: Clear sight.** it wakes by itself before an ambush → find hidden things and people → see the weak spot of somebody at the top
+- **Path: Gate.** two rifts: what goes in comes out behind them (built) → rifts for your friends → follow a teleport, and be there first
+- **Path: Clear sight.** at the third weak point their chakra stands still (built) → find hidden things and people → see the weak spot of somebody at the top
 
 
 ### Senrigan 千里眼 · the far eye
@@ -234,9 +139,9 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 | | Trunk |
 |---|---|
 | 1, birth | see a person's past and skills at a glance |
-| 2, childhood | know the next move before they make it |
-| 3, about fifteen | weaker people stop wanting to hurt you |
-| 4, a real fight or a loss | see any place on this world |
+| 2, childhood | strike where you've seen it work. The longer you've watched them, the harder |
+| 3, about fifteen | they don't want to hurt you |
+| 4, a real fight or a loss | see any place on this world, and the next two rounds |
 | 5, 1st fruit | ordinary enemies won't raise a hand against you |
 | 6, 2nd fruit | some of them stand in front of you |
 | 7, 3rd fruit | people believe what you say about somebody |
@@ -244,108 +149,11 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 | 9, 10th fruit | see what's happened anywhere since your birth |
 | 10, 25th fruit | **Zenchi, all-knowing:** you know the whole fight before it starts; nothing can hit you for three rounds |
 
-- **Path: Knowing.** one secret of anybody, every year → a traitor can't hide → show somebody else what you've seen
-- **Path: Voice.** a whole troop lays down its arms → peace talks start on your side → an enemy leader goes home
+- **Path: Knowing.** you've watched them for weeks before the fight starts (built) → one secret of anybody, every year → a traitor can't hide → show somebody else what you've seen
+- **Path: Voice.** now and then somebody lowers their weapon (built) → a whole troop lays down its arms → peace talks start on your side → an enemy leader goes home
 - **In the story:** people really do fall for Ada, relatives and Ōtsutsuki don't. Here it's a crush you can see: they blush, bring flowers and let you win. **Courting and marriage never come from it**, somebody under a spell can't say yes. Children aren't touched by it at all.
 
-## STRONG · 30 in 100
-
-### Rangan 嵐眼 · the storm
-
-| | Trunk |
-|---|---|
-| 1, birth | feel the weather, a day ahead |
-| 2, childhood | lightning without seals |
-| 3, about fifteen | wind carries you out of the way |
-| 4, a real fight or a loss | rain: lightning and water count more |
-| 5, 1st fruit | a whirlwind that holds them |
-| 6, 2nd fruit | a cloak of wind, and you fly |
-| 7, 3rd fruit | lightning every time they move |
-| 8, 5th fruit | a storm over the whole field |
-| 9, 10th fruit | hail as big as houses |
-| 10, 25th fruit | **Shin-Arashi:** a storm over a country, for three days |
-
-- **Path: Lightning.** it jumps on → nobody hit can weave seals next round → it never misses in the rain
-- **Path: Wind.** lift your side out of the way → arrows and smoke never reach you → blow a fire out, or a ship home
-
-
-### Konpakugan 魂魄眼 · souls
-
-| | Trunk |
-|---|---|
-| 1, birth | see souls, and the dead who've stayed |
-| 2, childhood | strike the soul: armour doesn't help |
-| 3, about fifteen | a dead friend takes a blow |
-| 4, a real fight or a loss | hold somebody's soul still for a round |
-| 5, 1st fruit | call one of your dead for a fight |
-| 6, 2nd fruit | walk out of your own body |
-| 7, 3rd fruit | call three of them |
-| 8, 5th fruit | nobody can die while you're looking |
-| 9, 10th fruit | speak with anybody who's dead, once a year |
-| 10, 25th fruit | **Hyakki, the night walk:** everybody who's ever fallen on this field gets up, on your side |
-
-- **Path: Strike.** takes courage as well as health → they see who they've killed → pull a second soul out of somebody who's possessed
-- **Path: Company.** your dead remember jutsu you don't → they warn you at night → one of them may rest at last, and leaves you a gift
-
-
-### Chōgan 潮眼 · the tide
-
-| | Trunk |
-|---|---|
-| 1, birth | see chakra like water in the dark |
-| 2, childhood | pull some of it out |
-| 3, about fifteen | a wave pushes them away |
-| 4, a real fight or a loss | low tide: they lose, you gain |
-| 5, 1st fruit | your chakra comes back every round |
-| 6, 2nd fruit | walk on the wave, above everything |
-| 7, 3rd fruit | lend your tide to a friend |
-| 8, 5th fruit | high and low as you like |
-| 9, 10th fruit | the tide in the blood: they can't stand up |
-| 10, 25th fruit | **Ōshio:** yours is full and theirs is empty, all of them at once |
-
-- **Path: Ebb.** what's gone stays gone for the fight → it takes their chakra mode as well → nobody can rest
-- **Path: Flood.** heals your side → a wave over the whole field → full moon: everything twice
-
-
-### Hangan 半眼 · half
-
-| | Trunk |
-|---|---|
-| 1, birth | see where anything breaks |
-| 2, childhood | cut what's left of their health in half, once |
-| 3, about fifteen | a big blow only hurts half as much |
-| 4, a real fight or a loss | halve their chakra |
-| 5, 1st fruit | halve once a round |
-| 6, 2nd fruit | halve a jutsu, and keep the other half |
-| 7, 3rd fruit | halve a troop |
-| 8, 5th fruit | everything that hurts you is halved |
-| 9, 10th fruit | half a year on a wound, half an illness |
-| 10, 25th fruit | **Hanbun:** there's only half of everything on the field, and you choose which half |
-
-- **Path: Knife.** a second cut right away → walls, gates, bridges → halve their courage
-- **Path: Share.** a friend carries the other half → split yourself in two for a round → half the price of anything
-
-
-## SMALL · 50 in 100
-
-### Kotsugan 骨眼 · bones
-
-| | Trunk |
-|---|---|
-| 1, birth | see bones and old breaks |
-| 2, childhood | needles out of the hand |
-| 3, about fifteen | armour under the skin |
-| 4, a real fight or a loss | a sword out of your arm |
-| 5, 1st fruit | **one Ash Bone:** whoever it hits is in danger of their life |
-| 6, 2nd fruit | a cage of bone |
-| 7, 3rd fruit | your bones heal in a round |
-| 8, 5th fruit | Ash Bones every round |
-| 9, 10th fruit | bones out of the ground |
-| 10, 25th fruit | **Shiroi Mori, the white wood:** a forest of bones as far as you can see |
-
-- **Path: Point.** needles go through armour → three at once → the Ash Bone can't be healed
-- **Path: Armour.** armour for a friend → who strikes you hurts their hand → you get up again once
-
+## SMALL (four times as likely)
 
 ### Kagan 花眼 · flowers
 
@@ -364,44 +172,6 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 
 - **Path: Garden.** medicine for people at home → heal blindness a little → one old injury is gone for good
 - **Path: Poison.** the pollen hurts → they can't tell friend from enemy → the thorns stay in
-
-
-### Engan 縁眼 · threads
-
-| | Trunk |
-|---|---|
-| 1, birth | see who belongs to whom, and who's lying about it |
-| 2, childhood | a chain of chakra that holds |
-| 3, about fifteen | a friend carries half of a blow |
-| 4, a real fight or a loss | what hits one hits a second |
-| 5, 1st fruit | what hits one hits their whole side |
-| 6, 2nd fruit | pull a friend to you, from anywhere |
-| 7, 3rd fruit | tie an enemy to you: what you feel, they feel |
-| 8, 5th fruit | threads over a whole army |
-| 9, 10th fruit | mend a thread that's been cut |
-| 10, 25th fruit | **Akai Ito:** every thread on the field is in your hand |
-
-- **Path: Bind.** the chain holds two → who's bound can't flee → a tailed beast holds still
-- **Path: Family.** stronger for everybody who's standing next to you → know when one of them's in danger → who's tied to you can't be turned against you
-
-
-### Shakugan 尺眼 · the measure
-
-| | Trunk |
-|---|---|
-| 1, birth | see to the horizon |
-| 2, childhood | strike from far away |
-| 3, about fifteen | always one step further off than they think |
-| 4, a real fight or a loss | throw anything to anywhere you can see |
-| 5, 1st fruit | everybody's out of reach but you |
-| 6, 2nd fruit | the space between you and a friend is gone |
-| 7, 3rd fruit | an arrow that arrives before it's shot |
-| 8, 5th fruit | nobody gets closer than you want |
-| 9, 10th fruit | a day's march is one step |
-| 10, 25th fruit | **Senri Ippo, a thousand miles in one step:** you're next to everybody at the same time |
-
-- **Path: Far.** two shots → never misses → strike something in another country
-- **Path: Near.** your side can't be surrounded → come home in an evening → bring somebody along
 
 
 ## ONLY FOR THE HEAD FAMILY
@@ -426,6 +196,8 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - **How you come to it:** only by birth, by marriage into it for your children, or by taking the seat. The forebears have a will of their own, and some of them don't like you.
 
 ## Left out
+
+- **No eyes to fill up a list (the player, 2 January).** Only the ones from the story and the few of ours that feel different in a fight. Gone: Higan, Kyomugan, Kyōgan, Mumeigan, Rangan, Konpakugan, Chōgan, Hangan, Kotsugan, Engan, Shakugan. **Sōzōgan, creation,** is the only one that may come back, if the player wants it. Rinnegan and Tenseigan are the second eye, not one of these.
 
 - A dream eye whose illusions become real: that's what the Kurama clan does. An echo eye: turned down by the player.
 

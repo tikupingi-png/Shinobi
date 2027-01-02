@@ -178,34 +178,21 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 
 So a great eye isn't one trick. It **sees** something, it has an **attack**, a **defence** or a way to move, and a **great one**. Ours are built in the same way (the player: "the ability should be pretty similar, there should be stronger ones and worse ones").
 
-**The eyes: seventeen of ours and three from the story, in four classes (suggestions)**
+**The eyes: five of ours and three from the story (the player, 2 January: no fillers)**
 
 | Eye | Like | Sees | Attack | Defence or movement | The great one |
 |---|---|---|---|---|---|
-| **DIVINE, 4 in 100** | | | | | |
+| **DIVINE** | | | | | |
 | **Shinjugan** 神樹眼, God Tree | Rinnegan | chakra like roots in the ground | roots drink chakra, and it comes back as lightning, anywhere | bark that swallows ninjutsu | Tenju Kōrin: a God Tree out of the sky, and one bolt of everything it's drunk |
 | **Jikūgan** 時空眼, space and time | Kokugan | doors, and the last ten seconds | cuts the space somebody's standing in | a step to anywhere you can see | time stands still for one round |
 | **Nichiringan** 日輪眼, sun wheel | Tenseigan | heat, through walls and lies | light as sharp as a blade | chakra mode: a golden cloak, flying, six orbs | a small sun |
-| **Higan** 否眼, no | Omnipotence | what somebody's going to do next | takes back their last healing or boost | once a round: it didn't happen | takes back a whole round |
-| **Sōzōgan** 創造眼, creation | Hagoromo | what anything's made of | makes weapons and beasts | turns a weapon to sand | builds the land anew, with you in it |
 | *Kokugan* 黒眼 | story | how much life is left | things get tiny and come down huge | shrink the jutsu that flies at you | the black cubes |
-| **GREAT, 16 in 100** | | | | | |
+| **GREAT**, each twice as likely | | | | | |
 | **Tengokugan** 天獄眼, sky prison | Rinnegan | the weight of everything | crushes with gravity | pushes everything away | pulls down a star |
-| **Kyomugan** 虚無眼, nothingness | Momoshiki | chakra, and how to take it | gives back what it's swallowed, twice as strong | absorbs every ninjutsu | nobody on the field has any chakra |
-| **Kyōgan** 鏡眼, mirror | Daemon | through masks and copies | copies the last jutsu it's seen | turns a blow back while you touch somebody | everything comes back for two rounds |
-| **Mumeigan** 無名眼, nameless | none | everybody's true name | seals one jutsu for the fight | nobody can call for help against you | seals all but one |
 | *Senrigan* 千里眼 | story | every place, and the past | finds the weak spot of anybody you've watched | nobody can surprise you | you know the whole fight before it starts |
-| *Jōgan* 浄眼 | story | chakra, weak spots, doors | strikes the one weak point | wakes up by itself before an ambush | opens a door |
-| **STRONG, 30 in 100** | | | | | |
-| **Rangan** 嵐眼, storm | Shibai | the weather, and a day ahead | lightning without seals | wind carries you | a storm over the whole country |
-| **Konpakugan** 魂魄眼, souls | Human Path | souls, and the dead who've stayed | strikes the soul, no armour helps | a dead friend takes the blow | calls three of your dead for one fight |
-| **Chōgan** 潮眼, tide | Tenseigan | chakra like water in the dark | pulls chakra out | a wave that carries everybody off | high tide: yours is full, theirs is empty |
-| **Hangan** 半眼, half | Kokugan | where anything breaks | cuts what's left of their health in half, once | every big blow only hurts half as much | everybody's halved, you too |
-| **SMALL, 50 in 100** | | | | | |
-| **Kotsugan** 骨眼, bones | Ash Bones | bones and old breaks | needles of bone | armour of bone | one Ash Bone |
+| *Jōgan* 淨眼 | story | chakra, weak spots, doors | strikes the one weak point | wakes up by itself before an ambush | opens a door |
+| **SMALL**, four times as likely | | | | | |
 | **Kagan** 花眼, flowers | God Tree | what's growing, and what's ill | pollen that makes you sleepy | heals a little every round | a field of flowers heals your whole side |
-| **Engan** 縁眼, threads | Outer Path | who's tied to whom | a chain of chakra that holds | a friend carries half of it with you | what hits one hits their whole side |
-| **Shakugan** 尺眼, the measure | Byakugan | as far as the horizon | strikes from far away | always one step further off than they think | everybody's out of reach but you |
 
 **Ten levels for every eye (the player: "there needs to be many levels")**
 
@@ -252,9 +239,9 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 - Small eyes need less practice for each level. Strong enemies of the clan have levels, too, and you can see them.
 
 - **A weak eye isn't a lost life.** The small ones grow quicker with every fruit. A small eye with five fruits beats a divine one with none.
-- **Measure for the strength:** without a fruit a small eye is worth about as much as three tomoe, a strong one as a Mangekyō, a great one as an Eternal Mangekyō, and a divine one stands above all of them. From the first fruit on even a small one is stronger than any Mangekyō, as the player asked. None of them strains or goes blind.
-- **The second eye.** It starts as a Byakugan. The sky can turn it into a Rinnegan, the moon into a Tenseigan. Some pairs fit especially well and get one joint technique: Tengokugan with Rinnegan, Nichiringan with Tenseigan, Shinjugan with Rinnegan, Chōgan with Tenseigan.
-- **One of each in a world.** If you've got the Kyōgan, nobody you meet has.
+- **Measure for the strength:** without a fruit a small eye is worth about as much as three tomoe, a great one as an Eternal Mangekyō, and a divine one stands above all of them. From the first fruit on even a small one is stronger than any Mangekyō, as the player asked. None of them strains or goes blind.
+- **The second eye.** It starts as a Byakugan. The sky can turn it into a Rinnegan, the moon into a Tenseigan. Some pairs fit especially well and get one joint technique: Tengokugan with Rinnegan, Nichiringan with Tenseigan, Shinjugan with Rinnegan.
+- **One of each in a world.** If you've got the Jōgan, nobody you meet has.
 
 **Divine techniques from the story** (these come with the tenth fruit)
 
@@ -298,12 +285,12 @@ All of them are ours, with their own names, faces and stories. Nobody's a prize:
 |---|---|---|---|---|
 | **Okinashiki** | the bamboo cutter (Okina) | head of the clan. Calm, polite, never had to raise his voice. | Shūkon | old, long white beard, horns like a crown, white and gold |
 | **Hanashiki** | the old man who made dead trees bloom | gardens lovingly, and the garden eats people | Shinjugan | about 30, pale pink hair, horns like branches |
-| **Jakushiki** | the Amanojaku, who says the opposite | the rival. Says no to everything, also to orders. | Higan | about 25, short black hair, one broken horn |
-| **Orishiki** and **Hikoshiki** | Tanabata, the weaver and the herdsman | a couple, sent to two ends of the sky. They see each other one night a year, and you can help or report them. | Engan, Jikūgan | silver hair and threads; dark skin, white hair, cloak of stars |
+| **Jakushiki** | the Amanojaku, who says the opposite | the rival. Says no to everything, also to orders. | Kokugan | about 25, short black hair, one broken horn |
+| **Orishiki** and **Hikoshiki** | Tanabata, the weaver and the herdsman | a couple, sent to two ends of the sky. They see each other one night a year, and you can help or report them. | Jōgan (she sees every door between them and isn't allowed to open one), Jikūgan | silver hair and threads; dark skin, white hair, cloak of stars |
 | **Onishiki** | the oni of Momotarō | the clan's fighter. Loves strong enemies, won't kill weak ones. | Tengokugan | a giant, red-brown, two thick horns, scars |
-| **Suzushiki** | the sparrow with the cut tongue | somebody took her voice. Talks with her hands, and knows everybody's name. | Mumeigan | about 22, brown hair, feathers, a scarf over the mouth |
-| **Miyuki** | a suitor of Princess Kaguya | the moon's last guard. Strict, and terribly bad at lying. | Kotsugan | about 28, white ponytail, armour, spear |
-| **Tama** (a suggestion) | Tamausagi, the rabbit in the moon | a girl of 15 from the moon family who was found in a village, like the player. Headband, very long white hair, pale violet eyes. **Never courtable: she's a friend, a team-mate or a little sister.** | a small one | the player's picture, `portraits/otsu-tama.webp` (the sheet says 15–16 years, so she can't be Tsukihime). Her crest, a crescent with an eye, would suit the moon family |
+| **Suzushiki** | the sparrow with the cut tongue | somebody took her voice. Talks with her hands, and knows everybody's name. | Senrigan | about 22, brown hair, feathers, a scarf over the mouth |
+| **Miyuki** | a suitor of Princess Kaguya | the moon's last guard. Strict, and terribly bad at lying. | Nichiringan | about 28, white ponytail, armour, spear |
+| **Tama** (a suggestion) | Tamausagi, the rabbit in the moon | a girl of 15 from the moon family who was found in a village, like the player. Headband, very long white hair, pale violet eyes. **Never courtable: she's a friend, a team-mate or a little sister.** | Kagan | the player's picture, `portraits/otsu-tama.webp` (the sheet says 15–16 years, so she can't be Tsukihime). Her crest, a crescent with an eye, would suit the moon family |
 
 Looks of the others: Tsukihime a grown woman with long pale blue hair in a bun with two pins, flat horns like a headband, a crescent on her forehead, ringed eyes, white robe with a tomoe (the player's picture, `portraits/otsu-tsukihime.webp`; fan art signed Kuniriri, the name stays on it). Akane tanned, red-brown hair, headscarf, no horns. Hoshimaru messy dark blue hair, gold earrings, horns like a fork. Shirogane short silver hair, a scar over one eye, horns filed down. Lady Kasa about 30, pale blue hair tied back, two brown horns, a red third eye, white robe with a violet sash (the player's picture, `portraits/otsu-kasa.webp`).
 
@@ -419,7 +406,7 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 ## What stays out
 
-- From Boruto only what belongs to this clan: Shibai, Momoshiki, Kinshiki and the divine techniques. Ada, Daemon, Code and Koji Kashin show where a technique is known from, they don't appear. Isshiki's power is in, he himself isn't. No Boruto villagers, no Kara, no Kāma, no machines.
+- From Boruto only what belongs to this clan: Shibai, Momoshiki, Kinshiki and the divine techniques. Ada, Daemon, Code and Koji Kashin show where a technique is known from, they don't appear. Isshiki's power is in, he himself isn't. The same goes for the Senrigan and the Jōgan: you can be born with them, nobody from Boruto comes along. No Boruto villagers, no Kara, no Kāma, no machines.
 - No space ships, no science, nothing modern. The Earth is ours, but the time is the shinobi’s.
 - No life in the time of Indra and Ashura (decided by the player).
 - Madara, Hashirama, Sasuke and Naruto stay the reincarnations. The player's soul is what the Sage spilled when he poured.
@@ -437,4 +424,5 @@ Be born an Ōtsutsuki, once for each branch and each way. Two lives that reach t
 - **Clues** (`CLUES`): eight, from different places. Three of them, at least two years apart, the third from twelve on; the truth from fourteen on. A new clue is one entry.
 - **Shūkon** only for foundlings (one in five) and their heirs, beside the eye, not instead of it.
 - **An eye** is one entry in `EYES` (texts, grade, weight, paths), `BTN`, `USE` and `SIGHT`, and a picture `godeyes/<id>.webp`.
+- **The two from the story** (`jogan`, `senri`) have small scenes of their own outside fights (`TALES`, each once in a life, at least three years apart, `S.ot.n`). People are taken with whoever has the Senrigan: flowers and red faces from eighteen on, never courting, marriage or children. Their pictures are drawn by `tools/story-eyes.cjs`, the other six are the player's.
 - **Playable:** choose Ōtsutsuki and Konoha, play to fourteen, read the stone, win a fight against somebody stronger from sixteen on, choose a path, use all the buttons, reload, go on as an heir.

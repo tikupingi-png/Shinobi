@@ -1,3 +1,8 @@
+## Two eyes from the story
+- 👁️ **Jōgan, the pure eye.** Light blue with black round it. You see where somebody's weak, and every weak point you find makes the next one easier. Blows go into a rift in the air, and the ground opens under their feet. When you're nearly beaten, it wakes up by itself.
+- 🔭 **Senrigan, a thousand miles** (the one Ada has). You see every place and everybody's past. The longer you've watched somebody, the harder you hit. Nobody really wants to hurt you, not even your enemies, and that isn't always nice: seven small scenes for the two of them.
+- There are eight eyes now. Twelve more that were only planned to fill up the list are out of the plan.
+
 ## More hair
 - 💇 **25 hairstyles instead of 9**, the ones from Blood Domain: messy, curls, afro, locs, top knot, half up, waves, straight fringe, two tails, one or two plaits, a crest, shaved sides and more.
 - 🎨 22 colours instead of 14, and **a second colour**: as a streak or at the tips.
