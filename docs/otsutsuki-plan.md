@@ -59,6 +59,44 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 - **Chosen how:** it's dealt at birth by the spin together with the branch, and a spin can change it. The code lets you pick.
 - **Heirs:** a child is born where you are then.
 
+## Always in twos, and the ranks (the player, 2 January)
+
+- **Two are sent to every star.** The lower one is meant to feed the tree, the higher one watches and eats the fruit (canon). Whoever is higher is never sacrificed.
+- **At birth** you're dealt a place. Born low: nobody tells you what you're for, you find out. Born high: they tell you early, and the other one is the only friend you have.
+- **Ways out:** climb above your partner, feed them, feed yourself, plant nothing, or run away together. Running away is how you end up stranded on the Earth.
+
+**Every rank brings something of its own** (the names are ours, the powers are canon):
+
+| Rank | How you get there | What it brings |
+|---|---|---|
+| 1 芽 The bud | birth | flying, Byakugan, drinking chakra (Thirst) |
+| 2 枝 The branch | your first star | hair needles, the door (Yomotsu Hirasaka) |
+| 3 幹 The trunk | a harvest, or a duel for somebody’s place | All-Killing Ash Bones, Eighty Gods Vacuum Attack |
+| 4 冠 The crown | several stars, and the others agree | Rinnegan. Nobody may choose you for the tree any more. |
+| 5 神 The divine | what Shibai did | **one** divine technique (Shinjutsu) |
+
+The moon's people have got ranks of their own, without harvests: guard, puppeteer, keeper of the vessel (Tenseigan), Hamura's voice. They never get a divine technique.
+
+**Divine techniques.** In the story they come from Shibai. You get one in a life, and which one depends on how you've lived. None of them may be "you win".
+
+| Technique | Known from | In the game | The price |
+|---|---|---|---|
+| Reflection | Daemon | once in a fight, a whole attack goes back to whoever did it | only while you touch somebody or something, and you can't strike yourself in that round |
+| The far eye (Senrigan) | Ada | you see what anybody did since you were born: secrets, traitors, where somebody is | you can't stop seeing. Your own family, too |
+| Enchantment | Ada | people do what you ask, and ordinary enemies don't attack | not for relatives and Ōtsutsuki. Nobody's ever honest with you again. **Never used for love or marriage.** |
+| The black bands | Code | you're there at once, and so is who you bring | the bands stay, and somebody can use them back |
+| Seeing through time | Koji Kashin | once a year you see how a decision ends before you take it | one of the things you see always happens |
+| Storm | Shibai | the sky obeys: a field battle is decided | it doesn't ask who's standing there |
+| Omnipotence | Shibai | **once in a life** something in the world has been different all along | everybody believes it, except you |
+
+## The black star: where the clan lives (the player, 2 January)
+
+- In the middle of all the stars there's a hole that swallows light. That's our galaxy's black hole, and the clan's seat stands on its edge. In the game they call it the black star, nobody says "galaxy".
+- **Time runs slowly there.** One year at the edge is five on the Earth. Every visit costs you the people you left behind, and that's the real price of a rank.
+- **What's there:** the hall where the pairs are put together, the market where stars are given out, the trunk of the first tree, and the empty robe that Shibai left when he didn't need a body any more.
+- **Who's there:** Momoshiki and Kinshiki as a pair (Kinshiki is the lower one, and knows it), and others of our own. Nobody's friendly for nothing.
+- **What you can do:** ask for a star, change your partner, fight for a rank, steal a seed, speak for the Earth, or break with them all.
+
 ## Coming down: territory in the Warring States (the player, 2 January)
 
 Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src/gmap.js): no land, no seat, no clan wars. That changes for lives in the Warring States.
@@ -107,7 +145,8 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 | Step | What | Size |
 |---|---|---|
 | 1 | **The clan on the Earth (stranded).** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
-| 2 | **The wanderer.** A life without a village: the door, the moon, the red star and the heavy star, harvest or spare, coming down to the Earth. | very big |
+| 2 | **The wanderer.** A life without a village: the partner, the door, ranks 1 to 3, the moon, the red star and the heavy star, harvest or spare, coming down to the Earth. | very big |
+| 2b | **The black star.** The clan's seat, ranks 4 and 5, the divine techniques, Momoshiki. | big |
 | 3 | **The moon's road.** Several chapters in the castle replace the pop-up: the puppets that still lay the table, the war between two families, the Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
 | 4 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. | big, text is drafted |
 | 5 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
@@ -116,7 +155,7 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 ## What stays out
 
-- **Open:** does Momoshiki appear himself? The game has no Boruto characters so far (the player's rule). The sky branch works without him, too. No Isshiki and no Kāma either way.
+- From Boruto only what belongs to this clan: Shibai, Momoshiki, Kinshiki and the divine techniques. Ada, Daemon, Code and Koji Kashin show where a technique is known from, they don't appear. No Boruto villagers, no Kara, no Isshiki, no Kāma, no machines.
 - No space ships, no science, nothing modern. The Earth is ours, but the time is the shinobi’s.
 - No life in the time of Indra and Ashura (decided by the player).
 - Madara, Hashirama, Sasuke and Naruto stay the reincarnations. The player's soul is what the Sage spilled when he poured.
