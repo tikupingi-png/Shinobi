@@ -149,21 +149,21 @@ So a great eye isn't one trick. It **sees** something, it has an **attack**, a *
 
 **Ten levels for every eye (the player: "there needs to be many levels")**
 
-Every level adds a ring to the pattern of the eye, so you can see how far somebody is. (In the story Isshiki's eye gets more spokes in the same way.)
+Every level adds a ring to the pattern of the eye, so you can see how far somebody is. (The player named Isshiki's eye as the model. In the story the Kokugan gains more spokes as it develops, much like the tomoe of a Sharingan; that's seen with Kawaki, who has it from Isshiki.)
 
-| Level | How you get there | What's new | Example: Nichiringan, the sun |
-|---|---|---|---|
-| 1 | birth | it **sees** | you see warmth through a wall |
-| 2 | childhood, a first time that scares you | the **attack**, small | a spark of light that burns |
-| 3 | from about fifteen, training | the **defence** | a flash that blinds them, and you're gone |
-| 4 | a real fight, or a loss | all three at double strength. The most you can reach without a fruit. | a blade of light |
-| 5 | 1st fruit | the **great one**. Stronger than any Mangekyō. | a small sun |
-| 6 | 2nd fruit | a **chakra mode** of its own | a golden cloak, and you fly |
-| 7 | 3rd fruit | the third eye on the forehead, and a **joint jutsu** with the second eye | sun and moon at once: an eclipse |
-| 8 | 5th fruit | **the full Shinjutsu**: attack and defence every round, without a limit | it doesn't get dark where you are |
-| 9 | 10th fruit | a **second Shinjutsu**, one of the clan's old ones | Shibai's storm as well |
-| 10 | 25th fruit | it works on a **whole country** instead of one enemy | day and night happen when you say so |
-| beyond | 50th fruit | you can **ascend** | the eye stays behind, in the coat |
+| Level | How you get there | What's new | Example: Nichiringan, the sun | Model: Kokugan, Isshiki |
+|---|---|---|---| --- |
+| 1 | birth | it **sees** | you see warmth through a wall | you see how long somebody's got left, as a flame |
+| 2 | childhood, a first time that scares you | the **attack**, small | a spark of light that burns | small things shrink: a kunai, a stone |
+| 3 | from about fifteen, training | the **defence** | a flash that blinds them, and you're gone | shrink yourself, and the blow goes over you |
+| 4 | a real fight, or a loss | all three at double strength. The most you can reach without a fruit. | a blade of light | shrink a fireball in mid-air |
+| 5 | 1st fruit | the **great one**. Stronger than any Mangekyō. | a small sun | **Daikokuten:** what you've shrunk waits in a place without time, and falls down full size |
+| 6 | 2nd fruit | a **chakra mode** of its own | a golden cloak, and you fly | black rods and cubes, wherever you look |
+| 7 | 3rd fruit | the third eye on the forehead, and a **joint jutsu** with the second eye | sun and moon at once: an eclipse | a door to your own world, and you take the enemy along |
+| 8 | 5th fruit | **the full Shinjutsu**: attack and defence every round, without a limit | it doesn't get dark where you are | shrink and drop every round, as many as you like |
+| 9 | 10th fruit | a **second Shinjutsu**, one of the clan's old ones | Shibai's storm as well | a second Shinjutsu |
+| 10 | 25th fruit | it works on a **whole country** instead of one enemy | day and night happen when you say so | a house, a wall, a whole fortress fits in your pocket |
+| beyond | 50th fruit | you can **ascend** | the eye stays behind, in the coat | the eye stays behind, in the coat |
 
 - Levels 1 to 4 come through your life and training, so everybody's got something to do before the first fruit.
 - Between two levels the eye also gets better with practice, a little every year, like other jutsu.
