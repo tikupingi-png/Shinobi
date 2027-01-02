@@ -69,19 +69,19 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 
 | Rank | How you get there | What it brings |
 |---|---|---|
-| 1 芽 The bud | birth | flying, Byakugan, drinking chakra (Thirst) |
+| 1 芽 The bud | birth | **an eye of your own**, flying, drinking chakra (Thirst) |
 | 2 枝 The branch | your first star | hair needles, the door (Yomotsu Hirasaka) |
 | 3 幹 The trunk | a harvest, or a duel for somebody’s place | All-Killing Ash Bones, Eighty Gods Vacuum Attack |
 | 4 冠 The crown | several stars, and the others agree | Rinnegan. Nobody may choose you for the tree any more. |
-| 5 神 The divine | maxed out | **an eye of your own**, and the divine technique (Shinjutsu) in it |
+| 5 神 The divine | maxed out | the full divine technique (Shinjutsu) of your eye |
 
 The moon's people have got ranks of their own, without harvests: guard, puppeteer, keeper of the vessel (Tenseigan), Hamura's voice. At the top they get a divine technique, too.
 
 **Divine techniques (Shinjutsu). The player: "Every Otsutsuki should have their own, if they're maxed out."**
 
 - **Everybody at the top has one, and it's only theirs.** That goes for you, for both branches, and for the others of the clan. In one world no technique exists twice.
-- **It grows out of your life**, like a Mangekyō does out of a loss. Four things count: what you did with the stars (harvested, spared, stayed), who you lost or fed to the tree, how you fight, and what you lied about the most. You don't pick from a list, you find out.
-- **It isn't inherited.** Your child has to become somebody of their own first.
+- **The eye is there from birth, the full Shinjutsu isn't.** What you've done with your life decides what the great one of your eye turns into: the stars you harvested or spared, who you lost, how you fight.
+- **It isn't inherited.** Your child is born with a different eye.
 - **You give it its name.**
 - **Much stronger than a Mangekyō, and nearly free (the player):** "it cannot be like Mangekyou Sharingan abilities. Needs to be stronger. And basically didn't have that much cost to use it."
   - A Mangekyō power is a jutsu: one blow, then eye strain and waiting. A Shinjutsu is a **law**: one thing in the world works differently for you, all the time.
@@ -91,10 +91,20 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 
 **Every Shinjutsu lives in an eye of its own (the player, 2 January: "they should be different dojutsu")**
 
-- At the top, one of your eyes changes into a dōjutsu nobody else has. The other one stays what it was (Rinnegan, Tenseigan or Byakugan), as with Isshiki and Ada.
-- **Each eye has three abilities:** the *sight* (always on), the *law* (the Shinjutsu, every round if you like), and the *great one* (once in a fight).
+- **You're born with it (the player: "you start with the dojutsu").** One eye is your own dōjutsu, dealt by the spin, and nobody else in this world has it. The other one is a Byakugan, and can become a Rinnegan or a Tenseigan.
+- **Each eye has three abilities, and they open one after the other:** the *sight* from birth, always on. The *law* is small at first (once in a fight, and weaker), and every round when you're maxed out. The *great one* needs a fruit.
 - Nobody can take it. Out of your head it's an ordinary white eye.
 - Every eye needs a picture of its own ("One pair, one pattern"). Opening animations are Codex's work.
+
+**The chakra fruit (the player: "just get insane boost when you eat a chakra fruit")**
+
+- **The biggest jump in the whole game.** Training makes you a little better every year. A fruit makes you somebody else in one night: health, chakra and damage far above any Kage, a new look (horns, a white robe, a mark on the forehead), and your eye opens one step further.
+- **First fruit:** the law works every round, and the great one opens. **Second:** everything about twice as strong, and the third eye on the forehead. **Third:** maxed out. There's no fourth.
+- **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
+- **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
+- **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
+- **You can go without.** A life with no fruit at all is possible and gets its own ending. It's weaker, and there's nobody missing at the table.
+- **Who else eats:** a fruit can be stolen, shared with the partner or given to a child. In your hand it lasts a year.
 
 **Sixteen of ours (suggestions)**
 
