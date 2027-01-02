@@ -58,6 +58,7 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 
 ## Released so far (titles, newest first)
 
+- Spin for what you're born with
 - Every quest asks who you are first
 - Hyūga and puppet users fight by their own rules
 - The clans choose a Kage
@@ -207,4 +208,3 @@ A Yotsuki, Fugaku Uchiha, Gaara Kazekage, Hanzo Ame, Hashirama Senju, Hinata Hyu
 - v0.5.136 — Tile wars, part 4: compound economy, spy network, battlefield names
 - v0.5.135 — Tile wars, part 3: The Third at the River
 - v0.5.134 — Tile wars, part 2: terrain, seasons, supply lines, battle scars, tile history
-- v0.5.133 — Founding era map polish & founded-village territory rendering

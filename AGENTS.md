@@ -44,4 +44,6 @@ For the plan of the clans of a village and their affairs, read [Clan politics](d
 
 For who may play a chapter or an event (age, rank, village, acquaintance), read "Who may walk into a story" in the [quest standard](docs/quest-standard.md). A new book or event needs a row in `src/doors.js`.
 
+For the spin at the start of a life, the chakra paper, the code and the hook for its animation, read [What you're born with](docs/spin.md).
+
 **Before suggesting anything new** (an event, a story, a feature), check whether it exists: read [What is in the game](docs/what-is-in-the-game.md) and run `python3 tools/whats-in.py word`. The player has asked for this. Rewrite the list with `python3 tools/whats-in.py` in every release.

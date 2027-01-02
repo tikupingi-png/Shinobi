@@ -3,7 +3,7 @@ const withPage=require('./cine-render');
 const fail=m=>{throw Error('SMOKE-EYEFX FAIL: '+m)};
 withPage(async (p,errs)=>{
  const out=process.env.EFX_OUT;
- await p.evaluate(()=>{localStorage.clear();window.SL_DEBUG=true;});await p.fill('#c-name','Aoi');await p.selectOption('#c-clan','clan_uchiha');await p.click('#c-go');await p.waitForTimeout(200);
+ await p.evaluate(()=>{localStorage.clear();localStorage.setItem('shindaiSpin_v1','{"god":1}');});await p.reload();await p.waitForTimeout(600);await p.evaluate(()=>{window.SL_DEBUG=true;});await p.fill('#c-name','Aoi');await p.selectOption('#c-clan','clan_uchiha');await p.click('#c-go');await p.waitForTimeout(200);
  const n=await p.evaluate(()=>{let k=0;for(const e of ['s0','s1','s2','s3','byakugan','tenseigan','rinnegan','rinne','ketsuryugan'].concat(ShinobiLife.mku.setIds,ShinobiLife.mku.setIds.map(x=>x+'+ems')))for(const j of [undefined,'','flames','moon','giant'])for(const t of [0,.2,.8,1.1,2,4]){const c=document.createElement('canvas');c.width=195;c.height=420;EYEFX.draw(c.getContext('2d'),195,420,{eye:e,jutsu:j,blood:1},t);if(t===2&&!j){const d=c.getContext('2d').getImageData(0,0,195,420).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];if(s<50000)throw Error('nothing to see: '+e);}k++;}return k;});
  const missing=await p.evaluate(async()=>{const o=[];for(const f of new Set(Object.values(EYEFX.JUTSU))){if(EYEFX.procedural.includes(f)){
    const cv=document.createElement('canvas');cv.width=240;cv.height=390;

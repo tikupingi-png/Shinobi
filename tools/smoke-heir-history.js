@@ -13,7 +13,7 @@ async function open(b){const pg=await b.newPage({viewport:{width:390,height:844}
 async function dismiss(pg){const seen=[];for(let i=0;i<30;i++){if(!(await pg.$('#modal.on'))||!await pg.evaluate(()=>ShinobiLife.state()?.alive))break;seen.push((await pg.$eval('#mbox',e=>e.innerText)).replace(/\n/g,' | '));
   let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}
   if(!btn)break;await btn.evaluate(b=>b.click()).catch(()=>{});await pg.waitForTimeout(10);}return seen;}
-async function newLife(pg,name){await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(200);
+async function newLife(pg,name){await pg.evaluate(()=>{localStorage.clear();localStorage.setItem('shindaiSpin_v1','{"god":1}');});await pg.reload();await pg.waitForTimeout(200);
   await pg.fill('#c-name',name);await pg.selectOption('#c-clan','clan_hyuga');await pg.selectOption('#c-era','found');await pg.click('#c-go');await pg.waitForTimeout(250);await dismiss(pg);}
 const snap=pg=>pg.evaluate(()=>{const S=ShinobiLife.state(),w=S.wh&&S.wh.vil&&S.wh.vil[S.village];return {y:ShinobiLife.curYear(),alive:S.alive,gen:S.gen,rank:S.rank,seat:S.pol&&S.pol.seat||null,
   line:w?w.line.map(e=>({t:e.t,n:e.n,num:e.num,from:e.from,to:e.to,player:!!e.player})):null,log:S.log.map(e=>e.t),world:ShinobiLife.worldLines(ShinobiLife.curYear()),met:Object.keys(S.npc||{}).filter(k=>S.npc[k].mt),kids:S.kids.filter(k=>k.alive).map(k=>({id:k.id,age:k.age}))};});

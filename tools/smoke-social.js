@@ -37,7 +37,7 @@ console.log('marriage alliance: married '+S.partner.name+' (in family tree): OK'
 const sib=S.family.find(f=>f.sib&&f.alive);if(sib){sib.age=Math.max(sib.age,20);X.alliance('clan_nara');if(!sib.spouse)fail('sibling alliance spouse missing');console.log('second alliance: '+sib.name+' married '+sib.spouse.name+': OK');}
 if(!pw){console.log('SMOKE-SOCIAL OK (no browser)');process.exit(0);}
 (async()=>{const b=await pw.chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
+  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>{localStorage.clear();localStorage.setItem('shindaiSpin_v1','{"god":1}');});await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_uchiha');await pg.click('#c-go');await pg.waitForTimeout(200);
   const dismiss=async()=>{for(let i=0;i<40;i++){if(!(await pg.$('#modal.on')))break;let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(50);}};
   await dismiss();for(let i=0;i<14;i++){await pg.click('#age-btn');await pg.waitForTimeout(40);await dismiss();}

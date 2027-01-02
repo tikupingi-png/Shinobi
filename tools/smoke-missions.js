@@ -6,7 +6,7 @@ if(!pw)fail('playwright not found');
 (async()=>{
   const b=await pw.chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
+  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>{localStorage.clear();localStorage.setItem('shindaiSpin_v1','{"god":1}');});await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_hyuga');await pg.click('#c-go');await pg.waitForTimeout(300);
   const modalText=async()=>(await pg.$('#modal.on'))?await pg.$eval('#mbox',e=>e.innerText):'';
   const dismiss=async()=>{const seen=[];for(let i=0;i<30;i++){if(!(await pg.$('#modal.on')))break;seen.push((await modalText()).slice(0,60).replace(/\n/g,' | '));
@@ -56,7 +56,7 @@ if(!pw)fail('playwright not found');
 (async()=>{
   const b=await pw.chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.dismiss().catch(()=>{}));
-  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
+  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>{localStorage.clear();localStorage.setItem('shindaiSpin_v1','{"god":1}');});await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_hyuga');await pg.click('#c-go');await pg.waitForTimeout(300);
   const dismiss=async()=>{for(let i=0;i<30;i++){if(!(await pg.$('#modal.on')))break;
     let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}

@@ -6,7 +6,7 @@ if(!pw)fail('playwright not found');
 (async()=>{
   const b=await pw.chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
-  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
+  await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>{localStorage.clear();localStorage.setItem('shindaiSpin_v1','{"god":1}');});await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_uchiha');await pg.click('#c-go');await pg.waitForTimeout(300);
   const modalText=async()=>(await pg.$('#modal.on'))?await pg.$eval('#mbox',e=>e.innerText):'';
   const dismiss=async()=>{for(let i=0;i<40;i++){if(!(await pg.$('#modal.on')))break;

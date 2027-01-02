@@ -1,3 +1,11 @@
+## Spin for what you're born with
+- 🎲 **A new life deals you a clan.** You get three spins: for another clan, for **famous parents** (Minato and Kushina, Fugaku and Mikoto, Madara and others), or for **what sleeps in you**: a deep well of chakra, quick hands, sharp ears, a hard head, or a tailed beast.
+- The better your last life was, the more spins you get: up to three more.
+- All the chances are on the page. You never get the same thing twice in a row, and a reload is no free spin.
+- 📄 **The chakra paper.** At three you hold it for the first time: it shows your nature, and what's asleep in your blood. Spins you've saved can change both.
+- 🔑 The code from Blood Domain works here too. With it you choose everything yourself, like before.
+- Children who carry on a family don't spin, and lives you've already begun stay as they are.
+
 ## Every quest asks who you are first
 - 🚪 All 430 chapters of the 44 character books, all historical events and what comes after them now check **your age, your rank, your village and whether you know the person**. Before, most of them only checked the year.
 - At eight you're no longer in the middle of Orochimaru's escape. You hear about it in the morning, like everybody else. His pupils, friends of the family and clan members may see more, and earlier.
