@@ -87,19 +87,18 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   - A Mangekyō power is a jutsu: one blow, then eye strain and waiting. A Shinjutsu is a **law**: one thing in the world works differently for you, all the time.
   - No seals, no strain, no years of life, hardly any chakra. The only thing that holds it back is **what it can't do**, as with Isshiki (can't shrink anything alive) and Daemon (has to touch somebody).
   - Ordinary shinobi can't stand up to it, and that's right. Somebody else at the top can, because they've got a law of their own. So the hard fights at that height are law against law.
-- All sixteen of ours for the first release.
 
 **Every Shinjutsu lives in an eye of its own (the player, 2 January: "they should be different dojutsu")**
 
 - **You're born with it (the player: "you start with the dojutsu").** One eye is your own dōjutsu, dealt by the spin, and nobody else in this world has it. The other one is a Byakugan, and can become a Rinnegan or a Tenseigan.
-- **Each eye has three abilities, and they open one after the other:** the *sight* from birth, always on. The *law* is small at first (once in a fight, and weaker), and every round when you're maxed out. The *great one* needs a fruit.
+- **Each eye has four abilities, and they open one after the other:** what it *sees* from birth, the *attack* as a child, the *defence* at fifteen, and the *great one* with the first fruit. All four get stronger with every fruit.
 - Nobody can take it. Out of your head it's an ordinary white eye.
 - Every eye needs a picture of its own ("One pair, one pattern"). Opening animations are Codex's work.
 
 **The chakra fruit (the player: "just get insane boost when you eat a chakra fruit")**
 
 - **The biggest jump in the whole game.** Training makes you a little better every year. A fruit makes you somebody else in one night: health, chakra and damage far above any Kage, a new look (horns, a white robe, a mark on the forehead), and your eye opens one step further.
-- **First fruit:** the law works every round, and the great one opens. **Second:** everything about twice as strong, and the third eye on the forehead. **Third:** the third eye opens all the way, and the law works every round without a limit.
+- **First fruit:** the great one opens. **Second:** everything about twice as strong, and the third eye on the forehead. **Third:** the third eye opens all the way.
 - **There's no upper limit (the player: Shibai ate about fifty, and ascended).** From the fourth on every fruit still makes you stronger, and takes something that makes you a person: you stop sleeping, food has no taste, you don't feel the cold, you forget a name.
   | Fruits | What you are |
   |---|---|
@@ -115,28 +114,52 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 - **You can go without.** A life with no fruit at all is possible and gets its own ending. It's weaker, and there's nobody missing at the table.
 - **Who else eats:** a fruit can be stolen, shared with the partner or given to a child. In your hand it lasts a year.
 
-**Sixteen of ours (suggestions)**
+**What the great eyes have in common** (looked up, 2 January)
 
-| Eye | Looks like | Sight | Law | The great one | Can't |
+| Eye | Sees | Does |
+|---|---|---|
+| Rinnegan | chakra, barriers, through the eyes of its creatures | push and pull, absorb, summon, take souls, raise the dead, every nature |
+| Tenseigan | like the Byakugan | push and pull, a chakra mode with Truth-Seeking Balls, a golem, moves the moon |
+| Senrigan (Ada) | every place, and the past back to your birth | nothing in a fight |
+| Jōgan | chakra, weak spots, doors between worlds before they open | opens doors, wakes up by itself when there's danger |
+| Kokugan (Isshiki) | how much life is left in somebody | shrinks things, keeps them in a place without time, black cubes, a door |
+
+So a great eye isn't one trick. It **sees** something, it has an **attack**, a **defence** or a way to move, and a **great one**. Ours are built in the same way (the player: "the ability should be pretty similar, there should be stronger ones and worse ones").
+
+**The eyes: sixteen of ours and three from the story, in four classes (suggestions)**
+
+| Eye | Like | Sees | Attack | Defence or movement | The great one |
 |---|---|---|---|---|---|
-| **Hangan** 半眼, half | iris half gold, half black | the exact half of everything: where it breaks | what you look at is only half as much: health, chakra, a wall | half the battlefield is gone | never gets to nothing, the last bit is by hand |
-| **Mumeigan** 無名眼, nameless | white, writing that fades | the true name of everybody, under every mask | a jutsu you've heard called out loses its name: nobody can do it any more | take a person's name: for the rest of the fight their own side doesn't know them | not what you haven't heard |
-| **Shakugan** 尺眼, the measure | fine rings, like a ruler | how far away anything is, and how long it needs | no blow gets to you, your hand gets everywhere | everybody's next to you, or nobody is | only what you can see |
-| **Chōdōgan** 重瞳眼, two pupils | two pupils in one eye | the weight of things, and of a guilty conscience | a fist weighs as much as a feather, a feather as much as a house | the sky comes down for a moment | one thing at a time |
-| **Shugan** 主眼, the owner | a red seal stamp | who anything belongs to, and who it was stolen from | what you've touched is yours: a sword, a fireball, the cloak of a beast | everything that's been thrown in this fight is yours | never a person |
-| **Higan** 否眼, no | a red spider lily | what somebody's going to do next | once in a round you say no, and it didn't happen | no to a whole round | only what you've seen |
-| **Kaigan** 廻眼, the orbit | a dot with a ring, and small moons | everything that's moving, behind you, too | what flies at you goes round you, and comes out when you like | the enemy goes round you | not fists and blades |
-| **Kagan** 花眼, the gardener | petals round a green pupil | what's growing, what's ill, who's expecting | jutsu that touch you turn into flowers, the fruit heals you and stays | a God Tree for one fight | steel doesn't bloom |
-| **Chōgan** 潮眼, the tide | a moon that gets full and thin during the day | everybody's chakra, like water in the dark | everybody's chakra goes out and comes in as you want | low tide: nobody has any | yours goes with it, but less |
-| **Seigan** 星眼, the stars | a night sky, one point for every star you've been to | all the places you've been | there's one of you for every star, and all of them are real | they all strike at once | who's stayed at home is alone |
-| **Nenringan** 年輪眼, the rings | the rings of a tree | everybody's age, and how much is left | who you touch is six, or ninety | the whole battlefield gets old: swords rust, walls fall | you have to touch. It goes away afterwards |
-| **Myōgan** 明眼, tomorrow | a line of light, like just before sunrise | the next day, blurred | nothing hurts you today | the enemy gets everything you've put off | a tenth of it comes tomorrow |
-| **Mokugan** 黙眼, silence | a closed lid painted on an open eye | every whisper, as if it were written down | where you look, nobody can weave a seal or say a word | total silence: no jutsu on either side, only fists | taijutsu |
-| **Engan** 縁眼, the thread | red threads round the pupil | who's tied to whom, who loves, who lies | what happens to one of them happens to all who belong to them | cut one thread: two people are strangers | your own threads are in there as well |
-| **Mongan** 門眼, the doors | a narrow door of light | every hidden way, every room behind a wall | everything's a door: their blow comes out behind their own back | the enemy steps out on another star | only two doors at once |
-| **Shigan** 止眼, standing still | a pupil that never moves | the slowest thing in any movement | what you look at stands still: an arrow, a river, a person | everything stands still, except you | until you blink |
+| **DIVINE, 4 in 100** | | | | | |
+| **Shinjugan** 神樹眼, God Tree | Rinnegan | chakra in everything that grows | roots that drink chakra | walls of wood that swallow ninjutsu | a whole God Tree: everybody it catches feeds you |
+| **Jikūgan** 時空眼, space and time | Kokugan | doors, and the last ten seconds | cuts the space somebody's standing in | a step to anywhere you can see | time stands still for one round |
+| **Nichiringan** 日輪眼, sun wheel | Tenseigan | heat, through walls and lies | light as sharp as a blade | chakra mode: a golden cloak, flying, six orbs | a small sun |
+| **Higan** 否眼, no | Omnipotence | what somebody's going to do next | takes back their last healing or boost | once a round: it didn't happen | takes back a whole round |
+| *Kokugan* 黒眼 | story | how much life is left | things get tiny and come down huge | shrink the jutsu that flies at you | the black cubes |
+| **GREAT, 16 in 100** | | | | | |
+| **Tengokugan** 天獄眼, sky prison | Rinnegan | the weight of everything | crushes with gravity | pushes everything away | pulls down a star |
+| **Kyomugan** 虚無眼, nothingness | Momoshiki | chakra, and how to take it | gives back what it's swallowed, twice as strong | absorbs every ninjutsu | nobody on the field has any chakra |
+| **Kyōgan** 鏡眼, mirror | Daemon | through masks and copies | copies the last jutsu it's seen | turns a blow back while you touch somebody | everything comes back for two rounds |
+| **Mumeigan** 無名眼, nameless | none | everybody's true name | seals one jutsu for the fight | nobody can call for help against you | seals all but one |
+| *Senrigan* 千里眼 | story | every place, and the past | finds the weak spot of anybody you've watched | nobody can surprise you | you know the whole fight before it starts |
+| **STRONG, 30 in 100** | | | | | |
+| **Rangan** 嵐眼, storm | Shibai | the weather, and a day ahead | lightning without seals | wind carries you | a storm over the whole country |
+| **Konpakugan** 魂魄眼, souls | Human Path | souls, and the dead who've stayed | strikes the soul, no armour helps | a dead friend takes the blow | calls three of your dead for one fight |
+| **Chōgan** 潮眼, tide | Tenseigan | chakra like water in the dark | pulls chakra out | a wave that carries everybody off | high tide: yours is full, theirs is empty |
+| **Hangan** 半眼, half | Kokugan | where anything breaks | cuts what's left of their health in half, once | every big blow only hurts half as much | everybody's halved, you too |
+| *Jōgan* 浄眼 | story | chakra, weak spots, doors | strikes the one weak point | wakes up by itself before an ambush | opens a door |
+| **SMALL, 50 in 100** | | | | | |
+| **Kotsugan** 骨眼, bones | Ash Bones | bones and old breaks | needles of bone | armour of bone | one Ash Bone |
+| **Kagan** 花眼, flowers | God Tree | what's growing, and what's ill | pollen that makes you sleepy | heals a little every round | a field of flowers heals your whole side |
+| **Engan** 縁眼, threads | Outer Path | who's tied to whom | a chain of chakra that holds | a friend carries half of it with you | what hits one hits their whole side |
+| **Shakugan** 尺眼, the measure | Byakugan | as far as the horizon | strikes from far away | always one step further off than they think | everybody's out of reach but you |
 
-**From the story**
+- **A weak eye isn't a lost life.** The small ones grow quicker with every fruit. A small eye with five fruits beats a divine one with none.
+- **Measure for the strength:** without a fruit a small eye is worth about as much as three tomoe, a strong one as a Mangekyō, a great one as an Eternal Mangekyō, and a divine one stands above all of them. From the first fruit on even a small one is stronger than any Mangekyō, as the player asked. None of them strains or goes blind.
+- **The second eye.** It starts as a Byakugan. The sky can turn it into a Rinnegan, the moon into a Tenseigan. Some pairs fit especially well and get one joint technique: Tengokugan with Rinnegan, Nichiringan with Tenseigan, Shinjugan with Rinnegan, Chōgan with Tenseigan.
+- **One of each in a world.** If you've got the Kyōgan, nobody you meet has.
+
+**Divine techniques from the story** (these come with the tenth fruit)
 
 | Name | Whose eye | The law | What it can't do |
 |---|---|---|---|
