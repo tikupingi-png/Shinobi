@@ -112,9 +112,20 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   | 10 | **Hagoromo**, the Sage of Six Paths himself |
   | 25 and more | only others of the clan, with as many fruits as you |
 - **The great enemies (the player: "the enemies are going to be Prime Naruto, [Ha]goromo even").** When you plant a tree on the Earth, they come. Not by chance and not out of a list, each one has a reason and a story:
-  - **Who comes depends on the year.** In the Warring States it's Hashirama and Madara, who'd never have stood side by side otherwise. Before Year 79 it's the five Kage and Guy. From Year 79 it's Naruto and Sasuke at their best.
+  - **Who comes depends on when you land (decided by the player: "all of these characters. Ashura, Indra, depends on what time you go there").**
+
+    | When you come to the Earth | Who stands against you |
+    |---|---|
+    | The time of the tree, about a thousand years before the villages | **Kaguya**, who'd like to keep this star for herself. She was sent here once, like you. |
+    | The time of the Sage | **Hagoromo and Hamura**, both alive and young. Later the sons: **Indra** alone, **Ashura** with everybody he's ever helped, or both of them, if you've managed to make them stop quarrelling. |
+    | The Warring States | **Hashirama and Madara** side by side, Tobirama, Izuna |
+    | The villages, up to Year 78 | the five Kage of that year: Hiruzen in his prime, the Third Raikage, Minato, later Might Guy |
+    | From Year 79 | **Naruto and Sasuke** at their best, and everybody who's still alive |
+
+    The strength in the table above holds for all of them. Somebody from the same family comes more than once: whoever has fought Indra and Ashura recognises them in Madara and Hashirama, and in Sasuke and Naruto. They don't know why they dislike you so much.
+  - **The time of the tree and the time of the Sage are new.** They aren't a whole life with a village, they're a place you land in as a wanderer, with its own people and its own story. Time only ever runs forwards: who leaves for the black star comes back later, never earlier.
   - **Naruto talks first**, and means it. He asks what your partner's called. You can answer, and it changes the fight. If he's your friend or your brother, it's the hardest scene in the game.
-  - **Hagoromo is dead**, so he doesn't come walking. He's waiting inside the tree, at the lake, when you reach for the fruit. He fights with all nine beasts' chakra and Truth-Seeking Balls, and he's tired of having to do this to his own family for the second time.
+  - **After his own time Hagoromo is dead**, so he doesn't come walking. He's waiting inside the tree, at the lake, when you reach for the fruit. He fights with all nine beasts' chakra and Truth-Seeking Balls, and he's tired of having to do this to his own family for the second time.
   - **Several stages each**, with jutsu of their own. They learn from what you've shown them, and they use what your eye can't do.
   - **Losing isn't always the end:** sealed in a moon of your own, thrown out through the door, or let go. Winning has a price as well: a world without Naruto, and everybody in it knows who did it.
   - **From the other side:** whoever plays a shinobi can stand next to Naruto when an Ōtsutsuki comes.
