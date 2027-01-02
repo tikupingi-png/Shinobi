@@ -41,6 +41,24 @@ Hagoromo's children are no branch of the clan: they became the Uchiha, the Senju
 
 One tree for each branch, and a small common trunk. Invented fillers, doubles and the Missile Barrage go. The six paths belong to the Rinnegan. Nobody loses anything learnt. An Ōtsutsuki from an older save chooses a branch once.
 
+## Two ways to be born (the player, 2 January)
+
+"Either you could be stranded on the Naruto Earth, or he could be going from planet to planet."
+
+| | **Stranded** | **Wandering** |
+|---|---|---|
+| Where | On the Earth, among the shinobi | On a star, with the clan, and every few years on another one |
+| Your life | Village, academy, teams, missions, or land of your own in the Warring States | No village, no ranks, no missions. You've got your parents, your partner and the door. |
+| Every year | like everybody else, with a secret | The star you're on: its land, what lives there, the tree that's growing, somebody you aren't supposed to like |
+| What you decide | who may know | harvest this star, leave it alone, or stay behind for somebody |
+| How you get strong | training, missions | the stars themselves: each one teaches something and costs something |
+
+- **Who:** the sky can be born either way. The moon's people are born on the Earth or up in the castle, and they only wander once they've found the old door.
+- **Crossing over:** a wanderer can come down to the Earth at any time and stay. Then the night of the landing comes, and the life goes on as a stranded one. Somebody stranded can find the way out again, late and with effort.
+- **The Earth goes on without you.** The years run on there. Whoever comes back after ten years on the heavy star finds people older, dead, or at war.
+- **Chosen how:** it's dealt at birth by the spin together with the branch, and a spin can change it. The code lets you pick.
+- **Heirs:** a child is born where you are then.
+
 ## Coming down: territory in the Warring States (the player, 2 January)
 
 Today `clan_otsutsuki` is missing from `WS_CL` (src/sengoku.js) and `GW_CL` (src/gmap.js): no land, no seat, no clan wars. That changes for lives in the Warring States.
@@ -88,12 +106,13 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 | Step | What | Size |
 |---|---|---|
-| 1 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. An Ōtsutsuki gets lines of their own: he's family. | big, text is drafted |
-| 2 | **The clan.** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
-| 3 | **The moon's road.** Several chapters up to the moon replace the pop-up: the empty castle, puppets that still lay the table, the war between two families. The Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
-| 4 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
-| 5 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
-| 6 | **Many worlds.** The door, two or three worlds first, then more. | big |
+| 1 | **The clan on the Earth (stranded).** The two branches: two childhoods, two trees, two ways to fight, hidden horns, and land of their own in the Warring States. | big |
+| 2 | **The wanderer.** A life without a village: the door, the moon, the red star and the heavy star, harvest or spare, coming down to the Earth. | very big |
+| 3 | **The moon's road.** Several chapters in the castle replace the pop-up: the puppets that still lay the table, the war between two families, the Tenseigan at the end. Toneri only in the years when he's alive. **The sky's road:** the tree, the partner and the decision. | big |
+| 4 | **Two Cups.** The way to the Sage of Six Paths, for every clan. The soul of Indra or Ashura in the spin, for their descendants. A gift you can use once a year. | big, text is drafted |
+| 5 | **Year 81: the moon comes closer.** A time-frozen event after the film. Toneri can be stopped, talked down, or come home with you. | medium |
+| 6 | **Kaguya.** The last night of the Fourth War doesn't know her yet. She and Black Zetsu get that night, and only if the war happened. | big |
+| 7 | **The other stars.** | medium |
 
 ## What stays out
 
@@ -105,4 +124,4 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 ## Playable acceptance
 
-Be born an Ōtsutsuki, once for each branch. Keep it secret until a friend sees the horns. Drink three jutsu in one fight (sky), or win one with three puppets (moon), and come to the big question. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
+Be born an Ōtsutsuki, once for each branch and each way. Keep it secret until a friend sees the horns. Drink three jutsu in one fight (sky), or win one with three puppets (moon), and come to the big question. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
