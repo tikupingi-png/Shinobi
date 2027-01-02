@@ -136,6 +136,7 @@ var EYEFX=(function(){
   }
   /* the pattern, middle at 0,0: a = how far it has appeared, turn = angle, t = time */
   function iris(c,eye,a,turn,t,fast){var r=IR,k,i;
+    if(eye?.naturalWidth){disc(c,0,0,r,'#11101c');c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.clip();c.drawImage(eye,-r,-r,2*r,2*r);return;}
     if(/^s\d$/.test(eye)){disc(c,0,0,r,'#ff1a08');c.globalAlpha=a;ring(c,r-1.5,3,'#1a0000');ring(c,r*.56,2.2,'rgba(20,0,0,.75)');disc(c,0,0,r*.17,'#0a0000');c.rotate(turn+(eye==='s1'?2.3:0));tomoe(c,r,+eye.charAt(1),r*.56,r*.135);return;}
     if(eye==='byakugan'){k=c.createRadialGradient(0,0,4,0,0,r);k.addColorStop(0,'#f3efff');k.addColorStop(.75,'#d6cfee');k.addColorStop(1,'#a79cc9');disc(c,0,0,r,k);c.globalAlpha=a;ring(c,r*.4,2,'rgba(120,108,160,.65)');for(i=0;i<36;i++){c.save();c.rotate(i*Math.PI/18);c.fillStyle='rgba(130,118,170,.35)';c.fillRect(r*.45,-.6,r*.45,1.2);c.restore();}return;}
     if(eye==='tenseigan'){ // a blossom of light: two rings of pale petals, a small inner one, a glowing middle

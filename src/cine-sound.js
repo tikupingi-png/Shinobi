@@ -5,7 +5,7 @@ var CineSound=(function(){
   let context;
   function samples(o){
     const mix=new Float32Array(Math.round(rate*o.length));
-    const tau=Math.PI*2,offset=o.repeat?-3.12:o.intro,timeScale=o.repeat?1.36:1;
+    const tau=Math.PI*2,offset=o.repeat&&!o.god?-3.12:o.intro,timeScale=o.repeat&&!o.god?1.36:1;
     let seed=72931;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     // Filtered air, grinding stone and impacts. A slow attack reverses the pressure envelope.
@@ -49,7 +49,9 @@ var CineSound=(function(){
       }
     }
     if(o.intro)air(-.8,.72,.24,1340,.39);
-    if(o.kind==='spin'){
+    if(o.god){
+      CineGod.foley(o,{air,ring,debris,metal,strike});
+    }else if(o.kind==='spin'){
       // Dry wooden stops, timed to the centre of each passing card.
       const {ticks,land}=o.meta;
       ticks.forEach((at,i)=>{

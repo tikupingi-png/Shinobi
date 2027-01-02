@@ -102,3 +102,11 @@ Every pair's left and right eye powers now have cinematic playback. Use the same
 The combat code supplies the results. `src/mkboost.js` records Rewind's actual restoration and the checks for protection, burning and the finishing seal. `src/msnew.js` samples the stored debt before it is spent. The renderer gets those values and the beast flag through `src/cinema.js`. They live only for the current cast. Replays use illustrative outcomes. The camera, sound and drawing code must never apply a combat effect.
 
 Play Jikan Rewind with full health and again after taking a hit. Watch the difference in the porcelain. Try previewing Shisui's power and verify the recharge year stays put. Test the built page with `node tools/check-legacy-eyes.js`, `node tools/check-four-wishes.js` and `node tools/check-cinema.js`. Export each group with the video scripts using separate frame directories and `SET=heir` or `SET=hour`.
+
+## Ōtsutsuki eyes · preview on codex/god-eyes
+
+The first accepted eye action in a manual fight opens on black for 1.5 seconds. One iris uses the existing `godeyes/<id>.webp` and the other stays white. Each of the 26 techniques plays in full once per fight. Attack and defense take 2.5 seconds, then 0.8 on repeats. Greater techniques take 5 seconds, then 1.35. Shūkon can show A forebear (4 seconds, including the change of eye) and Take it back (3 seconds) once each. Tap to skip. Automatic fights, disabled animations and reduced motion skip playback.
+
+Combat owns the outcome. `src/godeyes.js` captures the store and held techniques before spending them. `src/cinema.js` passes those values, the summoned animals, creation, drowsiness and borrowed eye to `src/cine-gods.js`. Playback history belongs to the current fight and never enters a save.
+
+With Kokugan, catch a ninjutsu with Keep, then use Throw back. The grain should burst out of the palm on the short cut without a second eye opening. After rebuilding, run `node tools/check-god-eyes.js`. Review the [contact sheet](god-eyes.jpg) and [video](god-eyes-preview.mp4).

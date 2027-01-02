@@ -84,6 +84,22 @@ var Cinematic=window.ShindaiCinema=(function(){
       played.add(kind);shown.set(c,played);
     }
   }
+  // The clan strip calls use/free directly. Unlike ordinary jutsu, it has no manualCast.
+  function godCast(c,id,k,st,before=st){
+    if(HEADLESS||window.SL_AUTO||!c||c.auto0||c.auto||c.spec?.auto||S?.autoCombat||!EYEFX.on())return;
+    const played=shown.get(c)||new Set(),kind=CineGod.key(id,k);
+    if(!CineScenes[kind]||(k==='h'||k==='k')&&played.has(kind))return;
+    const meta={store:before.store,kept:before.kept,pets:st.pets,doze:!!st.doze,original:S?.ot?.e};
+    if(id==='sozo'&&k==='a'){
+      const text=c.log[c.log.length-1]||'';
+      meta.made=/wall where/.test(text)?'wall':/spear out/.test(text)?'spear':/temple bell/.test(text)?'bell':'anvil';
+    }
+    const cine=CineCamera.details(kind,{eye:id,meta,repeat:played.has(kind),opening:!played.has('god-opening')});
+    cine.ended=()=>!!c.over||!!c.auto0;
+    if(EYEFX.play('signature',{cine,title:cine.title})){
+      played.add(kind);played.add('god-opening');shown.set(c,played);
+    }
+  }
   function squad(b,kind){
     if(!b||b.auto||HEADLESS||window.SL_AUTO||!EYEFX.on())return;
     const cine=CineCamera.details(kind);
@@ -101,7 +117,7 @@ var Cinematic=window.ShindaiCinema=(function(){
     function end(){
       if(stopped)return;
       stopped=true;clearTimeout(safety);cancelAnimationFrame(frame);
-      window.removeEventListener('resize',size);document.removeEventListener('keydown',escape);
+      window.removeEventListener('pagehide',end);window.removeEventListener('resize',size);document.removeEventListener('keydown',escape);
       document.removeEventListener('visibilitychange',hidden);
       sound?.stop();b.classList.add('out');
       function cleanup(){renderer?.free();b.remove();next();}
@@ -112,6 +128,7 @@ var Cinematic=window.ShindaiCinema=(function(){
     b.onclick=e=>{e.stopPropagation();end();};
     function draw(now){
       if(stopped)return;
+      if(o.god&&(o.ended?.()||!b.isConnected||window.SL_AUTO))return end();
       if(started==null){started=previous=now;sound?.start();}
       const t=(now-started)/1000;
       if(t>=o.length||!EYEFX.on())return end();
@@ -132,6 +149,7 @@ var Cinematic=window.ShindaiCinema=(function(){
       const ready=CineCamera.load(o);
       renderer=CineCamera.create(o,quality());
       b.insertBefore(renderer.canvas,button);size();
+      if(o.god)window.addEventListener('pagehide',end);
       window.addEventListener('resize',size);document.addEventListener('keydown',escape);
       document.addEventListener('visibilitychange',hidden);
       sound=CineSound.prepare(o);
@@ -141,5 +159,5 @@ var Cinematic=window.ShindaiCinema=(function(){
     }catch(e){if(window.SL_DEBUG)console.error(e);end();}
     return end;
   }
-  return {mount,cast,squad,eyeCast,eyeScene,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
+  return {mount,cast,godCast,squad,eyeCast,eyeScene,izanagi:()=>queue({},'rewrite',{}),toggle,quality,ids,camera:CineCamera,audio:CineSound};
 })();

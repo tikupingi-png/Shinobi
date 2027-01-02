@@ -819,3 +819,5 @@ src/parley.js + src/parley-scenes.js (engine kind `parley`, state S.pt, docs/eng
 2 January, codex/spin is merged (approved by the player): src/cine-spin.js sets window.SPINFX, src/spin.js is unchanged. Test: node tools/check-spin-fx.js.
 
 2 January, Sōzōgan (`sozo` in src/godeyes.js): the player wants it after all, so nine eyes stay. st.pet and st.pets are the animal, st.take the jutsu that's taken apart. No pattern may look like a Mangekyō.
+
+2 January, codex/god-eyes is ready for player review. Nine Ōtsutsuki eye openings, 26 techniques and both Shūkon actions are in src/cine-gods.js. See docs/animation-rules.md, docs/god-eyes.jpg and docs/god-eyes-preview.mp4. Rebuild index.html locally and run node tools/check-god-eyes.js alongside smoke-godeyes, check-cinema and check-wish-effects. Combat still owns all outcomes. No save changes. Keep this branch separate until the player approves it.

@@ -79,6 +79,7 @@ var CineCamera=(function(){
     Low:{quality:.45,cap:640000,dpr:1.5}
   };
   function details(kind,params={}){
+    if(kind.startsWith('god_'))return CineGod.details(kind,params);
     const effect=CineIII.cfg[kind];
     const event=events[kind],repeat=!event&&!!params.repeat,stage=Math.max(1,Math.min(5,params.stage||5));
     const intro=openings[kind]&&!repeat?.8:0;
@@ -87,6 +88,7 @@ var CineCamera=(function(){
       event:!!event,meta:params.meta||{},length:repeat?1.35:effect?effect[0]:event?(kind==='last'?5.2:4.2):5.2+intro,title:title[0]};
   }
   function load(o){
+    if(o.god)return CineGod.load(o);
     const keys=o.kind==='flash'?['ravine','kunai']:['ravine'];
     keys.forEach(castImage);
     const images=keys.map(k=>castImages[k]);
@@ -167,7 +169,7 @@ var CineCamera=(function(){
   function caption(c,w,h,o,t){
     const strength=o.event?smooth((t-.33)/.68)*smooth((o.length-t)/.42):smooth((t-.18)/.42)*smooth((2.72-t)/.55);
     if(strength<=0||o.repeat)return;
-    const [,kanji]=(o.event?events:titles)[o.kind],size=Math.min(w/800,h/1140);
+    const kanji=o.mark||(o.event?events:titles)[o.kind][1],size=Math.min(w/800,h/1140);
     c.save();c.translate(w/2,h*.865);c.scale(size,size);
     c.textAlign='center';c.textBaseline='middle';c.globalAlpha=strength;
     const warm='#f4d395';
@@ -192,6 +194,11 @@ var CineCamera=(function(){
   function paint(c,w,h,o,elapsed,quality){
     const {kind,hue,stage}=o, inEyes=elapsed<o.intro;
     c.resetTransform();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#010207';c.fillRect(0,0,w,h);
+    if(o.god){
+      CineGod.paint(c,w,h,o,elapsed,quality,rand);
+      if(!inEyes)caption(c,w,h,o,elapsed-o.intro);
+      return [0,0];
+    }
     if(inEyes){
       c.save();EYEFX.draw(c,w,h,{eye:o.eye,eyePair:o.eyePair,jutsu:''},elapsed);c.restore();
       c.fillStyle='rgba(0,0,0,'+smooth((elapsed-.66)/.14)+')';c.fillRect(0,0,w,h);

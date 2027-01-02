@@ -317,13 +317,13 @@ var GODEYES=(function(){
       if(st.now==='g'&&e==='kokugan'&&!st.kept)st.grab=1;
       return act;},
     use:function(c,st,k){if(!st.now||st.now!==k)return;
-      if(k==='k'){st.back=1;K.lose(c);c.e.sts=(c.e.sts||[]).filter(function(q){return q.k!=='seal';});addSts(c.e,{id:'seal',k:'seal',ic:'🔒',lab:'jutsu-sealed',t:4});K.say(c,'🖐️','You hold out your hand, as you would for a knife that a child’s picked up. {n} gives it back. It isn’t a decision.');return;}
-      if(!USE[st.e][k])return;pay(c,k);st.cd[k]=CD[k]+(CD[k]?1:0);
-      if(st.e==='kokugan'&&st.sly&&k!=='d'){st.sly=0;c.p.dmgK=(c.p.dmgK||1)*1.35;try{USE.kokugan[k](c,st);}finally{c.p.dmgK/=1.35;}return;}
-      USE[st.e][k](c,st);},
+      if(k==='k'){st.back=1;K.lose(c);c.e.sts=(c.e.sts||[]).filter(function(q){return q.k!=='seal';});addSts(c.e,{id:'seal',k:'seal',ic:'🔒',lab:'jutsu-sealed',t:4});K.say(c,'🖐️','You hold out your hand, as you would for a knife that a child’s picked up. {n} gives it back. It isn’t a decision.');Cinematic.godCast(c,st.e,k,st);return;}
+      if(!USE[st.e][k])return;var shown={store:st.store,kept:st.kept};pay(c,k);st.cd[k]=CD[k]+(CD[k]?1:0);
+      if(st.e==='kokugan'&&st.sly&&k!=='d'){st.sly=0;c.p.dmgK=(c.p.dmgK||1)*1.35;try{USE.kokugan[k](c,st);}finally{c.p.dmgK/=1.35;}}
+      else USE[st.e][k](c,st);Cinematic.godCast(c,st.e,k,st,shown);},
     free:function(c,st,k){
       if(k==='h'){if(!S.ot.h||S.ot.l<3||st.lent)return;var L=IDS.filter(function(q){return q!==S.ot.e;});st.lent=1;st.e=L[Math.floor(R()*L.length)];st.cd={};st.store=Math.max(st.store,60);st.kept=0;
-        K.say(c,'🕯️',(secret()?'You don’t know who it is. They’re old, and they’re standing behind you. ':'One of the dead of your family is standing behind you. ')+'You don’t get to choose who comes. It’s the '+EYES[st.e].n+', the eye of '+EYES[st.e].t+', and it’s yours until the fight’s over.');return;}
+        K.say(c,'🕯️',(secret()?'You don’t know who it is. They’re old, and they’re standing behind you. ':'One of the dead of your family is standing behind you. ')+'You don’t get to choose who comes. It’s the '+EYES[st.e].n+', the eye of '+EYES[st.e].t+', and it’s yours until the fight’s over.');Cinematic.godCast(c,st.e,k,st);return;}
       if(k!=='u'||st.undone||!(st.last>0)||st.e!=='jiku'||!path(1,c))return;var h=Math.min(st.last,c.p.maxhp-c.p.hp);c.p.hp+=h;st.undone=1;K.say(c,'↩️','You turn the last moment back. The wound’s never happened: +'+h+'. {n} looks at their hand.');},
     meet:function(c,st,f,o,act,m){
       if(f!==c.e||o!==c.p)return false;var t='';

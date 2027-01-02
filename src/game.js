@@ -1883,6 +1883,7 @@ if(typeof a3Last==='function')a3Last();
 /*__FAMILY-LIFE__*/
 /*__FAMILY-REPAIR__*/
 ENGINE.seal(); // all content is registered: check it together
+/*__CINE-GODS__*/
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){
   if(HEADLESS||window.SL_AUTO)return;
