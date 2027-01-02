@@ -73,11 +73,20 @@ One tree for each branch, and a small common trunk. Invented fillers, doubles an
 | 2 枝 The branch | your first star | hair needles, the door (Yomotsu Hirasaka) |
 | 3 幹 The trunk | a harvest, or a duel for somebody’s place | All-Killing Ash Bones, Eighty Gods Vacuum Attack |
 | 4 冠 The crown | several stars, and the others agree | Rinnegan. Nobody may choose you for the tree any more. |
-| 5 神 The divine | what Shibai did | **one** divine technique (Shinjutsu) |
+| 5 神 The divine | maxed out | **your own** divine technique (Shinjutsu) |
 
-The moon's people have got ranks of their own, without harvests: guard, puppeteer, keeper of the vessel (Tenseigan), Hamura's voice. They never get a divine technique.
+The moon's people have got ranks of their own, without harvests: guard, puppeteer, keeper of the vessel (Tenseigan), Hamura's voice. At the top they get a divine technique, too.
 
-**Divine techniques.** In the story they come from Shibai. You get one in a life, and which one depends on how you've lived. None of them may be "you win".
+**Divine techniques (Shinjutsu). The player: "Every Otsutsuki should have their own, if they're maxed out."**
+
+- **Everybody at the top has one, and it's only theirs.** That goes for you, for both branches, and for the others of the clan. In one world no technique exists twice.
+- **It grows out of your life**, like a Mangekyō does out of a loss. Four things count: what you did with the stars (harvested, spared, stayed), who you lost or fed to the tree, how you fight, and what you lied about the most. You don't pick from a list, you find out.
+- **It isn't inherited.** Your child has to become somebody of their own first.
+- **You give it its name.**
+- There have to be enough of them: about twenty for the first release, each with an effect in a fight, one outside a fight, and a price. None of them may be "you win".
+- Three of our own as examples. *The Empty Chair:* whoever you lost stands next to you for one round. *Late Harvest:* the enemy gets weaker by as much as they've hurt you, but only after the fight has gone on for a while. *Nobody Was Here:* you take one minute out of everybody's memory, and you have to keep it yourself.
+
+The ones known from the story, as a measure (a player can get them, if nobody else has them):
 
 | Technique | Known from | In the game | The price |
 |---|---|---|---|
@@ -163,4 +172,4 @@ Acceptance: begin one life for each branch, land, lose and win a tile, reload, g
 
 ## Playable acceptance
 
-Be born an Ōtsutsuki, once for each branch and each way. Keep it secret until a friend sees the horns. Drink three jutsu in one fight (sky), or win one with three puppets (moon), and come to the big question. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
+Be born an Ōtsutsuki, once for each branch and each way. Two lives that reach the top in different ways end with different divine techniques. Keep it secret until a friend sees the horns. Drink three jutsu in one fight (sky), or win one with three puppets (moon), and come to the big question. Save, reload, die, and go on as the heir: the secret and who knows it are still there.
