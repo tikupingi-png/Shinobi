@@ -99,7 +99,16 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 **The chakra fruit (the player: "just get insane boost when you eat a chakra fruit")**
 
 - **The biggest jump in the whole game.** Training makes you a little better every year. A fruit makes you somebody else in one night: health, chakra and damage far above any Kage, a new look (horns, a white robe, a mark on the forehead), and your eye opens one step further.
-- **First fruit:** the law works every round, and the great one opens. **Second:** everything about twice as strong, and the third eye on the forehead. **Third:** maxed out. There's no fourth.
+- **First fruit:** the law works every round, and the great one opens. **Second:** everything about twice as strong, and the third eye on the forehead. **Third:** the third eye opens all the way, and the law works every round without a limit.
+- **There's no upper limit (the player: Shibai ate about fifty, and ascended).** From the fourth on every fruit still makes you stronger, and takes something that makes you a person: you stop sleeping, food has no taste, you don't feel the cold, you forget a name.
+  | Fruits | What you are |
+  |---|---|
+  | 1 to 3 | stronger than any Kage |
+  | 5 | maxed out: the full Shinjutsu |
+  | 10 | a second Shinjutsu, one of Shibai's |
+  | 25 | a name people pray to. Nobody in the clan gives you orders. |
+  | 50 | **You can ascend, as Shibai did:** you put your body down like a coat. It's an ending of its own, the rarest in the game. Your heirs find the coat. |
+- **Fifty don't fit into one ordinary life**, and that's the point. You only get there by wandering, with the slow time at the black star, and with fifty stars you've emptied. The game counts them, and remembers each by name.
 - **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
 - **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
