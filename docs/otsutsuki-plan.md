@@ -85,7 +85,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
 - **You give it its name.**
 - **Much stronger than a Mangekyō, and nearly free (the player):** "it cannot be like Mangekyou Sharingan abilities. Needs to be stronger. And basically didn't have that much cost to use it."
   - A Mangekyō power is a jutsu: one blow, then eye strain and waiting. A Shinjutsu is a **law**: one thing in the world works differently for you, all the time.
-  - No seals, no strain, no years of life, hardly any chakra. The only thing that holds it back is **what it can't do**, as with Isshiki (can't shrink anything alive) and Daemon (has to touch somebody).
+  - No seals, no strain, no years of life, hardly any chakra. **They have no weaknesses (decided by the player, 2 January).** What holds you back is that you have to gather the chakra fruits to get any further.
   - Ordinary shinobi can't stand up to it, and that's right. Somebody else at the top can, because they've got a law of their own. So the hard fights at that height are law against law.
 
 **Every Shinjutsu lives in an eye of its own (the player, 2 January: "they should be different dojutsu")**
@@ -129,7 +129,7 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   - **The time of the tree and the time of the Sage are new.** They aren't a whole life with a village, they're a place you land in as a wanderer, with its own people and its own story. Time only ever runs forwards: who leaves for the black star comes back later, never earlier.
   - **Naruto talks first**, and means it. He asks what your partner's called. You can answer, and it changes the fight. If he's your friend or your brother, it's the hardest scene in the game.
   - **After his own time Hagoromo is dead**, so he doesn't come walking. He's waiting inside the tree, at the lake, when you reach for the fruit. He fights with all nine beasts' chakra and Truth-Seeking Balls, and he's tired of having to do this to his own family for the second time.
-  - **Several stages each**, with jutsu of their own. They learn from what you've shown them, and they use what your eye can't do.
+  - **Several stages each**, with jutsu of their own. They learn from what you've shown them, and they've got powers of their own.
   - **Losing isn't always the end:** sealed in a moon of your own, thrown out through the door, or let go. Winning has a price as well: a world without Naruto, and everybody in it knows who did it.
   - **From the other side:** whoever plays a shinobi can stand next to Naruto when an Ōtsutsuki comes.
 - **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
@@ -216,7 +216,6 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 | 9, 10th fruit | **Your own fruit.** You can let one grow out of your store. | costs everything in it, and a country goes dry |
 | 10, 25th fruit | **Tenju Kōrin 天樹降臨, Descent of the Heavenly Tree.** You plant the seed in the sky. A God Tree grows upside down out of the clouds, its roots hang over the battlefield and pull everybody up. When it blooms, all the chakra it has drunk comes down as one single bolt of lightning. | once in a fight, over a whole country. The weak sleep, the strong are still standing, with nothing left. In a war it decides a battle, and the land remembers it. |
 
-- **Can't:** what has no chakra doesn't feed it. Steel, puppets and pure taijutsu get through, and fire hurts the roots.
 - **A limit for the reserves:** each enemy only makes them grow once, so nobody can get strong by beating the same weak bandit a hundred times.
 - **Out of a fight:** a field that's been eaten dry, a tree you can hide somebody in, lightning on a clear day as a sign to your partner.
 
@@ -231,16 +230,16 @@ Every level adds a ring to the pattern of the eye, so you can see how far somebo
 
 **Divine techniques from the story** (these come with the tenth fruit)
 
-| Name | Whose eye | The law | What it can't do |
-|---|---|---|---|
-| Reflection | Daemon | whoever strikes you, strikes themselves | only while your hands touch somebody |
-| The far eye (Senrigan 千里眼) | Ada | you see everything that's happened since you were born | not what somebody's thinking |
-| Enchantment | Ada | nobody can raise a hand against you | not for relatives and Ōtsutsuki. Never used for love or marriage. |
-| Small (Kokugan 黒眼) | Isshiki | things get as small as dust and come down again as big as houses | nothing alive |
-| Bands | Code | you're there at once | only where a band is |
-| Through time | Koji Kashin | you see how the next rounds end | you can't change what's been seen twice |
-| Storm | Shibai | a wave of your hand, and there's a storm over the country | it doesn't ask who's standing there |
-| Omnipotence | Shibai | something in the world has always been different | once in a life. Two people will still remember. |
+| Name | Whose eye | The law |
+| --- | --- | --- |
+| Reflection | Daemon | whoever strikes you, strikes themselves |
+| The far eye (Senrigan 千里眼) | Ada | you see everything that's happened since you were born |
+| Enchantment | Ada | nobody can raise a hand against you (a crush, never courting or marriage) |
+| Small (Kokugan 黒眼) | Isshiki | things get as small as dust and come down again as big as houses |
+| Bands | Code | you're there at once |
+| Through time | Koji Kashin | you see how the next rounds end |
+| Storm | Shibai | a wave of your hand, and there's a storm over the country |
+| Omnipotence | Shibai | something in the world has always been different |
 
 These belong to somebody already. They come from Shibai, a player only gets one if their life fits it unusually well.
 
