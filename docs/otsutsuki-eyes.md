@@ -8,7 +8,7 @@ Status: **proposal, 2 January. Nothing of it is built.** Part of [the plan](otsu
 - **Two paths** leave the trunk. You choose one at level 4. Its three steps open at level 4, 6 and 8, and are learnt through training and a scene, like other jutsu. The second path opens at level 9. So two people with the same eye play differently.
 - **Level 1 is always on** and costs nothing. Everything else costs little, and never your sight.
 - **No weaknesses (decided by the player, 2 January).** An eye of the Ōtsutsuki has no blind spot, no price and nothing it fails against. What makes a fight hard is who's standing opposite: Naruto, Hagoromo, or somebody of the clan with an eye of their own.
-- **The only thing that holds you back is the fruit (the player).** Without chakra fruits an eye stops at level 4, and every fruit has to be raided, guarded and carried home. No training, money or luck replaces one.
+- **The only thing that holds you back is the fruit (the player).** Without chakra fruits an eye stops at level 4, and no training replaces one. There are several ways to get one, see “Ways to a fruit” in [the plan](otsutsuki-plan.md).
 - The second eye (Byakugan, Rinnegan, Tenseigan) keeps the tree it has in the game already.
 - The tree shows what comes next, but the great one at the top only says its name until you've got there.
 

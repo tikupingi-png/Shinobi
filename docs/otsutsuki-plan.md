@@ -132,7 +132,19 @@ The moon's people have got ranks of their own, without harvests: guard, puppetee
   - **Several stages each**, with jutsu of their own. They learn from what you've shown them, and they've got powers of their own.
   - **Losing isn't always the end:** sealed in a moon of your own, thrown out through the door, or let go. Winning has a price as well: a world without Naruto, and everybody in it knows who did it.
   - **From the other side:** whoever plays a shinobi can stand next to Naruto when an Ōtsutsuki comes.
-- **Where it comes from:** a God Tree that's finished. That takes years, a whole star, and somebody who's fed to it. So nobody finds a fruit in a shop, as a reward or in the spin.
+- **Ways to a fruit (the player: "you can also get fruits other ways").** All of them began on a God Tree once, and somebody was given to it.
+
+  | Way | How | What it brings with it |
+  |---|---|---|
+  | **Raid** | take a star, plant, hold it, harvest | the defenders of that world |
+  | **Steal** | from the tree of another pair, before they pick it | they come after you, for years |
+  | **Win it** | beat an Ōtsutsuki who's carrying one | their partner remembers your face |
+  | **A reward** | rise in rank at the black star, and the elders give you one | you owe them, and they'll ask |
+  | **Inherit** | from a parent, a partner or a teacher who kept theirs for you | it's only there once they're gone |
+  | **Find** | on a dead star there's sometimes one left, on a half rotten tree | it's old: the boost is the same, but you dream what the tree has seen |
+  | **The garden** | only with the God Tree eye | an Ōtsutsuki for each fruit |
+
+  Never in a shop, never for money, never out of the spin.
 - **With the God Tree eye (Shinjugan)** seeds grow twice as fast, and from the first fruit on you've got a garden of your own: no planet dies for it, but every fruit still needs an Ōtsutsuki who's given to the tree (the player, 2 January). Details in [the eyes](otsutsuki-eyes.md).
 - **The moon's people** don't eat fruit, they've got the vessel in the castle, where the eyes of all their dead are kept (canon). It gives the same jump, and asks for your own eyes one day.
 - **Stranded on the Earth:** you can plant a tree here as well. Everybody will see it, and everybody will come.
